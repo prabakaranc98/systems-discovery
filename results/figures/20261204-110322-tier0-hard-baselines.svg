@@ -1,60 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="720" height="486" viewBox="0 0 720 486" role="img" aria-label="tier0-hard: held-out AUROC by system type">
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="720" height="472" viewBox="0 0 720 472" role="img" aria-label="tier0-hard: held-out AUROC by system type">
+<title>tier0-hard: held-out AUROC by system type</title>
 <style>
-.viz text { font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; fill:#191919; }
-.viz text.t2 { font-size:11px; fill:#666666; }
-.viz text.title { font-size:14px; font-weight:600; }
-@media (prefers-color-scheme: dark) { .f-surface{fill:#191919} .k-surface{stroke:#191919} .f-text{fill:#efefef} .k-text{stroke:#efefef} .f-text2{fill:#9c9c9c} .k-text2{stroke:#9c9c9c} .f-grid{fill:#383838} .k-grid{stroke:#383838} .f-s1{fill:#338ced} .k-s1{stroke:#338ced} .f-s2{fill:#e76624} .k-s2{stroke:#e76624} .f-s3{fill:#00a888} .k-s3{stroke:#00a888} .f-s4{fill:#d28e05} .k-s4{stroke:#d28e05}
-  .viz text { fill:#efefef; } .viz text.t2 { fill:#9c9c9c; } }
+.viz text { font-family:'Avenir Next', 'Nunito Sans', Figtree, system-ui, sans-serif; font-size:12px; fill:#1d211f; }
+.viz text.title { font-size:15px; font-weight:600; fill:#1d4a32; }
+.viz text.h3 { font-size:13px; font-weight:600; }
+.viz text.body2 { font-size:11px; fill:#43473c; }
+.viz text.t2 { font-size:11px; fill:#6c7062; }
+.viz text.lab { font-family:'Avenir Next Condensed', 'Barlow Semi Condensed', 'Avenir Next', sans-serif; font-size:12px; font-weight:600; fill:#666c3a; }
+.viz text.mono { font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-size:10px; fill:#6c7062; }
+.viz text.acc { font-weight:600; fill:#2e6b27; }
+.viz text.free { paint-order:stroke fill; stroke:#ffffff; stroke-width:3.5px; stroke-linejoin:round; }
+@media (prefers-color-scheme: dark) { .f-paper{fill:#131a15} .k-paper{stroke:#131a15} .f-ink{fill:#eef1ec} .k-ink{stroke:#eef1ec} .f-ink2{fill:#c8cfc3} .k-ink2{stroke:#c8cfc3} .f-pencil{fill:#959c8f} .k-pencil{stroke:#959c8f} .f-rule{fill:#243028} .k-rule{stroke:#243028} .f-rule2{fill:#36443a} .k-rule2{stroke:#36443a} .f-title{fill:#b4cba6} .k-title{stroke:#b4cba6} .f-label{fill:#bcbf8a} .k-label{stroke:#bcbf8a} .f-accent{fill:#8fa588} .k-accent{stroke:#8fa588} .f-wash{fill:#a7b8a0} .k-wash{stroke:#a7b8a0} .f-rest{fill:#6f8068} .k-rest{stroke:#6f8068}
+  .viz text { fill:#eef1ec; } .viz text.title { fill:#b4cba6; } .viz text.body2 { fill:#c8cfc3; }
+  .viz text.t2, .viz text.mono { fill:#959c8f; } .viz text.lab { fill:#bcbf8a; }
+  .viz text.acc { fill:#8fa588; } .viz text.free { stroke:#131a15; } }
 </style>
-<rect width="720" height="486" rx="8" fill="#ffffff" class="f-surface"/>
+<rect width="720" height="472" fill="#ffffff" class="f-paper"/>
 <text x="20.0" y="26.0" class="title" text-anchor="start">tier0-hard: held-out AUROC by system type</text>
 <text x="20.0" y="44.0" class="t2" text-anchor="start">baselines, no LLM · 20261204-110322-tier0-hard</text>
-<rect x="20" y="56" width="12" height="12" rx="3" fill="#257de0" class="f-s1"/>
-<text x="38.0" y="66.0" text-anchor="start">granger</text>
-<rect x="104.4" y="56" width="12" height="12" rx="3" fill="#f47230" class="f-s2"/>
-<text x="122.4" y="66.0" text-anchor="start">granger_pairwise</text>
-<rect x="253.6" y="56" width="12" height="12" rx="3" fill="#00b894" class="f-s3"/>
-<text x="271.6" y="66.0" text-anchor="start">lasso_granger</text>
-<rect x="381.2" y="56" width="12" height="12" rx="3" fill="#f2a600" class="f-s4"/>
-<text x="399.2" y="66.0" text-anchor="start">xcorr</text>
-<line x1="110.0" y1="80.0" x2="110.0" y2="452.0" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="110.0" y="468.0" class="t2" text-anchor="middle">0.00</text>
-<line x1="252.5" y1="80.0" x2="252.5" y2="452.0" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="252.5" y="468.0" class="t2" text-anchor="middle">0.25</text>
-<line x1="395.0" y1="80.0" x2="395.0" y2="452.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4" class="k-text2" />
-<text x="395.0" y="468.0" class="t2" text-anchor="middle">chance 0.5</text>
-<line x1="537.5" y1="80.0" x2="537.5" y2="452.0" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="537.5" y="468.0" class="t2" text-anchor="middle">0.75</text>
-<line x1="680.0" y1="80.0" x2="680.0" y2="452.0" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="680.0" y="468.0" class="t2" text-anchor="middle">1.00</text>
-<text x="100.0" y="113.0" text-anchor="end">chain</text>
-<path d="M110.0,86.0 H604.8 Q608.8,86.0 608.8,90.0 V92.0 Q608.8,96.0 604.8,96.0 H110.0 Z" fill="#257de0" class="f-s1"><title>granger · chain: 0.875</title></path>
-<path d="M110.0,98.0 H622.6 Q626.6,98.0 626.6,102.0 V104.0 Q626.6,108.0 622.6,108.0 H110.0 Z" fill="#f47230" class="f-s2"><title>granger_pairwise · chain: 0.906</title></path>
-<path d="M110.0,110.0 H542.4 Q546.4,110.0 546.4,114.0 V116.0 Q546.4,120.0 542.4,120.0 H110.0 Z" fill="#00b894" class="f-s3"><title>lasso_granger · chain: 0.766</title></path>
-<path d="M110.0,122.0 H613.7 Q617.7,122.0 617.7,126.0 V128.0 Q617.7,132.0 613.7,132.0 H110.0 Z" fill="#f2a600" class="f-s4"><title>xcorr · chain: 0.891</title></path>
-<text x="100.0" y="173.0" text-anchor="end">fork</text>
-<path d="M110.0,146.0 H586.9 Q590.9,146.0 590.9,150.0 V152.0 Q590.9,156.0 586.9,156.0 H110.0 Z" fill="#257de0" class="f-s1"><title>granger · fork: 0.844</title></path>
-<path d="M110.0,158.0 H586.9 Q590.9,158.0 590.9,162.0 V164.0 Q590.9,168.0 586.9,168.0 H110.0 Z" fill="#f47230" class="f-s2"><title>granger_pairwise · fork: 0.844</title></path>
-<path d="M110.0,170.0 H569.1 Q573.1,170.0 573.1,174.0 V176.0 Q573.1,180.0 569.1,180.0 H110.0 Z" fill="#00b894" class="f-s3"><title>lasso_granger · fork: 0.812</title></path>
-<path d="M110.0,182.0 H595.8 Q599.8,182.0 599.8,186.0 V188.0 Q599.8,192.0 595.8,192.0 H110.0 Z" fill="#f2a600" class="f-s4"><title>xcorr · fork: 0.859</title></path>
-<text x="100.0" y="233.0" text-anchor="end">collider</text>
-<path d="M110.0,206.0 H595.8 Q599.8,206.0 599.8,210.0 V212.0 Q599.8,216.0 595.8,216.0 H110.0 Z" fill="#257de0" class="f-s1"><title>granger · collider: 0.859</title></path>
-<path d="M110.0,218.0 H604.8 Q608.8,218.0 608.8,222.0 V224.0 Q608.8,228.0 604.8,228.0 H110.0 Z" fill="#f47230" class="f-s2"><title>granger_pairwise · collider: 0.875</title></path>
-<path d="M110.0,230.0 H560.2 Q564.2,230.0 564.2,234.0 V236.0 Q564.2,240.0 560.2,240.0 H110.0 Z" fill="#00b894" class="f-s3"><title>lasso_granger · collider: 0.797</title></path>
-<path d="M110.0,242.0 H551.3 Q555.3,242.0 555.3,246.0 V248.0 Q555.3,252.0 551.3,252.0 H110.0 Z" fill="#f2a600" class="f-s4"><title>xcorr · collider: 0.781</title></path>
-<text x="100.0" y="293.0" text-anchor="end">backdoor</text>
-<path d="M110.0,266.0 H620.6 Q624.6,266.0 624.6,270.0 V272.0 Q624.6,276.0 620.6,276.0 H110.0 Z" fill="#257de0" class="f-s1"><title>granger · backdoor: 0.903</title></path>
-<path d="M110.0,278.0 H604.8 Q608.8,278.0 608.8,282.0 V284.0 Q608.8,288.0 604.8,288.0 H110.0 Z" fill="#f47230" class="f-s2"><title>granger_pairwise · backdoor: 0.875</title></path>
-<path d="M110.0,290.0 H612.7 Q616.7,290.0 616.7,294.0 V296.0 Q616.7,300.0 612.7,300.0 H110.0 Z" fill="#00b894" class="f-s3"><title>lasso_granger · backdoor: 0.889</title></path>
-<path d="M110.0,302.0 H604.8 Q608.8,302.0 608.8,306.0 V308.0 Q608.8,312.0 604.8,312.0 H110.0 Z" fill="#f2a600" class="f-s4"><title>xcorr · backdoor: 0.875</title></path>
-<text x="100.0" y="353.0" text-anchor="end">mediation</text>
-<path d="M110.0,326.0 H581.0 Q585.0,326.0 585.0,330.0 V332.0 Q585.0,336.0 581.0,336.0 H110.0 Z" fill="#257de0" class="f-s1"><title>granger · mediation: 0.833</title></path>
-<path d="M110.0,338.0 H581.0 Q585.0,338.0 585.0,342.0 V344.0 Q585.0,348.0 581.0,348.0 H110.0 Z" fill="#f47230" class="f-s2"><title>granger_pairwise · mediation: 0.833</title></path>
-<path d="M110.0,350.0 H533.5 Q537.5,350.0 537.5,354.0 V356.0 Q537.5,360.0 533.5,360.0 H110.0 Z" fill="#00b894" class="f-s3"><title>lasso_granger · mediation: 0.750</title></path>
-<path d="M110.0,362.0 H596.8 Q600.8,362.0 600.8,366.0 V368.0 Q600.8,372.0 596.8,372.0 H110.0 Z" fill="#f2a600" class="f-s4"><title>xcorr · mediation: 0.861</title></path>
-<text x="100.0" y="413.0" text-anchor="end">frontdoor</text>
-<path d="M110.0,386.0 H515.7 Q519.7,386.0 519.7,390.0 V392.0 Q519.7,396.0 515.7,396.0 H110.0 Z" fill="#257de0" class="f-s1"><title>granger · frontdoor: 0.719</title></path>
-<path d="M110.0,398.0 H497.9 Q501.9,398.0 501.9,402.0 V404.0 Q501.9,408.0 497.9,408.0 H110.0 Z" fill="#f47230" class="f-s2"><title>granger_pairwise · frontdoor: 0.688</title></path>
-<path d="M110.0,410.0 H515.7 Q519.7,410.0 519.7,414.0 V416.0 Q519.7,420.0 515.7,420.0 H110.0 Z" fill="#00b894" class="f-s3"><title>lasso_granger · frontdoor: 0.719</title></path>
-<path d="M110.0,422.0 H382.1 Q386.1,422.0 386.1,426.0 V428.0 Q386.1,432.0 382.1,432.0 H110.0 Z" fill="#f2a600" class="f-s4"><title>xcorr · frontdoor: 0.484</title></path>
+<rect x="20" y="58" width="11" height="11" fill="#1d211f" class="f-ink"/>
+<text x="37.0" y="68.0" class="t2" text-anchor="start">granger</text>
+<rect x="98.19999999999999" y="58" width="11" height="11" fill="#6c7062" class="f-pencil"/>
+<text x="115.2" y="68.0" class="t2" text-anchor="start">granger_pairwise</text>
+<rect x="235.79999999999998" y="58" width="11" height="11" fill="#a7b8a0" class="f-rest"/>
+<text x="252.8" y="68.0" class="t2" text-anchor="start">lasso_granger</text>
+<rect x="353.59999999999997" y="58" width="11" height="11" fill="#43473c" class="f-ink2"/>
+<text x="370.6" y="68.0" class="t2" text-anchor="start">xcorr</text>
+<line x1="110.0" y1="86.0" x2="110.0" y2="436.0" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="110.0" y="452.0" class="mono" text-anchor="middle">0.00</text>
+<line x1="252.5" y1="86.0" x2="252.5" y2="436.0" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="252.5" y="452.0" class="mono" text-anchor="middle">0.25</text>
+<line x1="395.0" y1="86.0" x2="395.0" y2="436.0" fill="none" stroke="#6c7062" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4" class="k-pencil" />
+<text x="395.0" y="452.0" class="mono" text-anchor="middle">0.50</text>
+<line x1="537.5" y1="86.0" x2="537.5" y2="436.0" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="537.5" y="452.0" class="mono" text-anchor="middle">0.75</text>
+<line x1="680.0" y1="86.0" x2="680.0" y2="436.0" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="680.0" y="452.0" class="mono" text-anchor="middle">1.00</text>
+<text x="399.0" y="82.0" class="t2" text-anchor="start">chance</text>
+<text x="395.0" y="468.0" class="lab" text-anchor="middle">AUROC on held-out systems</text>
+<text x="100.0" y="117.0" class="lab" text-anchor="end">chain</text>
+<rect x="110.0" y="92.0" width="498.8" height="9.0" fill="#1d211f" class="f-ink"><title>granger, chain: 0.875</title></rect>
+<rect x="110.0" y="103.0" width="516.6" height="9.0" fill="#6c7062" class="f-pencil"><title>granger_pairwise, chain: 0.906</title></rect>
+<rect x="110.0" y="114.0" width="436.4" height="9.0" fill="#a7b8a0" class="f-rest"><title>lasso_granger, chain: 0.766</title></rect>
+<rect x="110.0" y="125.0" width="507.7" height="9.0" fill="#43473c" class="f-ink2"><title>xcorr, chain: 0.891</title></rect>
+<text x="100.0" y="173.0" class="lab" text-anchor="end">fork</text>
+<rect x="110.0" y="148.0" width="480.9" height="9.0" fill="#1d211f" class="f-ink"><title>granger, fork: 0.844</title></rect>
+<rect x="110.0" y="159.0" width="480.9" height="9.0" fill="#6c7062" class="f-pencil"><title>granger_pairwise, fork: 0.844</title></rect>
+<rect x="110.0" y="170.0" width="463.1" height="9.0" fill="#a7b8a0" class="f-rest"><title>lasso_granger, fork: 0.812</title></rect>
+<rect x="110.0" y="181.0" width="489.8" height="9.0" fill="#43473c" class="f-ink2"><title>xcorr, fork: 0.859</title></rect>
+<text x="100.0" y="229.0" class="lab" text-anchor="end">collider</text>
+<rect x="110.0" y="204.0" width="489.8" height="9.0" fill="#1d211f" class="f-ink"><title>granger, collider: 0.859</title></rect>
+<rect x="110.0" y="215.0" width="498.8" height="9.0" fill="#6c7062" class="f-pencil"><title>granger_pairwise, collider: 0.875</title></rect>
+<rect x="110.0" y="226.0" width="454.2" height="9.0" fill="#a7b8a0" class="f-rest"><title>lasso_granger, collider: 0.797</title></rect>
+<rect x="110.0" y="237.0" width="445.3" height="9.0" fill="#43473c" class="f-ink2"><title>xcorr, collider: 0.781</title></rect>
+<text x="100.0" y="285.0" class="lab" text-anchor="end">backdoor</text>
+<rect x="110.0" y="260.0" width="514.6" height="9.0" fill="#1d211f" class="f-ink"><title>granger, backdoor: 0.903</title></rect>
+<rect x="110.0" y="271.0" width="498.8" height="9.0" fill="#6c7062" class="f-pencil"><title>granger_pairwise, backdoor: 0.875</title></rect>
+<rect x="110.0" y="282.0" width="506.7" height="9.0" fill="#a7b8a0" class="f-rest"><title>lasso_granger, backdoor: 0.889</title></rect>
+<rect x="110.0" y="293.0" width="498.8" height="9.0" fill="#43473c" class="f-ink2"><title>xcorr, backdoor: 0.875</title></rect>
+<text x="100.0" y="341.0" class="lab" text-anchor="end">mediation</text>
+<rect x="110.0" y="316.0" width="475.0" height="9.0" fill="#1d211f" class="f-ink"><title>granger, mediation: 0.833</title></rect>
+<rect x="110.0" y="327.0" width="475.0" height="9.0" fill="#6c7062" class="f-pencil"><title>granger_pairwise, mediation: 0.833</title></rect>
+<rect x="110.0" y="338.0" width="427.5" height="9.0" fill="#a7b8a0" class="f-rest"><title>lasso_granger, mediation: 0.750</title></rect>
+<rect x="110.0" y="349.0" width="490.8" height="9.0" fill="#43473c" class="f-ink2"><title>xcorr, mediation: 0.861</title></rect>
+<text x="100.0" y="397.0" class="lab" text-anchor="end">frontdoor</text>
+<rect x="110.0" y="372.0" width="409.7" height="9.0" fill="#1d211f" class="f-ink"><title>granger, frontdoor: 0.719</title></rect>
+<rect x="110.0" y="383.0" width="391.9" height="9.0" fill="#6c7062" class="f-pencil"><title>granger_pairwise, frontdoor: 0.688</title></rect>
+<rect x="110.0" y="394.0" width="409.7" height="9.0" fill="#a7b8a0" class="f-rest"><title>lasso_granger, frontdoor: 0.719</title></rect>
+<rect x="110.0" y="405.0" width="276.1" height="9.0" fill="#43473c" class="f-ink2"><title>xcorr, frontdoor: 0.484</title></rect>
 </svg>

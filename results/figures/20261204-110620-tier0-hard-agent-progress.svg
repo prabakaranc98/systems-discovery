@@ -1,53 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="viz" width="720" height="360" viewBox="0 0 720 360" role="img" aria-label="tier0-hard: search score per episode (mean AUROC)">
+<title>tier0-hard: search score per episode (mean AUROC)</title>
 <style>
-.viz text { font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; fill:#191919; }
-.viz text.t2 { font-size:11px; fill:#666666; }
-.viz text.title { font-size:14px; font-weight:600; }
-@media (prefers-color-scheme: dark) { .f-surface{fill:#191919} .k-surface{stroke:#191919} .f-text{fill:#efefef} .k-text{stroke:#efefef} .f-text2{fill:#9c9c9c} .k-text2{stroke:#9c9c9c} .f-grid{fill:#383838} .k-grid{stroke:#383838} .f-s1{fill:#338ced} .k-s1{stroke:#338ced} .f-s2{fill:#e76624} .k-s2{stroke:#e76624} .f-s3{fill:#00a888} .k-s3{stroke:#00a888} .f-s4{fill:#d28e05} .k-s4{stroke:#d28e05}
-  .viz text { fill:#efefef; } .viz text.t2 { fill:#9c9c9c; } }
+.viz text { font-family:'Avenir Next', 'Nunito Sans', Figtree, system-ui, sans-serif; font-size:12px; fill:#1d211f; }
+.viz text.title { font-size:15px; font-weight:600; fill:#1d4a32; }
+.viz text.h3 { font-size:13px; font-weight:600; }
+.viz text.body2 { font-size:11px; fill:#43473c; }
+.viz text.t2 { font-size:11px; fill:#6c7062; }
+.viz text.lab { font-family:'Avenir Next Condensed', 'Barlow Semi Condensed', 'Avenir Next', sans-serif; font-size:12px; font-weight:600; fill:#666c3a; }
+.viz text.mono { font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-size:10px; fill:#6c7062; }
+.viz text.acc { font-weight:600; fill:#2e6b27; }
+.viz text.free { paint-order:stroke fill; stroke:#ffffff; stroke-width:3.5px; stroke-linejoin:round; }
+@media (prefers-color-scheme: dark) { .f-paper{fill:#131a15} .k-paper{stroke:#131a15} .f-ink{fill:#eef1ec} .k-ink{stroke:#eef1ec} .f-ink2{fill:#c8cfc3} .k-ink2{stroke:#c8cfc3} .f-pencil{fill:#959c8f} .k-pencil{stroke:#959c8f} .f-rule{fill:#243028} .k-rule{stroke:#243028} .f-rule2{fill:#36443a} .k-rule2{stroke:#36443a} .f-title{fill:#b4cba6} .k-title{stroke:#b4cba6} .f-label{fill:#bcbf8a} .k-label{stroke:#bcbf8a} .f-accent{fill:#8fa588} .k-accent{stroke:#8fa588} .f-wash{fill:#a7b8a0} .k-wash{stroke:#a7b8a0} .f-rest{fill:#6f8068} .k-rest{stroke:#6f8068}
+  .viz text { fill:#eef1ec; } .viz text.title { fill:#b4cba6; } .viz text.body2 { fill:#c8cfc3; }
+  .viz text.t2, .viz text.mono { fill:#959c8f; } .viz text.lab { fill:#bcbf8a; }
+  .viz text.acc { fill:#8fa588; } .viz text.free { stroke:#131a15; } }
 </style>
-<rect width="720" height="360" rx="8" fill="#ffffff" class="f-surface"/>
-<text x="56.0" y="26.0" class="title" text-anchor="start">tier0-hard: search score per episode (mean AUROC)</text>
-<text x="56.0" y="44.0" class="t2" text-anchor="start">gpt-6-luna · 4 episodes · $0.0285 · 20261204-110620-tier0-hard-agent</text>
-<line x1="56.0" y1="274.0" x2="550.0" y2="274.0" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="48.0" y="278.0" class="t2" text-anchor="end">0.75</text>
-<line x1="56.0" y1="231.6" x2="550.0" y2="231.6" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="48.0" y="235.6" class="t2" text-anchor="end">0.80</text>
-<line x1="56.0" y1="189.2" x2="550.0" y2="189.2" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="48.0" y="193.2" class="t2" text-anchor="end">0.85</text>
-<line x1="56.0" y1="146.8" x2="550.0" y2="146.8" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="48.0" y="150.8" class="t2" text-anchor="end">0.90</text>
-<line x1="56.0" y1="104.4" x2="550.0" y2="104.4" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="48.0" y="108.4" class="t2" text-anchor="end">0.95</text>
-<line x1="56.0" y1="62.0" x2="550.0" y2="62.0" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
-<text x="48.0" y="66.0" class="t2" text-anchor="end">1.00</text>
-<text x="48.0" y="296.0" class="t2" text-anchor="end">invalid</text>
-<text x="56.0" y="314.0" class="t2" text-anchor="middle">0</text>
-<text x="117.8" y="314.0" class="t2" text-anchor="middle">1</text>
-<text x="179.5" y="314.0" class="t2" text-anchor="middle">2</text>
-<text x="241.2" y="314.0" class="t2" text-anchor="middle">3</text>
-<text x="303.0" y="314.0" class="t2" text-anchor="middle">4</text>
-<text x="364.8" y="314.0" class="t2" text-anchor="middle">5</text>
-<text x="426.5" y="314.0" class="t2" text-anchor="middle">6</text>
-<text x="488.2" y="314.0" class="t2" text-anchor="middle">7</text>
-<text x="550.0" y="314.0" class="t2" text-anchor="middle">8</text>
-<text x="303.0" y="342.0" class="t2" text-anchor="middle">episode (submission)</text>
-<line x1="56.0" y1="207.0" x2="550.0" y2="207.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4" class="k-text2" />
-<text x="558.0" y="211.0" class="t2" text-anchor="start">seed 0.829</text>
-<polyline points="56.0,207.0 550.0,207.0" fill="none" stroke="#257de0" stroke-width="2" class="k-s1"/>
-<text x="558.0" y="201.0" text-anchor="start">best accepted, validation 0.829</text>
-<text x="558.0" y="217.0" class="t2" text-anchor="start">held-out 0.839</text>
-<circle cx="56.0" cy="190.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2" class="f-s1 k-surface"><title>#0 from #None: search 0.848 · seed · validation 0.829</title></circle>
-<circle cx="117.8" cy="190.3" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#1 from #0: search 0.849 · rejected: validation · validation 0.817</title></circle>
-<circle cx="179.5" cy="190.6" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#2 from #0: search 0.848 · rejected: screen</title></circle>
-<circle cx="241.2" cy="192.8" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#3 from #0: search 0.846 · rejected: screen</title></circle>
-<circle cx="303.0" cy="190.6" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#4 from #0: search 0.848 · rejected: screen</title></circle>
-<circle cx="364.8" cy="190.6" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#5 from #0: search 0.848 · rejected: screen</title></circle>
-<circle cx="426.5" cy="192.8" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#6 from #0: search 0.846 · rejected: screen</title></circle>
-<circle cx="488.2" cy="194.5" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#7 from #0: search 0.844 · rejected: screen</title></circle>
-<circle cx="550.0" cy="190.6" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#8 from #0: search 0.848 · rejected: screen</title></circle>
-<circle cx="564" cy="320" r="4.5" fill="#257de0" class="f-s1"/>
-<text x="574.0" y="324.0" class="t2" text-anchor="start">accepted (search score)</text>
-<circle cx="564" cy="336" r="4.5" fill="#666666" class="f-text2"/>
-<text x="574.0" y="340.0" class="t2" text-anchor="start">rejected (search score)</text>
+<rect width="720" height="360" fill="#ffffff" class="f-paper"/>
+<text x="20.0" y="26.0" class="title" text-anchor="start">tier0-hard: search score per episode (mean AUROC)</text>
+<text x="20.0" y="44.0" class="t2" text-anchor="start">gpt-6-luna · 4 episodes · $0.0285 · 20261204-110620-tier0-hard-agent</text>
+<line x1="60.0" y1="274.0" x2="550.0" y2="274.0" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="52.0" y="277.5" class="mono" text-anchor="end">0.75</text>
+<line x1="60.0" y1="232.4" x2="550.0" y2="232.4" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="52.0" y="235.9" class="mono" text-anchor="end">0.80</text>
+<line x1="60.0" y1="190.8" x2="550.0" y2="190.8" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="52.0" y="194.3" class="mono" text-anchor="end">0.85</text>
+<line x1="60.0" y1="149.2" x2="550.0" y2="149.2" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="52.0" y="152.7" class="mono" text-anchor="end">0.90</text>
+<line x1="60.0" y1="107.6" x2="550.0" y2="107.6" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="52.0" y="111.1" class="mono" text-anchor="end">0.95</text>
+<line x1="60.0" y1="66.0" x2="550.0" y2="66.0" fill="none" stroke="#e1e6dc" stroke-width="1.0" stroke-linecap="round" class="k-rule" />
+<text x="52.0" y="69.5" class="mono" text-anchor="end">1.00</text>
+<text x="52.0" y="296.0" class="lab" text-anchor="end">invalid</text>
+<text x="60.0" y="314.0" class="mono" text-anchor="middle">0</text>
+<text x="121.2" y="314.0" class="mono" text-anchor="middle">1</text>
+<text x="182.5" y="314.0" class="mono" text-anchor="middle">2</text>
+<text x="243.8" y="314.0" class="mono" text-anchor="middle">3</text>
+<text x="305.0" y="314.0" class="mono" text-anchor="middle">4</text>
+<text x="366.2" y="314.0" class="mono" text-anchor="middle">5</text>
+<text x="427.5" y="314.0" class="mono" text-anchor="middle">6</text>
+<text x="488.8" y="314.0" class="mono" text-anchor="middle">7</text>
+<text x="550.0" y="314.0" class="mono" text-anchor="middle">8</text>
+<text x="305.0" y="340.0" class="lab" text-anchor="middle">submission</text>
+<line x1="60.0" y1="208.3" x2="550.0" y2="208.3" fill="none" stroke="#6c7062" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4" class="k-pencil" />
+<text x="560.0" y="212.3" class="t2" text-anchor="start">seed 0.829</text>
+<polyline points="60.0,208.3 550.0,208.3" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink"/>
+<circle cx="60.0" cy="192.1" r="3.5" fill="#1d211f" class="f-ink"><title>#0 from #None: search 0.848, seed, validation 0.829</title></circle>
+<circle cx="121.2" cy="191.9" r="3.5" fill="#a7b8a0" class="f-rest"><title>#1 from #0: search 0.849, rejected: validation, validation 0.817</title></circle>
+<circle cx="182.5" cy="192.1" r="3.5" fill="#a7b8a0" class="f-rest"><title>#2 from #0: search 0.848, rejected: screen</title></circle>
+<circle cx="243.8" cy="194.3" r="3.5" fill="#a7b8a0" class="f-rest"><title>#3 from #0: search 0.846, rejected: screen</title></circle>
+<circle cx="305.0" cy="192.1" r="3.5" fill="#a7b8a0" class="f-rest"><title>#4 from #0: search 0.848, rejected: screen</title></circle>
+<circle cx="366.2" cy="192.1" r="3.5" fill="#a7b8a0" class="f-rest"><title>#5 from #0: search 0.848, rejected: screen</title></circle>
+<circle cx="427.5" cy="194.3" r="3.5" fill="#a7b8a0" class="f-rest"><title>#6 from #0: search 0.846, rejected: screen</title></circle>
+<circle cx="488.8" cy="196.0" r="3.5" fill="#a7b8a0" class="f-rest"><title>#7 from #0: search 0.844, rejected: screen</title></circle>
+<circle cx="550.0" cy="192.1" r="3.5" fill="#a7b8a0" class="f-rest"><title>#8 from #0: search 0.848, rejected: screen</title></circle>
+<circle cx="550.0" cy="208.3" r="4.5" fill="#2e6b27" stroke="#ffffff" stroke-width="2" stroke-linecap="round" class="f-accent k-paper"><title>best accepted program #0</title></circle>
+<text x="560.0" y="202.3" class="acc free" text-anchor="start">best #0: 0.829 (validation)</text>
+<text x="560.0" y="218.3" class="t2 free" text-anchor="start">held-out 0.839</text>
+<circle cx="564" cy="316" r="3.5" fill="#1d211f" class="f-ink"/>
+<text x="574.0" y="320.0" class="t2" text-anchor="start">accepted by the gate</text>
+<circle cx="564" cy="332" r="3.5" fill="#a7b8a0" class="f-rest"/>
+<text x="574.0" y="336.0" class="t2" text-anchor="start">rejected</text>
 </svg>

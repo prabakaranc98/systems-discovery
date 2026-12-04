@@ -4,7 +4,7 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 
 ---
 
-## D-001 — Use case: LLM-evolved causal discovery algorithms on CausalRivers (2026-12-03) · DRIVE step: <D/R/I/V/E>
+## D-001: Use case: LLM-evolved causal discovery algorithms on CausalRivers (2026-12-03) · DRIVE step: <D/R/I/V/E>
 
 - **Context:** The project moved from general "LLM-guided systems discovery" to one focused sprint that follows the AutoDiscoLS pattern: evolve a program for one recurring workload, scored by a check that involves no LLM.
 - **Options:**
@@ -19,7 +19,7 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 
 ---
 
-## D-002 — Tier-0 inputs: standardized series only (2026-12-03) · DRIVE step: <D/R/I/V/E>
+## D-002: Tier-0 inputs: standardized series only (2026-12-03) · DRIVE step: <D/R/I/V/E>
 
 - **Context:** Programs need a fixed input. In simulated systems, raw variance grows along the causal order, so a program could score by sorting variances instead of using time (Reisach et al. 2021).
 - **Options:** A. raw series; B. standardized series only; C. series plus metadata (names, coordinates).
@@ -30,7 +30,7 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 
 ---
 
-## D-005 — Proposer model and budget: gpt-6-luna, $0.25 per run (2026-12-03) · DRIVE step: <D/R/I/V/E>
+## D-005: Proposer model and budget: gpt-6-luna, $0.25 per run (2026-12-03) · DRIVE step: <D/R/I/V/E>
 
 - **Context:** You asked for a cheaper OpenAI model.
 - **Options:** gpt-6-luna ($0.10 / $0.50 per 1M input / output tokens), gpt-5-nano ($0.05 / $0.40), gpt-5-mini ($0.25 / $2.00), gpt-4o-mini ($0.15 / $0.60). Prices from OpenAI's pricing page, read 2026-12-03; all four are available to the key.
@@ -41,7 +41,7 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 
 ---
 
-## D-006 — Engine: our own minimal loop, not ShinkaEvolve (2026-12-03) · DRIVE step: <D/R/I/V/E>
+## D-006: Engine: our own minimal loop, not ShinkaEvolve (2026-12-03) · DRIVE step: <D/R/I/V/E>
 
 - **Context:** The loop could be built here or taken from ShinkaEvolve, which accepts OpenRouter models.
 - **Options:** A. own minimal loop (~150 lines, sequential); B. ShinkaEvolve (islands, async evaluation, novelty).
@@ -52,7 +52,7 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 
 ---
 
-## D-007 — Two tier-0 settings: `tier0` (sanity) and `tier0-hard` (headroom) (2026-12-03) · DRIVE step: <D/R/I/V/E>
+## D-007: Two tier-0 settings: `tier0` (sanity) and `tier0-hard` (headroom) (2026-12-03) · DRIVE step: <D/R/I/V/E>
 
 - **Context:** On `tier0` (T=500, strong links) the seed, conditional Granger, already scores 1.000 on search and 0.996 held-out. A loop cannot improve on that.
 - **Options:** A. keep tier 0 as a sanity check only; B. add a harder setting of the same systems; C. go straight to nonlinear tier 1.
@@ -63,7 +63,7 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 
 ---
 
-## D-008 — Confinement of LLM-written code (2026-12-03) · DRIVE step: <D/R/I/V/E>
+## D-008: Confinement of LLM-written code (2026-12-03) · DRIVE step: <D/R/I/V/E>
 
 - **Context:** You asked for the tools, filesystem and harness to be clearly confined. Before this, candidate code inherited the API key in its environment, and numpy could read or write any file.
 - **Options:** A. static check only; B. static check, clean process and macOS seatbelt sandbox; C. a container for every evaluation.
@@ -74,7 +74,7 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 
 ---
 
-## D-009 — Agent harness inspired by FreeHand, on the Responses API (2026-12-04) · DRIVE step: <D/R/I/V/E>
+## D-009: Agent harness inspired by FreeHand, on the Responses API (2026-12-04) · DRIVE step: <D/R/I/V/E>
 
 - **Context:** You asked for the LLM to have bash and tools, with a harness inspired by FreeHand.
 - **Options:** A. keep the program-edit harness only; B. a FreeHand-style agent (bash, persistent workspace and notes, meter) whose shell runs in the sandbox and whose only path to a score is `submit`; C. B without a sandbox, like FreeHand itself.
@@ -82,3 +82,111 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
 - **Why:** It lets the agent test its own hypotheses (simulate systems, analyze data) while the evaluator stays out of reach. C would let LLM-run commands read `.env` and the project. gpt-6-luna accepts tools only through OpenAI's Responses API with reasoning on, so the agent uses that API; OpenRouter falls back to Chat Completions.
 - **What would change it:** If the agent does not beat the program-edit harness at equal cost (E003), or if a stronger model is needed to use the tools well.
 - **Outcome (filled in later):** Smoke test, not recorded: in 8 steps it explored the data, submitted twice (search 0.848 → 0.875 → 0.878), and 3 of the 6 predictions on its first submission came true.
+
+---
+
+## D-010: Scope: causal and dynamical systems discovery (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** Tier 0 (linear causal motifs) is done. You set the scope as systems discovery with two targets: causal systems and dynamical systems.
+- **Options:** A. causal structure only (as so far); B. dynamics only (equations and forecasting, as in SINDy or LLM-SR); C. both, on the same systems.
+- **Choice:** C, your direction. A system is x_{t+1} = f(x_t) + noise. **Causal discovery** recovers the dependency graph of f, which variables drive which. **Dynamical discovery** recovers f itself: its equations, and forecasts from new initial conditions and under interventions. The graph is the sparsity pattern of f, so one set of systems serves both.
+- **Why:** Tier 0 showed linear causal motifs are close to solved by tuned Granger. Nonlinear dynamical systems are where both targets get hard, and where a discovered mechanism can be checked by predicting behavior the data never showed.
+- **What would change it:** If programs that score well on one target score badly on the other, keep the two as separate tracks with separate gates.
+- **Outcome (filled in later):**
+
+---
+
+## D-011: Both targets on every tier, starting with tier 0 (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** D-010 placed the dynamical target in tier 1. You pointed out that the current time-series systems support both targets too.
+- **Choice:** Score causal and dynamical discovery on every tier. Tier 0's systems are linear dynamical systems, x_t = Σ A_l x_{t−l} + e_t. There the dynamical target means recovering the coefficients (lag, sign, size) and forecasting from new initial conditions, with the true model as the ceiling. Tier 1 adds nonlinear systems.
+- **Why:** The same systems then teach causal inference, system dynamics and the statistics that join them, and tier 0 becomes a clean, cheap testbed for the dynamical contract before nonlinear systems.
+- **What would change it:** If the dynamical target on linear systems is trivially solved by a fitted VAR, keep it as a sanity check only and move the dynamical work to tier 1.
+- **Outcome (filled in later):**
+
+---
+
+## D-012: A workbench for LLM-guided discovery, figures in the house style (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** You set the aim: a workbench for causal inference and system dynamics with LLM-guided discovery, for science. You also asked for diagrams and figures in the pracha.me design.
+- **Choice:**
+  - **Framing.** The project is presented as a workbench with seven parts:
+    - systems with known truth;
+    - two harnesses;
+    - the evaluator and gate;
+    - baselines;
+    - the assessment;
+    - records;
+    - figures.
+
+    Each part is marked built or planned, without claims beyond what is measured.
+  - **Figures.** All are redrawn in the house style:
+    - rules from `figures/FIGURES.md`: pencil, ink, at most one wash and one accent point, nothing overlaps, labels with a paper halo, square corners, follows night;
+    - colours and type from pracha.me/design/: the greens, Avenir Next.
+- **Why the greens are not used as categorical series colours:** the palette validator found fern and bark nearly indistinguishable for red-green colour vision (ΔE 2.2). That matches the house rule of ink data and one accent. Series are told apart by lightness, shape and line style, with legends and tables.
+- **What would change it:** A design-system update that adds the six `--sys-*` system colours, with values that pass the colour-vision checks.
+- **Outcome (filled in later):**
+
+---
+
+## D-013: CD², four systems, and a structured study protocol (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** You named the workbench CD² (causal discovery × dynamics discovery). You added a biological system as the fourth, and asked that the discovery loop be a structured method, not vibe coding. The harness should hold a model, a prompt, tools (bash, scripts, tests, evaluation), offline references and no web. The work should be traceable, and should improve over time with budget, episodes, progress and decisions tracked.
+- **Choice:**
+  - **Fourth system:** DREAM4 in-silico 10-gene network 1, with a gold-standard graph and knockout and knockdown interventions (Bioconductor DREAM4 package, GPL; data kept out of git). Real chemostat predator–prey data (Blasius et al. 2020) is a candidate if it can be downloaded.
+  - **agent-study 0.2,** a structured protocol:
+    - `record` for observations, hypotheses (claim, prediction, test plan, parent), tests (script, result, verdict) and decisions;
+    - `submit` refused before any test, and required to cite hypotheses;
+    - method cards in `refs/`;
+    - a playbook per system carried across runs, with every version kept;
+    - `progress.json`.
+
+    `--protocol free` keeps 0.1 for comparison.
+  - **A task catalog per system** (`configs/tasks.toml`). Active: graph, equations, forecast. Next: constants, partial observation, interventions.
+- **Why:** A protocol makes the agent's path from data to claim inspectable and comparable across runs. Truth-free feedback keeps discovery honest. Running both protocols on the same systems measures what the structure is worth (E006 against E005).
+- **What would change it:** If the structured runs are no better than free ones, or are worse at equal budget, simplify the protocol (FreeHand's lesson: frontier models may need less structure).
+- **Outcome (filled in later):**
+
+## D-014: Climate as the fifth system, campaigns, and auditing the reasoning (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** You picked climate and El Niño as the fifth system. You asked to check how well the LLM reads, cleans and analyses data, writes programs, and questions and verifies itself, rather than "a loop with tools". You asked for the system to run autonomously, at scale and in parallel, not as one person prompting. And you asked for identifiability and testable implications to be evaluated, not only accuracy.
+- **Choice:**
+  - **Climate (ENSO):** four NOAA monthly indices (Niño 3.4, warm water volume, 850 hPa west Pacific wind, SOI) from 1980. The agent gets the *original files* up to 2015 and must parse and clean them. Labels come from the recharge oscillator and Bjerknes feedback: 6 expected edges, 3 non-edges; theory, not ground truth. Also scored on Niño 3.4 six months ahead from 2016, against persistence and VAR(1).
+  - **agent-study 0.3:** reasoning checks (CHANGELOG), and every refusal logged.
+  - **`csd audit` reasoning section:** pre-registration, rivals, refinements after failure, replication, alternatives, refusals by reason, and self-verification accuracy against the truth.
+  - **`csd campaign`:** systems × protocols × replicates run in parallel. The budget is enforced before start. Each study is reported and audited. `--dry-run` prints one command per study for any job runner. Playbooks are promoted by validation R² (truth-free).
+  - **`csd implications`:** interventional R² (particles, grid) and DREAM4 knockouts (biology), for every submission, against VAR(1).
+  - **`csd dashboard`:** outcomes, implications, reasoning and graph evolution as figures.
+  - **Design notes:** [docs/IDENTIFIABILITY.md](docs/IDENTIFIABILITY.md) and [docs/TASKS.md](docs/TASKS.md).
+- **Why:**
+  - Prediction scores do not show whether claims are right. The truth is known for four systems, so the agent's own verdicts can be scored directly.
+  - Interventions are the direct test of a causal model.
+  - Campaigns make the agent's behaviour a distribution, not an anecdote.
+- **What would change it:** If supported-claim accuracy is no better than guessing under 0.3, the checks are compliance, not reasoning. Then the next step is a different structure (D-015), not more guards.
+- **Outcome (filled in later):**
+
+## D-015 (proposed, yours to decide): LangGraph as one harness arm, not a rewrite (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** You asked whether LangChain could bring structure and room to optimize. C001 showed the model filling every field of the single `record` tool, whatever the entry kind.
+- **Proposal:**
+  - Build agent-study 0.4-graph in LangGraph: one node per step, each with its own structured output, and the protocol as the graph's edges.
+  - Keep 0.3 (guards on a free agent) as the control, and compare them in a campaign on the reasoning and implication measures.
+  - Keep the sandbox, evaluator, audits and local traces ours.
+  - Optimize prompts and playbooks (GEPA- or DSPy-style) only on systems held out from reporting. DESIGN §15 has the details.
+- **Why:** Forced phases against free agents with guards is an open harness question. Answering it is worth more than adopting a framework for its own sake.
+- **What would change it:** If per-kind tools inside the current harness give the same structure, the framework buys only checkpointing and provider portability.
+
+## D-016: A meta-loop: an analyst agent improves the discovery loop by generations (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** You asked for something that analyses the traces, reasoning and problems and feeds back, so the next generation improves: a meta-loop above the discovery loop, with generations tracked. Sol as the meta-loop, Luna for discovery, an extra $10–15 allowed. You also asked what to chase, and why the hypothesis trees stay shallow.
+- **Choice:**
+  - **`csd meta`.** gpt-6-sol reads a generation's evidence pack (training systems only, raw records) and returns a diagnosis and changes. Prompt changes are applied as the next generation; rule, tool and budget changes are listed for your approval.
+  - **Training and held-out.** Particles, grid and biology are training systems; EV and climate are held out and judge every generation.
+  - **What to chase**, in order: decided and verified claims, consequences that hold, breadth, prediction ([DISCOVERY.md](docs/DISCOVERY.md)).
+  - **Model ledger** (`configs/budgets.toml`): gpt-6-sol may spend $20 in total, analyst calls included.
+  - **Pages:** `csd generations` writes [results/GENERATIONS.md](results/GENERATIONS.md); the design is in [docs/META-LOOP.md](docs/META-LOOP.md).
+- **Why:** The improvements from 0.2 to 0.4 came from a person reading traces. A system that improves itself must do the reading itself, and its improvements must transfer to systems it did not tune on.
+- **What would change it:**
+  - If generations improve on training but not held-out systems, the analyst is fitting these systems: hold out more, or shrink what it sees.
+  - If prompts keep growing while results stall, move improvements from prompt text into code (rules and tools).
+- **Outcome (filled in later):** E010.

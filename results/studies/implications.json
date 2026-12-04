@@ -1,0 +1,3072 @@
+[
+ {
+  "run_id": "20261204-124115-study-grid",
+  "system": "grid",
+  "protocol": "free",
+  "experiment": "E005",
+  "chosen": 4,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5881,
+    "heldout_r2": 0.5754079537142193,
+    "graph_auroc": 1.0,
+    "h1": 0.998,
+    "h10": 0.997,
+    "h10_push3sd": 0.996
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5881,
+    "heldout_r2": 0.5754079537142193,
+    "graph_auroc": 1.0,
+    "h1": 0.998,
+    "h10": 0.997,
+    "h10_push3sd": 0.996
+   },
+   {
+    "id": 3,
+    "val_r2": 0.5881,
+    "heldout_r2": 0.5755936061413949,
+    "graph_auroc": 1.0,
+    "h1": 0.997,
+    "h10": 0.997,
+    "h10_push3sd": 0.99
+   },
+   {
+    "id": 4,
+    "val_r2": 0.5884,
+    "heldout_r2": 0.5758365602879785,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 5,
+    "val_r2": 0.5884,
+    "heldout_r2": 0.5758333980492637,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-124115-study-particles",
+  "system": "particles",
+  "protocol": "free",
+  "experiment": "E005",
+  "chosen": 4,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6215,
+    "heldout_r2": 0.6205661929231966,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.975,
+    "h10_push3sd": -1.012
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6216,
+    "heldout_r2": 0.6207565755968554,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.975,
+    "h10_push3sd": -0.862
+   },
+   {
+    "id": 3,
+    "val_r2": 0.6221,
+    "heldout_r2": 0.6209803622334862,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 0.993,
+    "h10_push3sd": 0.952
+   },
+   {
+    "id": 4,
+    "val_r2": 0.623,
+    "heldout_r2": 0.621912765241446,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 0.997
+   },
+   {
+    "id": 5,
+    "val_r2": 0.623,
+    "heldout_r2": 0.6219123677433357,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 0.997
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-125533-study-biology",
+  "system": "biology",
+  "protocol": "structured",
+  "experiment": "E006",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.1264,
+    "heldout_r2": 0.0800053092588504,
+    "graph_auroc": 0.6284444444444445,
+    "ko_corr": 0.532,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.1264,
+    "heldout_r2": 0.0800053092588504,
+    "graph_auroc": 0.6284444444444445,
+    "ko_corr": 0.532,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-125536-study-particles",
+  "system": "particles",
+  "protocol": "structured",
+  "experiment": "E006",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6216100780401003,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.929
+   },
+   {
+    "id": 2,
+    "val_r2": 0.623,
+    "heldout_r2": 0.621830557214416,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 0.978
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-125537-study-grid",
+  "system": "grid",
+  "protocol": "structured",
+  "experiment": "E006",
+  "chosen": 3,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5873,
+    "heldout_r2": 0.5748254361941734,
+    "graph_auroc": 0.38,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5873,
+    "heldout_r2": 0.5748254361941734,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 3,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5757001441993563,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-130245-study-biology-free-76354",
+  "system": "biology",
+  "protocol": "free",
+  "experiment": "E005",
+  "chosen": 4,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.8081,
+    "heldout_r2": -1.1271418717062347,
+    "graph_auroc": 0.5,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.0639,
+    "heldout_r2": -0.0018191180239746196,
+    "graph_auroc": 0.5,
+    "ko_corr": 0.23,
+    "ko_recall": 0.595,
+    "ko_precision": 0.301,
+    "ko_effects": 37
+   },
+   {
+    "id": 3,
+    "val_r2": 0.1103,
+    "heldout_r2": 0.031260710070567924,
+    "graph_auroc": 0.5,
+    "ko_corr": 0.225,
+    "ko_recall": 0.622,
+    "ko_precision": 0.319,
+    "ko_effects": 37
+   },
+   {
+    "id": 4,
+    "val_r2": 0.1128,
+    "heldout_r2": 0.03537793143338084,
+    "graph_auroc": 0.4662222222222222,
+    "ko_corr": 0.202,
+    "ko_recall": 0.595,
+    "ko_precision": 0.306,
+    "ko_effects": 37
+   },
+   {
+    "id": 5,
+    "val_r2": 0.1128,
+    "heldout_r2": 0.0340887011207011,
+    "graph_auroc": 0.4662222222222222,
+    "ko_corr": 0.2,
+    "ko_recall": 0.595,
+    "ko_precision": 0.306,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-131759-study-biology-structured-41517-c001-five-systems-r0",
+  "system": "biology",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.1119,
+    "heldout_r2": 0.018952896357157023,
+    "graph_auroc": 0.6266666666666667,
+    "ko_corr": 0.45,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.1264,
+    "heldout_r2": 0.08000560174355778,
+    "graph_auroc": 0.6266666666666667,
+    "ko_corr": 0.532,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-131803-study-particles-structured-41514-c001-five-systems-r0",
+  "system": "particles",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6216100780388719,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.929
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216812386697972,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.833
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-131804-study-grid-structured-0.2-41518-c001-five-systems-r0",
+  "system": "grid",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5756854607200355,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5756854607200355,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-131804-study-grid-structured-41521-c001-five-systems-r0",
+  "system": "grid",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5882,
+    "heldout_r2": 0.5756527361267165,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 0.999,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5882,
+    "heldout_r2": 0.5756527361267165,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 0.999,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-131804-study-particles-structured-0.2-41515-c001-five-systems-r0",
+  "system": "particles",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6216100780401003,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.929
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6216100780401003,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.929
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-132438-study-biology-structured-0.2-70748-c002-five-systems-r0",
+  "system": "biology",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.1261,
+    "heldout_r2": 0.08093485431158821,
+    "graph_auroc": 0.6333333333333333,
+    "ko_corr": 0.529,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-132438-study-biology-structured-70755-c002-five-systems-r0",
+  "system": "biology",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.1136,
+    "heldout_r2": 0.018728475849842628,
+    "graph_auroc": 0.6333333333333333,
+    "ko_corr": 0.449,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.1149,
+    "heldout_r2": 0.04146685013669875,
+    "graph_auroc": 0.6333333333333333,
+    "ko_corr": 0.443,
+    "ko_recall": 0.054,
+    "ko_precision": 0.667,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-132444-study-grid-structured-0.2-70756-c002-five-systems-r0",
+  "system": "grid",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5757480025025781,
+    "graph_auroc": 0.8181818181818182,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5757480025025781,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-132444-study-grid-structured-70752-c002-five-systems-r0",
+  "system": "grid",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5756986030772034,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5756986030772034,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-132444-study-particles-structured-0.2-70750-c002-five-systems-r0",
+  "system": "particles",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216812386704949,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.833
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-132444-study-particles-structured-70751-c002-five-systems-r0",
+  "system": "particles",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216812386697972,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.833
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-132648-study-particles-structured-70748-c002-five-systems-r1",
+  "system": "particles",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216780836539917,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.842
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216780836539917,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.842
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-132652-study-particles-structured-0.2-70750-c002-five-systems-r1",
+  "system": "particles",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216812572139911,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.834
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216812572139911,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.834
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-132657-study-grid-structured-70755-c002-five-systems-r1",
+  "system": "grid",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5879,
+    "heldout_r2": 0.5749786254062529,
+    "graph_auroc": 1.0,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5879,
+    "heldout_r2": 0.5749786254062529,
+    "graph_auroc": 1.0,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-132704-study-grid-structured-0.2-70753-c002-five-systems-r1",
+  "system": "grid",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.588,
+    "heldout_r2": 0.5750464629298842,
+    "graph_auroc": 1.0,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   },
+   {
+    "id": 2,
+    "val_r2": 0.588,
+    "heldout_r2": 0.5750464629298842,
+    "graph_auroc": 1.0,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-132745-study-biology-structured-70756-c002-five-systems-r1",
+  "system": "biology",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0547,
+    "heldout_r2": 0.0072610234146843426,
+    "graph_auroc": 0.5,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.1136,
+    "heldout_r2": 0.018728475849843673,
+    "graph_auroc": 0.6333333333333333,
+    "ko_corr": 0.449,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   },
+   {
+    "id": 3,
+    "val_r2": 0.1119,
+    "heldout_r2": 0.018952896357157033,
+    "graph_auroc": 0.6284444444444445,
+    "ko_corr": 0.45,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-132753-study-biology-structured-0.2-70752-c002-five-systems-r1",
+  "system": "biology",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.128,
+    "heldout_r2": 0.07978415856517276,
+    "graph_auroc": 0.6333333333333333,
+    "ko_corr": 0.531,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.0804,
+    "heldout_r2": 0.014486455024567657,
+    "graph_auroc": 0.6333333333333333,
+    "ko_corr": 0.525,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   },
+   {
+    "id": 3,
+    "val_r2": 0.128,
+    "heldout_r2": 0.07978415856517276,
+    "graph_auroc": 0.6333333333333333,
+    "ko_corr": 0.531,
+    "ko_recall": 0.081,
+    "ko_precision": 0.75,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-133218-study-biology-structured-0.2-5859-c003-five-systems-fresh-r0",
+  "system": "biology",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0869,
+    "heldout_r2": 0.041433329947539246,
+    "graph_auroc": 0.5142222222222222,
+    "ko_corr": 0.104,
+    "ko_recall": 0.459,
+    "ko_precision": 0.279,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.0843,
+    "heldout_r2": 0.06802162595884796,
+    "graph_auroc": 0.5142222222222222,
+    "ko_corr": 0.283,
+    "ko_recall": 0.649,
+    "ko_precision": 0.329,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-133218-study-biology-structured-5865-c003-five-systems-fresh-r0",
+  "system": "biology",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0041,
+    "heldout_r2": -0.004081537462595342,
+    "graph_auroc": 0.5,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": -0.0041,
+    "heldout_r2": -0.004081537462595342,
+    "graph_auroc": 0.5,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-133223-study-grid-structured-0.2-5858-c003-five-systems-fresh-r0",
+  "system": "grid",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5882,
+    "heldout_r2": 0.5755905339618691,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5882,
+    "heldout_r2": 0.5755905339618691,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-133223-study-grid-structured-5856-c003-five-systems-fresh-r0",
+  "system": "grid",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.587,
+    "heldout_r2": 0.5741224665679471,
+    "graph_auroc": 0.9972727272727273,
+    "h1": 0.996,
+    "h10": 0.995,
+    "h10_push3sd": 0.992
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-133223-study-particles-structured-0.2-5857-c003-five-systems-fresh-r0",
+  "system": "particles",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6216437601145035,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.93
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6216437601145035,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.93
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-133223-study-particles-structured-5861-c003-five-systems-fresh-r0",
+  "system": "particles",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5212,
+    "heldout_r2": 0.5200043115590771,
+    "graph_auroc": 0.7857142857142857,
+    "h1": 0.096,
+    "h10": 0.241,
+    "h10_push3sd": 0.277
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5222,
+    "heldout_r2": 0.5206717728999348,
+    "graph_auroc": 0.7857142857142857,
+    "h1": 0.095,
+    "h10": 0.239,
+    "h10_push3sd": 0.273
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-133417-study-particles-structured-5865-c003-five-systems-fresh-r1",
+  "system": "particles",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5227,
+    "heldout_r2": 0.5222489043498845,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.265,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.621,
+    "heldout_r2": 0.6200169483511409,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.969,
+    "h10_push3sd": -10.0
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-133440-study-particles-structured-0.2-5864-c003-five-systems-fresh-r1",
+  "system": "particles",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6213,
+    "heldout_r2": 0.620521511846104,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.974,
+    "h10_push3sd": -1.244
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216901951751128,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.837
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-133448-study-grid-structured-5858-c003-five-systems-fresh-r1",
+  "system": "grid",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.587,
+    "heldout_r2": 0.5741224665679471,
+    "graph_auroc": 0.6818181818181818,
+    "h1": 0.996,
+    "h10": 0.995,
+    "h10_push3sd": 0.992
+   },
+   {
+    "id": 2,
+    "val_r2": 0.587,
+    "heldout_r2": 0.5741224665679471,
+    "graph_auroc": 0.6818181818181818,
+    "h1": 0.996,
+    "h10": 0.995,
+    "h10_push3sd": 0.992
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-133455-study-grid-structured-0.2-5861-c003-five-systems-fresh-r1",
+  "system": "grid",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.581,
+    "heldout_r2": 0.5678652927536921,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 0.997,
+    "h10": 0.965,
+    "h10_push3sd": 0.967
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5873,
+    "heldout_r2": 0.5748220313439708,
+    "graph_auroc": 0.9545454545454546,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.998
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-133518-study-biology-structured-5856-c003-five-systems-fresh-r1",
+  "system": "biology",
+  "protocol": "structured",
+  "experiment": "E007",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0526,
+    "heldout_r2": -0.8702379267579335,
+    "graph_auroc": 0.43377777777777776,
+    "ko_corr": 0.121,
+    "ko_recall": 0.568,
+    "ko_precision": 0.309,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": -0.0041,
+    "heldout_r2": -0.004081537462595342,
+    "graph_auroc": 0.5333333333333333,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-133528-study-biology-structured-0.2-5859-c003-five-systems-fresh-r1",
+  "system": "biology",
+  "protocol": "structured-0.2",
+  "experiment": "E007",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0409,
+    "heldout_r2": -0.08047711153170653,
+    "graph_auroc": 0.5,
+    "ko_corr": 0.165,
+    "ko_recall": 0.568,
+    "ko_precision": 0.328,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": -25.3154,
+    "heldout_r2": -46.13183704046884,
+    "graph_auroc": 0.6342222222222222,
+    "ko_corr": -0.108,
+    "ko_recall": 0.459,
+    "ko_precision": 0.189,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-140146-study-biology-structured-33730-c004-sol-r0",
+  "system": "biology",
+  "protocol": "structured",
+  "experiment": "E009",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0828,
+    "heldout_r2": -0.12158918487489671,
+    "graph_auroc": 0.5333333333333333,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.1037,
+    "heldout_r2": -0.1049225681902382,
+    "graph_auroc": 0.5333333333333333,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-140148-study-grid-structured-33725-c004-sol-r0",
+  "system": "grid",
+  "protocol": "structured",
+  "experiment": "E009",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5873,
+    "heldout_r2": 0.5748220313439768,
+    "graph_auroc": 0.9936363636363637,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.998
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5756973511395252,
+    "graph_auroc": 0.9936363636363637,
+    "h1": 0.999,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-140148-study-particles-structured-33728-c004-sol-r0",
+  "system": "particles",
+  "protocol": "structured",
+  "experiment": "E009",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6214795276946802,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.815
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6225,
+    "heldout_r2": 0.6216632298405267,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.836
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-141501-study-biology-structured-0.4-90388-c005-v04-luna-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0433,
+    "heldout_r2": -0.021796013508750302,
+    "graph_auroc": 0.5484444444444444,
+    "ko_corr": 0.289,
+    "ko_recall": 0.432,
+    "ko_precision": 0.195,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.0227,
+    "heldout_r2": -0.038986750824289484,
+    "graph_auroc": 0.5484444444444444,
+    "ko_corr": 0.21,
+    "ko_recall": 0.568,
+    "ko_precision": 0.256,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-141501-study-biology-structured-0.4-90399-c005-v04-luna-r1",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0009,
+    "heldout_r2": -0.028218223489563342,
+    "graph_auroc": 0.4702222222222222,
+    "ko_corr": -0.184,
+    "ko_recall": 0.243,
+    "ko_precision": 0.145,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-141507-study-grid-structured-0.4-90400-c005-v04-luna-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5873,
+    "heldout_r2": 0.5747734488304458,
+    "graph_auroc": 0.9127272727272727,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.998
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-141507-study-grid-structured-0.4-90406-c005-v04-luna-r1",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5872,
+    "heldout_r2": 0.5746897211360822,
+    "graph_auroc": 0.5986363636363636,
+    "h1": 0.998,
+    "h10": 0.997,
+    "h10_push3sd": 0.997
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-141507-study-particles-structured-0.4-90401-c005-v04-luna-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413209418552,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413209418552,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-141507-study-particles-structured-0.4-90403-c005-v04-luna-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5222454918524191,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.265,
+    "h10_push3sd": 0.304
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5222454918524191,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.265,
+    "h10_push3sd": 0.304
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-141508-study-biology-structured-0.4-90713-c006-v04-sol-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0559,
+    "heldout_r2": -0.002663852607274031,
+    "graph_auroc": 0.5226666666666666,
+    "ko_corr": 0.401,
+    "ko_recall": 0.027,
+    "ko_precision": 1.0,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.0715,
+    "heldout_r2": 0.003626135870292668,
+    "graph_auroc": 0.5226666666666666,
+    "ko_corr": 0.391,
+    "ko_recall": 0.027,
+    "ko_precision": 0.5,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-141509-study-grid-structured-0.4-90712-c006-v04-sol-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5883,
+    "heldout_r2": 0.5756973511395251,
+    "graph_auroc": 0.9890909090909091,
+    "h1": 0.999,
+    "h10": 0.999,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5884,
+    "heldout_r2": 0.5759259513712661,
+    "graph_auroc": 0.9890909090909091,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 1.0
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-141509-study-particles-structured-0.4-90714-c006-v04-sol-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E008",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6224,
+    "heldout_r2": 0.6214980721086476,
+    "graph_auroc": 0.9591836734693877,
+    "h1": 0.999,
+    "h10": 0.996,
+    "h10_push3sd": 0.814
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6229,
+    "heldout_r2": 0.62160674869022,
+    "graph_auroc": 0.9591836734693877,
+    "h1": 1.0,
+    "h10": 0.999,
+    "h10_push3sd": 0.986
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-143243-study-biology-structured-0.4-67361-c007-gen1-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0324,
+    "heldout_r2": -0.398093817908761,
+    "graph_auroc": 0.5724444444444444,
+    "ko_corr": 0.392,
+    "ko_recall": 0.027,
+    "ko_precision": 0.5,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": -0.0041,
+    "heldout_r2": -0.004081537462595342,
+    "graph_auroc": 0.5822222222222222,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-143243-study-biology-structured-0.4-67365-c007-gen1-r1",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0041,
+    "heldout_r2": -0.004081537462595342,
+    "graph_auroc": 0.6702222222222223,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-143248-study-grid-structured-0.4-67357-c007-gen1-r1",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.588,
+    "heldout_r2": 0.5750464629298835,
+    "graph_auroc": 1.0,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   },
+   {
+    "id": 2,
+    "val_r2": 0.588,
+    "heldout_r2": 0.5750464629298835,
+    "graph_auroc": 1.0,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-143248-study-grid-structured-0.4-67363-c007-gen1-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-143248-study-particles-structured-0.4-67358-c007-gen1-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5231,
+    "heldout_r2": 0.5223016225222704,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.263,
+    "h10_push3sd": 0.302
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-143248-study-particles-structured-0.4-67359-c007-gen1-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.621,
+    "heldout_r2": 0.6203909960730993,
+    "graph_auroc": 1.0,
+    "h1": 0.998,
+    "h10": 0.972,
+    "h10_push3sd": -1.437
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-143851-study-biology-structured-0.4-94467-c008-gen2-r1",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0041,
+    "heldout_r2": -0.004081537462595342,
+    "graph_auroc": 0.6746666666666666,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-143851-study-biology-structured-0.4-94471-c008-gen2-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0526,
+    "heldout_r2": -0.870237926757933,
+    "graph_auroc": 0.6088888888888889,
+    "ko_corr": 0.121,
+    "ko_recall": 0.568,
+    "ko_precision": 0.309,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": -0.0041,
+    "heldout_r2": -0.004081537462595342,
+    "graph_auroc": 0.6088888888888889,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-143856-study-grid-structured-0.4-94466-c008-gen2-r1",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.4539,
+    "heldout_r2": 0.4527334793566611,
+    "graph_auroc": 0.6072727272727273,
+    "h1": 0.302,
+    "h10": 0.317,
+    "h10_push3sd": 0.323
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-143856-study-grid-structured-0.4-94475-c008-gen2-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5872,
+    "heldout_r2": 0.5746897211360822,
+    "graph_auroc": 0.8618181818181818,
+    "h1": 0.998,
+    "h10": 0.997,
+    "h10_push3sd": 0.997
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-143856-study-particles-structured-0.4-94468-c008-gen2-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-143856-study-particles-structured-0.4-94473-c008-gen2-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 0.9727891156462585,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 0.9727891156462585,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-150032-study-biology-structured-0.4-87373-c009-gen3-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.872,
+    "heldout_r2": -2.6307331040236206,
+    "graph_auroc": 0.6231111111111111,
+    "ko_corr": 0.065,
+    "ko_recall": 0.514,
+    "ko_precision": 0.244,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.0261,
+    "heldout_r2": -0.025080884304024432,
+    "graph_auroc": 0.488,
+    "ko_corr": 0.178,
+    "ko_recall": 0.541,
+    "ko_precision": 0.333,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-150032-study-biology-structured-0.4-87376-c009-gen3-r1",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0261,
+    "heldout_r2": -0.025080884304024477,
+    "graph_auroc": 0.4702222222222222,
+    "ko_corr": 0.178,
+    "ko_recall": 0.541,
+    "ko_precision": 0.333,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-150037-study-grid-structured-0.4-87374-c009-gen3-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.375,
+    "heldout_r2": 0.3601996708140253,
+    "graph_auroc": 0.8863636363636364,
+    "h1": 0.889,
+    "h10": 0.824,
+    "h10_push3sd": 0.818
+   },
+   {
+    "id": 2,
+    "val_r2": 0.588,
+    "heldout_r2": 0.5750464629298834,
+    "graph_auroc": 0.8181818181818182,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-150037-study-particles-structured-0.4-87367-c009-gen3-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 0.9472789115646258,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 0.9472789115646258,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-150039-study-grid-structured-0.4-87370-c009-gen3-r1",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5873,
+    "heldout_r2": 0.5747418335255874,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.998,
+    "h10_push3sd": 0.998
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-150039-study-particles-structured-0.4-87369-c009-gen3-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E010",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5221204694313645,
+    "graph_auroc": 0.8163265306122449,
+    "h1": 0.108,
+    "h10": 0.265,
+    "h10_push3sd": 0.303
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-151336-study-fhn2-structured-0.4-42360-m001-root-sel-r1",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151344-study-chain3-structured-0.4-42350-m001-root-sel-r0",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151345-study-chain3-structured-0.4-42352-m001-root-sel-r1",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.1639,
+    "heldout_r2": 0.16476925095129988,
+    "graph_auroc": 1.0,
+    "h1": 0.961,
+    "h10": 0.968,
+    "h10_push3sd": 0.955
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151333-study-fhn2-structured-0.4-42357-m001-root-sel-r0",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5632,
+    "heldout_r2": 0.5592986016307017,
+    "graph_auroc": 1.0,
+    "h1": 0.992,
+    "h10": 0.999,
+    "h10_push3sd": 0.984
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5637,
+    "heldout_r2": 0.5600884006927307,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 1.0,
+    "h10_push3sd": 1.0
+   }
+  ],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151311-study-biology-structured-0.4-42354-m001-minimal-sel-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.1175,
+    "heldout_r2": -0.11973598585304668,
+    "graph_auroc": 0.5857777777777777,
+    "ko_corr": 0.324,
+    "ko_recall": 0.568,
+    "ko_precision": 0.276,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.1175,
+    "heldout_r2": -0.11973598585304668,
+    "graph_auroc": 0.5857777777777777,
+    "ko_corr": 0.324,
+    "ko_recall": 0.568,
+    "ko_precision": 0.276,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-151318-study-grid-structured-0.4-42363-m001-minimal-sel-r1",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-151312-study-biology-structured-0.4-42367-m001-minimal-sel-r1",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -2.7175,
+    "heldout_r2": -3.860461293988706,
+    "graph_auroc": 0.5457777777777778,
+    "ko_corr": 0.117,
+    "ko_recall": 0.676,
+    "ko_precision": 0.321,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-151318-study-grid-structured-0.4-42364-m001-minimal-sel-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-151336-study-fhn2-structured-0.4-42397-m001-minimal-sel-r1",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151318-study-particles-structured-0.4-42398-m001-minimal-sel-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6188,
+    "heldout_r2": 0.6179832754562384,
+    "graph_auroc": 0.6020408163265306,
+    "h1": 0.998,
+    "h10": 0.971,
+    "h10_push3sd": -1.417
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6202,
+    "heldout_r2": 0.6191234916928312,
+    "graph_auroc": 0.6020408163265306,
+    "h1": 0.998,
+    "h10": 0.993,
+    "h10_push3sd": 0.941
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-151317-study-particles-structured-0.4-42349-m001-minimal-sel-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6212,
+    "heldout_r2": 0.6203002622136115,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.974,
+    "h10_push3sd": -1.428
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-151341-study-fhn2-structured-0.4-42369-m001-minimal-sel-r0",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5631,
+    "heldout_r2": 0.5593131925536294,
+    "graph_auroc": 1.0,
+    "h1": 0.982,
+    "h10": 0.997,
+    "h10_push3sd": 0.981
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5631,
+    "heldout_r2": 0.5593131925536294,
+    "graph_auroc": 1.0,
+    "h1": 0.982,
+    "h10": 0.997,
+    "h10_push3sd": 0.981
+   }
+  ],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151345-study-chain3-structured-0.4-42362-m001-minimal-sel-r1",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.168783292427754,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   },
+   {
+    "id": 2,
+    "val_r2": 0.2517,
+    "heldout_r2": 0.1687534709895617,
+    "graph_auroc": 1.0,
+    "h1": 0.995,
+    "h10": 0.993,
+    "h10_push3sd": 0.986
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151345-study-chain3-structured-0.4-42368-m001-minimal-sel-r0",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.1687839095666861,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151333-study-fhn2-structured-0.4-42355-m001-gen-1-sel-r0",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151336-study-fhn2-structured-0.4-42361-m001-gen-1-sel-r1",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151344-study-chain3-structured-0.4-42351-m001-gen-1-sel-r1",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151344-study-chain3-structured-0.4-42353-m001-gen-1-sel-r0",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.16878329242775406,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   },
+   {
+    "id": 2,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.16878329242775406,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151333-study-fhn2-structured-0.4-42348-m001-gen-3-sel-r0",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151336-study-fhn2-structured-0.4-42359-m001-gen-3-sel-r1",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-151345-study-chain3-structured-0.4-42356-m001-gen-3-sel-r0",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.16878329242775403,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   },
+   {
+    "id": 2,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.16878329242775403,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151345-study-chain3-structured-0.4-42358-m001-gen-3-sel-r1",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.1639,
+    "heldout_r2": 0.16476925304750958,
+    "graph_auroc": 1.0,
+    "h1": 0.961,
+    "h10": 0.968,
+    "h10_push3sd": 0.955
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-151952-study-biology-structured-0.4-72097-m001-g1c1-r1",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-152000-study-grid-structured-0.4-72076-m001-g1c1-r1",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-151952-study-biology-structured-0.4-72090-m001-g1c1-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -1.5571,
+    "heldout_r2": -2.037216674286658,
+    "graph_auroc": 0.5955555555555555,
+    "ko_corr": 0.026,
+    "ko_recall": 0.514,
+    "ko_precision": 0.235,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-152028-study-fhn2-structured-0.4-72099-m001-g1c1-r1",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5475,
+    "heldout_r2": 0.5457747459661519,
+    "graph_auroc": 0.8333333333333334,
+    "h1": 0.511,
+    "h10": 0.384,
+    "h10_push3sd": -1.288
+   }
+  ],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-152033-study-chain3-structured-0.4-72093-m001-g1c1-r1",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.1687836580408868,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-152033-study-chain3-structured-0.4-72088-m001-g1c1-r0",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.16878329242775392,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   },
+   {
+    "id": 2,
+    "val_r2": 0.2457,
+    "heldout_r2": 0.16878329242775392,
+    "graph_auroc": 1.0,
+    "h1": 0.994,
+    "h10": 0.992,
+    "h10_push3sd": 0.984
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-152027-study-fhn2-structured-0.4-72098-m001-g1c1-r0",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5633,
+    "heldout_r2": 0.559348191814006,
+    "graph_auroc": 1.0,
+    "h1": 0.992,
+    "h10": 0.999,
+    "h10_push3sd": 0.984
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5633,
+    "heldout_r2": 0.559348191814006,
+    "graph_auroc": 1.0,
+    "h1": 0.992,
+    "h10": 0.999,
+    "h10_push3sd": 0.984
+   }
+  ],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-152000-study-particles-structured-0.4-72091-m001-g1c1-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5157,
+    "heldout_r2": 0.5149132855342132,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.286,
+    "h10_push3sd": 0.332
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-152006-study-grid-structured-0.4-72086-m001-g1c1-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5872,
+    "heldout_r2": 0.5747233649897887,
+    "graph_auroc": 0.9954545454545455,
+    "h1": 0.998,
+    "h10": 0.997,
+    "h10_push3sd": 0.997
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-152004-study-particles-structured-0.4-72056-m001-g1c1-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176736926,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176736926,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 3,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176736926,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-151952-study-biology-structured-0.4-72087-m001-g1c2-r0",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-152000-study-grid-structured-0.4-72096-m001-g1c2-r1",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": null,
+  "submissions": [],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-152033-study-chain3-structured-0.4-72089-m001-g1c2-r0",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.2449,
+    "heldout_r2": 0.1598555077670046,
+    "graph_auroc": 1.0,
+    "h1": 0.977,
+    "h10": 0.89,
+    "h10_push3sd": 0.83
+   },
+   {
+    "id": 2,
+    "val_r2": 0.2449,
+    "heldout_r2": 0.1598555077670046,
+    "graph_auroc": 1.0,
+    "h1": 0.977,
+    "h10": 0.89,
+    "h10_push3sd": 0.83
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-152037-study-chain3-structured-0.4-72104-m001-g1c2-r1",
+  "system": "chain3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.0495,
+    "heldout_r2": 0.033036118292661065,
+    "graph_auroc": 1.0,
+    "h1": 0.193,
+    "h10": 0.243,
+    "h10_push3sd": 0.251
+   }
+  ],
+  "var1": {
+   "h1": 0.961,
+   "h10": 0.968,
+   "h10_push3sd": 0.955
+  }
+ },
+ {
+  "run_id": "20261204-152027-study-fhn2-structured-0.4-72095-m001-g1c2-r0",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5631,
+    "heldout_r2": 0.5590652840527164,
+    "graph_auroc": 1.0,
+    "h1": 0.985,
+    "h10": 0.993,
+    "h10_push3sd": 0.945
+   }
+  ],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ },
+ {
+  "run_id": "20261204-152000-study-particles-structured-0.4-72057-m001-g1c2-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5235,
+    "heldout_r2": 0.5228388147672671,
+    "graph_auroc": 1.0,
+    "h1": 0.106,
+    "h10": 0.261,
+    "h10_push3sd": 0.299
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5235,
+    "heldout_r2": 0.5228388147672671,
+    "graph_auroc": 1.0,
+    "h1": 0.106,
+    "h10": 0.261,
+    "h10_push3sd": 0.299
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-152000-study-grid-structured-0.4-72092-m001-g1c2-r0",
+  "system": "grid",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.588,
+    "heldout_r2": 0.5750464629298835,
+    "graph_auroc": 1.0,
+    "h1": 0.996,
+    "h10": 0.996,
+    "h10_push3sd": 0.994
+   }
+  ],
+  "var1": {
+   "h1": 0.996,
+   "h10": 0.996,
+   "h10_push3sd": 0.994
+  }
+ },
+ {
+  "run_id": "20261204-151954-study-biology-structured-0.4-72094-m001-g1c2-r1",
+  "system": "biology",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": -0.0526,
+    "heldout_r2": -0.8702379267579341,
+    "graph_auroc": 0.6017777777777777,
+    "ko_corr": 0.121,
+    "ko_recall": 0.568,
+    "ko_precision": 0.309,
+    "ko_effects": 37
+   },
+   {
+    "id": 2,
+    "val_r2": 0.0452,
+    "heldout_r2": -0.0062257749595615915,
+    "graph_auroc": 0.6017777777777777,
+    "ko_corr": 0.0,
+    "ko_recall": 0.0,
+    "ko_precision": null,
+    "ko_effects": 37
+   }
+  ],
+  "var1": {
+   "ko_corr": 0.018,
+   "ko_recall": 0.514,
+   "ko_precision": 0.235,
+   "ko_effects": 37
+  }
+ },
+ {
+  "run_id": "20261204-152000-study-particles-structured-0.4-72114-m001-g1c2-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5227,
+    "heldout_r2": 0.5222489043637553,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.265,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.528,
+    "heldout_r2": 0.5242485268011319,
+    "graph_auroc": 1.0,
+    "h1": 0.139,
+    "h10": 0.304,
+    "h10_push3sd": 0.379
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261204-152027-study-fhn2-structured-0.4-72100-m001-g1c2-r1",
+  "system": "fhn2",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m001",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5632,
+    "heldout_r2": 0.5593112954138055,
+    "graph_auroc": 1.0,
+    "h1": 0.992,
+    "h10": 0.999,
+    "h10_push3sd": 0.984
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5632,
+    "heldout_r2": 0.5593112954138055,
+    "graph_auroc": 1.0,
+    "h1": 0.992,
+    "h10": 0.999,
+    "h10_push3sd": 0.984
+   }
+  ],
+  "var1": {
+   "h1": 0.713,
+   "h10": 0.641,
+   "h10_push3sd": 0.643
+  }
+ }
+]

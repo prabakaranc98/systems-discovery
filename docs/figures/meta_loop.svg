@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="CD² architecture: discovery loop and meta-loop">
+<title>CD² architecture: discovery loop and meta-loop</title>
+<style>
+.viz text { font-family:'Avenir Next', 'Nunito Sans', Figtree, system-ui, sans-serif; font-size:12px; fill:#1d211f; }
+.viz text.title { font-size:15px; font-weight:600; fill:#1d4a32; }
+.viz text.h3 { font-size:13px; font-weight:600; }
+.viz text.body2 { font-size:11px; fill:#43473c; }
+.viz text.t2 { font-size:11px; fill:#6c7062; }
+.viz text.lab { font-family:'Avenir Next Condensed', 'Barlow Semi Condensed', 'Avenir Next', sans-serif; font-size:12px; font-weight:600; fill:#666c3a; }
+.viz text.mono { font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-size:10px; fill:#6c7062; }
+.viz text.acc { font-weight:600; fill:#2e6b27; }
+.viz text.free { paint-order:stroke fill; stroke:#ffffff; stroke-width:3.5px; stroke-linejoin:round; }
+@media (prefers-color-scheme: dark) { .f-paper{fill:#131a15} .k-paper{stroke:#131a15} .f-ink{fill:#eef1ec} .k-ink{stroke:#eef1ec} .f-ink2{fill:#c8cfc3} .k-ink2{stroke:#c8cfc3} .f-pencil{fill:#959c8f} .k-pencil{stroke:#959c8f} .f-rule{fill:#243028} .k-rule{stroke:#243028} .f-rule2{fill:#36443a} .k-rule2{stroke:#36443a} .f-title{fill:#b4cba6} .k-title{stroke:#b4cba6} .f-label{fill:#bcbf8a} .k-label{stroke:#bcbf8a} .f-accent{fill:#8fa588} .k-accent{stroke:#8fa588} .f-wash{fill:#a7b8a0} .k-wash{stroke:#a7b8a0} .f-rest{fill:#6f8068} .k-rest{stroke:#6f8068}
+  .viz text { fill:#eef1ec; } .viz text.title { fill:#b4cba6; } .viz text.body2 { fill:#c8cfc3; }
+  .viz text.t2, .viz text.mono { fill:#959c8f; } .viz text.lab { fill:#bcbf8a; }
+  .viz text.acc { fill:#8fa588; } .viz text.free { stroke:#131a15; } }
+</style>
+<rect width="1000" height="700" fill="#ffffff" class="f-paper"/>
+<defs><marker id="m-ink" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d211f" class="f-ink"/></marker><marker id="m-ink-start" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M8,0 L0,4 L8,8 z" fill="#1d211f" class="f-ink"/></marker><marker id="m-pencil" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6c7062" class="f-pencil"/></marker><marker id="m-pencil-start" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M8,0 L0,4 L8,8 z" fill="#6c7062" class="f-pencil"/></marker></defs>
+<text x="24.0" y="30.0" class="title" text-anchor="start">CD²: the discovery loop inside the meta-loop</text>
+<text x="24.0" y="48.0" class="t2" text-anchor="start">The agent sees only its workspace. The evaluator holds the truth. The analyst sees training systems only; held-out systems judge each generation.</text>
+<text x="24.0" y="84.0" class="h3" text-anchor="start">Discovery loop: one study, episodes of 20 turns (gpt-6-luna)</text>
+<rect x="24" y="96" width="210" height="104" fill="#ffffff" class="f-paper"/>
+
+<rect x="24" y="96" width="210" height="104" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="36.0" y="118.0" class="h3" text-anchor="start">Workspace data</text>
+<text x="36.0" y="137.0" class="body2" text-anchor="start">train + validation (CSV, or the raw</text>
+<text x="36.0" y="152.0" class="body2" text-anchor="start">files for real data); refs/,</text>
+<text x="36.0" y="167.0" class="body2" text-anchor="start">playbook (none / strategy);</text>
+<text x="36.0" y="182.0" class="body2" text-anchor="start">never: held-out, truth</text>
+<rect x="262" y="96" width="220" height="104" fill="#ffffff" class="f-paper"/>
+<rect x="262" y="96" width="220" height="104" fill="#1e4620" fill-opacity="0.1" class="f-wash"/>
+<rect x="262" y="96" width="220" height="104" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="274.0" y="118.0" class="h3" text-anchor="start">Discovery agent</text>
+<text x="274.0" y="137.0" class="body2" text-anchor="start">system prompt of generation g;</text>
+<text x="274.0" y="152.0" class="body2" text-anchor="start">episode brief; from episode 2 the</text>
+<text x="274.0" y="167.0" class="body2" text-anchor="start">state of the study + agenda (0.4)</text>
+<text x="274.0" y="182.0" class="body2" text-anchor="start">rendered from its own record</text>
+<rect x="250" y="232" width="244" height="160" fill="none" stroke="#6c7062" stroke-width="1" stroke-linecap="round" stroke-dasharray="5 4" class="k-pencil"/>
+<text x="262.0" y="386.0" class="t2" text-anchor="start">sandbox: no network, no keys, workspace only</text>
+<rect x="262" y="248" width="220" height="116" fill="#ffffff" class="f-paper"/>
+
+<rect x="262" y="248" width="220" height="116" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="274.0" y="270.0" class="h3" text-anchor="start">Tools</text>
+<text x="274.0" y="289.0" class="body2" text-anchor="start">bash: scripts on the data</text>
+<text x="274.0" y="304.0" class="body2" text-anchor="start">record: notebook, with guards</text>
+<text x="274.0" y="319.0" class="body2" text-anchor="start">check: rollout, pushes (train data)</text>
+<text x="274.0" y="334.0" class="body2" text-anchor="start">submit: validation R² only</text>
+<text x="274.0" y="349.0" class="body2" text-anchor="start">(the only score it ever sees)</text>
+<rect x="24" y="248" width="210" height="116" fill="#ffffff" class="f-paper"/>
+
+<rect x="24" y="248" width="210" height="116" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="36.0" y="270.0" class="h3" text-anchor="start">Record of the study</text>
+<text x="36.0" y="289.0" class="body2" text-anchor="start">lab.jsonl + script snapshots</text>
+<text x="36.0" y="304.0" class="body2" text-anchor="start">trace.jsonl: every turn, cost</text>
+<text x="36.0" y="319.0" class="body2" text-anchor="start">sessions/, submissions/</text>
+<text x="36.0" y="334.0" class="body2" text-anchor="start">summary.json, refusals</text>
+<rect x="24" y="404" width="458" height="108" fill="#ffffff" class="f-paper"/>
+
+<rect x="24" y="404" width="458" height="108" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="36.0" y="426.0" class="h3" text-anchor="start">Evaluator (no LLM; holds the truth and the held-out data)</text>
+<text x="36.0" y="445.0" class="body2" text-anchor="start">after the run: graph AUROC, equation terms, held-out R²;</text>
+<text x="36.0" y="460.0" class="body2" text-anchor="start">implications: interventions, knockouts, forecasts; audit: scripts re-run,</text>
+<text x="36.0" y="475.0" class="body2" text-anchor="start">reasoning (supported and refuted claims against the truth). Selection stays</text>
+<text x="36.0" y="490.0" class="body2" text-anchor="start">truth-free: the chosen submission is the best on validation R²</text>
+<polyline points="234,148 260,148" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<text x="247.0" y="140.0" class="lab free" text-anchor="middle">reads</text>
+<polyline points="372,200 372,246" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<text x="384.0" y="226.0" class="lab free" text-anchor="start">calls</text>
+<polyline points="262,306 236,306" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<text x="249.0" y="298.0" class="lab free" text-anchor="middle">writes</text>
+<polyline points="129,248 129,222 300,222 300,202" fill="none" stroke="#6c7062" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 3" class="k-pencil" marker-end="url(#m-pencil)"/>
+<text x="186.0" y="216.0" class="lab free" text-anchor="middle">next episode: state + agenda</text>
+<polyline points="129,364 129,402" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<text x="526.0" y="84.0" class="h3" text-anchor="start">Meta-loop: one generation (analyst: gpt-6-sol)</text>
+<rect x="526" y="96" width="210" height="104" fill="#ffffff" class="f-paper"/>
+
+<rect x="526" y="96" width="210" height="104" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="538.0" y="118.0" class="h3" text-anchor="start">Campaign, generation g</text>
+<text x="538.0" y="137.0" class="body2" text-anchor="start">5 systems × 2 replicates,</text>
+<text x="538.0" y="152.0" class="body2" text-anchor="start">in parallel; budget and model</text>
+<text x="538.0" y="167.0" class="body2" text-anchor="start">ledger checked before start;</text>
+<text x="538.0" y="182.0" class="body2" text-anchor="start">every study audited</text>
+<rect x="764" y="96" width="212" height="104" fill="#ffffff" class="f-paper"/>
+
+<rect x="764" y="96" width="212" height="104" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="776.0" y="118.0" class="h3" text-anchor="start">Evidence pack</text>
+<text x="776.0" y="137.0" class="body2" text-anchor="start">training systems only: each</text>
+<text x="776.0" y="152.0" class="body2" text-anchor="start">hypothesis (type, criterion, value,</text>
+<text x="776.0" y="167.0" class="body2" text-anchor="start">verdict, truth check), outcomes,</text>
+<text x="776.0" y="182.0" class="body2" text-anchor="start">tree shape; raw, not conclusions</text>
+<rect x="764" y="228" width="212" height="116" fill="#ffffff" class="f-paper"/>
+<rect x="764" y="228" width="212" height="116" fill="#1e4620" fill-opacity="0.1" class="f-wash"/>
+<rect x="764" y="228" width="212" height="116" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="776.0" y="250.0" class="h3" text-anchor="start">Analyst</text>
+<text x="776.0" y="269.0" class="body2" text-anchor="start">reads the pack and the agent&#x27;s</text>
+<text x="776.0" y="284.0" class="body2" text-anchor="start">prompt; told what to chase;</text>
+<text x="776.0" y="299.0" class="body2" text-anchor="start">returns a diagnosis with cited</text>
+<text x="776.0" y="314.0" class="body2" text-anchor="start">evidence and changes with</text>
+<text x="776.0" y="329.0" class="body2" text-anchor="start">predicted, measurable effects</text>
+<rect x="764" y="372" width="212" height="104" fill="#ffffff" class="f-paper"/>
+
+<rect x="764" y="372" width="212" height="104" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="776.0" y="394.0" class="h3" text-anchor="start">Guards</text>
+<text x="776.0" y="413.0" class="body2" text-anchor="start">no added line may name a</text>
+<text x="776.0" y="428.0" class="body2" text-anchor="start">system&#x27;s variables or domain;</text>
+<text x="776.0" y="443.0" class="body2" text-anchor="start">placeholders kept; rule, tool and</text>
+<text x="776.0" y="458.0" class="body2" text-anchor="start">budget changes need your approval</text>
+<rect x="526" y="372" width="210" height="104" fill="#ffffff" class="f-paper"/>
+
+<rect x="526" y="372" width="210" height="104" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="538.0" y="394.0" class="h3" text-anchor="start">Generation g+1</text>
+<text x="538.0" y="413.0" class="body2" text-anchor="start">prompt.md, prompt.diff,</text>
+<text x="538.0" y="428.0" class="body2" text-anchor="start">feedback.md, analysis.json,</text>
+<text x="538.0" y="443.0" class="body2" text-anchor="start">evidence.md, analyst_raw.txt:</text>
+<text x="538.0" y="458.0" class="body2" text-anchor="start">a checkpoint, resumable from files</text>
+<rect x="526" y="228" width="210" height="116" fill="#ffffff" class="f-paper"/>
+
+<rect x="526" y="228" width="210" height="116" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<text x="538.0" y="250.0" class="h3" text-anchor="start">Held-out judge</text>
+<text x="538.0" y="269.0" class="body2" text-anchor="start">EV and climate: never in the</text>
+<text x="538.0" y="284.0" class="body2" text-anchor="start">evidence pack; with the training</text>
+<text x="538.0" y="299.0" class="body2" text-anchor="start">systems they score each generation</text>
+<text x="538.0" y="314.0" class="body2" text-anchor="start">→ results/GENERATIONS.md</text>
+<text x="538.0" y="329.0" class="body2" text-anchor="start">(lineage, scores, cost)</text>
+<polyline points="736,148 762,148" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<text x="749.0" y="140.0" class="lab free" text-anchor="middle">records</text>
+<polyline points="870,200 870,226" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<polyline points="870,344 870,370" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<polyline points="764,424 738,424" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<polyline points="526,424 506,424 506,148 524,148" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<text x="498.0" y="300.0" class="lab free" text-anchor="end">runs</text>
+<polyline points="631,200 631,226" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<circle cx="631.0" cy="476.0" r="4.5" fill="#2e6b27" stroke="#ffffff" stroke-width="2" stroke-linecap="round" class="f-accent k-paper"><title>the analyst&#x27;s prompt, applied: the next generation</title></circle>
+<text x="643.0" y="494.0" class="acc free" text-anchor="start">the next generation&#x27;s setup</text>
+<polyline points="482,452 506,452" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
+<text x="24.0" y="530.0" class="h3" text-anchor="start">Who can see what</text>
+<text x="24.0" y="556.0" class="h3" text-anchor="start"></text>
+<text x="200.0" y="556.0" class="h3" text-anchor="start">train + validation</text>
+<text x="360.0" y="556.0" class="h3" text-anchor="start">held-out data</text>
+<text x="490.0" y="556.0" class="h3" text-anchor="start">truth</text>
+<text x="610.0" y="556.0" class="h3" text-anchor="start">validation R²</text>
+<text x="730.0" y="556.0" class="h3" text-anchor="start">other studies</text>
+<text x="24.0" y="578.0" class="h3" text-anchor="start">discovery agent</text>
+<text x="200.0" y="578.0" class="body2" text-anchor="start">yes (workspace)</text>
+<text x="360.0" y="578.0" class="body2" text-anchor="start">no</text>
+<text x="490.0" y="578.0" class="body2" text-anchor="start">no</text>
+<text x="610.0" y="578.0" class="body2" text-anchor="start">on submit</text>
+<text x="730.0" y="578.0" class="body2" text-anchor="start">playbook strategy only</text>
+<text x="24.0" y="600.0" class="h3" text-anchor="start">evaluator, audit</text>
+<text x="200.0" y="600.0" class="body2" text-anchor="start">yes</text>
+<text x="360.0" y="600.0" class="body2" text-anchor="start">yes</text>
+<text x="490.0" y="600.0" class="body2" text-anchor="start">yes</text>
+<text x="610.0" y="600.0" class="body2" text-anchor="start">yes</text>
+<text x="730.0" y="600.0" class="body2" text-anchor="start">per study</text>
+<text x="24.0" y="622.0" class="h3" text-anchor="start">analyst (meta-loop)</text>
+<text x="200.0" y="622.0" class="body2" text-anchor="start">via records</text>
+<text x="360.0" y="622.0" class="body2" text-anchor="start">no</text>
+<text x="490.0" y="622.0" class="body2" text-anchor="start">training systems</text>
+<text x="610.0" y="622.0" class="body2" text-anchor="start">yes</text>
+<text x="730.0" y="622.0" class="body2" text-anchor="start">the whole generation</text>
+<text x="24.0" y="644.0" class="h3" text-anchor="start">you</text>
+<text x="200.0" y="644.0" class="body2" text-anchor="start">yes</text>
+<text x="360.0" y="644.0" class="body2" text-anchor="start">yes</text>
+<text x="490.0" y="644.0" class="body2" text-anchor="start">yes</text>
+<text x="610.0" y="644.0" class="body2" text-anchor="start">yes</text>
+<text x="730.0" y="644.0" class="body2" text-anchor="start">everything</text>
+<line x1="24.0" y1="562.0" x2="976.0" y2="562.0" fill="none" stroke="#c7cfbf" stroke-width="1" stroke-linecap="round" class="k-rule2" />
+</svg>

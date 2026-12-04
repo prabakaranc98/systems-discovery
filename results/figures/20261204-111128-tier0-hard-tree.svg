@@ -1,71 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="850" height="512" viewBox="0 0 850 512" role="img" aria-label="tier0-hard: hypothesis tree of run 20261204-111128-tier0-hard">
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="850" height="516" viewBox="0 0 850 516" role="img" aria-label="tier0-hard: hypothesis tree of run 20261204-111128-tier0-hard">
+<title>tier0-hard: hypothesis tree of run 20261204-111128-tier0-hard</title>
 <style>
-.viz text { font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; fill:#191919; }
-.viz text.t2 { font-size:11px; fill:#666666; }
-.viz text.title { font-size:14px; font-weight:600; }
-@media (prefers-color-scheme: dark) { .f-surface{fill:#191919} .k-surface{stroke:#191919} .f-text{fill:#efefef} .k-text{stroke:#efefef} .f-text2{fill:#9c9c9c} .k-text2{stroke:#9c9c9c} .f-grid{fill:#383838} .k-grid{stroke:#383838} .f-s1{fill:#338ced} .k-s1{stroke:#338ced} .f-s2{fill:#e76624} .k-s2{stroke:#e76624} .f-s3{fill:#00a888} .k-s3{stroke:#00a888} .f-s4{fill:#d28e05} .k-s4{stroke:#d28e05}
-  .viz text { fill:#efefef; } .viz text.t2 { fill:#9c9c9c; } }
+.viz text { font-family:'Avenir Next', 'Nunito Sans', Figtree, system-ui, sans-serif; font-size:12px; fill:#1d211f; }
+.viz text.title { font-size:15px; font-weight:600; fill:#1d4a32; }
+.viz text.h3 { font-size:13px; font-weight:600; }
+.viz text.body2 { font-size:11px; fill:#43473c; }
+.viz text.t2 { font-size:11px; fill:#6c7062; }
+.viz text.lab { font-family:'Avenir Next Condensed', 'Barlow Semi Condensed', 'Avenir Next', sans-serif; font-size:12px; font-weight:600; fill:#666c3a; }
+.viz text.mono { font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-size:10px; fill:#6c7062; }
+.viz text.acc { font-weight:600; fill:#2e6b27; }
+.viz text.free { paint-order:stroke fill; stroke:#ffffff; stroke-width:3.5px; stroke-linejoin:round; }
+@media (prefers-color-scheme: dark) { .f-paper{fill:#131a15} .k-paper{stroke:#131a15} .f-ink{fill:#eef1ec} .k-ink{stroke:#eef1ec} .f-ink2{fill:#c8cfc3} .k-ink2{stroke:#c8cfc3} .f-pencil{fill:#959c8f} .k-pencil{stroke:#959c8f} .f-rule{fill:#243028} .k-rule{stroke:#243028} .f-rule2{fill:#36443a} .k-rule2{stroke:#36443a} .f-title{fill:#b4cba6} .k-title{stroke:#b4cba6} .f-label{fill:#bcbf8a} .k-label{stroke:#bcbf8a} .f-accent{fill:#8fa588} .k-accent{stroke:#8fa588} .f-wash{fill:#a7b8a0} .k-wash{stroke:#a7b8a0} .f-rest{fill:#6f8068} .k-rest{stroke:#6f8068}
+  .viz text { fill:#eef1ec; } .viz text.title { fill:#b4cba6; } .viz text.body2 { fill:#c8cfc3; }
+  .viz text.t2, .viz text.mono { fill:#959c8f; } .viz text.lab { fill:#bcbf8a; }
+  .viz text.acc { fill:#8fa588; } .viz text.free { stroke:#131a15; } }
 </style>
-<rect width="850" height="512" rx="8" fill="#ffffff" class="f-surface"/>
+<rect width="850" height="516" fill="#ffffff" class="f-paper"/>
 <text x="20.0" y="26.0" class="title" text-anchor="start">tier0-hard: hypothesis tree of run 20261204-111128-tier0-hard</text>
 <text x="20.0" y="44.0" class="t2" text-anchor="start">each node is one program; its edge to the parent is the edit the LLM proposed; score = mean AUROC on search tasks</text>
-<circle cx="26" cy="64" r="6" fill="#257de0" class="f-s1"/>
-<text x="38.0" y="68.0" class="t2" text-anchor="start">better than its parent</text>
-<circle cx="196" cy="64" r="6" fill="#666666" class="f-text2"/>
-<text x="208.0" y="68.0" class="t2" text-anchor="start">worse</text>
-<text x="270.0" y="68.0" text-anchor="middle">×</text>
-<text x="282.0" y="68.0" class="t2" text-anchor="start">invalid</text>
-<circle cx="356" cy="64" r="8" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
-<text x="372.0" y="68.0" class="t2" text-anchor="start">ring: accepted by the gate (older runs: new best)</text>
-<path d="M40.0,195.0 C172.5,195.0 172.5,96.0 305.0,96.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M40.0,195.0 C172.5,195.0 172.5,294.0 305.0,294.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,132.0 570.0,132.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,168.0 570.0,168.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,204.0 570.0,204.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,240.0 570.0,240.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,276.0 570.0,276.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,312.0 570.0,312.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,348.0 570.0,348.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,384.0 570.0,384.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,420.0 570.0,420.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<path d="M305.0,294.0 C437.5,294.0 437.5,456.0 570.0,456.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
-<circle cx="40.0" cy="195.0" r="6" fill="#191919" class="f-text"><title>#0 from #None: seed — seed</title></circle>
-<text x="54.0" y="194.0" text-anchor="start">#0 0.848</text>
-<circle cx="305.0" cy="96.0" r="6" fill="#666666" class="f-text2"><title>#1 from #0: 0.843 (-0.005) — I kept the conditional Granger score and added a two-step-path discount: a weaker direct edge is downranked when both legs of a stronger indirect path are supported. This targets indirect-path and frontdoor traps while retaining direct edges that score strongly on their own.</title></circle>
-<text x="319.0" y="95.0" text-anchor="start">#1 0.843 (-0.005)</text>
-<text x="319.0" y="108.0" class="t2" text-anchor="start">kept the conditional Granger score and…</text>
-<circle cx="305.0" cy="294.0" r="6" fill="#257de0" class="f-s1"><title>#2 from #0: 0.861 (+0.012) — I’d replace raw conditional Granger scores with their positive directional contrast: this downranks lagged predictability that is similarly strong in both directions, which can arise from a hidden common cause. The score remains conditional on the other series’ histories, so observed mediators and c</title></circle>
-<circle cx="305.0" cy="294.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
-<text x="319.0" y="293.0" text-anchor="start">#2 0.861 (+0.012)</text>
-<text x="319.0" y="306.0" class="t2" text-anchor="start">replace raw conditional Granger scores…</text>
-<circle cx="570.0" cy="132.0" r="6" fill="#666666" class="f-text2"><title>#3 from #2: 0.790 (-0.071) — I’d weight each conditional Granger score by the significance of its incremental lag block, reducing weak finite-sample edges that can outrank real edges. The nested-regression test is deterministic and column-order invariant; nonsignificant scores shrink to zero, so destroyed temporal structure ten</title></circle>
-<text x="584.0" y="131.0" text-anchor="start">#3 0.790 (-0.071)</text>
-<text x="584.0" y="144.0" class="t2" text-anchor="start">weight each conditional Granger score …</text>
-<circle cx="570.0" cy="168.0" r="6" fill="#257de0" class="f-s1"><title>#4 from #2: 0.872 (+0.011) — I’d blend the existing conditional Granger score with blocked out-of-sample prediction gains, so edges that depend on in-sample overfitting are downranked while retaining the original signal. The directional contrast is unchanged, preserving the program’s column-order invariance.</title></circle>
-<text x="584.0" y="167.0" text-anchor="start">#4 0.872 (+0.011)</text>
-<text x="584.0" y="180.0" class="t2" text-anchor="start">blend the existing conditional Granger…</text>
-<circle cx="570.0" cy="204.0" r="6" fill="#666666" class="f-text2"><title>#5 from #2: 0.832 (-0.028) — I’d control for a longer history of every series while testing each source’s recent lags, which can reduce scores for delayed indirect paths that leak past the original conditioning window. All predictors remain strictly lagged, and the directional contrast is retained.</title></circle>
-<text x="584.0" y="203.0" text-anchor="start">#5 0.832 (-0.028)</text>
-<text x="584.0" y="216.0" class="t2" text-anchor="start">control for a longer history of every …</text>
-<circle cx="570.0" cy="240.0" r="6" fill="#666666" class="f-text2"><title>#6 from #2: 0.859 (-0.001) — I’d extend the history of non-source, non-target series when testing an edge, so a possible mediator or observed confounder can absorb delayed predictability that would otherwise make an indirect path look direct. The candidate source is still tested only at lags `1..max_lag`, and the final directio</title></circle>
-<text x="584.0" y="239.0" text-anchor="start">#6 0.859 (-0.001)</text>
-<text x="584.0" y="252.0" class="t2" text-anchor="start">extend the history of non-source, non-…</text>
-<circle cx="570.0" cy="276.0" r="6" fill="#257de0" class="f-s1"><title>#7 from #2: 0.863 (+0.003) — I’d penalize directional Granger scores when the full-model innovations of a pair remain correlated, since that can flag an unobserved shared cause, especially in frontdoor systems. The penalty is shrunk below a finite-sample correlation threshold so ordinary estimation noise has little effect.</title></circle>
-<text x="584.0" y="275.0" text-anchor="start">#7 0.863 (+0.003)</text>
-<text x="584.0" y="288.0" class="t2" text-anchor="start">penalize directional Granger scores wh…</text>
-<circle cx="570.0" cy="312.0" r="6" fill="#257de0" class="f-s1"><title>#8 from #2: 0.873 (+0.012) — I’d add a time-reversal check: retain an edge only when its forward-time directional advantage exceeds the advantage in reversed data, which can downrank apparent directionality caused by shared autocorrelation. The score remains deterministic and column-order equivariant, and uses only the original</title></circle>
-<text x="584.0" y="311.0" text-anchor="start">#8 0.873 (+0.012)</text>
-<text x="584.0" y="324.0" class="t2" text-anchor="start">add a time-reversal check: retain an e…</text>
-<circle cx="570.0" cy="348.0" r="6" fill="#666666" class="f-text2"><title>#9 from #2: 0.844 (-0.017) — I added a path-aware attenuation step: a strong two-edge route from a source through an intermediate series to a target reduces that source–target score, helping demote indirect paths and frontdoor mediation traps. The underlying conditional Granger scores are unchanged, so a strong direct effect ca</title></circle>
-<text x="584.0" y="347.0" text-anchor="start">#9 0.844 (-0.017)</text>
-<text x="584.0" y="360.0" class="t2" text-anchor="start">added a path-aware attenuation step: a…</text>
-<circle cx="570.0" cy="384.0" r="6" fill="#257de0" class="f-s1"><title>#10 from #2: 0.868 (+0.008) — I’d replace raw variance-reduction scores with finite-sample F-test evidence for each source’s added lags, then retain the directional advantage between each pair. This discounts weak in-sample improvements that can inflate trap-edge scores while preserving stronger conditional predictive effects.</title></circle>
-<text x="584.0" y="383.0" text-anchor="start">#10 0.868 (+0.008)</text>
-<text x="584.0" y="396.0" class="t2" text-anchor="start">replace raw variance-reduction scores …</text>
-<circle cx="570.0" cy="420.0" r="6" fill="#666666" class="f-text2"><title>#11 from #2: 0.723 (-0.138) — I’d replace in-sample Granger gains with deterministic, forward-in-time predictive gains, reducing the influence of edges that look useful only because of small-sample overfitting. The directional contrast and column-permutation behavior are preserved.</title></circle>
-<text x="584.0" y="419.0" text-anchor="start">#11 0.723 (-0.138)</text>
-<text x="584.0" y="432.0" class="t2" text-anchor="start">replace in-sample Granger gains with d…</text>
-<circle cx="570.0" cy="456.0" r="6" fill="#666666" class="f-text2"><title>#12 from #2: 0.659 (-0.201) — I’d replace raw in-sample gains with BIC-penalized conditional evidence for each source’s lag block. This discounts weak improvements that can create spurious edges in short, autocorrelated series, while keeping the directional comparison.</title></circle>
-<text x="584.0" y="455.0" text-anchor="start">#12 0.659 (-0.201)</text>
-<text x="584.0" y="468.0" class="t2" text-anchor="start">replace raw in-sample gains with BIC-p…</text>
+<circle cx="26" cy="66" r="5" fill="#1d211f" class="f-ink"/>
+<text x="38.0" y="70.0" class="t2" text-anchor="start">better than its parent</text>
+<circle cx="190" cy="66" r="5" fill="#a7b8a0" class="f-rest"/>
+<text x="202.0" y="70.0" class="t2" text-anchor="start">worse</text>
+<text x="262.0" y="70.0" class="t2" text-anchor="middle">×</text>
+<text x="272.0" y="70.0" class="t2" text-anchor="start">invalid</text>
+<circle cx="336" cy="66" r="8" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink"/>
+<text x="350.0" y="70.0" class="t2" text-anchor="start">ring: accepted by the gate</text>
+<circle cx="536.0" cy="66.0" r="4.5" fill="#2e6b27" stroke="#ffffff" stroke-width="2" stroke-linecap="round" class="f-accent k-paper"></circle>
+<text x="548.0" y="70.0" class="t2" text-anchor="start">the run&#x27;s best program</text>
+<path d="M40.0,199.0 C172.5,199.0 172.5,100.0 305.0,100.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M40.0,199.0 C172.5,199.0 172.5,298.0 305.0,298.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,136.0 570.0,136.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,172.0 570.0,172.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,208.0 570.0,208.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,244.0 570.0,244.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,280.0 570.0,280.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,316.0 570.0,316.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,352.0 570.0,352.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,388.0 570.0,388.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,424.0 570.0,424.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<path d="M305.0,298.0 C437.5,298.0 437.5,460.0 570.0,460.0" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
+<circle cx="40.0" cy="199.0" r="5" fill="#1d211f" class="f-ink"><title>#0 from #None: seed, seed. seed</title></circle>
+<text x="54.0" y="198.0" class="free" text-anchor="start">#0 0.848</text>
+<circle cx="305.0" cy="100.0" r="5" fill="#a7b8a0" class="f-rest"><title>#1 from #0: 0.843 (-0.005), rejected: screen. I kept the conditional Granger score and added a two-step-path discount: a weaker direct edge is downranked when both legs of a stronger indirect path are supported. This targets indirect-path and frontdoor traps while retaining direct edges that score strongly on their own.</title></circle>
+<text x="319.0" y="99.0" class="free" text-anchor="start">#1 0.843 (-0.005)</text>
+<text x="319.0" y="112.0" class="t2 free" text-anchor="start">kept the conditional Granger score and…</text>
+<circle cx="305.0" cy="298.0" r="5.5" fill="#2e6b27" stroke="#ffffff" stroke-width="2" stroke-linecap="round" class="f-accent k-paper"><title>best program #2</title></circle>
+<text x="319.0" y="297.0" class="acc free" text-anchor="start">#2 0.861 (+0.012)</text>
+<text x="319.0" y="310.0" class="t2 free" text-anchor="start">replace raw conditional Granger scores…</text>
+<circle cx="570.0" cy="136.0" r="5" fill="#a7b8a0" class="f-rest"><title>#3 from #2: 0.790 (-0.071), rejected: screen. I’d weight each conditional Granger score by the significance of its incremental lag block, reducing weak finite-sample edges that can outrank real edges. The nested-regression test is deterministic and column-order invariant; nonsignificant scores shrink to zero, so destroyed temporal structure ten</title></circle>
+<text x="584.0" y="135.0" class="free" text-anchor="start">#3 0.790 (-0.071)</text>
+<text x="584.0" y="148.0" class="t2 free" text-anchor="start">weight each conditional Granger score …</text>
+<circle cx="570.0" cy="172.0" r="5" fill="#1d211f" class="f-ink"><title>#4 from #2: 0.872 (+0.011), rejected: validation. I’d blend the existing conditional Granger score with blocked out-of-sample prediction gains, so edges that depend on in-sample overfitting are downranked while retaining the original signal. The directional contrast is unchanged, preserving the program’s column-order invariance.</title></circle>
+<text x="584.0" y="171.0" class="free" text-anchor="start">#4 0.872 (+0.011)</text>
+<text x="584.0" y="184.0" class="t2 free" text-anchor="start">blend the existing conditional Granger…</text>
+<circle cx="570.0" cy="208.0" r="5" fill="#a7b8a0" class="f-rest"><title>#5 from #2: 0.832 (-0.028), rejected: screen. I’d control for a longer history of every series while testing each source’s recent lags, which can reduce scores for delayed indirect paths that leak past the original conditioning window. All predictors remain strictly lagged, and the directional contrast is retained.</title></circle>
+<text x="584.0" y="207.0" class="free" text-anchor="start">#5 0.832 (-0.028)</text>
+<text x="584.0" y="220.0" class="t2 free" text-anchor="start">control for a longer history of every …</text>
+<circle cx="570.0" cy="244.0" r="5" fill="#a7b8a0" class="f-rest"><title>#6 from #2: 0.859 (-0.001), rejected: screen. I’d extend the history of non-source, non-target series when testing an edge, so a possible mediator or observed confounder can absorb delayed predictability that would otherwise make an indirect path look direct. The candidate source is still tested only at lags `1..max_lag`, and the final directio</title></circle>
+<text x="584.0" y="243.0" class="free" text-anchor="start">#6 0.859 (-0.001)</text>
+<text x="584.0" y="256.0" class="t2 free" text-anchor="start">extend the history of non-source, non-…</text>
+<circle cx="570.0" cy="280.0" r="5" fill="#1d211f" class="f-ink"><title>#7 from #2: 0.863 (+0.003), rejected: validation. I’d penalize directional Granger scores when the full-model innovations of a pair remain correlated, since that can flag an unobserved shared cause, especially in frontdoor systems. The penalty is shrunk below a finite-sample correlation threshold so ordinary estimation noise has little effect.</title></circle>
+<text x="584.0" y="279.0" class="free" text-anchor="start">#7 0.863 (+0.003)</text>
+<text x="584.0" y="292.0" class="t2 free" text-anchor="start">penalize directional Granger scores wh…</text>
+<circle cx="570.0" cy="316.0" r="5" fill="#1d211f" class="f-ink"><title>#8 from #2: 0.873 (+0.012), rejected: validation. I’d add a time-reversal check: retain an edge only when its forward-time directional advantage exceeds the advantage in reversed data, which can downrank apparent directionality caused by shared autocorrelation. The score remains deterministic and column-order equivariant, and uses only the original</title></circle>
+<text x="584.0" y="315.0" class="free" text-anchor="start">#8 0.873 (+0.012)</text>
+<text x="584.0" y="328.0" class="t2 free" text-anchor="start">add a time-reversal check: retain an e…</text>
+<circle cx="570.0" cy="352.0" r="5" fill="#a7b8a0" class="f-rest"><title>#9 from #2: 0.844 (-0.017), rejected: screen. I added a path-aware attenuation step: a strong two-edge route from a source through an intermediate series to a target reduces that source–target score, helping demote indirect paths and frontdoor mediation traps. The underlying conditional Granger scores are unchanged, so a strong direct effect ca</title></circle>
+<text x="584.0" y="351.0" class="free" text-anchor="start">#9 0.844 (-0.017)</text>
+<text x="584.0" y="364.0" class="t2 free" text-anchor="start">added a path-aware attenuation step: a…</text>
+<circle cx="570.0" cy="388.0" r="5" fill="#1d211f" class="f-ink"><title>#10 from #2: 0.868 (+0.008), rejected: validation. I’d replace raw variance-reduction scores with finite-sample F-test evidence for each source’s added lags, then retain the directional advantage between each pair. This discounts weak in-sample improvements that can inflate trap-edge scores while preserving stronger conditional predictive effects.</title></circle>
+<text x="584.0" y="387.0" class="free" text-anchor="start">#10 0.868 (+0.008)</text>
+<text x="584.0" y="400.0" class="t2 free" text-anchor="start">replace raw variance-reduction scores …</text>
+<circle cx="570.0" cy="424.0" r="5" fill="#a7b8a0" class="f-rest"><title>#11 from #2: 0.723 (-0.138), rejected: screen. I’d replace in-sample Granger gains with deterministic, forward-in-time predictive gains, reducing the influence of edges that look useful only because of small-sample overfitting. The directional contrast and column-permutation behavior are preserved.</title></circle>
+<text x="584.0" y="423.0" class="free" text-anchor="start">#11 0.723 (-0.138)</text>
+<text x="584.0" y="436.0" class="t2 free" text-anchor="start">replace in-sample Granger gains with d…</text>
+<circle cx="570.0" cy="460.0" r="5" fill="#a7b8a0" class="f-rest"><title>#12 from #2: 0.659 (-0.201), rejected: screen. I’d replace raw in-sample gains with BIC-penalized conditional evidence for each source’s lag block. This discounts weak improvements that can create spurious edges in short, autocorrelated series, while keeping the directional comparison.</title></circle>
+<text x="584.0" y="459.0" class="free" text-anchor="start">#12 0.659 (-0.201)</text>
+<text x="584.0" y="472.0" class="t2 free" text-anchor="start">replace raw in-sample gains with BIC-p…</text>
 </svg>
