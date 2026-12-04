@@ -37,6 +37,8 @@ One question, one baseline, one controlled change, one evaluation, one decision.
 
 ## Backlog, in order (each a unit; costs at Luna's measured $0.055 per study)
 
+Tracked as [GitHub issues](https://github.com/prabakaranc98/systems-discovery/issues) (#1–#19), labelled by track, area, cost and decision.
+
 | # | Unit | Track | Cost |
 |---|---|---|---|
 | 1 | Finish M002 (meta-search with headroom); fill E013 | C | running |
