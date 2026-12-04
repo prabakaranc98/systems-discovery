@@ -1,0 +1,175 @@
+{
+ "run_id": "20261204-132438-study-biology-structured-70755-c002-five-systems-r0",
+ "system": "biology",
+ "protocol": "structured",
+ "execution": {
+  "commands": 22,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.045
+ },
+ "scripts": 9,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.85,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 5,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 5,
+  "supported_claims_correct": 4,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Adding the four retained cross-gene predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10) to self-only ",
+    "criterion": "mean LOO R\u00b2 gain: four-cross-predictor m > 0.01",
+    "tests": [
+     "0.034358900311017807 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Self-only cubic features capture nonlinear one-step change dependence beyond a linear auto",
+    "criterion": "mean LOO R\u00b2 gain: self-cubic minus self- > 0.01",
+    "tests": [
+     "0.05048420511395926 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "G2's state adds useful incremental predictive information for G4 changes beyond G4 self-cu",
+    "criterion": "mean grouped LOO G4 R\u00b2 gain from adding  > 0.005",
+    "tests": [
+     "0.00913449815868709 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Self-cubic change models with four cross-gene features (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10) have ",
+    "criterion": "mean grouped-LOO R\u00b2 gain, extended minus > 0.01",
+    "tests": [
+     "0.034358900311017807 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Adding G2 as a predictor of G4's change, beyond G4 cubic and G1 linear features, improves ",
+    "criterion": "mean grouped-LOO G4 R\u00b2 gain from adding  > 0.005",
+    "tests": [
+     "0.00913449815868709 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   }
+  ]
+ }
+}

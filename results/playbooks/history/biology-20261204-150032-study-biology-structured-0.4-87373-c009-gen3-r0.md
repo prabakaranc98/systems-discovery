@@ -1,0 +1,13 @@
+## Strategy
+- Report lengths, units, ranges, missingness, autocorrelation and lagged correlation with a standalone script before hypothesizing. Never make differences across recording boundaries.
+- Use recordings as the confirmation unit; select on some and confirm on a different recording. Keep validation data unused for claim tests. State clearly whether a result is predictive, conditional, or causal.
+- Lag correlations are screens, not edge decisions. They are vulnerable to perturbation trends, autocorrelation and common temporal responses. Control time/phase and other measured variables where feasible; tiny numbers of short recordings remain a severe limitation.
+- For ridge confirmation, standardize features using training data only, set regularization in advance, and compare a reduced model to a full model on a reserved recording. Report error against both reduced and simple-mean baselines. A positive relative gain can still have negative predictive R².
+- Build a candidate model early and run rollout and pushed-stability checks. Treat these as diagnostics, not intervention truth. Dense fits can improve one-step scores yet entail many unverified terms; revise only with targeted checks. Rank untested pairs provisionally rather than leaving them out (omission implies absence).
+- Before each test, log claim, statistic, threshold, split, controls, alternatives and test type; rerun the exact script immediately before recording. Distinguish failed usefulness from evidence of absence. Episode 2 should first revisit the unresolved registered pair test, rather than restarting screens.
+
+## Findings
+- Three training recordings and one validation recording have 21 samples each; normalized expression, dt=50, t=0..1000; no missing values. Trajectories have variable autocorrelation and markedly different ranges/responses. See O1 and `report.py` output in lab.jsonl.
+- H1/T1: G1(t) improved conditional prediction of ΔG5 in held-out training recording 1 when trained on recordings 0 and 2 (MSE .0080102→.0051552). Yet the model's R² against the heldout mean was -.499; evidence is limited to modest relative predictive utility, not a causal edge.
+- H2 G7→G4 was pre-registered but not tested. Other edges have no individual confirmation; no tested absences.
+- The candidate dense ridge model passed moderate rollout diagnostics (1-step change R² .397; 10-step .621; 3SD largest move 1.67× range) but has 110 terms. Submission 1 validation one-step R²=-.8720, better than VAR(1) reference -1.8144 but below persistence's 0. This is not causal validation. Graph and equations are provisional model artifacts, not identified causal conclusions.

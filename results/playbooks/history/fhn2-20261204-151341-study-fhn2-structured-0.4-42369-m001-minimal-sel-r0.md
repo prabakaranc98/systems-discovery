@@ -1,0 +1,22 @@
+## Strategy
+- First create and run a data-report script: per-recording lengths, ranges/units, missingness, lag autocorrelation and within-run lagged correlations. Never difference across recording boundaries.
+- For sampled dynamical systems, fit derivatives/increments instead of raw levels when the series are highly persistent. Use leave-one-recording-out prediction: this tests portability across independent runs and reduces spurious discoveries from autocorrelation or run-specific fit.
+- Pre-register a practical improvement statistic and threshold, then compare nested models on exactly identical held-out rows. For possible graph edges, condition on established local parents and nonlinear terms; report coefficients by run as well as pooled coefficients. Correlation alone does not identify direct causation.
+- Sparse candidate libraries should reflect plausible nonlinearities but stay small. For a saturating variable, compare linear self-dynamics with a cubic term; check that the gain is stable across independent recordings. Fit derivative equations, translate terms to graph edges, and keep untested pairs at intermediate confidence rather than claiming their absence.
+- Record each test with a standalone script that prints the exact statistic/result and use precisely those printed values in the notebook. Verify a test record is accepted; script/result/value mismatches waste a scarce step.
+- Keep a small number of terms and share structure across homologous variables only when evidence supports it. Convert continuous-time derivatives to one-step predictions using the stated sampling interval. Fit coefficients on training only; validation feedback is only aggregate one-step R².
+- Use the truth-free `check` before submission: inspect multi-step rollout, 1/3-SD perturbation stability, term count and graph coverage. One-step accuracy does not ensure stable rollouts. Reserve enough episode steps for check and submission; don't spend the final steps on optional tests. If possible, use the second submission only after a concrete diagnosis.
+- Cautions: finite differences amplify measurement noise, especially for slow variables. A fitted response may proxy a shared driver; holdout prediction supports a useful relationship but is not an intervention. Non-edge claims require explicit conditional screening, adequate power, and careful familywise handling.
+
+## Findings
+- This episode's series contained 3 training and 2 validation recordings, 3000 samples each at dt=0.1, with no missing values. Variables are dimensionless; order is a1,b1,a2,b2.
+- H1 (supported): a cubic self term improves held-out derivative prediction for both a variables. Adding a_i^3 reduced held-out SSE by about 71% relative to intercept + linear own a + paired b.
+- H2 (supported): the two a dynamics are coupled. Adding the other a improved held-out SSE by 18–21%; per-recording coefficients were consistently positive around 0.29–0.31.
+- H3 (supported): paired a predicts paired b dynamics beyond own b, improving held-out SSE by about 30%; estimated db coefficients were around intercept .054, own b −.064, paired a .080.
+- Best submitted compact model: da_i/dt = .5 +(2/3)a_i −(1/3)a_i^3 − b_i +(1/3)a_other; db_i/dt = .056 +.08a_i −.064b_i. It achieved validation one-step change R² 0.5631 (VAR reference 0.3142). The off-diagonal b-link screen was not accepted as a notebook test, so those absences are not established.
+
+## Episode 2 refinements
+- Continue from the lab record instead of repeating the data report. Re-run open hypotheses with a self-contained script whose printed statistic exactly matches the `record` value.
+- Distinguish existence from practical prediction gains: for existence, pre-register an error-controlled p-value/confidence bound; for practical use, choose `prediction` and a minimum held-out gain. Do not label a practical gain test as existence.
+- With very persistent trajectories, leave out complete recordings, not random rows. Interpret predictive screening as evidence of portability, not proof of intervention-level causation or absence of weak nonlinear effects.
+- Before final graph submission, map every ordered non-self pair to supported, screened-absent, or untested; omit only screened-absent pairs. Run `check` after graph edits, and compare flexible refits against compact equations by training-only grouped CV before changing a high-performing submission.

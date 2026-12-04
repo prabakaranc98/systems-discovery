@@ -1,0 +1,20 @@
+## Strategy
+- First create and run a standalone reproducible data report: lengths by recording, ranges, units, missing values, autocorrelation and lagged correlations. Never difference across independent recording boundaries.
+- For autocorrelated physical trajectories, use conditional regressions of increments with the full current state as controls, and block wild bootstrap or recording-level confirmation rather than naive independent-row p-values. Set bootstrap blocks within recordings and state what the null model is.
+- Separate discovery, screening and confirmation at the recording level. Before testing, register the exact recording(s), driver/target, controls, group-vs-individual meaning, statistic and multiplicity family. Verify scripts actually filter the registered recording. A script that runs and prints plausible p-values does not satisfy a confirmation plan if it reuses the screening data.
+- Correct over all screened candidates; a selected subset is not fresh confirmation. Group omnibus effects establish at least one member only, not every edge. An adjusted threshold that fails is inconclusive for existence, not an absence claim.
+- Prefer conditional effects to raw correlations. Report how block inference addresses autocorrelation and what remains (confounding, shared trends, nonlinear misspecification, finite recordings). Don't promote equation terms or one-step prediction gains into causal edges.
+- Every recorded test script should run standalone and print the precise preregistered statistic, with record.value matching it exactly. Re-run it before recording. If a previous test's data or method violates the hypothesis plan, explicitly correct the interpretation rather than relying on the old label.
+- Investigate multiple driver classes/branches before predictor tuning; maintain a ledger of supported, refuted, inconclusive, and untested pairs. Keep untested graph pairs ranked provisionally by screening evidence and do not omit them as absences.
+- Build equations for change/state derivative and convert consistently to one-step predictions. Compare simple baselines and sparse/physical forms; fit only training recordings. Before submission run `check`, inspect rollout at multiple horizons, 1/3-SD pushes, term count and graph coverage; revise instability or excessive complexity, and qualify what these checks don't establish.
+- Submission one-step R² can match a baseline even when causal and dynamical questions are unresolved. Preserve the limited number of submissions for meaningful refinements, not blind tuning.
+
+## Findings
+- This system has four particles with positions x1..x4 and velocities v1..v4, dt=.05s; training has three 4000-row recordings and validation two. Series are highly autocorrelated.
+- H1/T1 supports an omnibus conditional position-block effect on acceleration (p=.0025), but not individual positions.
+- H2/T2 does not support the claim that all six adjacent position→acceleration effects are present (maximum adjusted p=.213). Recording 2 has adjusted p=.003 for x2→v1 and .009 for x1→v2, but it was screening data.
+- H3 was initially mislabeled supported because its script used recording 2 instead of the registered independent confirmation. Corrected run-0 test gives adjusted p=.015 and .003, max=.015; the preregistered both-links criterion is not met. H3 is inconclusive, not confirmation.
+- H4/T4 supports positive own-velocity→own-position-rate conditional linear effects on recording 2 (four-way adjusted p=.002), with independent-run replication still desirable.
+- H5/T5 supports a velocity-block omnibus contribution to acceleration on recording 2 (p=.0005); individual velocity→acceleration edges remain undecided.
+- Full linear derivative/Euler model had check rollout R² .534 one-step/.539 ten-step and moderate bounded check pushes (.47/.69× data range at 1/3 SD). Validation one-step R²=.5231, exactly the stated VAR(1) reference. No predictive improvement established.
+- All other graph pairs and nonlinear dynamics are unresolved; graph values are provisional rankings rather than decisions.

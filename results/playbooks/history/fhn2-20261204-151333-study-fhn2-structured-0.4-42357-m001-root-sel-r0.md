@@ -1,0 +1,15 @@
+## Strategy
+
+- Begin from the existing notebook and files; do not repeat a completed data report. Treat each recording as independent and never difference across recording boundaries.
+- For strongly autocorrelated trajectories, test direct effects on within-record finite-difference derivatives conditional on all measured states and relevant nonlinearities. Use HAC/Newey–West errors with lags and reset lag calculations per recording. For multiple screened edges, pre-register familywise error control (e.g. Bonferroni) and distinguish “not detected” from evidence of absence.
+- Model comparison should hold out whole recordings, not random time points. Compare a compact mechanistic basis with a linear VAR using a predeclared held-out score and threshold; report per-output scores because noisy variables may dominate mean performance.
+- Fit only on training data. Check candidate terms for stability across recordings and prefer parsimonious models when gains are marginal. For an ODE-to-discrete-time predictor, compare Euler against a higher-order integrator using leave-one-recording-out scores. A tiny gain may not be practically meaningful.
+- Run the provided truth-free `check` after final edits, especially for multi-step rollout and large-state pushes. Retain all ordered pairs in graph.json; list uncertain pairs at lower confidence rather than omitting them, since omission asserts absence. Never use validation data for fitting/tuning; the submit score is only an aggregate check.
+
+## Findings
+
+- The recorded data comprise three independent training and two validation runs, 3000 rows each at dt=0.1, complete and dimensionless. States are highly autocorrelated, with strong same-type cross-unit associations (O1).
+- There is supported evidence for reciprocal positive activator coupling, local activator/recovery interactions, and nonzero own-state derivative effects: H1, H3, H4 (conditional regressions with HAC correction). These are observational conditional associations, not definitive proof against unmeasured confounding.
+- A compact FHN-like equation family (constant, linear self and recovery terms, cubic activator self-limitation, and reciprocal activator terms) predicted better than linear VAR on leave-one-training-recording-out CV: H2, mean R² advantage 0.24245 (restricted model 0.57847, linear 0.33602).
+- Fitted equations are in equations.json. Cross-unit recovery/remote interactions were screened conditionally in H5: minimum HAC p=0.2364, above Bonferroni cutoff 0.00167. H5 was inconclusive; this is not evidence those edges are absent. Graph includes all 16 ordered pairs, with core-supported edges high and the six screened extra cross-unit pairs lower-confidence.
+- For one-step integration, RK4 improved leave-one-recording-out mean R² over Euler by 0.000545, below the pre-registered 0.001 threshold (H6 refuted as a practical-gain claim). Final submission used RK4. Final validation one-step R² was 0.5637, versus 0.5632 for Euler and 0.3142 reported for the linear VAR reference. Final training check: rollout R² 0.909 at 10 steps; 3-SD push largest movement 1.03 data ranges.

@@ -1,0 +1,14 @@
+# C002 (E007): C001 on the fixed harness (0.3.1 / 0.2.1), two replicates each.
+# The first full-structure run: does the protocol hold on all five systems, and is the agent's
+# self-verification accurate? See experiments/E007-reasoning-discipline.md.
+[campaign]
+name = "c002-five-systems"
+systems = ["particles", "grid", "ev", "biology", "climate"]
+protocols = ["structured", "structured-0.2"]
+replicates = 2
+episodes = 2
+submissions = 2
+budget_per_study = 0.30
+budget_total = 6.00
+workers = 10
+experiment = "E007"

@@ -1,0 +1,187 @@
+{
+ "run_id": "20261204-134843-study-climate-structured-77855-trace-demo",
+ "system": "climate",
+ "protocol": "structured",
+ "execution": {
+  "commands": 21,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 8,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "make_submission.py",
+   "fit_compare.py",
+   "test_ridge_inner.py",
+   "ridge_scan.py",
+   "edge_test.py"
+  ],
+  "handles_missing_values": [
+   "report_episode2.py",
+   "report.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 17,
+    "reproduced_share": 0.94,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 49,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_ridge_inner.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {
+   "numbers did not reproduce": 2,
+   "other": 1
+  },
+  "supported_claims": 3,
+  "supported_claims_correct": 3,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV anomaly at month t has a direct predictive influence on Ni\u00f1o3.4 change over t\u2192t+1 beyo",
+    "criterion": "fractional validation SSE gain for nino3 > 0.05",
+    "tests": [
+     "0.243409 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "West-Pacific wind anomaly contributes to next-month WWV anomaly beyond the current Ni\u00f1o3.4",
+    "criterion": "fractional validation SSE gain for wwv f > 0.02",
+    "tests": [
+     "0.059525 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o3.4 contributes predictive information to next-month WWV change beyond the other measu",
+    "criterion": "fractional validation SSE gain for wwv f > 0.02",
+    "tests": [
+     "0.075998 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "West-Pacific wind anomaly adds one-month predictive information for SOI changes after cond",
+    "criterion": "fractional validation SSE gain for soi f > 0.02",
+    "tests": [
+     "0.0454 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "A moderately ridge-regularized linear tendency model using the four current indices has on",
+    "criterion": "chronological holdout average change R\u00b2  > 0.1",
+    "tests": [
+     "0.27026427804013453 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

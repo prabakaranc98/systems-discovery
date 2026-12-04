@@ -1,0 +1,142 @@
+{
+ "run_id": "20261204-133223-study-grid-structured-0.2-5858-c003-five-systems-fresh-r0",
+ "system": "grid",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 17,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.059
+ },
+ "scripts": 5,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 3,
+  "never_tested": 1,
+  "cited_but_not_supported": [
+   "H1"
+  ]
+ },
+ "reproducibility": {
+  "tests": 4,
+  "reproduced": 2,
+  "rate": 0.5,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "constrained.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "validate_model.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "constrained.py",
+    "exit": 0,
+    "recorded_numbers": 0,
+    "reproduced_share": null,
+    "reproduced": false
+   },
+   {
+    "test": "T4",
+    "program": "explore.py",
+    "exit": 0,
+    "recorded_numbers": 0,
+    "reproduced_share": null,
+    "reproduced": false
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 0,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 1,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 3,
+  "test_records_refused": 3,
+  "test_records_accepted": 4,
+  "refusals": {
+   "script missing or not in the workspace": 3
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The phase-angle dynamics are kinematic: for each i=2..5, d(phi_i)/dt = w_i - w_1, with the",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Frequency dynamics have swing-equation form: each bus frequency is damped and driven by a ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The underlying dynamics retain the swing-network structure: frequency derivatives combine ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Adding extra sine harmonics or relaxing the symmetric physics constraint will improve freq",
+    "criterion": null,
+    "tests": [
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

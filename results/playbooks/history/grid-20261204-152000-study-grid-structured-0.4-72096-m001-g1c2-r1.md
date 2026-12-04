@@ -1,0 +1,16 @@
+## Strategy
+- First create and run a standalone data report before hypotheses: lengths, per-record ranges, units/missing codes, within-recording autocorrelation and lagged cross-correlations. Never difference across recording boundaries.
+- Screening correlations are not edge decisions. For existence claims use conditional models and error-controlled inference (e.g., HAC plus correction for tested targets/edges); define whether a group means any or all effects. Clarify that regression evidence is conditional association, not automatically an intervention/direct causal effect.
+- Pre-register the statistic, threshold, controls, and comparison family. For specific selected edges, use unused recordings for confirmation; record train-selection and validation-confirmation separately. Non-significance is usually inconclusive, not evidence of absence.
+- Strong serial dependence: central/forward differences must stay within recordings. HAC helps with moderate dependence but is not a cure for shared trends, latent drivers, collinearity or incorrect functional form. Check sensitivity to recording-held-out confirmation and report alternatives.
+- For physical models, compare candidate dynamics to a linear VAR baseline on held-out state changes; a physical-looking equation or in-sample fit is not causal proof. Separate prediction tests from existence tests.
+- Before submission run `check`; inspect multi-step rollout and pushed responses, equation term count and graph coverage. Revise unstable dynamics where feasible. Keep all untested graph pairs ranked provisionally rather than dropping them.
+- Keep equations and `model.py` consistent (derivatives integrated by dt); report simple baselines and avoid treating terms inserted for prediction as verified graph edges.
+
+## Findings
+- This system is a 5-bus power-network dataset sampled every 0.05 s, with 5 frequency deviations and 4 phases relative to bus 1. There are five recordings (three train, two validation), 4000 samples each, with no missing values. Lag-one autocorrelation is high (w≈.975; phi≈.994).
+- H1: HAC joint tests of sine phase-difference features, conditional on all current frequencies, showed a strong group conditional association with frequency derivatives in training (Bonferroni-adjusted minimum p underflow 0). This does not identify individual links.
+- H2/H5: frequency variables conditionally predict phase derivatives; forward-increment fits independently reproduce Δphi2..5≈0.05(w2..5−w1) in train and validation, max coefficient deviation .000508. Supported individual kinematic links: w1→each phase and each local w_i→phi_i.
+- H3: exact phase-contrast-to-frequency links remain unresolved. Only one of 50 train coefficients survived Bonferroni, none replicated in validation; this is inconclusive, not tested absence.
+- H4: physics-shaped sine predictor did not improve validation prediction over linear VAR by +.01: VAR mean change R² .58796; physics candidate .58702. This prediction result does not refute causal effects.
+- Current submitted files (if retained): linear VAR(1) model/equations; graph ranks all 72 non-self pairs, eight supported kinematic links highest and other ranks only provisional. Truth-free check: 10-step rollout change R² .860; push maximum .69× range at 1 SD and 1.04× at 3 SD; 90 terms. No verified absences for other edges.

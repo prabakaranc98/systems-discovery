@@ -1,0 +1,155 @@
+{
+ "run_id": "20261204-132442-study-ev-structured-70749-c002-five-systems-r0",
+ "system": "ev",
+ "protocol": "structured",
+ "execution": {
+  "commands": 22,
+  "failed": 4,
+  "timed_out": 0,
+  "failure_rate": 0.182
+ },
+ "scripts": 7,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 39,
+    "reproduced_share": 0.59,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_current_voltage.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_poly.py",
+    "exit": 0,
+    "recorded_numbers": 16,
+    "reproduced_share": 0.94,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 36,
+    "reproduced_share": 0.64,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_history.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_speed_degree.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {},
+  "supported_claims": 1,
+  "supported_claims_correct": 1,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Current at time t has a direct/predictive contribution to voltage change at t+1 beyond the",
+    "criterion": "held-out R\u00b2(full)-held-out R\u00b2(without cu > 0.05",
+    "tests": [
+     "0.16650895 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "The target-specific low-degree polynomial state model specified by the playbook predicts o",
+    "criterion": "mean per-variable held-out R\u00b2 difference > 0.01",
+    "tests": [
+     "0.03448011 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Recent within-drive changes contain incremental one-step predictive information beyond the",
+    "criterion": "mean held-out R\u00b2 increment augmented min > 0.003",
+    "tests": [
+     "0.04716603 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "The benchmark's degree-four polynomial state response for speed is underfit; a moderately ",
+    "criterion": "held-out speed R\u00b2 degree-5 minus benchma > 0.005",
+    "tests": [
+     "-0.03186991 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

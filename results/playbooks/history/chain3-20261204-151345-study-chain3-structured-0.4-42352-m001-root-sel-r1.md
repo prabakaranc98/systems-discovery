@@ -1,0 +1,13 @@
+## Strategy
+- Start with a reproducible data report: per-recording lengths, ranges, missingness, units, sampling interval, autocorrelation and lagged cross-correlations. Do not pool transitions across recording boundaries.
+- With highly autocorrelated trajectories, avoid interpreting raw level correlations as causation. Regress one-step changes on the full current state as a conditional screening model; use autocorrelation-robust uncertainty (e.g. Newey–West computed separately within recordings) and explicitly acknowledge nonlinear confounding, measurement error and small numbers of independent runs.
+- Test predictive forms using leave-one-recording-out folds rather than random row splits; adjacent samples leak information. Pre-register an interpretable threshold and compare against the same-fold linear VAR before claiming a nonlinear model improves prediction. Feature standardization and ridge regularization help with polynomial libraries; limited fold counts make small gains uncertain.
+- Refuse to conclude absence from a non-significant coefficient. Only omit a pair from graph.json when absence has been tested; rank untested and weakly screened pairs below supported ones.
+- Make equations.json specify continuous-time derivatives (convert one-step increments by dt); model.py must return next state, not changes. Check graph/equation consistency and use the truth-free rollout/stability check before submission whenever the step budget permits. A strong one-step score does not guarantee stable rollouts.
+- Preserve tested hypothesis IDs in submission citations; report the alternative explanations and limitations for any supported observational edge.
+
+## Findings
+- Episode 1 data report: three train and two validation recordings, 2500 rows each, s1/s2/s3 dimensionless with dt=0.1 and no missing values. Lag-1 autocorrelation was about .98–.99, with validation trajectories more extreme than train.
+- Supported H3: conditional on current s1,s2,s3, s2 had a negative coefficient for Δs1 (−0.11325; HAC SE .00253; p numerically underflowed to 0). Supported H4: s1→Δs2 was positive (+.05061), s3→Δs2 negative (−.03782), and s2→Δs3 positive (+.04825); HAC lag-20 p-values were 1.92e−145, 1.44e−65 and 4.10e−109. These are observational conditional associations and do not rule out nonlinear omitted structure.
+- H1 and H2 were refuted as material prediction claims: whole-record CV gains over VAR were 0.00873 for GLV and 0.00707 for cubic-polynomial ridge, below the preregistered 0.02 threshold.
+- Submitted an affine-in-state one-step transition model; validation one-step R² was 0.1639, the same as the given VAR(1) reference. No truth-free rollout/stability check was run because only one step remained before submission.

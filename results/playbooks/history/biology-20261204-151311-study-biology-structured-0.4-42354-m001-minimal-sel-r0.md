@@ -1,0 +1,14 @@
+## Strategy
+- For short multirecording time series, form transitions within recordings only and evaluate generalization by leaving out whole recordings; random row splits leak shared trajectories and perturbation context.
+- Establish the report first: sample counts, times, units, missingness, ranges, autocorrelation, and lagged cross-correlations. Correlation patterns that vary across recordings are a warning that common perturbations/trends can confound edge screening.
+- Use regularized low-complexity models as prediction baselines when there are far fewer transitions than possible parameters. Compare against persistence/constant-change baselines and report grouped out-of-recording performance. A hyperparameter sweep on the same few folds creates selection optimism; prefer nested or pre-specified tuning and be candid about uncertainty.
+- Prediction is not causal discovery. To assert an edge, preregister a falsifiable conditional/group-held-out test and control error across screened pairs. Do not omit graph pairs unless their absence was tested.
+- Use training-only rollout and perturbation-stability checks before submission: one-step fit alone can conceal unstable dynamics. Keep model, equation units, and graph coverage consistent; check all ordered pairs required by the schema.
+
+## Findings
+- Data are DREAM4-style expression recordings: 3 training recordings and 1 validation recording, each 21 samples (t=0..1000 s at 50-s intervals), 10 normalized genes, no missing values.
+- H1, a weak linear state dependence in one-step changes, was supported as a prediction claim: alpha=1 unscaled ridge on current expression had pooled leave-one-recording-out change R²=0.0811, versus -0.00082 for a constant mean-change prediction. Evidence is limited to three training recordings and alpha was chosen after inspecting alternatives.
+- The submitted model, fit on all training transitions, scored validation one-step change R²=0.1175. Training checks gave 10-step rollout change R²=0.551; largest push move was 0.80 times data range at 1 SD and 1.47 at 3 SD.
+- No individual regulatory edge was established. The submitted graph is a ranking of all 90 non-self pairs by absolute fitted coefficient, not evidence of causal support or absence.
+- In very short time series, ridge penalties depend sharply on predictor scale: standardized predictors with a fixed alpha can be catastrophically over-shrunk relative to unscaled features. When adding covariates, compare against a matched baseline under the same scaling and record the exact fitting recipe; do not treat changed CV scores as evidence about the added feature alone.
+- A diagonal self-only model can be a useful predictive ablation, but its out-of-recording score is not evidence of self-regulatory causation because common trajectory trends/autocorrelation remain viable explanations. Likewise absolute ridge weights are screening ranks only, not causal edge tests.

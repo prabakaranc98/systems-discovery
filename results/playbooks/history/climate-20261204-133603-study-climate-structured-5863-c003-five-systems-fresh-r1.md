@@ -1,0 +1,17 @@
+## Strategy
+
+- Inspect native file layouts before parsing. Explicitly identify sections and missing-value codes; align by actual year-month keys, verify contiguity and coverage, and report units/ranges/missingness before proposing causal claims.
+- Keep recordings separate and do not create lag pairs across gaps or recording boundaries. For yearly 12-month files, parse only rows with a year and 12 numeric values. For files with multiple sections, select the section specified by the task rather than relying on a similarly named data block.
+- For one-step changes, fit on prior states and next-state differences. Match the declared score exactly: equal-variable average R² can differ substantially from pooled R², particularly when variables have different scales/predictability.
+- Use chronological blocked evaluation. Compare OLS VAR to regularized linear models; standardize inputs using the training fold and leave intercepts unpenalized. Choose penalty from internal chronological folds, not the final validation set. Report each output's score as well as the aggregate; a good aggregate can mask a failing output.
+- To assess candidate graph links, compare held-out full and source-omitted conditional predictors, and pre-register a threshold. This is stronger than raw lagged correlation, but remains predictive evidence: omitted drivers, autocorrelation, common trends, index overlap, regime shifts, and measurement effects can still confound it. Avoid claiming observational regression proves intervention causality.
+- Hypotheses need to precede test scripts and use exactly the statistic/threshold tested. Ensure scripts run independently and print every reported value. If the metric or criterion is wrong, document that and update strategy rather than retroactively calling a failed hypothesis supported.
+- More complex lags, seasonal terms, nonlinearities, or target-wise penalties are possible follow-ups, but only retain them when blocked train-only checks justify them. Carefully distinguish actual test results from exploratory tuning.
+
+## Findings
+
+- NOAA parsing yielded 432 aligned complete monthly records from 1980-01 through 2015-12 (train 360; validation 72). Variables were Niño 3.4, WWV anomaly /1e14, west-Pacific 850 hPa wind anomaly, and SOI. No missing values occurred in the selected span.
+- A 1980–2009 OLS VAR(1) scored 0.1623 mean per-variable validation change R², while its pooled R² was 0.00935; per-variable scores were [0.3228, 0.2664, -0.1207, 0.1806]. Thus the pooled-score hypothesis was refuted by its pre-registered criterion, while the result still illustrated that aggregate definitions matter.
+- Moderate ridge shrinkage improved validation behavior relative to OLS. Lambda 30 gave exploratory per-variable validation scores [0.3065, 0.3214, -0.0309, 0.2034], mean 0.2001; it was selected based on modest internal time-block checks, not the validation maximum. Final submitted model official validation score was 0.1927.
+- Supported predictive graph evidence: prior WWV anomaly conditionally predicted next-month Niño 3.4 change. Removing WWV increased 2010–15 SSE by 0.987? (SSE 4.1837 vs 3.1956), or 0.2094 of target TSS; the full-model coefficient was positive. This supports wwv → nino34 as a predictive edge, but does not identify causal intervention effects.
+- Final graph only asserted wwv → nino34; fitted equations were ridge-linear changes. The remaining cross-variable dynamics were not treated as established causal edges.

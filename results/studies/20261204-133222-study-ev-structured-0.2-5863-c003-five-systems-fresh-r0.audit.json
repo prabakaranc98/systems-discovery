@@ -1,0 +1,201 @@
+{
+ "run_id": "20261204-133222-study-ev-structured-0.2-5863-c003-five-systems-fresh-r0",
+ "system": "ev",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 20,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.15
+ },
+ "scripts": 11,
+ "exploratory_scripts": 11,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "test3.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 0,
+  "rate": 0.0,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "test1.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T2",
+    "program": "test2.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.2,
+    "reproduced": false
+   },
+   {
+    "test": "T3",
+    "program": "verify_model.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.18,
+    "reproduced": false
+   },
+   {
+    "test": "T4",
+    "program": "test4.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T5",
+    "program": "tune.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T6",
+    "program": "test6.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T7",
+    "program": "test7.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.17,
+    "reproduced": false
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 0,
+  "with_parent": 4,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Vehicle motion and electrical load are coupled: speed change is predictably associated wit",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Voltage changes may reflect the electrical operating point (especially current and voltage",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The cubic increment model trained on all training recordings will generalize to unseen val",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Using sparse, target-specific polynomial inputs and ridge penalties can reduce nuisance te",
+    "criterion": null,
+    "tests": [
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "The prior global cubic ridge model's fixed regularization is not necessarily optimal acros",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H5",
+    "rival": null,
+    "claim": "A robust target-specific final model can use degree-3 features for speed, degree-4 for cur",
+    "criterion": null,
+    "tests": [
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": "H5",
+    "rival": null,
+    "claim": "Blending a degree-4 current-change model with the more stable cubic current model may reta",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

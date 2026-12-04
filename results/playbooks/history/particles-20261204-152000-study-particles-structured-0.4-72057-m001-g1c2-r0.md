@@ -1,0 +1,20 @@
+## Strategy
+- Establish a reproducible data report before hypotheses; preserve recording boundaries for all lags/differences. Fit changes/derivatives, not levels, when testing dynamic effects.
+- Separate predictive association from direct conditional effect. For edge-existence tests, define response, complete observed-state controls, comparison set, and effect direction before testing. Use robust inference (e.g. within-recording Newey–West/HAC), and pre-register the statistic and threshold.
+- Control multiplicity over the entire screened family. A failed test of “every edge” is not a failed test of each edge; a group “at least one” result does not support each member. Nonsignificance is inconclusive, not absence.
+- Screen on training recordings and confirm fixed candidates on independent recordings. If candidates were screened from a family, preserve familywise adjustment on confirmation; avoid selecting a winning edge on validation and reporting its unadjusted p-value.
+- Prioritize broad driver-class coverage (e.g. position->acceleration, velocity->acceleration, velocity->position) before repeatedly tuning one predictor. Include nonlinear/interaction alternatives and explicit rivals when feasible.
+- Keep standalone scripts that print every registered statistic and key numbers. Verify script output matches the record exactly; a mislabeled or unrecorded output is not a test result.
+- Fit compact dynamics and compare with persistence/VAR baselines. Do not equate equation terms or one-step fit with causal edges. Run truth-free rollout/stability/push checks before submission; repair failures where possible. Inspect graph coverage and use exactly the required ordered pairs; self-links may be invalid when the graph expects distinct pairs.
+- Maintain notes with tested supported/refuted/inconclusive claims, unresolved branches, and what must not be inferred. Before ending, update both system-specific findings and reusable strategy separately.
+
+## Findings
+- This system is a four-particle position/velocity time series, 0.05 s sampling, with three 4,000-row train runs and two independent 4,000-row validation runs; the reported data have no missing values.
+- H1: supported on training data, existence of at least one off-diagonal position->acceleration direct conditional linear effect, controlling full observed state and recording offsets. It does not establish all such edges.
+- H2: validation test of all six adjacent-position links being positive was inconclusive: all estimates positive, but two raw p-values (~0.0256, ~0.0259) exceeded the six-edge Bonferroni cutoff. Do not call those two absent.
+- H3: supported training group existence claim that at least one own-velocity term conditionally affects acceleration; not evidence that each own-velocity edge is present.
+- H4: supported training result that each own-position coefficient is negative in the full-state conditional linear acceleration model.
+- H5: supported on both untouched validation recordings: all four own-velocity coefficients for own position derivative were positive (~0.988–0.991), with extremely small HAC p-values. Strong direct conditional kinematic association, not an intervention result.
+- H6: validation test of at least one cross-particle velocity->acceleration linear effect was inconclusive; minimum Bonferroni-adjusted p=1.0. No absences established.
+- H7: all-four registered subset claim was inconclusive due to x2->v3 not meeting the corrected cutoff. H8 was not successfully tested because the script output did not match the registered statistic.
+- The compact model is kinematic position derivatives plus linear restoring/coupling and own-velocity damping terms, but term-by-term causality is not established. Episode-2 submission validation change R²=0.5235, essentially equal to episode 1 and the VAR reference (0.523); no material prediction improvement. Episode-1 check looked stable over its tested horizon; no episode-2 check was run. Existing graph contains self-pairs and should be corrected before reuse.

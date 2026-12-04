@@ -1,0 +1,110 @@
+{
+ "run_id": "20261204-132444-study-particles-structured-0.2-70750-c002-five-systems-r0",
+ "system": "particles",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 26,
+  "failed": 7,
+  "timed_out": 0,
+  "failure_rate": 0.269
+ },
+ "scripts": 3,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 2,
+  "tested": 2,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 3,
+  "reproduced": 2,
+  "rate": 0.67,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "check.py",
+    "exit": 0,
+    "recorded_numbers": 16,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "model.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T3",
+    "program": "explore.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 2,
+  "preregistered": 0,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 1,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 2,
+  "test_records_refused": 1,
+  "test_records_accepted": 3,
+  "refusals": {
+   "script missing or not in the workspace": 1
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The dominant deterministic dynamics are shared across particles: acceleration is a constan",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The current pooled physical model is close to optimal, but modest particle-specific coeffi",
+    "criterion": null,
+    "tests": [
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

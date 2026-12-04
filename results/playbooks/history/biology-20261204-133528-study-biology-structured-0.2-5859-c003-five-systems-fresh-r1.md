@@ -1,0 +1,12 @@
+## Strategy
+- Start with data-shape/range checks; keep all lagging and differencing within recordings. Report per-recording changes and avoid pooling across record boundaries.
+- Always benchmark persistence and constant drift before VAR/SINDy. With only a few short recordings, compare candidate change models by leaving out an entire recording, not random transition rows.
+- Strong ridge shrinkage can tame dense linear state-to-change regressions; sweep large penalties and inspect per-target scores. Tiny apparent improvements should be treated cautiously, especially with only three folds. A highly regularized linear model can be a useful low-risk submission if it beats persistence on held-out recordings.
+- Check t=500 transitions separately when the data description specifies perturbation removal. Large release changes can be exogenous and recording-specific. The required `predict(X)` receives no time or recording ID, so do not encode explicit time-dependent predictions into that interface.
+- Avoid causal claims from unstable coefficients. A predictive regularizer and a causal graph are distinct: omit unsupported edges and make the limitation explicit. Compare against the stated VAR baseline, which can be severely overfit.
+
+## Findings
+- Data are DREAM4-like gene expression series with 3 training recordings and 1 validation recording, 21 points each at 50-unit intervals; measurements are bounded around [0,1].
+- Pooled leave-one-recording-out persistence achieved R² 0 by definition; constant drift was approximately -0.001. Diagonal own-state linear regression gave mean held-out R² -0.383, and multivariate ridge needed very high shrinkage to approach zero (lambda=100: +0.014). Dense weakly regularized models performed very poorly.
+- At t=500→550, the three training recordings had change-vector norms 0.472, 0.525 and 0.608 versus a typical-transition median norm of 0.256. Largest shifts differed across records (G5, G7, G8; G1 also rose in all three), consistent with release-related changes not captured by a common state-only predictor.
+- Submitted a strongly shrunk full linear change predictor (ridge lambda 500), with an empty asserted causal graph due to lack of stable edge evidence. Validation one-step R² was 0.0409, modestly above persistence and far above the supplied VAR(1) reference (-1.8144). This is predictive performance, not evidence that the graph is empty or those fitted coefficients are causal.

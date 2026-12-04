@@ -1,0 +1,166 @@
+{
+ "run_id": "20261204-133220-study-climate-structured-0.2-5860-c003-five-systems-fresh-r0",
+ "system": "climate",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 23,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.043
+ },
+ "scripts": 8,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "episode2_test.py",
+   "cv_selected.py",
+   "verify_eq.py",
+   "make_submit.py",
+   "test_models.py"
+  ],
+  "handles_missing_values": [
+   "build.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 5,
+  "rate": 0.83,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "test_models.py",
+    "exit": 0,
+    "recorded_numbers": 15,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "target_tune.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "cv_selected.py",
+    "exit": 0,
+    "recorded_numbers": 16,
+    "reproduced_share": 0.94,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "existing build.py, model.py, data/all.csv",
+    "exit": 2,
+    "recorded_numbers": 16,
+    "reproduced_share": 0.06,
+    "reproduced": false
+   },
+   {
+    "test": "T4",
+    "program": "episode2_test.py",
+    "exit": 0,
+    "recorded_numbers": 17,
+    "reproduced_share": 0.94,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "verify_eq.py",
+    "exit": 0,
+    "recorded_numbers": 18,
+    "reproduced_share": 0.94,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 0,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 1,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 4,
+  "test_records_refused": 2,
+  "test_records_accepted": 5,
+  "refusals": {
+   "script missing or not in the workspace": 2
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Monthly changes are approximately an autonomous first-order coupled system: current four-i",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "A small set of nonlinear state interactions is predictive, but high-order polynomial fits ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 inconclusive"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A parsimonious state-only model with target-specific regularization is a useful descriptio",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "The most defensible directed predictive links are a coupled ocean-atmosphere feedback: WWV",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

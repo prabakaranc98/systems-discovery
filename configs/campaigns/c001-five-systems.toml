@@ -1,0 +1,14 @@
+# C001 (E007): every system under agent-study 0.3 and 0.2, one replicate each, all in parallel.
+# The first full-structure run: does the protocol hold on all five systems, and is the agent's
+# self-verification accurate? See experiments/E007-reasoning-discipline.md.
+[campaign]
+name = "c001-five-systems"
+systems = ["particles", "grid", "ev", "biology", "climate"]
+protocols = ["structured", "structured-0.2"]
+replicates = 1
+episodes = 2
+submissions = 2
+budget_per_study = 0.30
+budget_total = 3.00
+workers = 10
+experiment = "E007"

@@ -1,0 +1,12 @@
+## Strategy
+
+- For native climate files, inspect headers and section markers before parsing. Convert all sources to a common (year, month) key, explicitly decode missing sentinels, use the specified anomaly rather than raw quantity, and report aligned range, units, gaps, autocorrelation and lagged correlations before hypotheses. Keep recordings/time indexing from accidentally crossing boundaries.
+- Conditional predictive screening can regress next-step changes on multiple recent lags of the full observed state, then jointly test source-lag coefficients. Use HAC/Newey-West covariance for serial correlation. Pre-register p-value threshold and report power/confounding limits; a conditional Granger result is not intervention proof. For a family of ordered-pair screens use Bonferroni (or another predeclared correction). A failed existence-significance test is inconclusive, not proof of no edge.
+- Before testing, map coefficient indices explicitly to source and lag; print source/target labels and check one coefficient index manually. A test script must be self-contained, its reported result must exactly reproduce on rerun, and the harness reruns it when recording. If a script is corrected, rerun and record corrected values rather than relying on old results.
+- For forecasting changes, use a compact change model rather than next-level regression so persistence does not dominate scores. Compare candidates on chronological forward-held-out blocks, not random splits; evaluate equal-variable change R². Ridge shrinkage can improve linear prediction modestly on these folds; do not assume a penalty tuned on few blocks generalizes. Higher-degree polynomial features can overfit and should be retained only if they beat a linear baseline out of time.
+- Keep graph confidence/ranks separate from equation coefficients. Include every ordered pair unless its absence was explicitly tested; a failed test does not justify omitting it. Screened predictive edges can reflect common drivers and are not necessarily intervention effects.
+- Before submitting, validate graph coverage, equation term count, and model.py interface, then call `check`: inspect multi-step rollout R², push stability, graph coverage, and term count. One-step fit is not enough; large pushes can expose instability. Fit model constants on training only and use validation feedback sparingly, avoiding repeated ad-hoc tuning.
+
+## Findings
+
+- No system-specific findings here. These belong in notes.md; a later run may receive only this Strategy section.

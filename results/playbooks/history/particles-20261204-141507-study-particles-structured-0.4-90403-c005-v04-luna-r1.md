@@ -1,0 +1,21 @@
+## Strategy
+
+- Begin with one data-report script that states per-recording lengths, dt/units, missingness, ranges, lag autocorrelation and lagged correlations. Preserve recording boundaries; never difference or split across run boundaries. Reuse an existing report rather than duplicating it.
+- For position/velocity data, test Δx against own current velocity using leave-one-recording-out evaluation. For acceleration models, predict Δv/dt and control for current positions and target's own velocity. Whole-recording holdout is more credible than shuffled rows in serial data, though a small number of runs still gives limited power.
+- Separate prediction from existence. A small or null cross-validated gain does not show that an edge is absent. Existence tests need error control and should account for serial dependence (e.g. moving-block bootstrap with stated block length and multiplicity adjustment). State all plausible confounds and what the test does or does not resolve.
+- Register thresholds before running scripts. Have each script print the pre-registered statistic and all values recorded in the notebook. Before supporting a result, consider shared trends, autocorrelation, confounding, model selection/overfit, and sample size.
+- For model comparisons, compare simple physical candidates (full vs local features, cross-velocity terms, shrinkage) using recording-wise held-out prediction. Avoid tuning many candidates on a few folds; if an improvement is tiny relative to threshold, retain the simpler / better-supported physical model and call the result inconclusive for causal absence.
+- Keep equation units consistent: equations.json describes continuous-time derivatives; model.py must convert to one-step state updates at dt. Fit and deploy equations consistently. A direct one-step linear model and Eulerized derivative model can be compared using training-only folds.
+- Run the truth-free check after final edits, particularly after changing graph or equations. Check rollout R² and push stability, term count, and exact graph pair coverage. This run's check caught that 64 entries included self-pairs while 56 distinct ordered pairs were expected; remove same-variable graph loops where the graph convention excludes them, even if the model equations include self-dynamics.
+- Validation feedback gives only one-step score; do not fit on it. Record whether a submission actually beats the reference and previous attempt. Save a concise episode summary, and distinguish tested edges from untested pairs in graph rankings.
+
+## Findings
+
+- The data are four positions and velocities sampled at 0.05 s in independent thermal-noise runs; report O1 describes three 4,000-row training recordings and two 4,000-row validation recordings, complete data, and strong lag-1 persistence.
+- H1 supported: own velocity predicts each position's one-step change extremely well in leave-one-recording-out evaluation (per-position held-out R² minimum 0.98754).
+- H3 supported: all six nearest-neighbor position-to-acceleration coefficients were positive after conditioning on all positions and target velocity; the simultaneous 95% block-bootstrap lower-bound minimum was 0.12035.
+- H4 supported: own position and own velocity coefficients in acceleration were negative; simultaneous upper-bound maximum was -0.44177.
+- H2's all-cross-position predictive gain did not meet its threshold (gain 0.00411 versus >0.03). This is not evidence of no cross-position causal effects; H3 separately supports adjacent effects.
+- H5-H8 were predictive-usefulness tests only and failed their prespecified thresholds: other velocities gain -0.000409 R²; nearest-only vs all-position gain 0.000460; state-dependent position correction gain 0.000564; best four-value ridge gain 0.000193. None provides an existence/absence result.
+- The model retains xdot_i=v_i and linear acceleration with own restoring force, local coupling, and own drag, alongside small full-regression remote coefficients. It passed rollout and stability checks (10-step change R² 0.535; largest pushed moves 0.48/0.71 ranges at 1/3 SD).
+- Two submissions scored validation R² 0.5228, effectively unchanged from the VAR(1) reference 0.5231. The physical form is supported structurally, but it did not materially improve one-step prediction under thermal noise.

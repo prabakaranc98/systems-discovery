@@ -1,0 +1,217 @@
+{
+ "run_id": "20261204-133503-study-ev-structured-5862-c003-five-systems-fresh-r1",
+ "system": "ev",
+ "protocol": "structured",
+ "execution": {
+  "commands": 21,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.048
+ },
+ "scripts": 12,
+ "exploratory_scripts": 11,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": [
+   "report2.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 27,
+    "reproduced_share": 0.52,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report2.py",
+    "exit": 0,
+    "recorded_numbers": 36,
+    "reproduced_share": 0.81,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 16,
+    "reproduced_share": 0.88,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_h6.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_h7.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.6,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 4,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 3,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current at time t directly predicts the next one-second voltage change, beyond vol",
+    "criterion": "held-out incremental R\u00b2 of voltage delta > 0.01",
+    "tests": [
+     "0.14965285364585423 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Vehicle speed helps predict the next current change, conditional on the other measured sta",
+    "criterion": "held-out incremental R\u00b2 of current delta > 0.005",
+    "tests": [
+     "-0.0001566411314926075 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current at time t predicts the next SOC change, beyond the other measured state le",
+    "criterion": "held-out incremental R\u00b2 of SOC delta fro > 0.001",
+    "tests": [
+     "0.0003599160111819044 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Heater electrical load predicts subsequent battery-current change beyond the other measure",
+    "criterion": "held-out incremental R\u00b2 of current delta > 0.005",
+    "tests": [
+     "0.0019471766438620142 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "A degree-3 polynomial ridge model of current state predicts one-second changes better than",
+    "criterion": "validation mean delta R\u00b2(degree-3 ridge) > 0.02",
+    "tests": [
+     "0.030995231855602753 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Current is a direct predictor of one-step voltage change beyond the other observed state a",
+    "criterion": "validation voltage-delta R\u00b2 increment fr > 0.05",
+    "tests": [
+     "0.183218357762863 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H5",
+    "rival": null,
+    "claim": "Adding fourth-order interactions to the polynomial state-change model captures further smo",
+    "criterion": "degree-4 minus degree-3 validation mean  > 0.005",
+    "tests": [
+     "-0.007048481934752437 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

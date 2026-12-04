@@ -1,0 +1,15 @@
+## Strategy
+- Begin with a reproducible data report: lengths by recording, dt, units, missing values, ranges, autocorrelation and lagged correlations. Never difference or construct lagged transitions across recording boundaries.
+- For smooth physical series, model increments/derivatives and use time-aware kinematic structure when appropriate. For accelerations from finite differences, recognize noise amplification and serial dependence.
+- Use grouped leave-one-recording-out prediction as the primary guard against run-specific overfit. Compare compact baselines against targeted feature expansions and pre-register a practical improvement threshold before running the test.
+- Keep tests narrow: a failed sine or linear feature augmentation does not show general absence of an interaction. Do not omit graph pairs unless absence has actually been tested; distinguish no predictive gain from causal absence.
+- Fit candidate dynamics on training recordings only; use a sparse, interpretable feature library and inspect coefficient consistency. Check candidate equations/model/graph with `check` for rollout stability and then submit. Reserve enough steps for check and submission; a check is preferable to spending the final budget on exploratory tests.
+- Report equations in continuous-time derivative units, then implement one-step prediction consistently with the actual dt. Measure performance in the scored change space as well as inspect trajectory stability. Position updates can dominate average performance, so do not mistake a high aggregate score for accurate acceleration prediction.
+- If nonlinear self terms improve held-out error, compare alternate bases cautiously; correlated bases over a restricted state range can mimic one another. Use validation only through permitted submissions, not for tuning.
+
+## Findings
+- Episode 1 submission achieved validation one-step change R² 0.6188, above the stated VAR(1) reference 0.5231. The model used explicit kinematic position updates and independently fitted cubic self-force plus linear damping acceleration equations.
+- H3 supported: own position and velocity acceleration predictors improved grouped leave-one-recording-out MSE by 6.13% over a fold-mean predictor (modest evidence, with finite-difference noise/autocorrelation caveat).
+- H4 supported: adding own cubic position reduced grouped held-out acceleration MSE from 16.1193 to 12.5967, a 21.85% reduction. This supports predictive nonlinearity but does not uniquely prove the microscopic cubic law.
+- H1 refuted at its registered threshold: adding pairwise sine relative-position terms reduced error only 0.26% against a simple own-state baseline. H2 likewise refuted: adding all other linear positions reduced error 0.44%. Both are limited tests, not evidence of no cross-particle forces.
+- H5 (cross-particle linear and cubic relative-position terms beyond the cubic self model) was preregistered and not tested. No cross-particle edge absence should be concluded. The submitted graph ranked the kinematic/self edges highest and left remaining pairs represented at lower scores.

@@ -1,0 +1,147 @@
+{
+ "run_id": "20261204-133528-study-biology-structured-0.2-5859-c003-five-systems-fresh-r1",
+ "system": "biology",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 27,
+  "failed": 7,
+  "timed_out": 0,
+  "failure_rate": 0.259
+ },
+ "scripts": 12,
+ "exploratory_scripts": 11,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "diag_data.py"
+  ],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 2,
+  "never_tested": 2,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 4,
+  "rate": 0.8,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "cv_models.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "interventions.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.57,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "diag_data.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T3",
+    "program": "explore2.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "customridge.py",
+    "exit": 0,
+    "recorded_numbers": 30,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 0,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 2,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The trajectories are dominated by noisy, weak changes around gene-specific expression set ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Removal of perturbations at t=500 induces large exogenous changes in some genes, with iden",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Most predictable state-dependent change signal is target-specific (self-state or low-compl",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Gene-specific ridge penalties with a zero-centered change prior and excluding the known re",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

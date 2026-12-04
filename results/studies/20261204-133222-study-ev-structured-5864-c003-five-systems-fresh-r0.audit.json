@@ -1,0 +1,195 @@
+{
+ "run_id": "20261204-133222-study-ev-structured-5864-c003-five-systems-fresh-r0",
+ "system": "ev",
+ "protocol": "structured",
+ "execution": {
+  "commands": 21,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.095
+ },
+ "scripts": 10,
+ "exploratory_scripts": 10,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 37,
+    "reproduced_share": 0.65,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_soc_current.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_oat_heater.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_current_voltage.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_speed_current.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report2.py",
+    "exit": 0,
+    "recorded_numbers": 30,
+    "reproduced_share": 0.53,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_quad.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_current_voltage.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 3,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current drives the next-step change in state of charge; in particular more-negativ",
+    "criterion": "held-out partial R\u00b2 improvement for \u0394soc > 0.1",
+    "tests": [
+     "0.00011686993760550915 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Ambient temperature drives heater-power changes, with colder ambient conditions associated",
+    "criterion": "held-out partial R\u00b2 improvement for \u0394hea > 0.01",
+    "tests": [
+     "1.8513938488565466e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current drives voltage changes through internal resistance and electrochemical res",
+    "criterion": "held-out partial R\u00b2 improvement for \u0394vol > 0.01",
+    "tests": [
+     "0.1591601398706086 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Vehicle speed is a meaningful driver of battery-current changes, reflecting traction deman",
+    "criterion": "held-out partial R\u00b2 improvement for \u0394cur > 0.01",
+    "tests": [
+     "-1.0965312471472973e-06 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic state-to-change model captures reproducible nonlinear within-step dynamics bey",
+    "criterion": "mean held-out \u0394R\u00b2 improvement of quadrat > 0.01",
+    "tests": [
+     "0.060045724 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current has a direct short-timescale effect on terminal voltage: current_a(t) cont",
+    "criterion": "held-out partial R\u00b2 improvement for \u0394vol > 0.05",
+    "tests": [
+     "0.1591601398706086 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

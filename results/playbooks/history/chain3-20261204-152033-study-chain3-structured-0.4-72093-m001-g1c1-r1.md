@@ -1,0 +1,14 @@
+## Strategy
+- First create and run a standalone data report; explicitly check per-recording boundaries, time steps, missing codes, units, ranges, autocorrelation, and lagged correlations. Do not difference across recordings.
+- Raw state/change correlations only screen candidates: strong autocorrelation and shared trajectories can create misleading associations.
+- For conditional-effect claims, specify controls and comparison set before testing; adjust for screened edge families. A full current-state polynomial derivative regression with recording intercepts and within-recording Bartlett HAC was useful, with an independent-recording confirmation. Interpret it only as a model-conditional observational effect, not intervention causality. HAC is approximate; it cannot remove latent confounding or misspecification, and a small number of recordings limits independent replication. A p-value above threshold is inconclusive for existence, not evidence of absence.
+- Separate screening data from confirmatory recordings where possible. Report exact registered statistic and threshold. For predictive model comparison, score changes per variable on held-out recordings; one-step R² does not verify causal edges or stable rollout.
+- Check simple linear VAR and degree-2 polynomial before higher complexity. Degree-3 polynomial degraded validation here; avoid tuning on one-step fit alone. Run truth-free rollout and push checks, inspect term count and graph coverage, and state that they diagnose behavior but do not prove causal correctness. Rank unresolved pairs; omit a pair only after a valid absence test.
+- On the next episode, address unresolved branches and test an unexamined driver class/rival before tuning a predictor.
+
+## Findings
+- System variables s1,s2,s3 are positive dimensionless quantities, sampled every .1 units; 3 separate 2500-sample training recordings and 2 validation recordings; no missing values. All have high lag-1 autocorrelation.
+- In degree-2 conditional derivative tests with recording effects and HAC lag 100, s2→s1, s1→s2, s3→s2, and s2→s3 pass six-edge Bonferroni in training, and all four replicate in validation. Evidence supports these conditional observational dependencies, not definitive intervention-level causation.
+- s1→s3 and s3→s1 remain unresolved, not absent: training/validation p-values respectively .00924/.373 and .0775/.116.
+- A degree-2 derivative predictor achieved validation mean change-R² .246 (per target .379, .304, .053), above the supplied linear VAR baseline .164; cubic fit mean was .097. Model coefficients and terms are predictive estimates, not individually established causal mechanisms.
+- Truth-free training check: rollout R² .200 (1 step) / .633 (10); 1-SD / 3-SD pushes moved at most .41 / .65 of data range over 10 steps. These checks do not validate real pushed responses.

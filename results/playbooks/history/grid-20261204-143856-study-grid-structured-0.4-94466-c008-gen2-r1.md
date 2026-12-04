@@ -1,0 +1,16 @@
+## Strategy
+- Start from the carried-forward notebook and pair-status ledger; keep screening distinct from individual confirmation and keep prediction distinct from existence and causal identification.
+- Broad feature-group prediction screens can identify useful candidate classes, but an at-least-one result does not settle individual edges. Follow with a pair selected on training and tested on untouched recordings, and state the post-selection caveat.
+- For time series with strong autocorrelation, avoid iid standard errors. A per-recording Bartlett Newey-West covariance with a registered lag is a reproducible improvement, but it is not a cure for latent confounding, very long dependence, or model misspecification. A nonsignificant existence test remains inconclusive unless an adequately powered equivalence test was preregistered.
+- Test a different driver class rather than only tuning predictors. Explicitly preregister controls, validation boundary, statistic, criterion and error/multiplicity accounting. Re-run the final script immediately before recording and copy exact output.
+- Build a candidate early, then run `check` for rollout, push stability, complexity and graph coverage before submission. This episode ran out of steps before checking, a major process failure. Leave time for that check and a model revision; do not assume good one-step fit implies stable rollout.
+- Compare validation one-step performance with the supplied baseline, but prioritize verified claims and dynamics. If candidate underperforms, simplify/regularize before another submission. Make sure graph lists exactly all intended variables and every ordered pair if omissions imply absence; unresolved pairs should be ranked provisionally, not promoted to edges.
+- Keep notes precise about selected vs confirmation data, alternatives, tested vs untested pairs, failed checks, and model claims that are only predictive.
+
+## Findings
+- O1 reported 12,000 training rows across 3 recordings and 8,000 validation rows across 2, no missing data, 0.05 s sampling, and high serial autocorrelation (phase lag-1 approximately 0.99).
+- H1/T1: candidate angle-sine group met the held-out predictive threshold, reducing Δw SSE by 22.5003%; this does not determine individual members.
+- H2/T2: after selecting pair (1,5) on training, validation regression with current frequencies and competing incident sine controls found negative oriented endpoint coefficients -0.0986712 and -0.1041589, HAC t statistics -21.0528 and -21.3544 (registered min negative t 21.0528 >3). Supports conditional-effect evidence for phi5-related response at w1 and w5, not identified causation; selection and latent load/shared dynamics remain rivals.
+- H3/T3: w1→w2 conditional test yielded coefficient 0.000898468, HAC SE 0.00237342, p=0.705019; inconclusive, not a tested absence.
+- Unresolved: 69/72 possible ordered pairs are untested; no pair absence is supported and no identified causal effect was established. Candidate equations have not passed rollout or push checks.
+- Candidate submission #1 achieved validation one-step R²=0.4539, below the reference VAR(1) 0.5880. Dynamics and generalization are not yet satisfactory/verified.

@@ -1,0 +1,19 @@
+## Strategy
+
+- Inspect every native data-file layout before parsing. Write and run a standalone observation script documenting units, missing codes, common date coverage, ranges, autocorrelation and lagged correlations. For year/month tables, make explicit month keys; never align by row count alone.
+- Use exact segment boundaries and keep recordings/years separated. Fit only on training transitions; never difference across recordings. Confirm whether the response is state or change and align each current-state row with its next-month target.
+- Pre-register every test's statistic, threshold and alternatives. Prediction claims need held-out nested comparisons; existence claims need error control. Distinguish a statistically reliable nonzero coefficient from out-of-sample predictive gain: one can exist without the other.
+- Conditional source ablations control measured variables, but do not prove intervention-level causality. In time series, report autocorrelation and regime-change concerns. HAC/Newey–West coefficient inference (pre-specify lag bandwidth) is useful for serially dependent regression residuals, but cannot remove hidden confounding or nonstationarity.
+- Make each test script standalone and print the exact statistic recorded. Ensure `record`'s `value` and result match the script output exactly. Do not use an arbitrary p-value test to imply physical causality.
+- Compare target-specific as well as pooled validation scores. A pooled gain can conceal a poorly generalizing target; a diagonal or ablated target equation may help, but selecting it after viewing the same validation interval risks overfitting. Keep a clear map from tested alternative to submitted equation.
+- Before submission, check `model.py`, `equations.json`, and `graph.json`; rerun `check` after every edit. Confirm graph ordered-pair coverage and that coefficients in equations and code match. Allocate a step for check and a step for submit; do not begin final edits at the deadline.
+- Verify the official metric independently with a standalone validation scoring script where possible. A disagreement with a stated reference is an important diagnostic; investigate scaling, averaging, alignment, and response definition before accepting a result.
+
+## Findings
+
+- The NOAA files were correctly parsed into 432 common monthly observations for 1980–2015 (360 train, 72 validation). Niño 3.4 and SOI are year plus twelve monthly values; WWV is YYYYMM and its anomaly column scaled by 1e14; wind comes from the ANOMALY section. Evidence: observation O1 / `observe.py`.
+- The earlier joint linear change-VAR improved pooled validation change R² over diagonal self-history models by 0.04874; H1 supported. Evidence: `test_var.py`, T1.
+- Current WWV strongly improved held-out prediction of next-month Niño 3.4 changes: target R² 0.31519 versus 0.09531 without WWV (gain 0.21988). H3 supported, while hidden common drivers and regime dependence remain possible. Evidence: `test_h3.py`, T3.
+- Niño 3.4→SOI illustrates prediction/existence distinction. Omitting Niño 3.4 did not improve validation SOI R² (full-minus-reduced −0.00129; H2 refuted as a predictive-gain claim), but the training conditional coefficient was −0.9321 with 12-lag HAC p≈1.54e−13 (H4 supported as conditional linear association). Evidence: `test_var.py` T2 and `test_hac.py` T4.
+- A wind850 self-history-only equation scored 0.05011 validation change R² versus −0.12035 for its full- VAR equation (gain 0.17046), supporting H5's target-specific prediction claim. This single contiguous validation regime does not show that cross-variable physical links are absent. Evidence: `test_wind.py`, T5.
+- Submitted model validation one-step R² was 0.0921, below the stated 0.155 VAR(1) reference. The submitted files were the pre-existing full VAR: a later attempted wind equation edit failed before writing. Evidence: submission #1; `check` was run on that pre-existing model before submission.

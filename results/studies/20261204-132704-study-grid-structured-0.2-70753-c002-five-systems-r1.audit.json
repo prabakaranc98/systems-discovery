@@ -1,0 +1,166 @@
+{
+ "run_id": "20261204-132704-study-grid-structured-0.2-70753-c002-five-systems-r1",
+ "system": "grid",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 17,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.118
+ },
+ "scripts": 5,
+ "exploratory_scripts": 4,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 3,
+  "never_tested": 2,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "analyze.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "analyze.py",
+    "exit": 0,
+    "recorded_numbers": 17,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "make_submission.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_physics.py",
+    "exit": 0,
+    "recorded_numbers": 16,
+    "reproduced_share": 0.94,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_predictors.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "build_graph.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 0,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 2,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 6,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Phase variables obey relative-frequency kinematics: d(phi_i)/dt = w_i - w1 for i=2..5.",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Frequency derivatives follow swing-like equations: bus-specific constant and self-damping ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "An ordinary least-squares one-step affine predictor from the current nine-dimensional stat",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "The system follows relative phase kinematics d(phi_i)/dt = w_i - w1 and swing-like frequen",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "For one-step state-change prediction, a pooled affine VAR trained only on within-recording",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

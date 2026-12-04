@@ -1,0 +1,14 @@
+## Strategy
+- First inspect each recording and its time-aligned changes; group by recording before differencing and never bridge recording boundaries. Use known intervention/removal times to define phases.
+- Predict next-minus-current changes and compare against persistence. With very few recordings, hold out whole recordings for validation; do not use random transition splits.
+- Start with low-complexity ridge models and strong regularization. Sweep only a small set of penalties/shrink factors/support gates and report mean per-variable R² as well as pooled R²; check phase-specific and per-target results.
+- When regimes differ, train on the relevant phase and default toward persistence for unsupported states. A nearest-state support gate can reduce extrapolation, but its threshold must be assessed on held-out recordings: too-narrow gates can discard useful late states, while broad gates can activate on early states.
+- Time-indexed means and unrestricted linear/polynomial models can fail when transient responses vary among recordings. Test these cheaply against persistence rather than assuming temporal alignment or added nonlinear features will help.
+- With only a few short recordings, coefficient stability across recording holdouts is more informative than in-sample fit, but still weak evidence. Treat sign-stable edges as candidates, not proof of direct causation; separate self-relaxation from cross-variable effects.
+- Record every observation, hypothesis, script, result and strategy change in the lab. Use validation feedback as a final check only; do not tune extensively to a single validation sequence.
+
+## Findings
+- Three training recordings and one validation recording contain 21 samples each at 50-unit intervals; perturbation is removed at t=500. Training dynamics are noisy and early changes are large.
+- Earlier LOO tests found post-removal-only ridge substantially more predictable than full-recording fits; unrestricted polynomial models did not help. In this episode, phase-aware means/time means did not improve on persistence (phase-specific mean R²=.0256, local time mean=.0406; time-indexed mean=-.3972), and full-regime/phase ridge had poor all-transition scores.
+- Gated post-removal ridge CV was positive post-removal but negative for early transitions. In this episode, alpha=.01, prediction shrink=.2, radius=3 scored mean per-gene R²=.0825 overall (post .1197, early -.0883); alpha=.05, shrink=.3, radius=1.2 scored .0717 overall (post .1028, early -.0961). The .01 variant received validation R²=.0843; the prior .05 variant had previously scored .0869. The small CV/validation differences are not robust evidence of superiority.
+- Earlier held-out fits had negative self coefficients across all ten genes. Several cross-gene coefficient signs were stable across folds (candidate examples documented in the lab), but observational trajectories and few replicates leave causal direction/directness uncertain.

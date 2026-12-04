@@ -1,0 +1,15 @@
+# C003 (E007, clean): C002 with no inherited playbook. C002's runs read playbooks that carried earlier runs'
+# conclusions (the grid playbook listed the true topology), so C002 measures re-confirmation, not discovery.
+# Here every run starts empty: the numbers measure what the agent discovers on its own.
+[campaign]
+name = "c003-five-systems-fresh"
+systems = ["particles", "grid", "ev", "biology", "climate"]
+protocols = ["structured", "structured-0.2"]
+replicates = 2
+episodes = 2
+submissions = 2
+budget_per_study = 0.30
+budget_total = 6.00
+workers = 10
+experiment = "E007"
+playbook = "none"

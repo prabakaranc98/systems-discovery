@@ -1,0 +1,16 @@
+## Strategy
+- Start with a data-report script: group by recording, verify units/ranges/missingness and lengths, and calculate lag-1 autocorrelation plus source(t)-target(t+1) correlations within series. Correlations of highly autocorrelated levels can be misleading.
+- Since the target score may be prediction of changes, explicitly fit and validate Δx = x(t+1)-x(t), not just levels. Never create transitions across recording boundaries.
+- For predictive edge hypotheses, preregister a source-ablation statistic and threshold before testing; split/hold out whole recordings so adjacent samples cannot leak. Compare conditional incremental held-out R², rather than infer causality from pairwise correlation. Discuss hidden confounding, nonlinearity, and noisy/quantized targets in interpretation.
+- sklearn may be unavailable; numpy least squares/ridge works. Standardize predictors for ridge and treat intercept appropriately. Evaluate candidate linear and quadratic bases on whole-recording holdout, then use a compact selected model. Include persistence as a strong baseline, especially for slow or controller-driven channels.
+- Be cautious with dense polynomial regression: it can improve one-step score but is not automatically a causal/mechanistic equation. Verify model.py uses the exact variable order and feature definitions in equations.json, and independently evaluate validation change-R² before submission.
+
+## Findings
+- This run's telemetry comprised train 242 drives/151,414 rows and validation 81 drives/59,448 rows, with no missing values and high level autocorrelation.
+- Registered H3 supported a predictive current_a -> voltage_v relationship: held-out whole-recording ridge ablation improved Δvoltage R² by 0.1592; standardized current coefficient +0.6557 (with current positive for charging), consistent with voltage sag during discharge. Other unmeasured battery/mode confounding remains possible.
+- Registered H1 did not support current_a -> soc_pct for one-step SOC changes: partial held-out R² gain 0.000117 (negative standardized coefficient as expected but tiny; target may be quantized/noisy).
+- Registered H2 did not support oat_c -> heater_w change conditional on the observed variables: gain 0.000019. This does not rule out longer-term/threshold thermal effects.
+- Registered H4 did not support speed_kmh -> current_a change in the tested linear conditional model: incremental R² was effectively zero (−0.0000011); nonlinear or hidden operating modes may matter.
+- Submitted regularized quadratic state-to-change regressions (zero-change forecasts for poorly predictable ambient and AC channels), with graph only current_a -> voltage_v. Validation one-step change R² averaged 0.1174, above the stated linear VAR(1) reference 0.0971.
+
+- For EV telemetry, a held-out whole-drive quadratic ridge comparison substantially improved speed and voltage changes relative to linear models, while coefficients remain predictive and should not be translated wholesale into graph edges. Current->voltage is the sole robust tested edge across episodes. Do not spend a final submission on the same model after it reproduces the validation score; changing the penalty requires evidence beyond an already-evaluated validation set.

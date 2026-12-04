@@ -1,0 +1,18 @@
+## Strategy
+- Parse native-format data reproducibly and keep a standalone observation script that prints alignment, ranges, units, missingness and autocorrelation. Respect separate recordings/month sequences; never difference across recording boundaries.
+- Maintain a coverage ledger for every ordered pair, with distinct supported, refuted, inconclusive and untested states. Do not equate screening ranks with causal edges or interpret nonsignificance as an absence.
+- Pre-register each test, conditional controls, population/split, test statistic, multiplicity adjustment, threshold and alternative explanations before running it. Prefer tested claims that can fail. For existence use error-controlled inference, not a small prediction gain.
+- Separate screening/training from confirmation. On time series, use a later untouched segment or independent recordings; account for dependence with HAC/block methods, while noting these do not remove common causes, trends or model misspecification. Short holdouts can leave weak effects inconclusive.
+- Fit conditional lag models controlling the full lagged state to separate a direct conditional predictive association from raw correlation; test reverse directions separately. Observational time series alone do not identify intervention causality.
+- Test more than one branch and driver class before tuning a single prediction model. Maintain rival explanations and consider nonlinear and regime-dependent alternatives.
+- Compare a fitted predictor to persistence and a simple linear VAR on held-out change R². Keep model equations faithful to the fitted target/time convention; a coefficient or fitted term is not itself causal evidence.
+- Before submission inspect training multi-step rollout, pushes at multiple magnitudes, term count and graph coverage with the truth-free check. Treat these only as stability/coverage diagnostics, not validation or causal evidence; revise unstable models and qualify unsupported consequences.
+- Submit all ordered pairs unless absence has actually been tested; rank unsupported pairs provisionally by a clearly labeled screening statistic. Raise tested supported edges and put tested refutations at the bottom without extrapolating group-level tests to individual edges.
+
+## Findings
+- This section is system-specific; the next run may receive only Strategy.
+- ENSO four-index study, monthly aligned 1980–2015; train 1980–2009, validation 2010–2015. Variables: nino34, wwv (anomaly/1e14), wind850 ANOMALY, soi.
+- Supported as conditional lagged predictive associations: H1 wwv→nino34 (training HAC p=3.5269e-7, held-out p=.000796), H2 wind850→wwv (training p=3.4505e-8, held-out p=.000272), and H7 wind850→nino34 (held-out VAR(2) beta=-.13412, HAC p=5.14e-6). These are not intervention-identified causal effects.
+- Inconclusive: soi→wind850 H3 (train p=.14865; validation p=.7486); nino34→soi H4 (validation p=.34537); wwv→wind850 H5 (p=.017899 against .0167 threshold); nino34→wind850 H6 (p=.26641); soi→nino34 H8 (p=.04411 under multiplicity threshold); wwv→soi H9 (p=.79112). None establishes absence.
+- The rest of the ordered pairs remain untested or screening-only, including nino34→wwv, wind850→soi, soi→wwv, soi→wind850. Keep every unverified pair in the graph with provisional scores, not as a decided edge/absence.
+- Existing first submission scored validation change R²=.0921; stated linear VAR(1) baseline=.155. Training check of current model reported rollout change R²=.220 one step/.551 ten steps, largest push motion .82 data ranges at 1 SD and 1.25 at 3 SD; these training diagnostics do not show validated push responses.

@@ -1,0 +1,167 @@
+{
+ "run_id": "20261204-133223-study-grid-structured-5856-c003-five-systems-fresh-r0",
+ "system": "grid",
+ "protocol": "structured",
+ "execution": {
+  "commands": 24,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.083
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.92,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_phase.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_swing.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_unrestricted.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_var.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_hybrid.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 8,
+  "supported_claims_correct": 8,
+  "refuted_claims": 20,
+  "refuted_claims_correct": 6,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "For each i=2..5, the phase derivative is w_i - w_1 (phase referenced to bus 1), with no ad",
+    "criterion": "pooled held-out R2 of phase increments f > 0.95",
+    "tests": [
+     "0.9891167406542967 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Changes in all five frequencies are explained materially better out of sample by damping p",
+    "criterion": "validation frequency-increment SSE(full  < 0.8",
+    "tests": [
+     "0.7916430084615643 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The unrestricted per-target sine-coupling model generalizes materially better than the sym",
+    "criterion": "validation frequency increment SSE(unres < 0.95",
+    "tests": [
+     "0.9997552867784653 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "6/20"
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "A linear VAR-style regression on all current states gives substantially better held-out fr",
+    "criterion": "mean over w channels of (VAR validation  > 0.03",
+    "tests": [
+     "0.056611900047292905 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H4",
+    "rival": "H4",
+    "claim": "A linear-plus-sine model yields higher mean validation R\u00b2 for frequency increments than th",
+    "criterion": "mean increment R2 difference (linear plu > 0.01",
+    "tests": [
+     "2.3651955230108433e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "run_id": "20261204-132648-study-particles-structured-70748-c002-five-systems-r1",
+ "system": "particles",
+ "protocol": "structured",
+ "execution": {
+  "commands": 15,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.133
+ },
+ "scripts": 6,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.9,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_local.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_cubic.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_kin.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_distant.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.89,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_hetero.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 16,
+  "supported_claims_correct": 16,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Acceleration includes a shared positive nearest-neighbor displacement coupling: each adjac",
+    "criterion": "mean leave-one-recording-out acceleratio > 0.005",
+    "tests": [
+     "0.006278895385950463 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle has a shared onsite nonlinear restoring acceleration: own position drives ow",
+    "criterion": "mean leave-one-recording-out acceleratio > 0.005",
+    "tests": [
+     "0.20468133403919866 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The recorded position increment follows a trapezoid-like correction with \u0394x\u2248dt*v+0.4*dt*\u0394v",
+    "criterion": "mean held-out position-change R\u00b2(c=0.4)  > 5e-05",
+    "tests": [
+     "0.0005266268133852966 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "There is no useful direct non-neighbor position coupling in acceleration once self restori",
+    "criterion": "mean leave-one-recording-out acceleratio < 0.002",
+    "tests": [
+     "-0.00048015213987454935 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H5",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The physical coefficients vary by particle enough that allowing particle-specific coeffici",
+    "criterion": "mean LO-recording held-out acceleration  > 0.001",
+    "tests": [
+     "-0.000333178950471 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+## Strategy
+- Start with a runnable report for each recording separately: lengths, units, ranges, missingness, autocorrelation and lagged correlations. Never difference across recording boundaries.
+- For nearly integrated variables, fit/test changes rather than levels. Use whole-record holdouts and fixed physical identities; report per-variable as well as pooled metrics.
+- Register numerical tests before running them. For existence, use uncertainty with autocorrelation correction and adjust for multiple comparisons. Keep result strings and the script's printed statistic exactly aligned so notebook replay succeeds.
+- For endpoint time-series regressions, include plausible contemporaneous confounders (e.g. all frequencies), use Newey-West/HAC or a block/recording holdout, and respect recording boundaries. Pooling endpoints under a symmetry constraint can improve power but can hide asymmetry or manufacture effects under omitted-variable bias; check unconstrained endpoint estimates as well.
+- Use a held-out recording for confirmation when possible. Candidate selection and confirmation on the same recordings inflate significance. Large sample sizes can yield tiny p-values for small effects; report coefficient magnitude and stability too.
+- Compare compact physically informed models against a linear VAR benchmark on one-step changes. Encode strong kinematic identities directly when justified; compare average and per-variable R².
+- Verify array ordering carefully when stacking multi-target/time regressions: ensure design rows and response flattening use the same order. Add a small sanity check that separate-target fit coefficients are not accidentally reused.
+- Before submission, generate graph.json with every ordered pair ranked. Only omit pairs when absence has actually been tested. Keep an established predictive baseline, inspect equations/model consistency, and run the truth-free rollout/stability/term-count/coverage check before spending the final submission.
+- Do not interpret failure to reject as evidence of absence. A rejected complete-graph hypothesis only rejects completeness; topology needs individual conditional tests or explicit held-out model comparisons.
+
+## Findings
+- O1 data report: 3 training and 2 validation recordings, each 4000 samples at 0.05 s; no missing values. Frequency deviations are around ±1.5 and phase angles about -1.15..0.58 radians; lag-1 autocorrelation is high (~0.975 for frequencies and ~0.994 for phases).
+- H1/T1 supported: the fixed relation d(phi_i)/dt = w_i - w1 predicts phase derivatives on a whole held-out training recording with pooled R²=0.9883436 and RMSE=0.05108.
+- H2 refuted: full-frequency conditional directional sine regressions with 40-lag HAC yield maximum p=0.80521, against the preregistered 0.0025 threshold for a complete graph. This does not certify particular missing edges.
+- H3 supported, with substantial caveat: a symmetric seven-link candidate tested in a separate training recording with only own-frequency damping had max p=2.89e-11. The result is vulnerable to omitted cross-frequency dynamics and is not definitive topology evidence.
+- H4 refuted: conditioning on all current frequencies, the candidate seven links did not have significant effects at both endpoints in the held-out training recording; max p=0.4590. This contrasts with H3 and illustrates the confounding concern.
+- Final equations use frequency derivatives from an intercept, all five frequencies, and four incident sine phase-difference terms per target; phase derivatives use the H1 kinematic identity. Validation one-step change R²=0.5872, effectively matching the VAR(1) reference 0.5880.
+- The final graph file was not rebuilt in this episode and remains the provisional prior-episode 40-edge graph, so it does not satisfy the desired complete ranking of all 72 ordered pairs. No rollout/stability check was completed. Fix both before trusting or extending the submission.

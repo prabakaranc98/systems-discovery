@@ -1,0 +1,169 @@
+{
+ "run_id": "20261204-132444-study-grid-structured-70752-c002-five-systems-r0",
+ "system": "grid",
+ "protocol": "structured",
+ "execution": {
+  "commands": 25,
+  "failed": 4,
+  "timed_out": 0,
+  "failure_rate": 0.16
+ },
+ "scripts": 9,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "test_topology.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 4,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_kinematics.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_topology.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_swing.py",
+    "exit": 0,
+    "recorded_numbers": 15,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "data_report.py",
+    "exit": 0,
+    "recorded_numbers": 35,
+    "reproduced_share": 0.97,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_blend.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 20,
+  "supported_claims_correct": 20,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each relative angle obeys the kinematic relation d(phi_i)/dt = w_i - w1 for i=2..5.",
+    "criterion": "held-out pooled R\u00b2 of one-step phase inc > 0.95",
+    "tests": [
+     "0.9965725202742467 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Frequency dynamics are swing-like: each bus has self-damping and pairwise sine coupling on",
+    "criterion": "min coefficient on any true line endpoin > 0.8",
+    "tests": [
+     "1.6029135387293347 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "12/12"
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The frequency derivatives follow a damped swing equation: bus-specific constant torque/bia",
+    "criterion": "1 - validation SSE(full swing model)/val > 0.1",
+    "tests": [
+     "0.26337959587133986 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A pooled blend of the mechanistic swing predictor and a regularized VAR(1) predictor gener",
+    "criterion": "OOF R\u00b2(blend) - OOF R\u00b2(swing) > 0.001",
+    "tests": [
+     "1.747e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Using midpoint phase differences rather than phase-at-start in the sinusoidal coupling fea",
+    "criterion": "OOF R\u00b2(midpoint) - OOF R\u00b2(start-phase) > 0.0002",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

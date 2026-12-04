@@ -1,0 +1,179 @@
+{
+ "run_id": "20261204-132442-study-ev-structured-0.2-70747-c002-five-systems-r0",
+ "system": "ev",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 21,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.048
+ },
+ "scripts": 6,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 5,
+  "rate": 0.83,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.78,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_poly.py",
+    "exit": 0,
+    "recorded_numbers": 18,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "verify_model.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.73,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "tune.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.56,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "tune_aux.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "verify_model.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.3,
+    "reproduced": false
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 0,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current is a direct driver of terminal voltage response at the next sample; condit",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "A regularized target-specific polynomial map from the current seven-channel state to one-s",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The exported predictor and symbolic equations will encode the same fitted one-step polynom",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "The carried polynomial settings are not necessarily optimal; tuning degree and ridge stren",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "The low-skill non-speed channels may be harmed by overly flexible / weakly regularized pol",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "The targetwise CV-tuned model will improve the complete seven-channel one-step \u0394R\u00b2 on the ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

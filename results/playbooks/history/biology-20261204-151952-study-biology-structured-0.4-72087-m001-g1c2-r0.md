@@ -1,0 +1,12 @@
+## Strategy
+- Start with a standalone reproducible data report: separate recordings, inspect units/ranges/missingness, dt, within-recording autocorrelation and lag correlations. Never difference across recording boundaries.
+- Raw lag correlations are screening only, not causal edges. For candidate direct effects, regress target changes on the full set of current observed states plus recording indicators and smooth time controls; use an explicit partial/joint test, and account for screened pair multiplicity (e.g. Bonferroni over all ordered pairs). State that this identifies only a conditional linear association under assumptions, not immunity to hidden confounding.
+- With repeated time series, whole-recording holdout is preferable to random row splits. Small numbers of recordings limit inference; HAC covariance can address short serial dependence but is approximate with few recordings. Do not claim nonedges from nonsignificance.
+- Separate intervention/time-breakpoint responses (evidence for a network-level path/response) from direct edge tests. A synchronized withdrawal response is not a direct gene-to-gene effect and is vulnerable to nonstationary trends.
+- Use fixed simple predictive baselines and compare cross-recording R² of changes against persistence. Broad linear models can generalize badly despite apparent within-training association; avoid tuning on validation. After setting equations/model, run `check` for rollout, push stability, term count and graph coverage; revise failures before submission.
+- Notebook protocol matters: preregister each claim/statistic before running its standalone script, and record the printed result. Unrecorded script outputs are not supported claims. Keep graph scope aligned with tests; group tests do not establish every listed edge.
+
+## Findings
+- This system's recorded training trajectories have 3 separate 21-point series, validation has 1, fixed 50-unit steps and no missing gene values. The first-episode report is in `observe.py`.
+- One formally recorded test supports a positive conditional-linear G7→G3 effect on ΔG3 in training: H3/T1 coefficient 0.2964; HAC(2) SE 0.06295; Bonferroni p=0.000224 over 90 nonself edges, controlling all current states, recording effects and quadratic time. Limited recordings and unmeasured confounding remain.
+- Other exploratory test outputs and unresolved branches are itemized in `notes.md`; they are not formally recorded tests and must be re-run/recorded before being cited. No model check or submission has yet occurred.

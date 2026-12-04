@@ -1,0 +1,164 @@
+{
+ "run_id": "20261204-132438-study-climate-structured-0.2-70754-c002-five-systems-r0",
+ "system": "climate",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 20,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.05
+ },
+ "scripts": 8,
+ "exploratory_scripts": 8,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "make_submission.py",
+   "blend.py",
+   "fit.py",
+   "build_rbf.py",
+   "experiment.py",
+   "verify.py",
+   "identify.py"
+  ],
+  "handles_missing_values": [
+   "identify.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 3,
+  "tested": 3,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 3,
+  "rate": 0.43,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "shell inspection of data/raw files and playbook.md",
+    "exit": 2,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T1",
+    "program": "fit.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "ablate.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "make_submission.py and evaluator submission #1",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.33,
+    "reproduced": false
+   },
+   {
+    "test": "O3",
+    "program": "identify.py; playbook.md; notes.md",
+    "exit": 127,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": false
+   },
+   {
+    "test": "T3",
+    "program": "experiment.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.78,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "verify.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.4,
+    "reproduced": false
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 3,
+  "preregistered": 0,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 1,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 4,
+  "test_records_refused": 2,
+  "test_records_accepted": 4,
+  "refusals": {
+   "script missing or not in the workspace": 2
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A shrinkage-regularized quadratic function of the current four-dimensional state predicts ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "The ocean recharge oscillator produces reciprocal predictive coupling: warm-water volume c",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A smooth nonlinear state-only predictor can improve on the quadratic ridge by capturing bo",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "run_id": "20261204-133218-study-biology-structured-5865-c003-five-systems-fresh-r0",
+ "system": "biology",
+ "protocol": "structured",
+ "execution": {
+  "commands": 17,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.118
+ },
+ "scripts": 5,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 1,
+  "refined_after_failure": 1,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 1,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 1,
+  "supported_naming_a_specific_threat": 1,
+  "supported_tests": 1,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The transition increments share a state-dependent linear component across perturbation rec",
+    "criterion": "pooled leave-one-recording-out R2 of del > 0.05",
+    "tests": [
+     "-0.6089592550467757 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Each gene's current expression has a repeatable self-dependent component in its next-step ",
+    "criterion": "pooled leave-one-recording-out delta R2, > 0.02",
+    "tests": [
+     "-0.41259177523294244 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A recording-invariant constant drift in the expression variables does not generalize; the ",
+    "criterion": "pooled leave-one-recording-out delta R2  < 0",
+    "tests": [
+     "-0.0003265816622328721 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Strongly regularized self-state effects contain enough reproducible signal to improve one-",
+    "criterion": "pooled leave-one-recording-out delta R2  > 0",
+    "tests": [
+     "-0.000141436058239 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

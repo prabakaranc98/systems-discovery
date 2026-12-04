@@ -1,0 +1,13 @@
+## Strategy
+- Start with per-recording summaries and inspect state scales, lag relationships, and whether a known kinematic variable predicts another variable's increment. Never difference across recording boundaries.
+- Fit derivatives from within-recording forward differences; compare on held-out recordings, not randomly shuffled rows. Report per-target and per-variable change R² plus aggregate scores. For independent recordings, leave-one-recording-out CV is a useful robustness test.
+- Try small physically motivated libraries before unrestricted polynomial models: linear state terms, cubic self-terms, damping, and plausible pairwise/local interactions. Compare nested structures out of sample; complex terms can fit thermal noise. Inspect coefficient stability across recordings.
+- When an ideal physical relationship (such as derivative equals velocity) has high but imperfect accuracy, test a small target-specific correction using a low-degree state basis. Retain it only if the gain repeats across held-out recordings and independent validation. Distinguish derivative targets from increments carefully; scaling by dt does not change R² but predictions must use consistent units.
+- Evaluate kinematic and force predictions separately because the highly predictable coordinates can conceal poor acceleration prediction. For sampled one-step predictions, translate derivatives to increments with the actual dt and check the output shape/order.
+- Keep graph.json consistent with equation terms (including self-dependencies where used), and keep equations.json consistent with model.py. Put constants directly in model.py. Record the scripts and results before submission.
+
+## Findings
+- The data describe four particles with x1..x4 and v1..v4 at dt=0.05; train has 3 and validation has 2 independent 4000-row recordings.
+- Position changes are strongly predicted from own velocity. A compact correction dx_i/dt=c0_i+c_v_i*v_i+c_x_i*x_i+c_x3_i*x_i^3 had stable coefficients across particles (c_v≈0.989, c_x≈0.07, c_x3≈−0.08). Leave-one-recording-out position-rate R² improved 0.9881→0.9904; validation position R² increased in all four coordinates and overall score rose 0.62134→0.62249 (H4).
+- The velocity dynamics support a shared damped, coupled double-well law: acceleration has onsite x coefficient≈3.92, x³≈−3.92, own v damping≈−0.558, and nearest-neighbor Laplacian coefficient≈0.310. Acceleration validation R² is only about 0.25; the remaining uncertainty is plausibly thermal innovation. Pooling the four particle equations is competitive with target-specific estimates (H2/H3).
+- Submission #1 scored 0.6213; the second submission added the position-rate correction and scored 0.6225, above the provided VAR(1) reference 0.5231.

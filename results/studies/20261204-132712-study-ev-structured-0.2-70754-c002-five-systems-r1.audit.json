@@ -1,0 +1,148 @@
+{
+ "run_id": "20261204-132712-study-ev-structured-0.2-70754-c002-five-systems-r1",
+ "system": "ev",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 24,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.042
+ },
+ "scripts": 5,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 3,
+  "tested": 3,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "experiment.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "verify_artifacts.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.82,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "tune.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "verify_artifacts.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.6,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "verify_artifacts.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 3,
+  "preregistered": 0,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 2,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 5,
+  "test_records_refused": 1,
+  "test_records_accepted": 6,
+  "refusals": {
+   "script missing or not in the workspace": 1
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Targetwise polynomial ridge models of the current state, using the playbook's per-target f",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current directly affects terminal voltage on the next second (with higher signed c",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The prior polynomial predictor's regularization/order for the high-skill speed, current, a",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

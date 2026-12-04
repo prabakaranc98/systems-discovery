@@ -1,0 +1,15 @@
+# Playbook: biology
+
+## Strategy
+- Start with per-recording lengths, normalized units, time spacing, missingness, per-variable min/max, within-recording lag autocorrelation and lagged cross-correlation. Never take differences across recording boundaries.
+- Perturbation removal midway can cause discontinuities impossible to uniquely predict from a single observed state. Compare to persistence by per-variable squared change, and prefer conservative thresholded drift when perturbation status is ambiguous. Give equal weight to all variables.
+- Preregister specific thresholds and a scalar performance criterion before running tests. Evaluate on genuinely held-out entire recordings, not random transitions (which leak persistent perturbation states). Include negative controls and question whether an association arises from common intervention or autocorrelation.
+- Full-state VAR is unstable when recordings are few and perturbations differ: shrinkage and nested cross-validation are essential; excellent in-sample or nonnested scores do not guarantee transfer. Small thresholded univariate corrections to persistence can beat unconstrained linear VAR, but manually choosing their thresholds based on validation trajectories produces selection bias. Minimize model complexity; prefer training-only tuning and independent test recordings.
+- Represent instantaneous/clipped/thresholded predictor precisely in model.py; equations.json offers smooth approximate derivative only. Lagged cross-correlations are not evidence for a graph edge without conditional, perturbation-aware checks.
+
+## Findings
+- Train consists of three 21-point normalized-expression trajectories at 50-second spacing, validation of one; no missing. At 500 seconds interventions cease and perturbed genes recover abruptly. Evidence: data reports and snapshots in episodes 1 and 2.
+- A provisional G1->G5 inhibitory relationship was suggested by strong lagged anticorrelation (-.93 pooled, -.824 within-recording mean) and an earlier episode-1 fitted G1 coefficient, but shared perturbation is a strong alternative; no other cross-gene edge passed a credible causal test. Evidence: reports and episode-1 notebooks.
+- A baseline four-gene mean-reversion model (G1,G4,G5,G10), weak G1 term in G5 at elevated G5, achieved submitted one-step change R² 0.0828. Evidence: episode-1 submission and H4. Its selected subset came from examining validation and is optimistic.
+- Add small correction G7 +.035 below .2 and G8 +.035 below .24: four held-out gene/recording tests average improvement 0.036797 R²; G2 +.02 below .04 or -.02 above .21, G3 -.018 above .44, G6 -.023 above .42, G9 +.028 below .45: eight held-out tests average +.025784. Evidence: episode-2 H5/H6 tests. These are predictive heuristics, not autonomous gene regulation.
+- Combined changes improved submitted validation R² to 0.1037 (versus earlier 0.0828). Stronger proposed improvement >.025 was refuted (H7; observed +.020772 offline). These gains have selection bias: validation expression ranges were visible before choosing thresholds.

@@ -1,0 +1,12 @@
+## Strategy
+- First create and run a data report: lengths per recording, ranges, missingness, timestep, autocorrelation and lagged correlations. Never difference across recording boundaries.
+- For one-step change prediction, compare persistence and pooled state-to-change models. Test generalization by leaving out whole recordings, not random rows, to reduce trajectory leakage. Polynomial degree 2 may be worth comparing to linear; higher degrees need clear held-out gains and regularization.
+- Register hypotheses before running tests, and record exact values printed by scripts. Separate predictive contributions from causal existence: ablation/held-out skill can justify ranking but cannot alone establish causal direction. Mention proxies, shared trajectory, autocorrelation and confounding.
+- For sparse/noisy dynamics, fit change or derivative rather than future levels; pool recordings and inspect per-target performance. Check model and equation files carefully for term/coefficient alignment and units (derivative coefficients versus discrete change coefficients).
+- Run the truth-free stability/rollout check before submission. List every ordered pair unless its absence has actually been tested; scores are confidence ranks, not proof. Keep time for check plus submission; the action budget can end sooner than expected.
+
+## Findings
+- This system's three positive dimensionless variables were recorded at dt=0.1 with three 2500-point training runs and two 2500-point validation runs; there were no missing values. State lag autocorrelation is high (.978-.996), so naive significance tests or random splits are unsafe.
+- Pooled linear state-to-change prediction passed leave-one-training-recording-out mean R²=0.1799 (per target s1=.2827, s2=.1803, s3=.0767). This supports state dependence but does not identify direct causality.
+- Degree-2 polynomial screening: removing all s2 terms reduced held-out predictive performance for Δs1 (SSE reduction 6.0859), and removing s1 terms reduced prediction for Δs2 (2.5615). These support predictive contributions, not a causal intervention claim; latent phase/proxies remain possible.
+- A fitted quadratic Euler model passed the training-only check: mean one-step change R²=.200, 10-step rollout change R²=.633; pushes of 1 and 3 SD for 10 steps had maximum movement .41 and .65 data ranges. No validation score was received; no model was submitted.

@@ -1,0 +1,20 @@
+## Strategy
+- First run and record a standalone data report, preserving the exact printed output. Include per-recording lengths, units, missing values, ranges, autocorrelation and lagged correlations. Never difference across recording boundaries.
+- With few short recordings, split by whole recording. For predictive association tests, fit on other tracks and compare a baseline including target level and elapsed-time/phase terms against an augmented model. Report held-out SSE and fractional reduction. Name this prediction evidence; it is not direct causation.
+- Register claims, statistic and decision threshold before running tests. An incremental-prediction threshold concerns utility only: failure does not refute edge existence. Distinguish screening, prediction, and direct conditional-effect inference.
+- Keep a coverage ledger. After the first branch, investigate a distinct driver or rival before tuning an existing predictor. In episode two explicitly carry forward unresolved/unexamined pairs. Use all-pair screening only to rank provisional hypotheses; screening does not decide graph edges.
+- Validation-recording evaluation with training-only fit is useful independent confirmation, but one short trajectory is weak replication and should not be presented as robust population inference. Do not tune on the validation outcome.
+- For direct-edge claims, define the conditional comparison set and confound controls; account for multiple testing/selection with error-controlled inference or held-out confirmation. With tiny numbers of independent recordings, label underpowered results inconclusive. Do not treat contemporaneous interventions as identified unless perturbation assignment is known.
+- Check the executable details in every script: do not concatenate time points before differencing across recording boundaries. Ensure reported statistic and exact printed result agree with the notebook entry.
+- Before handoff run `check`; inspect one-/multi-step rollout, pushes, number of equation terms and graph coverage. Persistence is trivially stable but gives poor rollouts when trajectories move; adding unsupported terms may instead destabilize the model. Compare against simple persistence and provided baseline.
+- If mechanisms are unsupported, keep equations conservative and qualify predictions. Submit a complete ranked graph when required, but keep untested pairs provisional and do not imply that low prediction scores are tested absences.
+
+## Findings
+- Data report O1: three training recordings and one validation recording, each 21 points from t=0 to 1000 at 50-unit intervals; normalized gene expression; no missing values. Pooled correlations and time structure are substantial; exact report is in `data_report.py` / original notebook.
+- H1: G1 adds predictive information for next ΔG5 beyond G5, elapsed time and phase under leave-one-training-recording-out testing: fractional SSE reduction 0.3451. Supported as prediction only.
+- H2: G7 adds predictive information for next ΔG3 under the same design: reduction 0.4654. Supported as prediction only.
+- H3: G2 did not meet the 1% useful-prediction criterion for ΔG8 (reduction −0.0935). This does not refute a causal edge.
+- H4: G4 did not meet the 1% useful-prediction criterion for ΔG6 (reduction −0.00112). This does not refute a causal edge.
+- H5 confirms H1's predictive increment on the sole validation recording (reduction 0.6577), and H6 confirms H2's (0.7230). These are independent-track predictive results, not direct conditional effects; a single validation track is weak replication.
+- No direct regulatory edge is established by these tests. Graph scores rank candidates provisionally; all 90 non-self pairs are included. All causal edge existence/absence claims remain unresolved.
+- Submitted equations contain no terms; model is persistence. Check: one-step change R² −0.001, 10-step −0.250; pushes cause no motion; graph lists 90/90 pairs. Validation submission #2 score −0.0041 (persistence 0; supplied VAR reference −1.8144). The model is stable but does not capture observed dynamics.

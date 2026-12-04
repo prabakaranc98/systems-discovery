@@ -1,0 +1,13 @@
+## Strategy
+- Start with an executable report script that documents recording boundaries, sample interval, missingness, ranges, autocorrelation and lagged correlations. Keep the first-difference operation inside recordings; never cross recording boundaries.
+- With long autocorrelated recordings, test generalization by holding out whole recordings, not random rows. For effect-size uncertainty, use paired contiguous blocks rather than iid row bootstrap. State clearly that recording/block inference is limited when there are few recordings.
+- Compare nonlinear feature models against linear baselines using out-of-recording transition SSE. Polynomial basis and standardized ridge can be implemented with numpy when sklearn is unavailable. Calibrate regularization by folds. Inspect coefficients, but do not equate predictive improvement or collinear coefficients with causality.
+- For directional screening, compare a target's own-state model with the source added, and include nonlinear target-state terms in the baseline; omitted self-nonlinearity can hide or fabricate apparent cross-effects. Pre-register statistic and criterion before running each test. A non-significant screen is not proof of no edge.
+- Keep model.py returning one-step states (current state plus predicted change). equations.json represents time derivatives, so convert fitted changes by dividing by dt. Check variable ordering and coefficient conversion. Always run the supplied check before submission, especially multi-step rollout and perturbation stability. Rank untested graph pairs as uncertain; only omit edges after a defensible absence test.
+
+## Findings
+- report.py found three 3000-row training recordings and two 3000-row validation recordings, dt 0.1, no missing values, dimensionless state variables. Lag-one autocorrelations were approximately 0.999–1.000; a1/a2 and b1/b2 were strongly correlated.
+- H1: a linear conditional screen for a1→a2 did not pass (held-out MSE reduction 0.000188, block-SE 0.000461, t=0.407); this does not rule out a nonlinear effect.
+- H2: degree-3 polynomial regression reduced pooled out-of-recording transition SSE by 61.3% relative to linear (22.233→8.614), supporting nonlinear predictive structure.
+- An unrecorded follow-up H3 script (test_h3.py) found that adding a1 to a local cubic a2 model reduced held-out MSE by .00599 (block-SE .00195, t=3.07); this needs formal notebook recording and validation in a later episode.
+- build.py produced a ridge cubic model and tentative graph scores, but no check or submission was completed. Treat those files as provisional, not validated discoveries.

@@ -1,0 +1,13 @@
+## Strategy
+- Begin with an explicit data report: recording lengths, units, ranges, missingness, within-run autocorrelation and lagged correlations. Never difference across recording boundaries.
+- For dense noisy time series, compare one-step Δ predictions using leave-one-recording-out validation; this avoids adjacent-time leakage and checks transfer between independent runs. Use a persistence/linear baseline, and regularize polynomial features. Prefer the simplest degree with reliable held-out gains; higher degree can overfit.
+- For conditional edge screening, smooth within each recording before estimating derivatives, regress on all measured state terms, then test the joint contribution of terms involving a candidate source. HAC/Newey–West covariance with a declared lag helps with serially dependent residuals. Use an existence threshold with multiplicity/error control, and record the script's actual printed statistic.
+- Treat conditional predictability as evidence, not intervention proof. Derivative smoothing, model misspecification, measurement noise and hidden common causes remain alternatives. Non-significance does not demonstrate absence; retain such pairs in the ranked graph unless absence has been tested convincingly.
+- Before handing in, ensure `model.py` predicts next states (not derivatives), `equations.json` has time derivatives (convert one-step increments by dividing by dt), and graph ranks tested positive edges above untested/weak pairs. Run the truth-free `check` for rollout stability before final submission whenever budget allows.
+- Failed: avoid naming a local script `inspect.py`; it shadows Python's standard-library `inspect` and can break numpy imports. Use unique script names. Smooth derivative fits and one-step transition fits need not yield the same coefficients; use the former for screening and held-out transition prediction for the submission objective.
+
+## Findings
+- This system has 3 recordings in training and 2 in validation, each 2500 points at dt=0.1; no missing data. Within-run lag-1 autocorrelations are high.
+- Supported conditional state-dependence edges: s2→s1 (H1/T1, HAC p underflowed zero), s1→s2 (H2/T2, p underflowed zero), s3→s2 (H3/T3, p=2.13e-142), and s2→s3 (H4/T4, p=3.03e-149). These are polynomial-model conditional associations, not intervention-confirmed causal conclusions.
+- s3→s1 and s1→s3 screening p-values were .491 and .342; evidence is insufficient to assert absence.
+- Quadratic one-step polynomial prediction improved held-recording mean R² by .00910 over linear (H5/T5); all three held-recording folds improved. Current submission is degree 2 with ridge regularization. No validation score or stability check has been obtained yet.

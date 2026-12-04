@@ -1,0 +1,15 @@
+## Strategy
+- Start with a reproducible data-report script that reads every recording independently and reports lengths, ranges, units, missing values, autocorrelation and lagged correlations. Ensure the variable selection includes all state columns; an off-by-one slice can silently omit the first variable.
+- For sampled physical dynamics, estimate increments only within a recording. If positions and velocities are both observed, first test the kinematic position increment directly. For acceleration, use Δv/dt as the response; make clear that thermal noise and time correlation make naive OLS standard errors optimistic.
+- Prefer predictive validation that leaves out complete recordings over random row splits. Compare simple and nonlinear libraries on identical held-out runs, and preregister an effect threshold before the test. Inspect coefficient consistency across held-out runs.
+- For nonlinear force identification, compare a restrained library (linear states plus own-coordinate nonlinear terms, e.g. cubic) against expansions. Add cross-variable terms jointly, but treat the aggregate gain as evidence only for some contribution: it does not validate every edge individually. To infer graph edges, test individual terms/edge bundles and separately assess far vs local terms.
+- Test candidate local force laws such as position differences, not just a generic all-to-all linear position model. Avoid reading causal structure off raw lagged correlations: autocorrelation, derivative coupling and shared trajectories confound them.
+- Before submitting, run `check` for rollout, stability, term count and graph coverage. Include equations that match model.py and make the model return one-step states, not derivatives. Keep files simple and sandbox-compatible (numpy only in model.py).
+- Use validation feedback only after the model is checked; if using a second submission, change it based on an identifiable model issue rather than blind tuning.
+
+## Findings
+- The sampled position increments are nearly kinematic in this system: H1 supported that each own velocity drives own position, with fitted coefficients near 0.05 (test_kin.py).
+- The acceleration has a strong own-position nonlinear component: H2 supported a cubic-force feature by a 0.206 average leave-one-recording-out R² gain, and the estimated cubic coefficient was close to −4 across targets and splits (test_cubic.py).
+- Cross-position terms add a small aggregate predictive gain (H3 supported at 0.00558 LOO R² improvement); pooled coefficients were notably larger for neighboring indices than distant indices (test_cross.py). This does not establish every cross-edge separately.
+- Velocity damping coefficients in preliminary fits were around −0.54 to −0.59; these were exploratory estimates, not separately tested hypotheses.
+- The submitted candidate (not yet submitted this episode) uses ẋᵢ=vᵢ, own cubic restoring acceleration, linear damping, and nearest-neighbor position coupling. It needs `check` and further edge testing before being treated as established.
