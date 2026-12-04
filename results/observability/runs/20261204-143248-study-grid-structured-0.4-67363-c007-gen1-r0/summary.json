@@ -1,0 +1,341 @@
+{
+ "run_id": "20261204-143248-study-grid-structured-0.4-67363-c007-gen1-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c007-gen1-r0",
+ "playbook_mode": "none",
+ "generation": 1,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 0,
+  "spent_usd": 0.05371,
+  "seconds": 168,
+  "observations": 1,
+  "hypotheses": 2,
+  "tests": 0,
+  "decisions": 1,
+  "refusals": 14,
+  "status": {
+   "open": 2,
+   "supported": 0,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Initial report script/data_report.py reads train and validation separately, groups rows by recording, reports lengths, time bounds, ranges, missing counts, lag-1 autocorrelation, strongest lagged cross-time correlations (lags 1,2,5), and units supplied by brief. No cleaning/raw alignment needed for CSVs.",
+   "op": "<",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Every listed frequency-to-phase edge is a direct conditional effect: w1 and the local bus frequency each contribute to the derivative of each relative angle phi2..phi5, conditional on all five simultaneous frequencies and recording-specific intercepts.",
+   "prediction": "In unused validation recordings, all eight pre-specified frequency coefficients are nonzero and their largest two-sided HAC p-value is below 0.00625, a Bonferroni familywise threshold for 8 tests.",
+   "test_plan": "Confirm using validation only, with Newey-West covariance (lag 20 samples) computed independently within recording to avoid cross-record lag products. Regress \u0394phi/dt on all w1..w5 and recording intercepts. This tests derivative effects conditional on the other measured frequencies; it does not establish generalization beyond these recordings.",
+   "statistic": "maximum two-sided normal-reference HAC p-value across 8 pre-specified coefficients (w1 and local w_k)",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 carry-forward: O1 is the required reproducible report and will not be redone. H1 remains open and untested despite the earlier test_h1.py; the prior notebook notes a result-reproduction problem, so I will validate script/result matching before claiming support. No causal absences are established. Following the carry-forward agenda, first investigate the unexamined phase-angle-to-frequency-derivative driver class rather than tuning prediction; use the two validation recordings as confirmation and control measured frequencies, other phase coordinates, and recording intercepts.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one relative phase coordinate phi2..phi5 has a nonzero direct conditional linear-in-sine effect on at least one bus frequency derivative dw_i/dt, i=1..5, in the validation recordings, conditional on all five simultaneous frequencies, the other sine phase coordinates, and recording intercepts. This is a group existence claim, not a claim about every listed edge; the sine basis is a specified candidate functional form.",
+   "prediction": "Among the 20 coefficients sin(phi_j) in five frequency-derivative regressions, the minimum two-sided Newey-West normal-reference p-value will be <0.0025, Bonferroni familywise cutoff for 20 pre-specified tests.",
+   "test_plan": "Use only validation recordings as confirmation. Compute \u0394w_i/0.05 within each recording. Regress each response on an intercept, recording indicator, all five current w values, and sin(phi2)..sin(phi5). Compute Newey-West HAC lag-20 covariance separately by recording for each target; test the 20 sine coefficients. This conditions on measured dynamics and protects against serial dependence approximately, but cannot remove latent load confounding; the edge interpretation is conditional model evidence, not proof of intervention causality.",
+   "statistic": "minimum two-sided normal-reference HAC p-value among 20 phase-sine coefficients",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h1.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h1.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h1.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h1.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h1.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h1.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h1.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05371,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 2 carry-forward / closeout\n\n## Data and protocol\n- Required report is O1 (`data_report.py`), retained from episode 1. It covers train and validation separately, groups by recording, reports lengths/ranges/missingness/autocorrelation/cross-time correlations and units. No raw-data cleaning was needed. Train/validation each have separate recordings; never difference across recording boundaries.\n- The notebook's episode-1 H1 (all eight w-to-relative-angle effects; validation HAC p cutoff 0.00625) remains open and **untested** in the accepted lab record. `python test_h1.py` independently printed `value 1e-16`, but attempts to record a test were rejected by the harness as not reproducing numbers.\n- Episode-2 decision D1 explicitly prioritized the unexamined phase-coordinate-to-frequency-derivative driver class before predictor tuning.\n- H2 was registered as a group existence test: at least one of 20 sine-phase coefficients in five frequency-derivative regressions, controlling five frequencies, all four sine phase coordinates, and recording intercepts, validation-only; within-record Newey-West HAC lag 20; familywise threshold .0025. `test_h2.py` repeatedly ran and printed `value 1e-16` (minimum p floored at 1e-16; most extreme exploratory coefficient was target w2/source phi2, estimate -6.3288 and t=-64.43). However every `record(kind=test)` attempt was rejected by the harness's reproduction check. Therefore H2 was **not tested in the accepted notebook**, and it cannot be cited as support. Exploratory result has potential latent load confounding and HAC limitations; group finding would not imply all listed effects.\n- Failed attempts included recording result strings both with/without `value` label, setting statistic/threshold fields, and reducing script output to a single line. Investigate whether the rerun environment, output parsing, or required format is responsible; do not treat failed registrations as evidence.\n\n## Artifacts / system findings\n- `build.py` generated `equations.json`, `graph.json`, and `model.py` from a training regression. Phase-coordinate derivatives were hard-coded as the relative-frequency kinematic relation, and frequency derivatives use current frequencies plus sine phase-coordinate features. These are **candidate fitted equations**, not established causal laws.\n- `graph.json` ranks provisional driver classes but does not test absences. Its scores are heuristics; no edge in it is confirmed and omitted pairs should not be read as tested absences.\n- The mandatory `check` was not run. No submission was completed: the final submit was refused because no accepted hypothesis test exists. No validation score for these artifacts is available.\n\n## Next actions if continuing\n1. Debug the `record(kind=test)` script reproduction mechanism with a minimal deterministic script and exact recognized output format; check whether any values in `result` or script output are parsed specially.\n2. Successfully record a test for the already-registered H2 and/or H1 before using either as evidence. Preserve their original claims and thresholds; do not retroactively change claim type.\n3. Run `check` on current artifacts; inspect rollout, push stability, term count, graph coverage. Compare persistence and linear VAR; revise only with clear evidence and test causal claims separately.\n4. Inspect coefficients by training recording, and confirm candidate phase effects on unused recordings; consider shared latent load, nonlinear pairwise phase differences and simultaneous autocorrelation.\n5. Update graph ranking for every ordered pair; rank unsupported candidates provisionally and omit an edge only following a valid test of absence. Then submit citing accepted, supported tests.\n"
+}

@@ -1,0 +1,114 @@
+{
+ "run_id": "20261204-124115-study-particles",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E005",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.1",
+ "spent_usd": 0.1085,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6215,
+   "error": "",
+   "hypothesis": "The four coordinates behave as damped nonlinear (double-well/Duffing-like) oscillators: each x_i is driven by its own velocity, while each v_i has a dominant +x_i - x_i^3 restoring force, linear damping from v_i, and weaker coupling from adjacent particle positions in a chain. This is supported by the near-perfect relationship between \u0394x_i/\u0394t and v_i, and the acceleration regressions showing strong own-coordinate linear/cubic terms, self damping, and smaller nearest-neighbour terms. The model predicts the observed one-step increments with those fitted local equations.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.05267470588235293
+    },
+    "heldout_r2": 0.6205661929231966,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 1,
+   "val_r2": 0.6216,
+   "error": "",
+   "hypothesis": "The state equations are consistent with four coupled damped Duffing oscillators on a nearest-neighbour chain: xdot_i=v_i, and vdot_i has a shared positive linear term in x_i, a negative cubic term in x_i, damping from v_i, and a weak spring-like force proportional to neighbouring displacement(s). Pooling the particles estimates a common local force law, with a spring correction to the self-position term for each neighbour. Thermal noise explains the remaining one-step residual.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02996582972972981
+    },
+    "heldout_r2": 0.6207565755968554,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.6221,
+   "error": "",
+   "hypothesis": "The four positions are the coordinates of a nearest-neighbour chain of damped double-well oscillators. Kinematics are dominated by v_i -> x_i. Each acceleration depends on its own position (linear and cubic restoring force), its own velocity (damping), and nearest-neighbour positions through spring-like coupling. A weak x_i^2*v_i term improves the finite-step conditional acceleration fit; it is still a self interaction, not a new cross-particle edge. Parameters are pooled across the identical particles, with a boundary-degree correction.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.7333333333333333,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 22,
+     "median_rel_error": 0.0292196081081081
+    },
+    "heldout_r2": 0.6209803622334862,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 4,
+   "episode": 3,
+   "val_r2": 0.623,
+   "error": "",
+   "hypothesis": "A one-dimensional nearest-neighbour chain of identical particles. Each position has a dominant kinematic update driven by its own velocity; the position finite-step update also has a reproducible self-cubic correction consistent with the midpoint/acceleration contribution. Each velocity follows a damped local double-well acceleration: self linear and cubic position terms, self damping (including a state-dependent finite-step correction proportional to x_i^2 v_i), plus linear coupling from adjacent positions. End particles have one neighbour; interior particles have two. No long-range or cross-velocity force is supported.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.3333333333333333,
+     "recall": 1.0,
+     "terms_found": 66,
+     "terms_true": 22,
+     "median_rel_error": 0.0292196081081081
+    },
+    "heldout_r2": 0.621912765241446,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 5,
+   "episode": 3,
+   "val_r2": 0.623,
+   "error": "",
+   "hypothesis": "The state consists of four identical particles in a nearest-neighbour chain. The physical dynamics are second-order: each position is driven by its own velocity; each acceleration depends on its own position and velocity and the positions of its adjacent particles. The local restoring force is a double-well (linear plus cubic self-position term) with approximately linear spring coupling to neighbours and damping. The position predictor includes small self-position/cubic and neighbour corrections to capture finite-step integration effects in the sampled one-step updates.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.4583333333333333,
+     "recall": 1.0,
+     "terms_found": 48,
+     "terms_true": 22,
+     "median_rel_error": 0.0292196081081081
+    },
+    "heldout_r2": 0.6219123677433357,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 4,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "don't overfit dense polynomial bases; extra cross terms tended to reduce validation performance.\n- When faced with repeated/identical physical components, test pooled/shared parameter regressions and physically structured differences (e.g. spring force x_j-x_i), but compare validation score against site-specific fits.\n- Submission limit is 2; save a solid baseline submission before trying tiny refinements.\n\n## Episode 2 (follow-up)\n- Reused the same 4-particle data and baseline model. Existing pooled local double-well model was already strong: submission #1 in this episode scored 0.6221 versus episode-1 score 0.6216.\n- Tested an additional `x_i^2 * v_i` feature in acceleration regression, representing state-dependent damping / finite-step correction. Shared pooled fit (in derivative units) gave coefficients: intercept -0.02320; self x 3.87703; self x^3 -3.92027; self v -0.35535; neighbor sum +0.31139; degree*self-x -0.28515; self x^2*v -0.26328. Resulting per-site linear x coefficients are about 3.59189 at chain ends and 3.30674 inside.\n- This feature improved mean acceleration change-R\u00b2 modestly from about 0.25537 to 0.25641, and total one-step validation R\u00b2 from about 0.6216 to 0.6221. Final submitted model includes it. Further tested `x*v`, `v^2`, `x^2`, `x^4`, `x^3*v`, etc.; none materially improved pooled fit beyond the `x^2*v` feature (tiny changes only). Don't overinterpret the damping correction; it could approximate finite-sampling effects.\n- Graph still appears to be the nearest-neighbour chain: each v_i drives x_i; acceleration depends on self x_i/v_i and neighbouring x positions. x^2*v is a self interaction, not a new edge. Validation final scores by state dimension: positions ~[0.9867, 0.9879, 0.9892, 0.9875], velocities ~[0.2505, 0.2509, 0.2797, 0.2446].\n- Next try (if useful): analyze pooled chain with a physically motivated finite-step/jerk correction or test a small blend of the base and x^2*v acceleration models. Improvements are likely minor because thermal noise dominates acceleration prediction. Preserve the direct fitted position update; it is already very accurate.\n\n## Episode 3 (final follow-up)\n- Kept the shared local double-well acceleration model (including the `x_i^2*v_i` sampled-step correction). Additional pooled tests of `x_i^5`, `x_i*v_i`, `x_i^2`, neighbor nonlinearities, and neighbor-velocity terms did not improve validation acceleration prediction; the best acceleration fit remained around R\u00b2 0.2564.\n- Found a substantial reproducible improvement in position one-step prediction: regress the finite-step position increment `(x_next-x)/dt` on `1`, own `v_i`, own `x_i`, own `x_i^3`, and the sum of adjacent positions. The self-cubic coefficient is about -0.08 at every site; own-position about 0.065\u20130.075; neighbor-sum about 0.0057\u20130.0077; own-velocity about 0.989. This is consistent with a midpoint/finite-step approximation to `xdot=v` plus half-step acceleration, rather than evidence that the continuous-time kinematic law is cubic. Unrestricted position regression with all state variables gave essentially identical performance; use the structured fit to avoid interpreting tiny spurious remote/cross-velocity coefficients.\n- Position increment score rose from about 0.9878 to about 0.98964. The final shared acceleration + structured position model scored 0.6230 on validation (two final submissions scored 0.6230 and 0.6230; earlier final baseline was 0.6221). Main physical graph remains `v_i -> x_i`; own `x_i,v_i` and immediate neighbor positions drive `v_i` acceleration. The effective finite-step position regression has small self/neighbor position terms, which are integration corrections, not necessarily continuous-time causal edges.\n- If this system is revisited, preserve the finite-step position correction and focus on better principled discretization / estimating the underlying continuous-time damped Duffing-chain parameters; more generic polynomial features did not help the acceleration score.\n"
+}

@@ -1,0 +1,493 @@
+{
+ "run_id": "20261204-153313-study-ev-structured-0.4-32496-m001-gen-1-test-r1",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-gen-1-test-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05458,
+  "seconds": 190,
+  "observations": 1,
+  "hypotheses": 11,
+  "tests": 11,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 1,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 6
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train/validation report: 242/81 separate drives, 151,414/59,448 rows; length min/median/max train 181/525/4116, validation 186/529/2452. No missing values. Variables and units: speed_kmh km/h [0,132.08] train; current_a A (negative discharge) [-250.5,113.5]; voltage_v V [345.5,395.5]; soc_pct % [9.63415,100]; oat_c \u00b0C [-15.5,36]; heater_w W [0,4250]; ac_w W [0,3100]. Validation ranges are similar; maxima [123.38,113,395.5,100,31.5,3500,2300], minima [0,-249.5,349.5,18.6585,-10,0,0]. Lag-one autocorrelations are exceptionally high in both datasets (train: .9956,.9140,.9876,.999992,.999996,.99956,.99865; validation .9956,.9108,.9823,.999989,.999995,.99946,.99843), so raw lag correlation is confounded by persistence. Pooled lagged correlation matrix printed by report.py, observational only. Sequences grouped within recordings, never differenced across drives. Target units declared in report.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional observational effect: among one-second transitions, current_a(t) predicts soc_pct(t+1)-soc_pct(t) after controlling for the other six measured state values at t and drive fixed effects. This is not an intervention claim.",
+   "prediction": "The recording-cluster robust two-sided test of the current_a coefficient has p<0.01.",
+   "test_plan": "Fit pooled OLS of SOC increment on all seven t-state variables and recording fixed effects, with recording-cluster robust covariance; report coefficient, cluster SE and p-value. Use training recordings; serial dependence is handled at drive-cluster level, though unmeasured within-drive confounding remains.",
+   "statistic": "cluster-robust p-value for current_a coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional observational effect: current_a(t) predicts voltage_v(t+1)-voltage_v(t) after controlling for all other measured state values at t and drive fixed effects; the result would not by itself establish direct causation.",
+   "prediction": "Recording-cluster robust two-sided p<0.01 for the current_a coefficient.",
+   "test_plan": "Fit pooled OLS of voltage increment on all seven state values at t plus recording fixed effects; cluster robust standard errors by recording and test current coefficient.",
+   "statistic": "cluster-robust p-value for current_a coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional observational effect: heater_w(t) predicts current_a(t+1)-current_a(t), conditional on the other six state values and drive fixed effects; this is not a direct causal claim because latent climate/control modes may affect both.",
+   "prediction": "Recording-cluster robust two-sided p<0.01 for heater_w coefficient.",
+   "test_plan": "OLS of current increment on all seven current-time state values and recording fixed effects, cluster covariance by recording, testing heater_w.",
+   "statistic": "cluster-robust p-value for heater_w coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "heater_w",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional predictive association: oat_c(t) is associated with heater_w(t+1)-heater_w(t) after adjustment for all other t-state values and drive fixed effects. This tests telemetry association, not climate-controller causation.",
+   "prediction": "Recording-cluster robust two-sided p<0.01 for oat_c coefficient.",
+   "test_plan": "OLS of heater increment on seven t-state values plus drive fixed effects, clustered by recording, testing oat_c coefficient.",
+   "statistic": "cluster-robust p-value for oat_c coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "oat_c",
+     "target": "heater_w",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "tests.py",
+   "hypothesis_id": "H1",
+   "result": "beta_std=-0.00133099527; cluster_se=0.000401099047; t=-3.31837056; p=0.00104550495",
+   "value": 0.00104550495,
+   "alternatives": "Cluster covariance groups observations by drive and drive fixed effects control stable between-drive differences; serial correlation within a drive still makes inference approximate, and latent SOC estimation/controller state could confound. p<.01 also clears Bonferroni for these four prespecified coefficient tests (.04 familywise). This is observational conditional evidence, not intervention proof.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "tests.py",
+   "hypothesis_id": "H2",
+   "result": "beta_std=0.739060316; cluster_se=0.0269520744; t=27.4212777; p=4.72961137e-76",
+   "value": 4.72961137e-76,
+   "alternatives": "Drive fixed effects and clustering address stable drive confounding and within-drive serial dependence approximately; synchronized/common battery demand, voltage quantization, or unmeasured battery state may explain residual conditional association. Four prespecified tests used the .01 threshold (Bonferroni familywise bound .04). Not proof of direct causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "tests.py",
+   "hypothesis_id": "H3",
+   "result": "beta_std=-0.0630378665; cluster_se=0.0565627913; t=-1.11447588; p=0.266185266",
+   "value": 0.266185266,
+   "alternatives": "Fixed effects and clustering address between-drive levels and approximate autocorrelation uncertainty, but heater transitions are sparse/controlled and seasonal/mode interactions may mask effects. Failure at .01 is inconclusive about absence; no direct causal interpretation.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "tests.py",
+   "hypothesis_id": "H3",
+   "result": "beta_std=-0.0630378665; cluster_se=0.0565627913; t=-1.11447588; p=0.266185266",
+   "value": 0.266185266,
+   "alternatives": "The planned p<.01 criterion is not met, but a nonsignificant test cannot establish no effect. Drive fixed effects and cluster covariance address stable drive differences and approximate serial dependence, but sparse controller transitions and omitted modes limit power. This is inconclusive on existence, not absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "tests.py",
+   "hypothesis_id": "H4",
+   "result": "beta_std=0.0626934405; cluster_se=0.0637028117; t=0.984154999; p=0.32602629",
+   "value": 0.32602629,
+   "alternatives": "Nonsignificance does not rule out effect. Oat_c changes very slowly and drive fixed effects remove between-drive differences, leaving limited within-drive identifying variation; temperature thresholds/control modes and omitted cabin temperature may confound. .01 family threshold across four planned tests.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The initial conditional tests support observational lagged effects current_a\u2192soc_pct and current_a\u2192voltage_v; the latter is a predictive conditional association and both remain vulnerable to within-drive latent confounding. Heater\u2192current and OAT\u2192heater are unresolved, not absent: nonsignificance is not evidence of absence. For the rest of this episode, use recording-held-out prediction to improve the transition model, while retaining provisional graph ranks and avoiding causal promotion from equation terms.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A quadratic ridge transition predictor using all seven t-state variables predicts one-second changes better than a linear VAR(1) on held-out drives.",
+   "prediction": "Mean five-fold recording-held-out R\u00b2 improvement averaged across seven targets is greater than 0.005.",
+   "test_plan": "Use fixed five folds of recordings, fit both models on four folds, evaluate pooled held-out target-change R\u00b2, and compute average quadratic-minus-linear R\u00b2. This is predictive model comparison only and does not establish individual edges.",
+   "statistic": "mean held-out R\u00b2 gain of quadratic over linear predictor, across targets",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "open"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage plan: before any more predictor tuning, test two distinct unexamined driver classes highlighted in the prior agenda\u2014speed and AC load as conditional predictors of next-second battery-current change. Use unused validation drives for confirmation, adjust the two prespecified tests with Bonferroni (p<0.005 each). These remain conditional observational effects, not interventions; then revisit predictive H5 and improve model only if budget permits. Preserve unresolved heater\u2192current and ambient\u2192heater branches; neither is decided by a nonsignificant p-value.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional observational effect: speed_kmh(t) predicts current_a(t+1)-current_a(t), controlling the other six measured state values at t and drive fixed effects; validation drives provide confirmation, not an intervention effect.",
+   "prediction": "In a within-drive regression of current change on all seven current-time variables, the speed_kmh coefficient has two-sided drive-cluster-robust p<0.005 (Bonferroni for two registered driver tests).",
+   "test_plan": "Fit the prespecified linear conditional regression on validation transitions only, demean predictors and current changes within recording, obtain CR1 cluster-robust SE by recording, and test the speed coefficient. Treat this as a conditional association; drive clustering addresses within-drive dependence asymptotically, but unmeasured transient confounding/nonlinearity remain.",
+   "statistic": "Two-sided drive-cluster-robust p-value for speed_kmh coefficient",
+   "op": "<",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional observational effect: ac_w(t) predicts current_a(t+1)-current_a(t), controlling the other six measured state values at t and drive fixed effects; validation drives provide confirmation, not an intervention effect.",
+   "prediction": "In a within-drive regression of current change on all seven current-time variables, the ac_w coefficient has two-sided drive-cluster-robust p<0.005 (Bonferroni for two registered driver tests).",
+   "test_plan": "Fit the prespecified linear conditional regression on validation transitions only, demean predictors and current changes within recording, obtain CR1 cluster-robust SE by recording, and test the ac_w coefficient. Treat this as a conditional association; drive clustering addresses within-drive dependence asymptotically, but unmeasured transient confounding/nonlinearity remain.",
+   "statistic": "Two-sided drive-cluster-robust p-value for ac_w coefficient",
+   "op": "<",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "ac_w",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_loads.py",
+   "hypothesis_id": "H6",
+   "result": "speed_kmh: beta_standardized=0.248667970158, cluster_se=0.127709418524, t=1.94713884875, p=0.0550271885968; validation_recordings=81, transitions=59367. Conditional coefficient is positive, but fails multiplicity-adjusted significance criterion.",
+   "value": 0.0550271885968,
+   "alternatives": "Validation drives are independent confirmation with no screening on their outcomes, and drive-cluster robust inference allows arbitrary within-drive residual dependence asymptotically. The p-value does not rule out effects: 81 clusters limit power; linear adjustment can miss nonlinear effects; unmeasured within-drive state/mode confounding and a shared transient can remain. Result is inconclusive for existence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_loads.py",
+   "hypothesis_id": "H7",
+   "result": "ac_w: beta_standardized=-0.0380342550236, cluster_se=0.0795216424968, t=-0.478288096541, p=0.633749651845; validation_recordings=81, transitions=59367. The adjusted significance criterion is not met.",
+   "value": 0.633749651845,
+   "alternatives": "Validation drives are independent confirmation with no screening on their outcomes, and drive-cluster robust inference allows arbitrary within-drive residual dependence asymptotically. Failure to reject is not evidence of absence; there may be limited independent drives, nonlinear or delayed effects, measurement quantization, or transient confounding. AC and current may co-move contemporaneously, but this only tests a conditional association with the one-second change.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Prediction claim only: a degree-2 polynomial ridge model (alpha=10, selected during prior train-only exploration) fitted to training transitions improves mean validation R\u00b2 for one-second changes across the seven variables over a linear VAR(1) fit to the same training transitions.",
+   "prediction": "On the untouched validation recordings, mean across variables of R\u00b2(quadratic)-R\u00b2(linear), with each R\u00b2 computed over all in-recording one-step transitions, exceeds 0.005.",
+   "test_plan": "Fit both transition-change predictors on train only; standardize inputs using train means/scales; polynomial predictor includes all linear and degree-two products and alpha=10; linear predictor uses unregularized least squares with pseudoinverse. Score on all validation transitions, preserving boundaries, and print per-variable and average R\u00b2 and gain. This decides predictive improvement only, not causal edges.",
+   "statistic": "Mean across seven targets of validation R\u00b2 gain, quadratic minus linear",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h8.py",
+   "hypothesis_id": "H8",
+   "result": "Held-out validation R\u00b2 by target: linear=[0.399130154289,0.0610001717508,0.212562675935,0.00339178050915,0.00038159766642,0.00178855715354,0.00115066650199]; quadratic=[0.498683926637,0.0702046480005,0.246055751441,0.00449105205513,0.00146039100685,0.00603305134967,0.00313354154873]; gains=[0.0995537723479,0.00920447624969,0.033493075506,0.00109927154598,0.00107879334043,0.00424449419613,0.00198287504673]. Mean gain=0.0215223940333; train/validation transitions=151172/59367.",
+   "value": 0.0215223940333,
+   "alternatives": "Validation recordings were not used to fit coefficients, preprocessing, or select alpha; evaluation respects separate drives, reducing overfit and cross-recording leakage. Alpha was selected in earlier exploratory train-only work, and this test is predictive rather than causal. It does not address performance across other fleets/conditions; R\u00b2 at nearly constant SOC/OAT/HVAC outcomes is small and score is pooled transition-based.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Confirmatory conditional observational test for the prior unresolved heater_w\u2192current_a branch: heater_w(t) predicts current_a(t+1)-current_a(t) given the other six measured state values and recording fixed effects on unused validation drives.",
+   "prediction": "The validation-drive within-recording regression has a two-sided drive-cluster-robust p<0.01 for heater_w's coefficient.",
+   "test_plan": "Use only validation transitions, demean all variables within drive, regress current change on all seven predictors, and compute a CR1 drive-cluster covariance. This is an independent-drive replication of H3's conditional estimand, with a prespecified .01 threshold; nonsignificance will remain inconclusive.",
+   "parent": "H3",
+   "statistic": "Two-sided drive-cluster-robust p-value for heater_w coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "heater_w",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_heater.py",
+   "hypothesis_id": "H9",
+   "result": "heater_w: beta_standardized=0.0873364569384, cluster_se=0.0785944698812, t=1.1112290352, p=0.269798339756; validation_recordings=81, transitions=59367. The registered .01 criterion is not met.",
+   "value": 0.269798339756,
+   "alternatives": "This is an unused-drive confirmation and cluster-robust by recording, but nonsignificance is not evidence of absence. Limited independent drive count, nonlinear/delayed load effects, latent controller modes and measurement quantization remain plausible. It tests the same linear conditional association as H3, not an intervention response.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H10",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Independent-drive replication of H1: current_a(t) is conditionally associated with soc_pct(t+1)-soc_pct(t) after adjustment for the other six t-state values and drive fixed effects.",
+   "prediction": "On validation drives, the all-state within-drive regression yields drive-cluster-robust p<0.01 for current_a's SOC-change coefficient.",
+   "test_plan": "Use the independent validation drives, drive-demeaned all seven predictors and SOC change, and CR1 clustering by recording; report standardized coefficient and two-sided p. Replicates the conditional observational effect in H1, not a battery-current intervention.",
+   "parent": "H1",
+   "statistic": "Two-sided drive-cluster-robust p-value for current_a coefficient in SOC change regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H11",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Independent-drive replication of H2: current_a(t) is conditionally associated with voltage_v(t+1)-voltage_v(t) after adjustment for the other six t-state values and drive fixed effects.",
+   "prediction": "On validation drives, the all-state within-drive regression yields drive-cluster-robust p<0.01 for current_a's voltage-change coefficient.",
+   "test_plan": "Use the independent validation drives, drive-demeaned all seven predictors and voltage change, and CR1 clustering by recording; report standardized coefficient and two-sided p. Replicates the conditional observational effect in H2, not a battery-current intervention.",
+   "parent": "H2",
+   "statistic": "Two-sided drive-cluster-robust p-value for current_a coefficient in voltage change regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T10",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_battery.py",
+   "hypothesis_id": "H10",
+   "result": "soc_pct: beta_standardized=-0.00185866951159, cluster_se=0.000728858731912, t=-2.55010941107, p=0.0126776055227; validation_recordings=81, transitions=59367. The replication p-value is just above the registered .01 threshold.",
+   "value": 0.0126776055227,
+   "alternatives": "Independent validation drives reduce selection dependence, and drive-cluster errors accommodate within-drive correlation asymptotically. Failure to cross .01 does not refute H1; the estimate has the same negative direction but uncertainty/power and drive heterogeneity remain. Conditional association remains vulnerable to latent battery state and measurement resolution.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T11",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_battery.py",
+   "hypothesis_id": "H11",
+   "result": "voltage_v: beta_standardized=0.733243345592, cluster_se=0.0428804244143, t=17.0997222068, p=1.92002023372e-28; validation_recordings=81, transitions=59367. Meets the registered .01 threshold.",
+   "value": 1.92002023372e-28,
+   "alternatives": "Independent-drive confirmation and clustering reduce reuse and serial-dependence concerns; however voltage and current are physically coupled and may share latent battery/controller states. The regression is an observational one-step conditional effect, not intervention identification; unmeasured confounding and linear-model misspecification remain plausible.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the current 252-term quadratic ridge transition model: its independent validation mean R\u00b2 gain over linear VAR is 0.02152 (H8), and training checks show 10-step change R\u00b2 0.136 versus 1-step 0.127. It is predictive, not a causal equation discovery result. Check found 252 terms and push response of 1.72 data ranges under 3-SD pushes, so extrapolation and term-level mechanisms are unsupported; no sparse causal equation has been identified. Keep all 42 graph pairs as provisional candidates ranked by screening, with current\u2192SOC/current\u2192voltage at the top from conditional tests; leaving all pairs in avoids asserting untested absences. H2 is confirmed in validation (H11); H1's negative estimate replicated but did not meet its .01 criterion (H10), so retain H1's original supported conditional observational result but note weaker independent confirmation. Speed\u2192current, AC\u2192current, heater\u2192current, and OAT\u2192heater remain unresolved, not absences. No evidence here identifies intervention effects.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05458,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.1167,
+   "error": "",
+   "hypothesis": "Real electric-vehicle drive telemetry has two robust conditional observational associations: current_a(t) predicts both SOC change and voltage change controlling the other measured t-state values and drive effects; current\u2192voltage is independently confirmed on validation drives, while current\u2192SOC's validation estimate has the same negative direction but narrowly misses the confirmatory threshold. A quadratic ridge transition predictor gives improved held-out one-step prediction, but its numerous terms are predictive associations, not identified mechanisms. All remaining directed pairs are provisional screening-ranked candidates; none has a tested absence or an established intervention effect.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H8",
+    "H11"
+   ],
+   "truth": {
+    "graph_auroc": 0.7291666666666666,
+    "heldout_r2": 0.11686354806935671,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# EV telemetry study \u2014 handoff to episode 2\n\n## What was learned / evidence\n- Data report (`report.py`) reproduces: 242 train drives, 81 validation drives; no missing values. Lag-1 autocorrelation is extreme for speed, voltage, SOC, temperature and accessory loads (.988\u2013.999996), so raw correlations are poor causal evidence. Preserve drive boundaries.\n- Supported observational conditional-effect tests (training, drive fixed effects, drive-cluster robust errors; all seven t-state covariates): H1 current_a(t) associated with SOC increment, standardized beta \u22120.001331, p=.00105; H2 current_a(t) associated with voltage increment, beta +0.7391, p=4.73e\u221276. Both survive the prespecified .01 threshold (four tested coefficients; Bonferroni bound .04), but neither proves intervention/direct causation; serial dependence and latent battery state remain concerns.\n- H3 heater_w\u2192current_a test was nonsignificant (p=.266), H4 oat_c\u2192heater_w nonsignificant (p=.326); both are inconclusive, not tested absences. OAT has little within-drive variation and HVAC transitions may be sparse. For H3, the first test row mistakenly labeled nonsignificance refuted; the subsequent correction properly records it inconclusive.\n- Candidate quadratic ridge predictor compared via five-fold recording CV in `fit.py`: average fold scores about .119 versus reported reference linear VAR .097, but this was an exploratory comparison and H5 was preregistered without being tested/recorded. Do not cite H5 as supported.\n- Current workspace model: degree-2 polynomial ridge one-step change model with all 7 state inputs, 252 equation terms. `check`: rollout change R\u00b2 .127 at 1 step and .136 at 10 steps; largest 10-step movement .35 data range under 1-SD pushes and 1.72 ranges under 3-SD pushes (extrapolation caution). Graph lists all 42 directed non-self pairs; only current\u2192SOC and current\u2192voltage have tested support. Other scores are raw lag-correlation screening only, not decided edges.\n\n## Next episode agenda\n1. Carry unresolved branches forward: heater_w\u2192current_a, oat_c\u2192heater_w, and the many untested speed/current, AC-load/current, battery/voltage/SOC, and accessory-load branches. Prioritize a different driver class before predictor tuning (e.g. AC power and speed conditional effects), with recording-held-out confirmation and multiplicity control.\n2. Test held-out recording prediction gain of quadratic vs linear with a prespecified statistic and script; avoid presenting a predictive result as causal existence evidence.\n3. Validate/refine structural equations for SOC/current and battery voltage; investigate robust functional forms and simple baselines. Do not interpret the 252 polynomial terms as causal edges. Reduce terms if possible and rerun rollout/push checks.\n4. Potentially improve inference with within-drive block/bootstrap or held-out drive confirmation, accounting for serial dependence, sparse state transitions, measurement quantization and latent controller/battery states.\n"
+}

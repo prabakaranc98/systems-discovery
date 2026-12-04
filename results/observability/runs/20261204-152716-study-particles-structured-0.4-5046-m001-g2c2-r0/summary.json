@@ -1,0 +1,347 @@
+{
+ "run_id": "20261204-152716-study-particles-structured-0.4-5046-m001-g2c2-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04481,
+  "seconds": 174,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 4000-row recordings (199.95 s each); validation has 2 likewise. Eight columns in expected order x1..x4,v1..v4, sampled at dt=0.05 s; no missing values and dt is consistently 0.05 s. Position ranges are roughly -1.8 to 1.7 (position units); velocities roughly -3.4 to 3.4 (position units/s). Within-recording lag-1 autocorrelations are about 0.998 for positions and 0.97 for velocities. Raw lagged x-to-next-v correlations are small (mostly |r|<0.1), expected when pooling oscillatory phases; report script also prints per-recording values and lagged correlations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's velocity directly drives its own position change (kinematic relation v_i -> x_i).",
+   "prediction": "Own current velocity explains position increments better than velocities at time offsets that break the one-step relation, in every particle.",
+   "test_plan": "Compare pooled squared-error improvement from own v_t versus circularly time-shifted v within each recording (offsets at least 20 samples), using a max-statistic permutation test; 499 random offsets give familywise error control across four particles.",
+   "statistic": "max-statistic circular-shift permutation p-value across v_i -> x_i links",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_kinematics.py",
+   "hypothesis_id": "H1",
+   "result": "Per-particle own-velocity R\u00b2 = 0.98903081, 0.98855997, 0.98755057, 0.98791147; minimum R\u00b2 = 0.98755057. Circular-shift null 95th percentile = 0.00070894; permutation p = 0.00200000.",
+   "value": 0.002,
+   "alternatives": "Strong smooth shared motion can correlate position increments and velocity, but circular shifts preserve each velocity series' autocorrelation and amplitude while breaking its alignment to the position increment; the observed R\u00b2 far exceeds all shifted null values. This supports the kinematic links, though not exact coefficients or an absence of weak cross terms.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The acceleration of adjacent particles in a chain is positively driven by the neighbor's position, producing links x1<->v2, x2<->v1, x2<->v3, x3<->v2, x3<->v4, and x4<->v3 after conditioning on all positions and velocities.",
+   "prediction": "In a pooled linear acceleration model, each of these six neighbor-position coefficients is positive; simultaneous one-sided block-bootstrap lower confidence bounds exceed zero.",
+   "test_plan": "Fit \u0394v/0.05 from all contemporaneous positions and velocities with intercept. Moving-block bootstrap aligned predictors and targets within each recording (block length 200 samples), use Bonferroni one-sided 99.17% lower bounds for six coefficients; no resampling across recording boundaries.",
+   "statistic": "minimum Bonferroni-adjusted one-sided block-bootstrap lower confidence bound among six neighbor coefficients",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_chain.py",
+   "hypothesis_id": "H2",
+   "result": "Bonferroni lower bounds for x1->v2, x2->v1, x2->v3, x3->v2, x3->v4, x4->v3 are 0.186908, 0.205088, 0.135547, 0.126582, 0.131232, 0.158821; minimum = 0.126582. Pooled coefficient estimates range 0.306069 to 0.368002.",
+   "value": 0.126582,
+   "alternatives": "Common trends or omitted forces can make conditional regression coefficients appear positive, and block bootstrap assumes chunks are informative samples. Conditioning on all positions and velocities and resampling aligned 200-sample blocks within each independent recording retains local serial dependence; positive simultaneous lower bounds across all recordings pooled strongly support adjacent-position effects. The bootstrap does not establish the absence of non-neighbor links.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "For acceleration, a compact local linear model using each particle's own position and velocity plus its immediate neighbors' positions predicts held-out recordings nearly as well as the full linear model; remote-position and cross-velocity coefficients do not add meaningful predictive skill.",
+   "prediction": "Across three leave-one-recording-out folds, mean zero-baseline R\u00b2 of the local model is within 0.01 of the full linear model for \u0394v/0.05.",
+   "test_plan": "Fit pooled OLS on the other two training recordings per fold. Compare mean per-variable zero-baseline R\u00b2 on held-out acceleration increments for full predictors (intercept, all x and v) versus restricted predictors (intercept, own x, own v, neighboring x only). Statistic = mean(full R\u00b2 - local R\u00b2); criterion below 0.01. This is an exploratory predictive screening test, not an absence proof.",
+   "statistic": "mean held-out recording R\u00b2(full)-R\u00b2(local)",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_local.py",
+   "hypothesis_id": "H3",
+   "result": "Mean full-minus-local held-out zero-baseline R\u00b2 was -0.000868656 across 12 fold-variable outcomes. Fold summaries (full vs local) were: fold 0 [0.0546,0.0718,0.0593,0.0705] vs [0.0577,0.0715,0.0616,0.0713]; fold 1 [0.0691,0.0724,0.0768,0.0458] vs [0.0698,0.0719,0.0768,0.0457]; fold 2 [0.0819,0.0653,0.0511,0.0585] vs [0.0837,0.0654,0.0529,0.0591].",
+   "value": -0.000868656,
+   "alternatives": "Similar performance may reflect limited power to detect small remote effects and highly correlated states; the folds are only three recordings and are not independent of within-recording temporal structure. Thus this supports the compact model as a predictive choice, not causal absence of omitted links. Per-variable skill is modest.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Each particle has a restoring self-position effect and velocity damping in the acceleration equation: own x_i and v_i coefficients are negative for all four particles after conditioning on immediate-neighbor positions.",
+   "prediction": "A simultaneous one-sided block-bootstrap lower confidence bound for the eight sign-corrected coefficients (-beta_xi and -beta_vi) is strictly positive.",
+   "test_plan": "Fit per-target restricted local OLS using intercept, own position, own velocity, and immediate-neighbor positions; moving-block bootstrap 200-sample aligned blocks independently within each recording (400 replicates), refit, and use Bonferroni 99.375% one-sided lower bounds for the eight sign-corrected coefficients. Statistic is the minimum of these bounds; criterion > 0.",
+   "statistic": "minimum Bonferroni one-sided block-bootstrap lower bound across eight sign-corrected self coefficients",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_self.py",
+   "hypothesis_id": "H4",
+   "result": "Pooled local-model own (x_i,v_i) coefficients were [[-1.254829,-0.514294],[-1.280848,-0.525754],[-1.270043,-0.563586],[-1.117369,-0.549364]]. Bonferroni block-bootstrap lower bounds for their sign reversals were [[1.101516,0.451965],[1.045559,0.445431],[1.055566,0.486669],[0.967605,0.477460]]; minimum = 0.445430807.",
+   "value": 0.445430807,
+   "alternatives": "Shared slow oscillations and omitted covariates can induce apparent negative self coefficients; local regression conditions on neighboring positions and own velocity, and the block bootstrap preserves chunks of temporal dependence across each run. The 450-replicate lower tail may still be imprecise, and this tests signs within the chosen linear local model rather than establishing a complete mechanistic law.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use the compact local linear acceleration model rather than full OLS: three-recording holdout results show no predictive benefit from remote positions/cross-velocities (H3), and all own restoring and damping terms plus neighbor-position effects have support (H2, H4). Keep kinematic xdot=v from H1. This is a predictive simplification, not a claim that screened-out links are absent; retain uncertain pairs in the graph.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The training-only structural check is acceptable: the compact model gives change-R\u00b2 0.533 one step and 0.535 at 10 steps, with bounded 1/3-SD pushes. I removed self-pairs from graph.json because the required graph enumerates the 56 distinct-variable directed pairs; own-state terms remain explicitly in equations.json. All 56 distinct pairs are ranked, and only hypothesized supported edges receive high scores; the others remain uncertain rather than being omitted.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04481,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1986797, Requested 14622. Please try again in 43ms. Visit ",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "Position increments are kinematic from each particle's own velocity (H1). Velocity accelerations include positive position effects from adjacent particles in a chain (H2), along with fitted linear restoring, damping, weak cross-couplings and intercepts. The untested small coefficients and linear model form are provisional; no absences are asserted. Dynamics modeled in continuous-derivative form and integrated by one 0.05-s Euler step.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.8571428571428571,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09246666666666668
+    },
+    "heldout_r2": 0.5220414637622274,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5227,
+   "error": "",
+   "hypothesis": "A kinematic position relation xdot_i=v_i, with acceleration locally determined by own restoring position and damping plus positive immediate-neighbor position effects. The compact local linear equations are selected for generalization; full-system graph beyond tested edges is unresolved.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8181818181818182,
+     "recall": 0.8181818181818182,
+     "terms_found": 22,
+     "terms_true": 22,
+     "median_rel_error": 0.0953945
+    },
+    "heldout_r2": 0.5222489047015014,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 1 notes\n\nThe supplied CSVs have 3 training and 2 validation recordings, each 4000 rows at 0.05 s; no missing values. States are x1..x4,v1..v4. Position lag-1 ACF is near 0.998 and velocity ACF near 0.97. Read within recording only.\n\nEvidence captured in lab: H1/T1 supports own v_i -> x_i: pooled position-increment R\u00b2 was 0.9876\u20130.9890 and circular-shift permutation p=0.002 (499 shifts). H2/T2 supports positive adjacent-position effects on acceleration: conditional linear coefficient estimates were ~0.306\u20130.368, and 200-sample moving-block bootstrap Bonferroni lower bounds across six directed neighbor terms had minimum 0.1266. This does not test absences/non-neighbor terms. Linear acceleration model with intercept, all positions and velocities, and Euler integration submitted; validation one-step R\u00b2 0.5228, almost the stated VAR(1) reference 0.5231.\n\nNext episode: begin from this notebook, inspect submitted files and scoring. Try restrained physical model with exact kinematics and chain-neighbor spring + damping terms; compare discrete one-step fitting of \u0394v against derivatives. Validate coefficients across recordings/training holdouts, account for thermal/noisy accelerations, and test whether weak non-neighbor terms improve held-out recording prediction. Use `check` for stability and rollout before submission, and leave a step for it. Avoid treating all untested pairs as absent. Permutation shifts should preserve autocorrelation; moving-block bootstrap is useful but inspect bootstrap distributions and quantile direction carefully. The first check was skipped due episode budget.\n"
+}

@@ -1,0 +1,381 @@
+{
+ "run_id": "20261204-133223-study-grid-structured-5856-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05147,
+  "seconds": 170,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Report on train.csv: 12,000 rows, three separate 4,000-sample recordings (200 s each, 0.05 s interval), columns recording,t,w1..w5,phi2..phi5, no missing values. w units are unspecified; phi are radians per task. Across recordings w ranges roughly -1.51 to 1.45 and phase ranges roughly -1.21 to 0.58. Lag-1 autocorrelations are high (~0.973\u20130.978 for w and ~0.993\u20130.996 for phi). Phase-to-phase lagged correlations are substantial (about 0.33\u20130.71); frequency cross-correlations are variable and generally modest. Full per-recording ranges, autocorrelations, and 9x9 lagged-correlation matrices printed by script.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "supported"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Test the kinematic phase relation implied by relative angles.",
+   "claim": "For each i=2..5, the phase derivative is w_i - w_1 (phase referenced to bus 1), with no additional phase-state forcing.",
+   "prediction": "Across complete held-out recording(s), delta(phi_i)/0.05 predicted by w_i-w_1 has R\u00b2 > 0.95.",
+   "test_plan": "Use centered? Fit-free one-step increments, compute R\u00b2 of predicted phase changes (no refitting) on all validation rows within each recording; compare observed change with 0.05*(wi-w1).",
+   "statistic": "pooled held-out R2 of phase increments from 0.05*(wi-w1)",
+   "op": ">",
+   "threshold": 0.95,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "text": "The imposed relative-angle kinematics accurately predict validation phase increments.",
+   "op": ">",
+   "threshold": 0.95,
+   "program": "test_phase.py",
+   "hypothesis_id": "H1",
+   "result": "n=31992; phase_increment_R2=0.9891167406542967; rmse=0.002604615743702704",
+   "value": 0.9891167406542967,
+   "alternatives": "A smooth shared trajectory or strong autocorrelation could make increments predictable, but the test uses the specific signed frequency difference and fixed 0.05 s scale with no fit on validation data. Measurement/load noise can explain residual error; this validates kinematics but does not identify frequency-network edges.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Test the classical swing-equation form for frequency dynamics: linear damping plus pairwise sinusoidal phase-difference transfer, with fixed symmetric pair coupling constants.",
+   "claim": "Changes in all five frequencies are explained materially better out of sample by damping plus pairwise sine phase coupling than by damping alone.",
+   "prediction": "A train-fitted model using -D_i*w_i and symmetric K_ij*sin(phi_j-phi_i) reduces validation squared frequency-increment error by at least 20% relative to the damping-only model.",
+   "test_plan": "Fit both models by least squares on train using within-recording one-step differences divided by dt; apply without refitting to validation and calculate pooled SSE ratio (full / damping-only) for frequency changes.",
+   "statistic": "validation frequency-increment SSE(full model) / SSE(damping-only model)",
+   "op": "<",
+   "threshold": 0.8,
+   "value": 0,
+   "verdict": "supported",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "text": "The pooled swing model shows a modest but consistent-looking validation advantage over damping-only, narrowly clearing the preregistered threshold.",
+   "op": "<",
+   "threshold": 0.8,
+   "program": "test_swing.py",
+   "hypothesis_id": "H2",
+   "result": "validation SSE ratio=0.7916430084615643; full incremental R2=0.21715520896427998; damping-only R2=0.011113869928495057; fitted coefficients printed by script.",
+   "value": 0.7916430084615643,
+   "alternatives": "All five states share coherent trajectories and high autocorrelation, so omitted common causes or phase collinearity can make spurious sine terms predict held-out recordings; the validation recordings provide an independent trajectory check but share the same system regime. Improvement is only ~21%, near the threshold, and acceleration increments are noise-sensitive. It does not establish each edge or symmetry.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Check whether each bus has its own directed phase-to-frequency coupling coefficients rather than a symmetric shared edge coefficient; this distinguishes a genuine shared-line swing model from a merely predictive pairwise sine basis.",
+   "claim": "The unrestricted per-target sine-coupling model generalizes materially better than the symmetric pairwise-coupling model.",
+   "prediction": "Validation SSE for frequency increments is at least 5% lower for unrestricted couplings.",
+   "test_plan": "Fit both current-state models on all training transitions. For each target wi, regress \u0394wi/dt on -wi and four sin(phi_j-phi_i) terms (phase1=0), versus shared symmetric K per pair; compare pooled validation frequency-increment SSE.",
+   "parent": "H2",
+   "statistic": "validation frequency increment SSE(unrestricted) / SSE(symmetric)",
+   "op": "<",
+   "threshold": 0.95,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "text": "Unrestricted target-specific sine couplings provide essentially no validation gain over symmetric couplings; symmetry is more economical and consistent with physics.",
+   "op": "<",
+   "threshold": 0.95,
+   "program": "test_unrestricted.py",
+   "hypothesis_id": "H3",
+   "result": "validation SSE ratio=0.9997552867784653; symmetric R2=0.21715325145847653; unrestricted R2=0.21734482440828018. Coefficients printed by script.",
+   "value": 0.9997552867784653,
+   "alternatives": "The unrestricted regression has five additional effective degrees of freedom and could be penalized by limited signal; the absence of improvement does not prove exact physical symmetry. But it directly checks held-out prediction on two independent recordings, and edge-specific coefficients are largely similar in the two parameterizations.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "For one-step prediction, test whether a train-fitted linear state model forecasts frequency changes better than the physically structured swing model, while keeping the phase kinematics fixed.",
+   "claim": "A linear VAR-style regression on all current states gives substantially better held-out frequency-increment prediction than the symmetric swing model.",
+   "prediction": "Mean frequency-increment R\u00b2 across w1..w5 improves by more than 0.03 on validation.",
+   "test_plan": "Fit \u0394w targets by least squares on intercept plus all nine current state variables using training transitions; compare pooled validation R\u00b2 per frequency to the symmetric swing fit. R\u00b2 is averaged equally across the five frequency channels.",
+   "parent": "H2",
+   "statistic": "mean over w channels of (VAR validation increment R2 - symmetric swing validation increment R2)",
+   "op": ">",
+   "threshold": 0.03,
+   "value": 0,
+   "verdict": "supported",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "text": "The linear state regression improves held-out frequency-change R\u00b2 over the structured swing predictor by about 0.057 on average.",
+   "op": ">",
+   "threshold": 0.03,
+   "program": "test_var.py",
+   "hypothesis_id": "H4",
+   "result": "VAR per-w R2=[0.200174,0.350727,0.246546,0.319016,0.210121]; swing per-w R2=[0.094225,0.339653,0.237269,0.271165,0.101211]; mean difference=0.056611900047292905.",
+   "value": 0.056611900047292905,
+   "alternatives": "Linear regression may exploit correlated states and common trends rather than causal local mechanics, and finite recordings may make coefficients regime-specific. However, all predictors use only current state, parameters are train-fitted, and the improvement is checked on separate validation recordings. This is evidence for prediction quality, not a causal graph proof.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Test whether explicitly adding nonlinear sine phase-difference terms to a global linear state predictor improves held-out frequency forecasting.",
+   "claim": "A linear-plus-sine model yields higher mean validation R\u00b2 for frequency increments than the pure linear state model.",
+   "prediction": "Mean frequency-increment R\u00b2 improves by more than 0.01 across the five buses.",
+   "test_plan": "Fit \u0394wi independently on train using intercept, all nine current variables, and sin(phi_j-phi_i) for the other four buses; compare each frequency R\u00b2 on validation with the linear state model.",
+   "parent": "H4",
+   "rival": "H4",
+   "statistic": "mean increment R2 difference (linear plus sine minus linear) over five frequencies",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "supported",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "The hybrid sine-plus-linear model is essentially tied with the linear model; the tiny gain does not meet the registered +0.01 criterion.",
+   "op": ">",
+   "threshold": 0,
+   "program": "test_hybrid.py",
+   "hypothesis_id": "H5",
+   "result": "linear_r2 [0.200174, 0.350727, 0.246546, 0.319016, 0.210121]; hybrid_r2 [0.200407, 0.350131, 0.245936, 0.319275, 0.210953]; mean_difference 2.3651955230108433e-05",
+   "value": 2.3651955230108433e-05,
+   "alternatives": "The tiny pooled gain could be sampling noise; per-target gains are mixed (one channel slightly worsens), and validation recordings are only two. No significance/control test establishes a nonlinear causal contribution. The fixed train fit and held-out validation avoid direct validation over-fitting, but correlated trajectories and model selection still limit interpretation.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use the simpler train-fitted linear increment model for the submitted predictor rather than the hybrid: the registered hybrid improvement was only 2.4e-5 mean R\u00b2, far below the +0.01 criterion, and extra nonlinear terms are not justified. Keep the exact phase kinematic identity. Treat any frequency edges as uncertain predictive associations, not confirmed causal lines, because the held-out tests establish prediction but not intervention-level identification.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05147,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.587,
+   "error": "",
+   "hypothesis": "Phase angles obey the kinematic identity d(phi_i)/dt = w_i - w1. Frequency increments are best predicted here by a train-fitted linear state regression; held-out tests support predictive utility of structured pairwise sinusoidal coupling collectively, but do not establish individual lines or a unique topology. The submitted graph gives high confidence to the phase kinematics and deliberately lower confidence to candidate phase/frequency interactions and regression cross-links.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.9972727272727273,
+    "terms": {
+     "precision": 0.3103448275862069,
+     "recall": 0.6,
+     "terms_found": 58,
+     "terms_true": 30,
+     "median_rel_error": 17.228136415943464
+    },
+    "heldout_r2": 0.5741224665679471,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 1 notes \u2014 five-bus power network\n\n- Data report: train has three independent recordings of 4,000 samples each at 0.05 s; validation has two. No missing values; frequency units are not specified, phase angles are radians. Per-recording transitions are essential: never difference across recording boundaries.\n- H1 supported: on 31,992 validation phase increments, fixed `\u0394phi_i = 0.05*(w_i-w1)` achieved R\u00b2 0.9891 (RMSE 0.00260). This is a very useful physics constraint.\n- H2 supported but marginal: symmetric swing form `dw_i/dt = -D_i*w_i + \u03a3_j K_ij sin(phi_j-phi_i)` reduced held-out frequency-increment SSE to 0.79164 of damping-only (R\u00b2 0.2172 vs 0.0111). Interpret cautiously; noisy derivatives and shared trajectories make edge-level claims weaker than the overall improvement.\n- Fitted symmetric K values were repeatable across all five recordings (three train/two validation): for pairs (12,13,14,15,23,24,25,34,35,45) approximately (1.2,-0.8,1.6,-0.5,2.3,1.5,0.7,1.4,0.8,0.5). The negative estimates for 13 and 15 are surprising for ordinary positive line susceptances; do not automatically declare a physically conventional complete network.\n- H3 (unrestricted directional sine couplings give >=5% validation SSE gain) refuted: unrestricted/symmetric SSE ratio 0.99976. Added degrees of freedom barely help.\n- H4 supported: linear regression of each \u0394w on all current states improved mean held-out frequency R\u00b2 by 0.0566 over the symmetric swing model (about [0.200,0.351,0.247,0.319,0.210] vs [0.094,0.340,0.237,0.271,0.101]). This is predictive, not causal evidence.\n- An exploratory hybrid (linear state plus per-target phase sine differences) did not materially improve over linear VAR: mean frequency R\u00b2 difference only 0.000024 on validation. Phase relation dominates the total one-step score; combined approximate average R\u00b2 is ~0.587, close to the given VAR benchmark 0.588.\n- H5 was registered but not formally recorded as a test before episode end. It did not meet its preregistered +0.01 improvement criterion (observed difference ~0.000024). Don't cite it as supported.\n- Files graph.json/equations.json/model.py were generated for a hybrid one-step predictor; graph is a cautious modeling proposal, not experimentally identified topology. Revisit sparse edge tests and inspect graph/equation consistency before finalizing future submissions.\n"
+}

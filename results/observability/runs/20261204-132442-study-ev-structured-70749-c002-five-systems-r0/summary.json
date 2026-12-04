@@ -1,0 +1,231 @@
+{
+ "run_id": "20261204-132442-study-ev-structured-70749-c002-five-systems-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04563,
+  "seconds": 240,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 151,414 rows across 242 recordings (length 181\u20134116, median 525); validation 59,448 rows across 81 recordings (186\u20132452, median 529). No missing values. Variable units and ranges (train / validation): speed_kmh km/h 0\u2013132.08 / 0\u2013123.38; current_a A (negative=discharge) \u2212250.5\u2013113.5 / \u2212249.5\u2013113; voltage_v V 345.5\u2013395.5 / 349.5\u2013395.5; soc_pct % 9.63415\u2013100 / 18.6585\u2013100; oat_c \u00b0C \u221215.5\u201336 / \u221210\u201331.5; heater_w W 0\u20134250 / 0\u20133500; ac_w W 0\u20133100 / 0\u20132300. Within-recording lag-1 autocorrelation train/validation respectively: speed .9956/.9956, current .914/.9108, voltage .9876/.9823, SOC 1.000/1.000, OAT 1.000/1.000, heater .9996/.9995, AC .9986/.9984. The pairwise lagged correlations are printed in report.py; especially voltage(t)\u2013SOC(t+1) .819 train/.753 validation and OAT\u2013heater \u2212.580/\u2212.602, but persistence/shared drive context is a serious alternative.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current at time t has a direct/predictive contribution to voltage change at t+1 beyond the other measured state variables.",
+   "prediction": "In five-fold held-out-by-recording linear regression of \u0394voltage, adding current to a model containing the other six contemporaneous variables increases pooled held-out R\u00b2 by more than 0.05.",
+   "test_plan": "Create adjacent-row transitions within recordings only. Split recording IDs deterministically into five folds. Fit ordinary least squares \u0394voltage models on four folds, with and without current among the same remaining six contemporaneous predictors; compute pooled held-out R\u00b2 difference.",
+   "statistic": "held-out R\u00b2(full)-held-out R\u00b2(without current) for \u0394voltage",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H1",
+   "result": "Five-fold recording-held-out pooled \u0394voltage R\u00b2: full linear state model 0.19461648; model omitting current 0.02810753; increment 0.16650895.",
+   "value": 0.16650895,
+   "alternatives": "A hidden battery-management state, transient temperature, or other unmeasured factor could jointly affect current and voltage; conditioning on measured state and held-out recordings rules out simple measured-variable confounding and overfit to individual drives, but not unmeasured confounding. Current is also physically expected to cause an immediate terminal-voltage drop, so this is consistent with a causal edge, although observational prediction alone is not proof.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The target-specific low-degree polynomial state model specified by the playbook predicts one-step changes better than a linear VAR(1) on unseen drives.",
+   "prediction": "On deterministic five-fold recording-held-out cross-validation of training drives, its equally weighted mean per-variable R\u00b2 will exceed the held-out linear VAR(1) mean R\u00b2 by at least 0.01.",
+   "test_plan": "Construct within-recording one-step transitions. In each fold fit a raw-state linear VAR(1) and separately fit targetwise polynomial ridge models using the fixed input subsets, degrees, and alphas listed in playbook.md, standardizing input state and polynomial feature columns on training rows only. Report equal-weight mean R\u00b2 across targets and difference.",
+   "statistic": "mean per-variable held-out R\u00b2 difference: fixed polynomial ridge minus linear VAR(1)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_poly.py",
+   "hypothesis_id": "H2",
+   "result": "Five-fold group-held-out per-variable R\u00b2 (linear VAR / fixed polynomial ridge): speed 0.407172/0.559437; current 0.060275/0.081886; voltage 0.194616/0.259836; SOC 0.002664/0.003291; OAT 0.000069/\u22120.000601; heater 0.000906/0.001667; AC 0.001120/0.002667. Equal-weight mean: 0.09526037 / 0.12974047; gain 0.03448011.",
+   "value": 0.03448011,
+   "alternatives": "A favorable fold allocation or over-flexible model could inflate this result; deterministic folds hold out complete recordings, and the fixed polynomial structures/alphas are not selected on these held-out predictions, so drive-specific leakage and most tuning optimism are reduced. All transitions are temporally autocorrelated, but evaluation is across unseen recordings. The score comparison supports predictive usefulness rather than a causal graph.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the fixed targetwise polynomial ridge strategy because recording-held-out CV improves equally weighted R\u00b2 by 0.0345 over linear VAR, but keep the graph sparse: add only current_a\u2192voltage_v based on conditional held-out evidence. High lag correlations involving SOC, OAT, heater, etc. are not treated as causal edges. Encode learned discrete-time \u0394state equations from the same fitted polynomials, acknowledging weak prediction for auxiliary channels.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Fresh episode data report from report.py: train 151,414 rows across 242 recordings (length 181\u20134116, median 525), validation 59,448 rows across 81 recordings (186\u20132452, median 529); one-second sampling; no missing values. Train/validation ranges by variable: speed 0\u2013132.08 / 0\u2013123.38 km/h; current \u2212250.5\u2013113.5 / \u2212249.5\u2013113 A; voltage 345.5\u2013395.5 / 349.5\u2013395.5 V; SOC 9.63415\u2013100 / 18.6585\u2013100%; OAT \u221215.5\u201336 / \u221210\u201331.5 \u00b0C; heater 0\u20134250 / 0\u20133500 W; AC 0\u20133100 / 0\u20132300 W. Train lag-1 autocorrelations: .9956, .9140, .9876, 1.000, 1.000, .9996, .9986. Pairwise lagged correlations are printed by report.py; high voltage\u2192SOC (.819), OAT\u2194heater (\u2212.580), and speed\u2192current (\u2212.272) correlations may reflect persistence or shared driving context, not direct causation.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Recent within-drive changes contain incremental one-step predictive information beyond the benchmark polynomial model, especially for the high-frequency speed/current/voltage channels.",
+   "prediction": "In deterministic five-fold recording-held-out CV, augmenting the benchmark targetwise polynomial regressions with the previous one-second changes of all seven variables increases mean held-out R\u00b2 across seven \u0394targets by more than 0.003.",
+   "test_plan": "For each recording, construct transitions X_t\u2192X_{t+1} and previous change X_t\u2212X_{t\u22121}, excluding the first transition per recording. Use the fixed five recording folds and model configurations in test_history.py. Compare out-of-fold benchmark predictions with versions using the same polynomial basis plus standardized lagged changes, ridge-fit using training-fold-only feature scaling. Compute pooled per-target R\u00b2 and their mean increment.",
+   "statistic": "mean held-out R\u00b2 increment augmented minus benchmark",
+   "op": ">",
+   "threshold": 0.003,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_history.py",
+   "hypothesis_id": "H3",
+   "result": "Baseline per-variable grouped CV R\u00b2=[0.558860, 0.081719, 0.259816, 0.003289, -0.000599, 0.001717, 0.002652]; augmented=[0.631379, 0.211992, 0.271330, 0.022849, 0.046928, 0.023935, 0.029203]; mean increment=0.04716603.",
+   "value": 0.04716603,
+   "alternatives": "A shared temporal trend and autocorrelation could make the previous change predictive without identifying the physical causal mechanism. But this is legitimate one-step information available at prediction time; evaluation is out-of-fold by entire recording, only adjacent same-recording history is used, and both models are trained/scaled within folds, limiting drive leakage and overfit. The gains on held-out drives are broad and substantial, though transfer to final validation still needs checking.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The benchmark's degree-four polynomial state response for speed is underfit; a moderately regularized degree-five response generalizes better to unseen drives.",
+   "prediction": "In five-fold recording-held-out CV using only current-state inputs, changing the speed target from degree four/alpha 300 to degree five/alpha 300 increases pooled speed \u0394R\u00b2 by more than 0.005, without changing other target models.",
+   "test_plan": "Run test_speed_degree.py with the same deterministic group folds as the benchmark and the same target-specific polynomial pipeline. Compare out-of-fold speed predictions from the benchmark and the degree-five model, report speed R\u00b2 and other-variable/mean impacts.",
+   "statistic": "held-out speed R\u00b2 degree-5 minus benchmark degree-4",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_speed_degree.py",
+   "hypothesis_id": "H4",
+   "result": "degree4_speed_r2=0.55943747 degree5_speed_r2=0.52756756 increment=-0.03186991",
+   "value": -0.03186991,
+   "alternatives": "The higher degree could in principle need a different penalty, but this preregistered degree-5/alpha-300 alternative clearly loses across held-out drives; increased feature complexity and overfit are plausible. It does not support a claim that all degree-five variants are inferior, only the tested modification.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the established current-state targetwise polynomial model and sparse current_a\u2192voltage_v graph rather than the lag-augmented CV model. H3 shows useful past-change signal, but the submission interface supplies only the present state row, so that feature cannot be implemented legally at inference; H4's tested degree-five speed alternative worsened held-out CV. Keep the already verified lower-degree polynomial model (H2) and the conditional predictive edge evidence (H1), and verify equations/model consistency before final submission.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04563,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "The best-supported predictive account is a nonlinear, target-specific state-transition model: each variable's next value is its current value plus a polynomial ridge estimate of its one-second change. Grouped held-out tests support a predictive current_a\u2192voltage_v relation after conditioning on the other measured state channels (H1), and support the fixed polynomial model family over linear VAR(1) for held-out prediction (H2). The graph deliberately contains only current_a\u2192voltage_v; strong lagged associations among the remaining variables are not enough to establish direct causal edges. The polynomial coefficients describe observational dynamics, not all physical mechanisms.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.1268716658844269,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "The dynamics are best represented for one-step prediction by separate regularized nonlinear polynomial regressions of each variable's change on the current measured state. Recording-held-out tests show this improves on linear VAR; conditional group-held-out prediction supports current_a as an input to voltage_v. I keep the graph sparse with only current_a -> voltage_v, recognizing this is predictive observational evidence and may include unmeasured battery-state confounding. Past changes also predict future changes, but the required predict(X) API supplies only the current row, so this model uses only available state inputs.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.1268716658844269,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Episode 1 notes\n\n- Ran the mandated report on train/validation: 151,414 rows / 242 train drives and 59,448 rows / 81 validation drives, no missing data, one-second sampling. Per-drive transitions are essential; lag-one autocorrelation is extremely high and pairwise lagged correlations are not causal evidence.\n- Reproduced the recommended grouped five-fold model comparison: deterministic recording-held-out CV gave linear VAR mean R\u00b2 0.09526 and target-specific polynomial ridge 0.12974 (gain 0.03448). Model settings are retained in playbook.md.\n- Conditional \u0394voltage test including all present-state variables except current: held-out grouped R\u00b2 rose from 0.02811 to 0.19462 when current was added (increment 0.16651). Supports a predictive current_a\u2192voltage_v edge; observational hidden-state confounding remains possible. Do not infer other graph edges from lagged correlation alone.\n- Submitted one edge only and targetwise polynomial equations. Verified the polynomial expansion in equations.json against model.py on validation sample rows (RMSE ~1e-11 or less). Validation mean one-step R\u00b2 was 0.131595, matching the submission result 0.1316; strongest skill is speed and voltage, weak auxiliary channels.\n- Next: retain this model as the benchmark. If there is time and a new holdout, explore restrained additive/spline improvements for speed/current/voltage and carefully controlled predictive tests for other candidate edges. Do not spend effort expanding the graph on correlations alone; check any expanded equations numerically against inference code.\n\n## Episode 2 follow-up\n- A grouped held-out test found strong incremental signal in the prior one-second change vector (+0.04717 mean CV R\u00b2), including current and speed. Treat this as evidence of temporal momentum/drive context, not a graph edge; it cannot be used under the row-only `predict(X)` API.\n- Degree-5 speed polynomial (alpha 300) hurt group-held-out speed R\u00b2 by .03187 versus the degree-4 benchmark.\n- Kept the already validated model/equations and current_a\u2192voltage_v-only graph. Final submission returned .1316 validation R\u00b2. Existing prediction gain and graph evidence are documented in episode 1 entries.\n"
+}

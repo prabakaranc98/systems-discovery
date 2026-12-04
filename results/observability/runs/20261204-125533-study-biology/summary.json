@@ -1,0 +1,264 @@
+{
+ "run_id": "20261204-125533-study-biology",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E006",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2",
+ "protocol": "structured",
+ "progress": {
+  "episodes_run": 3,
+  "submissions": 2,
+  "spent_usd": 0.0908,
+  "seconds": 298,
+  "observations": 3,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 4,
+  "status": {
+   "open": 3,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train contains 3 separate recordings with 21 samples each (60 transitions), 10 expression variables; validation has 1 recording of 21 samples. Samples are 50 time units apart. Early rows show large non-monotone changes in several genes, consistent with perturbation and transient regulatory dynamics. Need inspect full trajectory and estimate which relationships are identifiable with this small dataset.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "One-step expression changes are primarily a shared, approximately linear mean-reverting/coupled function of current expression; strong shrinkage will generalize better to an unseen perturbation recording than an unregularized VAR.",
+   "prediction": "Leave-one-recording-out prediction of \u0394X using ridge regression on current levels will beat persistence (change=0) and naive full VAR, with finite ridge penalty improving held-out change R\u00b2.",
+   "test_plan": "Fit pooled \u0394X~[1,X] with varying ridge penalties and compare each held-out recording to persistence and mean-change baselines. Keep transition sets separated by recording; inspect performance separately before/after perturbation removal.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H1",
+   "program": "analyze.py",
+   "result": "Leave-one-recording-out change R\u00b2 for affine models was negative at low/moderate ridge (at penalty 100, +0.023 mean; at 300, +0.041). More complex quadratic/cubic models were much worse unless shrunk until approximately zero predictions. Thus no meaningful generalizable shared linear dependence was detected; data is too small/recording-specific for the stated claim.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Perturbation-specific transients and realistic measurement noise dominate the increments, so a shared model should be strongly shrunk toward zero; a very weak linear correction may nonetheless transfer modestly across recordings. Specific causal edges are not yet established.",
+   "prediction": "Leave-one-recording-out change R\u00b2 will peak with a high ridge penalty (and be near zero), while low-penalty models will fail; coefficient signs/magnitudes should be unstable across held-out folds.",
+   "test_plan": "Compare affine \u0394X~X ridge penalties under recording-level cross-validation against zero-change prediction and inspect fold-specific coefficients. This is an internal generalization test rather than a causal intervention test.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The most transferable state-dependent signal is weak gene-wise negative autoregulation/mean reversion: each gene's own current level modestly predicts its next increment, whereas cross-gene terms are unstable.",
+   "prediction": "A heavily regularized model using only each target's own current level will give positive leave-one-recording-out change R\u00b2 on all three held-out recordings, and outperform the all-variable linear model at a penalty chosen by CV.",
+   "test_plan": "Compare own-gene-only and full linear increment regressions across recording-level folds and ridge penalties; quantify the per-record R\u00b2, against persistence.",
+   "parent": "H2",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H3",
+   "program": "self_test.py",
+   "result": "With own-gene-only \u0394~X_j ridge alpha=100, leave-one-recording-out R\u00b2 was [0.092, 0.069, 0.035] (mean 0.065), positive on each fold and better than all-gene affine (mean 0.023 at alpha=100). At alpha=200, mean own-only score 0.054. Low penalties badly overfit; at alpha=300 own-only and all-variable models are similar (~0.043 and ~0.041).",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Abandon attempts to infer a dense network or nonlinear library from only 60 transitions: cross-recording CV shows severe overfit. Use the internally supported, very weak own-gene mean-reversion model (alpha=100), which wins against a full linear model in the LOO test and is positive on every held-out recording. Treat self-edges as tentative; no cross-gene direct edges are sufficiently stable to report.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Train has 3 separate recordings of 21 samples (60 transitions total); validation is one 21-sample recording. Variables are ten normalized genes and sampling interval is 50. Abrupt early changes and later changes occur, with intervention removed at t=500. The inherited playbook reports weak leave-one-recording-out support for self-only mean-reversion models (mean R\u00b2 about 0.065) and poor transfer from full VAR/polynomial models; causal cross-gene edges were unstable. This is a very small, nonstationary dataset.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A low-dimensional nonlinear self-response (each gene's increment depends primarily on its own current expression through a cubic polynomial) transfers across recordings better than persistence or a linear cross-gene VAR. This is a predictive approximation, not by itself proof of direct self-regulation.",
+   "prediction": "Leave-one-recording-out mean one-step change R\u00b2 will be positive and exceed persistence; the self-only cubic model will outperform the all-gene affine model under the same modest ridge penalties, with direction of gain consistent in all three held-out recordings.",
+   "test_plan": "Use only training recordings, hold out each complete recording, fit outputwise self-only polynomials and all-gene affine ridge models on the other two, then compare per-fold R\u00b2 with persistence. Use the same script and report the chosen penalty grid.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H1",
+   "program": "analyze.py",
+   "result": "Python script ran on all 3 leave-one-recording-out folds. Persistence mean R\u00b2=-0.0017. Self cubic at ridge \u03b1=1 gave mean R\u00b2=0.1136 (fold scores 0.133, 0.101, 0.108); self linear \u03b1=1 gave 0.0613. All-gene affine at \u03b1=1 gave 0.0679. Across \u03b1=1..1000 the self cubic outperformed the affine full model at the low penalties, though gains shrink toward zero at large penalties. All three held-out recording scores for self cubic were positive.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A small subset of cross-gene inputs adds reproducible predictive information beyond each target's own nonlinear response. In particular, the training-only screening candidates are G1\u2192G5, G1\u2192G4, G7\u2192G3, G9\u2192G10, and G2\u2192G4; these are candidate influences, not established regulatory edges.",
+   "prediction": "In leave-one-recording-out fitting, adding those source states as linear terms to self-cubic target models should improve mean change R\u00b2 in every held-out recording compared with the self-only model.",
+   "test_plan": "Using only training data, compare a self-cubic model to a nested model with the five cross terms from the exploratory individual-edge screen, using ridge \u03b1=1, and record each fold's R\u00b2 and fitted signs. Treat three-fold reproducibility as suggestive only because the candidates were screened on the same small set.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H2",
+   "program": "selected_test.py",
+   "result": "At \u03b1=1, nested self-cubic + five selected cross-inputs achieved LOO change R\u00b2 [0.1651, 0.1267, 0.1494] (mean 0.1471), versus self-only cubic [0.1327, 0.1005, 0.1077] (mean 0.1136); improvement held in all 3 folds. At \u03b1=3, scores were [0.0907, 0.0731, 0.0811], and at \u03b1=10 [0.0370, 0.0296, 0.0306], showing expected shrinkage. Fold-0 selected cross coefficients had signs G7\u2192G3 +, G1\u2192G4 +, G2\u2192G4 +, G1\u2192G5 \u2212, G9\u2192G10 +. Candidate edge selection was exploratory and small-sample.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use a compact per-target cubic self-response with five cross-gene linear terms. The cross terms gave repeatable leave-one-recording-out gains in all three folds and stable coefficient signs, while broad affine models and unrestricted nonlinear models are too unstable. Treat these edges as provisional predictive/causal candidates; the trajectories do not distinguish direct regulation from shared forcing or indirect effects. Fit on all 3 training recordings with \u03b1=1 and convert predicted increments to per-second derivatives in equations.json; model.py returns the next state after 50 seconds.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H2",
+   "program": "check_artifacts.py",
+   "result": "Final model imports, accepts (n,10), returns finite predictions with the same shape, and its 50\u00d7equations.json derivative increments agree with model.py to maximum absolute error 6.94e-17. py_compile succeeded.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 3,
+   "text": "The supplied data contain 3 training recordings and 1 validation recording, each with 21 sampled states (t=0..1000, 50-unit spacing) and 10 normalized genes. Training provides only 60 within-recording transitions. Prior playbook says regularized self-only increment models were best under leave-one-recording-out CV, averaging R\u00b2\u22480.065; dense VAR and nonlinear polynomial fits overfit, and cross-gene edges were unstable. Existing artifacts contain a prior speculative nonlinear fit and several cross edges, so I will reassess rather than assume them. Validation is a separate perturbation trajectory; transitions must not cross recording boundaries.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 3,
+   "claim": "The most reproducible one-step signal is weak gene-wise mean reversion: each gene's own current expression predicts its next increment, while cross-gene effects are too unstable to justify inclusion.",
+   "prediction": "A leave-one-recording-out model using only each target's own current value should yield positive mean held-out R\u00b2 for increments, and adding cross-gene predictors should not improve it consistently across held-out recordings.",
+   "test_plan": "Fit target-specific self-only affine models and regularized all-gene models to increments, evaluate each held-out recording using per-gene centered R\u00b2, and compare against zero-change persistence. Also check self-only versus nonlinear self-only forms/penalties to avoid relying on one arbitrary fit.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 3,
+   "hypothesis_id": "H1",
+   "program": "compare_models.py",
+   "result": "Leave-one-recording-out centered increment R\u00b2: self-only affine ridge alpha=100 gave [0.094, 0.082, 0.057], mean 0.0776; alpha 1000 shrank to mean 0.0157. Self quadratic at alpha=100 averaged 0.0831 but per-fold [0.143, 0.100, 0.006], so no meaningful gain. All-gene affine ridge alpha=100 averaged 0.0143 ([0.069,0.043,-0.069]); weakly regularized all-gene VAR was strongly negative. Positive self-only skill is modest but more consistent than cross-gene model.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 3,
+   "text": "Use the existing nonlinear sparse predictor as the first episode-3 submission unchanged, since it is the already tested #1 candidate with validation R\u00b2 0.1264, while preserving the self-only ridge findings as the only defensible generalizable pattern. The cross edges in that candidate are speculative rather than validated by recording holdout; after retrieving its score in this episode, use the remaining submission for the simpler self-only model as a controlled comparison. Final causal claims should remain conservative.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 3,
+   "claim": "The five cross-gene terms used by the existing sparse cubic predictor contain redundant or unstable inputs; dropping one or more weak terms may preserve its recording-holdout skill while reducing overfit risk.",
+   "prediction": "A strict subset of the five inputs will attain higher or nearly equal mean leave-one-recording-out R\u00b2 with less variation between folds than the full five-edge model.",
+   "test_plan": "Evaluate all 32 subsets of the five prespecified cross inputs by fitting the same target-wise self-cubic-plus-input ridge model (alpha=1) and scoring centered per-gene R\u00b2 on each held-out recording. Compare mean and worst-fold scores; do not search new edges on validation.",
+   "parent": "H5",
+   "hypothesis_id": "H7",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 3,
+   "hypothesis_id": "H7",
+   "program": "subset_test.py",
+   "result": "Enumerating the 32 subsets at alpha=1: full five-input model had LOO R\u00b2 [0.1651, 0.1267, 0.1494], mean 0.14709, SD 0.01578. The best four-edge subset (dropping G2\u2192G4) had [0.1645, 0.1262, 0.1477], mean 0.14615, SD 0.01568. Simpler model is virtually tied, but does not improve the mean or worst fold materially; no evidence that the dropped cross-edge is spurious from this test alone.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 3,
+   "text": "The all-five-edge cubic candidate is already at R\u00b2 0.1264. For the one remaining evaluation, I will try the simplest nearly tied LOO variant, omitting G2\u2192G4 (the four-edge subset lost only 0.00094 mean CV R\u00b2 and slightly reduced fold spread). This is a conservative ablation, not a claim that the omitted edge is biologically absent; I will retain the known higher-scoring candidate if validation declines.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "spent_usd": 0.0908,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.1264,
+   "error": "",
+   "hypothesis": "Approximate each gene's per-step change with a regularized cubic function of its own expression, plus five exploratory cross-gene linear terms (G7\u2192G3, G1\u2192G4, G2\u2192G4, G1\u2192G5, G9\u2192G10). On the 3 train recordings, leave-one-recording-out mean R\u00b2 was 0.147 with all five cross terms, versus 0.114 self-cubic alone and -0.002 persistence; the nested model improved in every held-out fold. The graph is provisional: time-series predictive dependence is not definitive direct causal regulation, especially given shared perturbations and only three training recordings. equations.json expresses per-second derivatives; model.py converts the fitted increments over 50 time units into next-state predictions.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6284444444444445,
+    "heldout_r2": 0.0800053092588504,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 3,
+   "val_r2": 0.1264,
+   "error": "",
+   "hypothesis": "A compact nonlinear increment predictor, using target-wise cubic self-response plus a small set of cross-gene inputs, is more predictive than a dense VAR and has support from the previous held-out-recording tests; however, its edges remain hypotheses rather than established causal regulations. A simpler self-only affine trend is independently supported as weakly predictive.",
+   "supported_by": [
+    "H4",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.6284444444444445,
+    "heldout_r2": 0.0800053092588504,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "standardized predictor, ridge penalty 100. LOO R\u00b2 by held-out recording [0.092, 0.069, 0.035], mean 0.065; all folds beat zero-change persistence. At penalty 200 mean was 0.054; penalty 300 mean 0.043. This is weak, likely autoregressive/mean-reverting signal, not strong proof of a molecular self-loop.\n- In the full model, no non-self cross-gene coefficients were stable under recording holdout. A dense causal graph is not supported. We submitted tentative self-edges only, with low confidence, and a self-only ridge predictor. No validation feedback yet.\n- Fitted predictor increments are `\u0394G_j = intercept_j + slope_j*G_j`, where coefficients are hard-coded in model.py; equations.json reports these divided by 50 as time derivatives.\n- Caveat: this design selects a ridge penalty based on only three LOO folds and cannot identify direct regulatory topology from these observational perturbation trajectories. An empty graph / near-persistence predictor may be scientifically safer than interpreting these as definitive self-regulation.\n\n## Episode 3 findings (DREAM4 10-gene series)\n\n- The data remain only 3 training recordings (60 valid transitions), with one separate 21-point validation recording. Never difference across recordings. The interface gives only current states to `predict`, so time/recording-specific perturbation phase cannot be supplied to the model.\n- Reproduced the prior nonlinear sparse candidate (`model.py`, `equations.json`, `graph.json`) and submitted it again: validation one-step R\u00b2 = **0.1264**, unchanged from the known candidate result. It is the best observed validation score so far.\n- New LOO comparison with a centered, per-gene increment R\u00b2 metric (`compare_models.py`): self-only affine ridge alpha=100: folds [0.094, 0.082, 0.057], mean 0.0776; all-gene affine ridge alpha=100 mean 0.0143. The self-only affine dependence is weak but consistent; self quadratic alpha=100 was nearly tied (mean 0.0831), with less consistent behavior. Nonlinear/cross models must be evaluated separately\u2014the older generic polynomial warning does not rule out the specific, strongly regularized sparse cubic model.\n- Existing episode-2 tests are informative: target-wise self-cubic ridge alpha=1 achieved LOO R\u00b2 [0.133, 0.101, 0.108], mean 0.1136; adding the preselected inputs G1\u2192G5, G1\u2192G4, G7\u2192G3, G9\u2192G10, G2\u2192G4 gave [0.165, 0.127, 0.149], mean 0.1471. This is the best training-holdout result. The cross edges are exploratory and not proven causal.\n- `subset_test.py` enumerated all 32 subsets of those five selected terms (same cubic self model, alpha=1). Dropping G2\u2192G4 gave [0.1645, 0.1262, 0.1477], mean 0.14615, practically tied but marginally below the full model; no strong evidence to omit that term. No second submission was made; the repository artifacts remain the full five-edge candidate that achieved R\u00b2 0.1264.\n- The prior generic VAR/polynomial results and this targeted sparse-cubic result are not contradictory: the useful model is highly restricted (gene-specific cubic self terms plus only five candidate cross terms), and alpha/feature scaling matter. Cross-validated utility is predictive evidence only, not causal proof.\n\n### Next episode actions\n1. Keep the submitted five-edge cubic candidate as the known validation baseline (R\u00b2 0.1264). If a further submission is allowed, first compare a refit of the four-edge subset against it; expect a near tie, not guaranteed improvement.\n2. Preserve the restricted design and alpha=1 unscaled basis used in `selected_test.py`/`edge_test.py`; generic standardized all-gene polynomial libraries and dense VAR overfit badly.\n3. Treat self edges and especially the five cross edges as tentative. The three perturbation trajectories do not establish direct regulation. Do not add edges based only on pooled coefficients.\n4. Keep separate recording holdouts; never random-split transitions and never difference across recording boundaries. Report foldwise as well as mean R\u00b2 because there are only three folds.\n"
+}

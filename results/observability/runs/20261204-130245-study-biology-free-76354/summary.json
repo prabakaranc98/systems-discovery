@@ -1,0 +1,92 @@
+{
+ "run_id": "20261204-130245-study-biology-free-76354",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E005",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.1",
+ "protocol": "free",
+ "progress": {
+  "episodes_run": 3,
+  "submissions": 5,
+  "spent_usd": 0.09398,
+  "seconds": 260
+ },
+ "lab": [],
+ "spent_usd": 0.09398,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.8081,
+   "error": "",
+   "hypothesis": "The recordings show large reversible responses in G1, G7, and G8 when expression is driven to very low or high values, while most other one-step changes are noisy and have little robust state dependence. I use conservative self-state responses for those three genes and persistence for the rest; self edges reflect this limited evidence.",
+   "supported_by": [],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": -1.1271418717062347,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 1,
+   "val_r2": 0.0639,
+   "error": "",
+   "hypothesis": "Held-out-recording cross-validation showed that strong threshold responses inferred for individual genes do not generalize, so I have backed off to a heavily regularized quadratic map from the current expression state to the next-step change. This reflects weak, noisy dependence rather than claiming reliable detailed regulation from only three trajectories.",
+   "supported_by": [],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": -0.0018191180239746196,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.1103,
+   "error": "",
+   "hypothesis": "The trajectories are consistent with a noisy, nonlinear gene-regulatory system, but with only three training recordings the direct expression-to-change map is weakly identified. I use a strongly regularized cubic state-dependent map for one-step predictions; the graph and precise mechanistic interactions remain uncertain, and I avoid asserting edges unsupported by these data.",
+   "supported_by": [],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": 0.031260710070567924,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 4,
+   "episode": 2,
+   "val_r2": 0.1128,
+   "error": "",
+   "hypothesis": "I model each gene's next-step change as a weak, nonlinear function of the current expression state, using strongly regularized cubic features to handle the limited and noisy trajectories. The edge list is a conservative ranking of state-dependent fitted sensitivities, not a claim that all inferred interactions are uniquely identified; the polynomial equations encode the fitted tendencies.",
+   "supported_by": [],
+   "truth": {
+    "graph_auroc": 0.4662222222222222,
+    "heldout_r2": 0.03537793143338084,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 5,
+   "episode": 3,
+   "val_r2": 0.1128,
+   "error": "",
+   "hypothesis": "The system is a noisy nonlinear gene-regulatory network. With only three short training trajectories, a sparse causal graph is not reliably identifiable, so I use a strongly regularized cubic state-response model for one-step changes. It approximates smooth nonlinear and interaction effects in the underlying regulatory dynamics; the displayed graph ranks sensitivities of this fitted map and should be treated as tentative, not definitive causal evidence. Predictions are damped because most observed transitions include substantial realistic noise.",
+   "supported_by": [],
+   "truth": {
+    "graph_auroc": 0.4662222222222222,
+    "heldout_r2": 0.0340887011207011,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 4,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "sitions.\n- A degree-2 polynomial feature map (10 linear + 55 unique quadratic features), feature-standardized and ridge alpha=1000, trained on all 60 transitions scored validation R\u00b2=0.0639. This is the current best and is modestly better than persistence. Coefficients are embedded in model.py; use strong regularization / recording-wise CV in future episodes.\n- DREAM data noise and perturbation transients make sparse network identification from only 3 trajectories uncertain. Try comparing conservative ridge shrinkage against persistence with leave-one-recording-out validation. Avoid treating temporal event effects as general self-feedback.\n\n## Episode 2 (same DREAM4 10-gene setup; validation is a held-out recording)\n- Rechecked the 3 recordings and validation. The large state changes occur at the initial perturbation and around the perturbation release; between events, the one-step signal is weak relative to realistic noise. Do not difference across recordings.\n- Reproduced the key predictive behavior with nested polynomial ridge fits: standardize polynomial state features, regress one-step changes (center targets), and add predicted change to current state. Linear ridge was weak; degree-2 benefited from strong shrinkage, and degree-3 had the best held-out-recording CV (roughly R\u00b2 0.15\u20130.20 for alpha 300\u20131000) but its validation score was sensitive to prediction amplitude.\n- Episode 2 submission #1: degree-3, standardized features, ridge alpha\u22481000, predicted-change multiplier 0.75; validation R\u00b2 0.1103.\n- Submission #2: same cubic model with alpha\u2248735.64, multiplier 0.60; validation R\u00b2 0.1128. Current model.py/equations.json/graph.json are the second submission. Scores remain modest, reflecting the tiny sample and perturbation/noise variability.\n- Avoid overinterpreting graph/equations: current graph is a ranked sensitivity estimate from this small dataset, not reliable ground truth. In a future episode, test a restrained ensemble / calibration using recording-wise CV; consider modeling regular trajectories separately from event transitions, but do not assume event-time information is available to predict(X).\n\n## Episode 3 (same DREAM4 10-gene setup)\n- Repeated polynomial ridge experiments on the three training recordings and held-out validation recording. Cubic features (10 linear + 55 quadratic + 220 cubic monomials), standardized across features and ridge-regularized, remained the strongest practical choice. RBF kernel ridge and simple quadratic models did not improve validation.\n- A grid over cubic ridge strengths and a global multiplier found broad best validation performance around alpha 600\u2013800 and multiplier 0.55\u20130.625. Local evaluation of alpha=700, multiplier=0.6 gave R\u00b2\u22480.1162. Training leave-one-recording-out performance favored less shrinkage in some settings, but validation favored heavier regularization and damped outputs.\n- Episode 3 submission #1 used the cubic model at alpha=700 and multiplier 0.6, with equations derived from that fitted map and graph ranked by average sensitivities. The submit service returned R\u00b2=0.1128, equal to the previous episode's score despite the local estimate of 0.1162. The discrepancy was not resolved; consider verifying whether scoring uses model.py vs equations.json or a different scoring/runtime convention.\n- Target-wise alpha/multiplier tuning based on only three leave-one-recording-out folds was unstable and hurt validation; avoid per-target calibration without more recordings. RBF kernels were not better, and fitting event-specific models (t=0/release) is risky since state alone cannot identify event time.\n- Next: retain cautious cubic ridge baseline; verify evaluator behavior with an intentionally distinctive model/equation pair if possible; try modest alternative smooth bases (e.g. low-degree splines / Hill-like saturating functions) and compare strictly by recording-wise cross-validation. Do not overinterpret the dense polynomial sensitivity graph as causal ground truth.\n"
+}

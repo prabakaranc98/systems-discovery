@@ -1,0 +1,279 @@
+{
+ "run_id": "20261204-150037-study-particles-structured-0.4-87367-c009-gen3-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r1",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06408,
+  "seconds": 192,
+  "observations": 3,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 3,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: train has 3 independent recordings of 4000 rows each (t=0..199.95 s), validation 2 of 4000; columns x1..x4,v1..v4, dt=.05s. Physical units unspecified beyond position/velocity. No missing values, duplicate recording-time pairs, or cleaning. Lag-1 autocorrelations x=.998-.999, v=.968-.978. Adjacent-position lagged associations prominent, with correlations variable across recording/validation; low absolute lagged velocity-variable correlations. Script output follows exactly.\ntrain: rows=12000, columns=['x1', 'x2', 'x3', 'x4', 'v1', 'v2', 'v3', 'v4'], units=positions x and velocities v (physical units unspecified), dt=0.05 s; missing=0; duplicate recording,t=0; cleaning=none, CSV read directly\n recording=0, n=4000, t=[0.00,199.95] s; ranges x1=[-1.667,1.688], x2=[-1.633,1.618], x3=[-1.520,1.611], x4=[-1.617,1.684], v1=[-2.875,2.956], v2=[-2.705,2.640], v3=[-2.140,2.727], v4=[-2.741,2.751]\n  lag1 autocorrelation x1:0.999, x2:0.998, x3:0.999, x4:0.999, v1:0.973, v2:0.975, v3:0.968, v4:0.974\n  lagged cross-correlations current variable -> next-step variable (|r|>=.08): x1->x2:+0.36, x1->x4:-0.08, x2->x1:+0.36, x2->x3:+0.43, x2->x4:+0.21, x2->v3:-0.09, x3->x2:+0.44, x3->x4:+0",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Exploratory train-only regression screen (not edge decisions): regress within-recording acceleration \u0394v/0.05 on intercept and all eight current state variables separately per recording. Coefficients for x2\u2192v1 were 0.365, 0.408, 0.439 across recordings; x1\u2192v2 0.368, 0.407, 0.414; x2\u2192v2 self-position -1.592,-1.243,-1.236; x3\u2192v3 -1.475,-1.477,-1.135. Other neighbor-like effects less stable, especially x3\u2192v4: 0.806,0.028,0.263. Acceleration R\u00b2 per v target only .057-.095. Chosen for a held-out-recording confirmation: x2\u2192v1 conditional predictive coefficient. This is an association screen, not causal identification.",
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Confirm a single pre-screened candidate on unused training recording 2; the screen used only recordings 0 and 1.",
+   "claim": "In recording 2, x2 has a positive conditional predictive association with next-step acceleration v1 (\u0394v1/0.05), after controlling linearly for the intercept and all other current x and v coordinates. This does not claim an intervention effect.",
+   "prediction": "The x2 regression coefficient is positive and its two-sided 95% moving-block bootstrap interval excludes zero.",
+   "test_plan": "Use only training recording 2; fit OLS for acceleration v1 using intercept and all eight t-state variables, so x2 is conditional on the other seven. Paired rows are time-dependent: resample moving contiguous blocks of length 100 observations, 2000 replicates, seeded RNG 2025; report percentile interval and estimate. Candidate was selected on recordings 0-1, not these confirmation data, so no screen multiplicity in this one confirmatory test. Interpretation relies on local stationarity/mixing for block bootstrap; observed controls and association are not causal identification.",
+   "statistic": "2.5th percentile of moving-block bootstrap x2 coefficient",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_x2_v1.py",
+   "hypothesis_id": "H1",
+   "result": "n=3999; bootstrap 2000 reps, block length 100, seed 2025; x2 coefficient=0.43921235; 95% percentile CI=[0.18940864,0.72208731]; bootstrap SD=0.13184877",
+   "value": 0.18940864,
+   "alternatives": "Recording 2 was held out from candidate selection, reducing selection bias. Block resampling addresses local serial dependence better than iid errors; it does not remove bias from omitted nonlinear terms, hidden common causes, nonstationarity, or imperfect block-bootstrap coverage. Observational conditioning is not an intervention, so this supports a conditional predictive association, not causal direction.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Important audit: the exploratory `screen.py` actually printed all three training recordings, including recording 2, before H1 was registered; the later statement that the screen used only recordings 0-1 was inaccurate. Therefore H1\u2019s interval is a valid within-recording block-bootstrap summary conditional on a prechosen model, but the nominal held-out/selection-independent confirmation framing is not justified, and it cannot be treated as independent selection confirmation. The positive association is consistent across recordings but merits replication on a genuinely unused episode/split. For the model, proceed with a transparent pooled linear acceleration baseline and exact kinematic position update; treat fitted edges as provisional rather than causal. Episode 2 should first examine nonlinear/neighbor structure and independent confirmation if feasible.",
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Pooled linear acceleration model gives near-exact kinematic position changes and noisy-but-predictable accelerations; its training-data one-step change R\u00b2 per coordinate was [.98894,.98847,.98745,.98779,.07406,.07443,.07050,.06299], mean .533. Keep acceleration coefficients (not causal claims) because this marginally exceeds the stated VAR baseline and maintains stable simple rollouts in diagnostic. `check` revealed graph had 64 entries when the API expects the 56 off-diagonal ordered pairs; remove diagonal self-pairs and rerun. No consequential stability failure observed at the checked pushes.",
+   "op": ">",
+   "threshold": 0,
+   "program": "build_model.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Predeclared replication of the fixed H1 association in training recording 0; x2 is tested as a positive conditional predictor of next-step v1 acceleration with all other current state variables and intercept controlled. This is observational prediction, not an intervention effect. Recording 0 was already visible to the earlier broad screen, so this is not selection-independent confirmation; the block bootstrap addresses serial dependence only, not selection, omitted causes, or model misspecification. One fixed pair is tested; one-sided 95% block-bootstrap lower bound >0 is the registered criterion.",
+   "claim": "In recording 0, the coefficient of x2 in the linear conditional model for \u0394v1/0.05 on all eight current states is positive.",
+   "prediction": "The one-sided 95% moving-block bootstrap lower percentile for the x2 coefficient exceeds 0.",
+   "test_plan": "Fit OLS with intercept and all eight current variables to within-recording acceleration in recording 0. Use moving circular blocks of length 100, 2000 replicates, fixed seed 2026; report coefficient and one-sided 95% lower percentile. No boundary crossing. Interpret as conditional predictive association only.",
+   "parent": "H1",
+   "statistic": "one-sided 95% moving-block bootstrap lower percentile of x2 coefficient",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "text": "Fixed-pair block-bootstrap replication in recording 0 produced a positive x2 coefficient and one-sided lower bound above zero, meeting H2's registered criterion. This strengthens repeatability across runs, though the run was seen by the prior screen and thus does not remove selection concerns.",
+   "op": "<",
+   "threshold": 0,
+   "program": "replicate_h1_rec0.py",
+   "hypothesis_id": "H2",
+   "result": "recording=0 n=3999 block_length=100 replicates=2000 seed=2026; x2 coefficient=0.36539756; one-sided 95% lower=0.17179501; 90% two-sided interval=[0.17179501,0.60837975]",
+   "value": 0.17179501,
+   "alternatives": "Moving blocks partially address serial dependence, but bootstrap block validity and linear controls are assumptions. The result remains vulnerable to prior-screen selection, nonstationarity, omitted common causes, and misspecification; controls identify conditional predictive association only, not intervention causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Test a distinct physically motivated nonlinear force class: pairwise sin(x_i-x_j) features added to the linear all-state acceleration model. This is a group-level predictive claim (the feature class as a whole, not every pair or any individual edge). Selection is fixed from the physical particle setting/method prior, not tuned to outcome data. Fit on two complete training recordings and evaluate only on the third in each fold; never difference across run boundaries. Criterion: mean held-out acceleration SSE reduction relative to the linear model is >0. A gain would support predictive usefulness of the class, not individual interaction causality.",
+   "claim": "Pairwise relative-position sine features add out-of-recording predictive information for acceleration beyond a linear model of all current states.",
+   "prediction": "Across leave-one-recording-out folds, pairwise relative sine features will reduce pooled held-out acceleration SSE relative to linear current-state features.",
+   "test_plan": "For each held-out training recording, fit multivariate OLS acceleration on intercept+all current states using the other two recordings. Compare with an augmented model also including sin(x_i-x_j) for all six unordered position pairs. Calculate pooled relative decrease in squared error over all held-out rows and four accelerations. Statistic is improvement=(SSE_linear-SSE_augmented)/SSE_linear; supports predictive usefulness if >0. Feature class chosen a priori; no validation use.",
+   "statistic": "pooled leave-one-recording-out relative acceleration SSE reduction from adding all six sin(x_i-x_j) features",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "The six-feature relative-sine class had a small positive pooled leave-one-recording-out gain (relative SSE reduction 0.00030545), satisfying the registered >0 prediction criterion, but it worsened one of three held-out recordings and its average benefit is negligible. This is weak class-level predictive evidence only, not support for any individual edge or intervention mechanism.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_relative_sine.py",
+   "hypothesis_id": "H3",
+   "result": "heldout recording 0: linear SSE 253787.84037074, augmented 253155.53446603, reduction 0.00249147; recording 1: 258392.03273491 vs 259702.10493979, reduction -0.00507010; recording 2: 258325.35580328 vs 257412.24164495, reduction 0.00353474; pooled n=11997, linear SSE 770505.22890893, augmented SSE 770269.88105077, relative reduction=0.00030545",
+   "value": 0.00030545,
+   "alternatives": "The held-out recording design reduces within-run overfit but only has three runs; fold heterogeneity and possible run-level nonstationarity remain. The tiny gain may reflect chance/model-selection effects or misspecification. It supports out-of-recording prediction for a pre-specified feature group only, not identification of specific pairwise causes or intervention effects.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the pooled linear acceleration model plus exact kinematic position updates as the primary candidate: the relative-sine feature class's pre-registered LO-recording-out gain is only 0.03% and is inconsistent across held-out runs, so it does not justify replacing the stable parsimonious model. Carry H2 as repeated predictive association with explicit selection caveat. The graph must continue to rank all 56 pairs, while only x2\u2192v1 has evidence for conditional predictive association; do not encode fitted coefficients as verified causal edges.",
+   "op": "<",
+   "threshold": 0,
+   "program": "build_model.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 2,
+   "text": "A separate explicit rollout audit yielded lower 10-step score and larger extreme-push displacement than the harness check, reflecting a different implementation/metric and emphasizing sensitivity to horizon and push protocol. It found mean coordinate change R\u00b2 0.5293 one-step and 0.4910 for 10-step endpoint changes; simultaneous same-direction 1 SD and 3 SD shifts led to a maximum 10-step move of 0.75 and 1.51 data ranges. This is not evidence of physical intervention response; no targeted repair was justified because the shift is finite and the harness's standardized check was stable.",
+   "op": "<",
+   "threshold": 0,
+   "program": "audit_candidate.py",
+   "result": "one-step mean coordinate change R\u00b2=0.52932778; 10-step mean coordinate change R\u00b2=0.49102352; push 1 SD max displacement/range=0.75026255; push 3 SD=1.50518088",
+   "value": 0.49102352,
+   "alternatives": "This script uses endpoint change R\u00b2 and simultaneous common-sign pushes, whereas the harness check uses its own rollout and push protocol, so numerical differences are metric/protocol-sensitive. Training-only finite horizons do not verify intervention truth, stability outside tested range, or noise response.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06408,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "A fitted pooled linear state-to-acceleration model combined with kinematic position updates predicts one-step changes well in training diagnostics (mean R\u00b2 .533). It is a predictive model, not a verified causal graph. One tested observational conditional association is x2\u2192v1, but its exploratory screen included the confirmation recording, so selection-independent replication remains unresolved. Edge scores are provisional rankings, not calibrated causal probabilities; only H1 is cited.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.9472789115646258,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100002624401
+    },
+    "heldout_r2": 0.5220413176556736,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The recordings support a repeatable positive conditional predictive association between x2 and next-step v1 acceleration (H2, with prior-screen selection caveats), but this does not identify an intervention cause. Pairwise relative-sine terms give only a tiny, inconsistent group-level out-of-recording predictive improvement (H3), not individual causal edges. The submitted equations therefore retain a pooled linear acceleration predictor with exact kinematic position updates; all 56 graph pairs are ranked provisionally, not interpreted as verified causal edges or tested absences. The linear candidate has credible but finite-horizon rollout behavior; push diagnostics are protocol-sensitive. No validation data were used to confirm claims.",
+   "supported_by": [
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.9472789115646258,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100002624401
+    },
+    "heldout_r2": 0.5220413176556736,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": " targeted individual pair confirmation, error control, and equivalence only if appropriate; nonsignificance is not absence. Compare model alternatives via training-only rollout/stability diagnostics before one-step score.\n4. Keep episode 1 submission available as a baseline; there is one remaining submission in episode 1 but the episode ended.\n\n# Episode 2 carry-forward / final audit\n\n## Evidence table additions\n| Claim | Status | Evidence / limitation |\n|---|---|---|\n| H2: fixed x2\u2192v1 positive conditional predictive association in recording 0, controlling all current states | Supported under registered block-bootstrap rule; not selection-independent | `replicate_h1_rec0.py`: coefficient .36539756, one-sided 95% lower .17179501; block 100, 2000 resamples. Recording 0 was exposed to episode-1 broad screen. Predictive association, not identified cause. Together with H1 this repeats the sign in two recordings, but both require selection caveats. |\n| H3: group of six pairwise sin(x_i-x_j) terms adds held-out-recording acceleration prediction over linear all-state model | Supported narrowly as prediction | `test_relative_sine.py`: pooled LO-recording-out SSE reduction .00030545; fold changes +.002491, -.005070, +.003535. Tiny, inconsistent gain; no individual pair or causal edge established. |\n\n## Model / graph and unresolved limitations\n- Kept simple pooled linear acceleration model with exact xdot=v; relative-sine group gave too little/inconsistent improvement to add. `check` reported mean change R\u00b2 .533 (1-step), .537 (10-step), 1/3-SD pushes 0.48/0.70 ranges, 40 terms, 56/56 graph pairs.\n- Additional `audit_candidate.py` endpoint metric differs: 0.5293 one-step, 0.4910 ten-step; simultaneous common-sign pushes reached .75 and 1.51 ranges. This is protocol-sensitive and finite-horizon, not identified intervention behavior. Do not claim repair or causal stability.\n- Graph retains 56 ranked pairs, with x2\u2192v1 high based on repeat predictive association and v_i\u2192x_i high based on kinematic definition; all scores are rankings, not causal probabilities. No individual absence has been tested. Remaining neighboring-position coefficients are provisional, with major collinearity / omitted-variable / noise rivals.\n- No validation observations used to confirm a claim. Submission #1 previously scored .5228 in episode 1; model not altered from pooled linear candidate. The model's accuracy does not establish graph truth.\n\n## Episode 2 closeout\n- Submission #2 used the same pooled linear model candidate as submission #1; validation one-step change R\u00b2 again was 0.5228 (VAR(1) reference 0.5231). This is a score only, not confirmatory evidence for any hypothesis.\n- Findings to carry: H2 fixed-pair repetition supports x2's positive conditional predictive association in another training run under its bootstrap criterion, but rec0 was already screened in episode 1; H1 has the same caveat. Neither identifies causal intervention effects. H3's nonlinear relative-sine group improves pooled leave-one-recording-out SSE by only 0.0305%, with one fold worse, and gives no individual edge support.\n- Candidate linear model is modestly predictive; harness rollout/push diagnostics were acceptable, while a separate endpoint/push implementation was more pessimistic. Treat both as diagnostics with protocol dependence, not intervention proof. The graph has every directed off-diagonal pair, provisionally ranked; no absence claims have been verified.\n- There is no further episode. For a later study with fresh data, preregister one or a small number of pairwise conditional hypotheses before looking at confirmation recordings; reserve runs prospectively; use intervention/randomized perturbation or defensible natural experiments for causal edges. Test nonlinear alternatives with a meaningful predeclared held-out gain threshold and independent replicates. Compare noise-aware dynamical models and multi-step behavior, and distinguish kinematic identities from learned forces.\n"
+}

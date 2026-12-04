@@ -1,0 +1,389 @@
+{
+ "run_id": "20261204-140148-study-ev-structured-33727-c004-sol-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E009",
+ "model": "gpt-6-sol",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c004-sol-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 4,
+  "spent_usd": 0.85874,
+  "seconds": 170,
+  "observations": 2,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "242 recordings and 151414 one-second rows; many telemetry channels hold their values for multiple seconds. Current correlates strongly with next speed change; current and voltage show opposite-direction fluctuations. Data report includes ranges, units, missingness, autocorrelation and cross lag correlations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current predicts next-second vehicle speed change beyond speed and all other recorded covariates.",
+   "prediction": "Adding current features to a speed-change model will improve held-out change R2 by over 0.10.",
+   "test_plan": "Fit ridge models on grouped one-step differences, validate on separate recordings, compare all-state polynomial feature model to same excluding current-containing features.",
+   "statistic": "heldout speed delta R2 improvement from current features",
+   "op": ">",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "speed_kmh",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery voltage responds to current after conditioning on SOC and other state variables, owing to resistive voltage sag and relaxation.",
+   "prediction": "Adding current to a voltage-change predictor yields a held-out R2 improvement of at least 0.025.",
+   "test_plan": "Fit models identical to H1 for voltage, with and without current features, on recording-disjoint train and validation.",
+   "statistic": "heldout voltage delta R2 improvement from current features",
+   "op": ">",
+   "threshold": 0.025,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "fit.py",
+   "hypothesis_id": "H1",
+   "result": "Held-out speed-change R2 full 0.54561 vs remove-current 0.54333, gain 0.00228. Voltage, acting as contemporaneous proxy of battery load, predicts speed better.",
+   "value": 0.00228,
+   "alternatives": "Current is correlated with voltage, a physically coupled surrogate; conditioning on voltage can remove predictive information carried by current. Multiple drives held out controls recording memorization, but observational data and coarse current sampling do not identify true causality.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "fit.py",
+   "hypothesis_id": "H2",
+   "result": "Held-out voltage-change R2 full 0.25373 vs remove-current 0.11483; gain 0.1389.",
+   "value": 0.1389,
+   "alternatives": "Speed and shared battery load may confound current and voltage; conditioning on contemporaneous speed, SOC, temperature and HVAC helps, and testing on unseen drives limits memorization, but does not prove direct causality. Autocorrelation of voltage is accounted for by including its own level.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Instantaneous battery voltage contains strong incremental information about next-second vehicle speed change, conditional on speed and current; this is a predictive edge (not proof that voltage intervention affects driving).",
+   "prediction": "Omitting voltage-dependent features from speed dynamics lowers held-out change R2 by more than 0.20.",
+   "test_plan": "Compare group-held-out nonlinear ridge models with or without voltage terms, using fit.py.",
+   "statistic": "heldout speed delta R2 improvement from voltage features",
+   "op": ">",
+   "threshold": 0.2,
+   "about": [
+    {
+     "source": "voltage_v",
+     "target": "speed_kmh",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "fit.py",
+   "hypothesis_id": "H3",
+   "result": "Speed R2 with voltage 0.54561 and without voltage 0.07325; gain 0.47236.",
+   "value": 0.47236,
+   "alternatives": "Voltage is affected by latent current, driving demand, and state of charge, which can masquerade as a cause of acceleration. Models condition on current, speed, SOC and other states and validate on distinct drives but cannot eliminate latent confounding or prove intervention direction; graph is predictive.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery SOC contributes to voltage relaxation behavior conditional on measured voltage, current, speed, ambient temperature, and HVAC.",
+   "prediction": "Removing SOC features reduces held-out voltage-change R2 by at least 0.05.",
+   "test_plan": "Compare ablated and full supervised models on held-out recordings using fit.py.",
+   "statistic": "heldout voltage delta R2 improvement from SOC features",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "soc_pct",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "fit.py",
+   "hypothesis_id": "H4",
+   "result": "Voltage R2 full 0.25373, without SOC 0.13918, gain 0.11455.",
+   "value": 0.11455,
+   "alternatives": "SOC may reflect drive-specific differences in resting voltage or battery age and thus confound the observed predictive association; held-out recordings reduce overfitting, while conditioning on measured voltage and other covariates limits simpler explanations, but not unmeasured differences.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "First submission scored 0.1314 vs reference VAR 0.0971. Added voltage/current/speed hinges and interaction terms for a modest held-out improvement to 0.13310; will refit the saved predictor to this richer basis. The graph should be interpreted as observational predictive influences, since voltage can proxy latent battery load rather than independently cause acceleration.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "242 independent 1-second drive recordings, 151414 rows; seven named physical units; channels SOC/OAT/HVAC are strongly sticky, unlike speed/current. Data report includes missing counts, autocorrelation, and lagged cross-correlations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional piecewise nonlinear relationships of voltage with current, speed, and SOC improve forecasts beyond the existing polynomial/hinge model.",
+   "prediction": "A ridge model augmented with 2D hinge interactions increases mean R\u00b2 of one-second changes on unseen training drives by more than 0.002.",
+   "test_plan": "Use pre-chosen 80/20 train-drive split, fit baseline and augmented ridge on first group, compare mean change R\u00b2 on remaining drives; no validation data used for selecting features.",
+   "statistic": "mean heldout drive change-R2 improvement augmented minus baseline",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "probe2.py",
+   "hypothesis_id": "H5",
+   "result": "With ridge=0.05 baseline heldout mean R2 0.138585, augmented mean 0.142107, gain 0.003522; speed gain 0.01311, current gain 0.01128, voltage gain 0.00771; feature counts 82 vs 146. Other outputs slightly decrease.",
+   "value": 0.003522,
+   "alternatives": "Latent driving demand or session-specific covariation can explain nonlinear associations rather than direct causation. Testing on drives excluded from fitting rules out pure in-sample overfitting but not confounding or dependence across different drives. Non-electrical outputs worsened, so retain old model for those.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The nonlinear speed-current interaction improves prediction of acceleration beyond marginal and other pairwise features, supporting the speed-conditioned effect of battery current on speed dynamics.",
+   "prediction": "Removing only the speed-current hinge products decreases heldout speed-change R\u00b2 by >0.003 versus full augmented model.",
+   "test_plan": "On the fixed train-drive split, fit ridge with and without 16 speed-current product columns and evaluate speed-change R\u00b2 on excluded drives.",
+   "statistic": "heldout speed-change R2 improvement from speed-current hinges",
+   "op": ">",
+   "threshold": 0.003,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "speed_kmh",
+     "present": true
+    },
+    {
+     "source": "speed_kmh",
+     "target": "speed_kmh",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "probe2.py",
+   "hypothesis_id": "H6",
+   "result": "On heldout drives, removing the speed-current hinge interactions reduces speed-change R\u00b2 by 0.012390 and current-change R\u00b2 by 0.011484; voltage gain 0.000271.",
+   "value": 0.01239,
+   "alternatives": "Unmeasured accelerator command and driver behavior influence current and acceleration jointly, so an observational interaction is not proof of intervention causality. Other measured state variables and separate heldout drives limit but do not eliminate these confounders. The test could have failed: two other pairwise families have negative speed gain.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Target-specific selection of nonlinear interaction bases improves change prediction beyond globally fitting every feature to every channel.",
+   "prediction": "Using speed-current hinges for speed/current changes and SOC-voltage hinges for voltage changes, while keeping baseline predictors for other channels, increases mean heldout R\u00b2 relative to the original 82-feature model by over 0.002.",
+   "test_plan": "Fit the target-specific ridge model on the fixed train-drive split, score predictions on withheld recordings; compare against baseline on identical rows.",
+   "parent": "H5",
+   "statistic": "heldout mean change-R2 gain target-specific vs baseline",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "probe2.py",
+   "hypothesis_id": "H7",
+   "result": "Selected heldout mean 0.143461 vs baseline 0.138584, gain 0.004877; selected speed 0.589965 current 0.127935 voltage 0.278688.",
+   "value": 0.004877,
+   "alternatives": "The partition and target selection used the same withheld split as H5-H6, hence optimizing on it risks selection bias; only few pre-defined interaction classes were compared and no validation drives entered fitting, but independent validation is required for generalization. Associations do not prove causal directions.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Refit target-specific 16 speed-current and 16 SOC-voltage hinge products on all training recordings; use earlier linear ridge for other change channels to avoid observed overfitting. Independent validation evaluation: average R\u00b2 0.1372106, versus episode-1 0.1331. Existing polynomial equations remain an interpretable approximate surrogate to the more flexible embedded model.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.85874,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1314,
+   "error": "",
+   "hypothesis": "Telemetry dynamics: terminal battery voltage is a strong proxy for speed acceleration and relaxes conditional on current and SOC. Rich nonlinear one-step regression models 1-second state changes. Observational predictive links are not necessarily intervention causal effects.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.875,
+    "heldout_r2": 0.13143092799748413,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 1,
+   "val_r2": 0.1331,
+   "error": "",
+   "hypothesis": "A recording-held-out nonlinear model of electrical voltage sag, SOC-dependent voltage relaxation, and voltage-proxied vehicle acceleration; predictive graph edges are observational, not necessarily intervention causal.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.875,
+    "heldout_r2": 0.13299956896930948,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.1372,
+   "error": "",
+   "hypothesis": "Battery voltage, current, SOC and speed participate in nonlinear load-dependent change dynamics. Target-specific speed-current hinge interactions predict speed and current changes, and voltage-SOC hinge interactions predict voltage change; other channels modeled by original regularized state basis. Graph is observational/predictive, not intervention-identified.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.875,
+    "heldout_r2": 0.13685739252639414,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 4,
+   "episode": 2,
+   "val_r2": 0.1372,
+   "error": "",
+   "hypothesis": "Nonlinear battery-current/speed interactions predict acceleration and current changes; voltage and SOC interactions predict voltage changes. The strongest graph links are observational and may represent shared driving demand; HVAC links remain uncertain and were excluded.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.8125,
+    "heldout_r2": 0.13685739252639414,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 3,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Notes\n\nEpisode 1 completed, both submissions used: first scored 0.1314 and final 0.1331 validation mean one-step **change** R\u00b2 versus VAR(1) 0.0971. `model.py` contains final embedded 82x7 coefficient array; `graph.json` and `equations.json` were produced by `build.py`. See playbook.md Strategy for reproducible commands and caution about coefficient replacement; see Findings for evidence and caveats.\n\nImportant lesson: voltage is extraordinarily informative about next speed change when conditioning on current, but this can be an observational proxy for a driver's acceleration demand or unobserved true current. H1 was refuted under its threshold, H2/H3/H4 supported. Next episode should examine update cadence, latent voltage equilibrium, nonlinear velocity response and sticky-channel event probability. Avoid tuning further on validation without a new train-only held-out subset. Review questionable graph edges inferred solely on physical intuition and seek conditional tests.\nEpisode 2 submission #3 scored 0.1372 validation change R\u00b2. Target-specific hinge products speed-current for speed/current and SOC-voltage for voltage improve over the episode-1 0.1331 result. Scripts `probe2.py`, `build2.py`; tested H5-H7. Keep `build.py` from overwriting final model.\nNext: use multiple untouched train-drive folds to confirm interaction gains; examine sensor update cadence and quantization for sticky channels, richer physically constrained voltage equilibrium, and independent proxy controls for latent driver demand. No further validation tuning. Episode-2 final graph drops weak HVAC links; #4 submitted the same predictor as #3 and scored 0.1372.\n"
+}

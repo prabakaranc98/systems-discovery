@@ -1,0 +1,351 @@
+{
+ "run_id": "20261204-150035-study-ev-structured-0.4-87368-c009-gen3-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r0",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05271,
+  "seconds": 169,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 5,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Native files absent; CSV numeric fields are complete, so no cleaning was applied. report.py pools only within-recording adjacent pairs; recording boundaries are never crossed. Exact stdout from immediately preceding `python report.py`:\nFILE data/train.csv rows 151414 recordings 242 lengths min/median/max 181 525.0 4116\nVAR speed_kmh unit km/h missing 0 range 0.0 132.08\nVAR current_a unit A missing 0 range -250.5 113.5\nVAR voltage_v unit V missing 0 range 345.5 395.5\nVAR soc_pct unit % missing 0 range 9.63415 100.0\nVAR oat_c unit \u00b0C missing 0 range -15.5 36.0\nVAR heater_w unit W missing 0 range 0.0 4250.0\nVAR ac_w unit W missing 0 range 0.0 3100.0\nLAG1_AUTOCORR speed_kmh 0.99562 n 151172\nLAG1_AUTOCORR current_a 0.91403 n 151172\nLAG1_AUTOCORR voltage_v 0.9876 n 151172\nLAG1_AUTOCORR soc_pct 0.99999 n 151172\nLAG1_AUTOCORR oat_c 1.0 n 151172\nLAG1_AUTOCORR heater_w 0.99956 n 151172\nLAG1_AUTOCORR ac_w 0.99865 n 151172\nLAGGED_CORR x(t)->y(t+1), rows= 151172\nspeed_kmh [0.9956, -0.2721, -0.2375, -0.0264, 0.0452, -0.078, -0.0082]\ncurrent_a [-0.3874, 0.914, 0.3292, -0.0143, 0.0934, -0.0972, -0.0106]\nvoltage_v [-0.2556, 0.2474, 0.9876, 0.8189, 0.3538, -0.346, 0.0035]\nsoc_pct [-0.026, -0.0146, 0",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Correction to O1 transcription: the report.py console output (verified by immediately preceding run) has these two rows which were mistyped in O1: train soc_pct row is `[-0.026, -0.0146, 0.8188, 1.0, 0.0603, -0.0869, 0.0276]`; validation heater_w row is `[0.0213, -0.093, -0.17, -0.6016, 0.9995, -0.1355, -0.1412]`. Values in both matrices are descriptive lag correlations only. The complete faithful output is reproducible by `python report.py`.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Episode 1 plan/table: (i) current_a(t) \u2192 soc_pct(t+1) conditional predictive association; preregistered physics-motivated confirmation on held-out training recordings; observational, not an intervention claim; unresolved rival: SOC measurement/management or shared battery state. (ii) current_a(t) \u2192 voltage_v(t+1) conditional prediction; later branch. (iii) speed_kmh(t) \u2192 current_a(t+1) conditional prediction; later branch. (iv) oat_c/heater_w relation likely shared seasonal/control state, not yet distinguishable. Broad raw lag correlations are screens only and are dominated by persistence. Reserve recordings deterministically before checking test results; use distinct discovery and confirmation partitions if screening further pairs. No edge declared from correlations. Build a compact one-step delta predictor early, but prioritize individual claims/diagnostics over fit.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In held-out training drives, current_a at t has a conditional predictive association with the next one-second change in soc_pct beyond the other measured state variables at t. This is not an identified intervention effect.",
+   "prediction": "A model adding current_a will reduce squared prediction error for \u0394soc_pct by >0.001 of held-out \u0394soc_pct variance, with a positive recording-cluster bootstrap lower confidence bound.",
+   "test_plan": "Deterministically shuffle train recording IDs (seed 412); fit ordinary least-squares baseline on first half of drives using intercept and all state-at-t variables except current_a; full model adds current_a. Confirm on remaining drives unseen in fitting. Compare paired squared errors per transition; resample confirmation recordings (not rows) 2000 times with fixed seed, report normalized MSE gain and percentile 95% CI. Controls are speed, voltage, SOC, OAT, heater, AC measured at t. Threshold is a prespecified predictive-usefulness margin, not causal identification. Do not use validation data.",
+   "statistic": "cluster-bootstrap 95% lower bound for incremental held-out R\u00b2 (\u0394soc variance normalization)",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "text": "Recorded H1 test: training-only held-out recording analysis. Fit 121 drives / 81,439 transitions; confirm separate 121 drives / 69,733 transitions. Incremental held-out R\u00b2=0.0003666296; recording-cluster 95% CI [0.0000011145, 0.0007688921]. Registered statistic (lower bound) is 0.0000011145. Directionally positive association has tiny predictive magnitude and does not reach 0.001 usefulness threshold. Result is inconclusive for an association of any size; no support for useful prediction.",
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Incremental held-out R\u00b2 0.0003666296; cluster 95% CI [0.0000011145, 0.0007688921]. Registered lower bound=0.0000011145.",
+   "value": 1.1145329612763366e-06,
+   "alternatives": "Separate recording splits and recording-cluster bootstrap mitigate row leakage and within-drive dependence. Random drive split may leave route/season differences; linear OLS misses nonlinearities; conditioning on measured states does not eliminate unmeasured battery state or measurement/management confounding, so this is not causal. CI upper endpoint is below 0.001, but H1 is a positive predictive usefulness claim; CI includes effects arbitrarily close to zero.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current_a(t) provides useful conditional prediction of \u0394voltage_v(t)=voltage_v(t+1)-voltage_v(t) beyond the remaining measured state variables in held-out training drives; this is predictive association, not an intervention effect.",
+   "prediction": "Out-of-sample normalized MSE gain exceeds 0.001, with cluster-bootstrap 95% lower bound greater than 0.001.",
+   "test_plan": "Use same deterministic recording split rule (seed 412; sorted IDs shuffled) as H1, fit OLS on one half and confirm on the other. Predict \u0394voltage from intercept plus six state-at-t variables excluding current_a; compare with model that adds current_a. Bootstrap paired loss difference by confirmation recording, 2000 replicates seed 2025. Controls measured at t are speed, voltage, SOC, OAT, heater, AC. No validation data. The association might reflect internal battery state; test is not causal.",
+   "statistic": "recording-cluster bootstrap 95% lower bound for incremental R\u00b2 normalized by held-out \u0394voltage variance",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "text": "On held-out drives, adding current_a improves prediction of \u0394voltage substantially: incremental R\u00b2 0.1571662; cluster-bootstrap 95% CI [0.1273517, 0.1909037]. Registered lower-bound statistic 0.1273517 > 0.001, so H2 supported as a conditional predictive association.",
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "fit 121 drives (81,439 transitions), confirm 121 drives (69,733 transitions); \u0394voltage variance 1.9232041; incremental R\u00b2=0.1571662; recording cluster bootstrap 95% CI [0.1273517,0.1909037]; registered lower bound=0.1273517.",
+   "value": 0.12735173577709943,
+   "alternatives": "Separate recording halves mitigate transition leakage and confirmation re-use; recording-level bootstrap respects within-drive dependence. Baseline controls measured voltage level and other six states, yet omitted/unmeasured battery temperature, internal resistance, filtering, and drive conditions can confound the association. OLS linearity may misrepresent nonlinearities. No intervention was performed; this supports prediction only, not a causal edge.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H3: speed_kmh(t) provides useful conditional prediction of \u0394current_a(t)=current_a(t+1)-current_a(t) beyond the other six measured state variables, assessed on training drives held out by recording. This is a predictive-association claim, not an identified intervention effect. Candidate screen is informed by physical context but this test alone does not establish a causal speed\u2192current edge.",
+   "claim": "Adding speed_kmh(t) to a linear predictor of \u0394current_a(t), controlling for current_a, voltage_v, soc_pct, oat_c, heater_w, and ac_w at t, improves held-out prediction by a meaningful amount.",
+   "prediction": "The recording-cluster bootstrap 95% lower bound for incremental held-out R\u00b2 exceeds 0.001.",
+   "test_plan": "Use deterministic seed 412 to shuffle the 242 training recording IDs; fit baseline and augmented OLS only on the first 121 drives, confirm on the remaining 121. Use within-recording consecutive rows only. Compare paired squared errors and bootstrap confirmation recordings (2000 replicates, seed 2026), computing incremental R\u00b2 normalized by confirmation \u0394current variance. Single prespecified pair; no broad screen in this confirmation. No validation data. Controls are all other measured t-state variables. This tests conditional prediction, not intervention causation.",
+   "rival": "H2",
+   "statistic": "recording-cluster bootstrap 95% lower bound for incremental held-out R\u00b2 of speed_kmh in predicting \u0394current_a",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "The held-out recording incremental R\u00b2 was 0.0010739084; cluster-bootstrap 95% CI [0.0006726853, 0.0015085179]. Registered lower-bound statistic 0.0006726853 does not exceed 0.001, so H3 is inconclusive (usefulness at the prespecified bound not established; not evidence of absence).",
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "fit_recordings=121; confirm_recordings=121; fit_transitions=81439; confirm_transitions=69733; confirm_delta_current_variance=114.6392322; incremental_R2=0.0010739084; cluster_bootstrap_95pct=[0.0006726853,0.0015085179]; resamples=2000; H3_statistic_lower_bound=0.0006726853",
+   "value": 0.0006726853016467289,
+   "alternatives": "Drive-level held-out confirmation and recording-cluster bootstrap address row leakage and within-drive dependence; the single pair was prespecified rather than selected from a broad screen, reducing selection concerns. Still, shared driving context, omitted controls, serial dependence, and linear misspecification may explain or obscure the small predictive association; bootstrap uses drive clusters but cannot remove confounding. This is prediction, not intervention evidence.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "H3 is inconclusive: its effect estimate is small and its interval straddles the usefulness cutoff; do not present speed\u2192current as a supported edge or absence. Prioritize the unresolved dynamical-model diagnostic from episode 1. Keep H2 framed strictly as conditional prediction, and provisionally rank untested pairs rather than omit them. Run the current pooled linear-increment candidate through the required rollout/push/coverage check before deciding on a targeted revision.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The training-only candidate check is reassuring: rollout change R\u00b2 0.100 at 1 step and 0.124 at 10 steps; 1-SD and 3-SD pushes move at most 0.41 and 0.63 data-range over 10 steps. The largest remaining caveat is interpretability, not instability: 56 linear terms are pooled observational coefficients, not verified causal mechanisms. Graph coverage is 42/42 with no omitted-pair absence claims. Retain candidate rather than tune against validation; keep fitted equations clearly provisional.",
+   "op": ">",
+   "threshold": 0,
+   "result": "check: rollout change R\u00b2=0.100 (1 step), 0.124 (10 steps); pushes largest move=0.41 range (1 SD), 0.63 range (3 SD); 56 terms; graph coverage 42/42",
+   "value": 0,
+   "alternatives": "A training-only numerical check does not demonstrate intervention validity or generalize the push response to unseen states; excellent rollout metric may reflect the data distribution and persistence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H4 refines H2 by testing whether current_a(t)'s useful conditional prediction of \u0394voltage_v survives additional lagged-state controls. It is a sensitivity analysis on the same deterministic held-out training-drive partition used for H2, not an independent replication and not a causal identification.",
+   "claim": "Adding current_a(t) to a linear model controlling for all seven contemporaneous states and all seven states at t-1 improves prediction of \u0394voltage_v(t) on confirmation drives.",
+   "prediction": "The recording-cluster bootstrap 95% lower bound for incremental held-out R\u00b2 exceeds 0.001.",
+   "test_plan": "Within each recording only, construct transitions with a preceding row. Use the seed-412 split of training recording IDs used by H2 (first 121 fit, remaining 121 confirmation); fit OLS on fit drives. Baseline includes intercept, all seven X(t) states, and all seven X(t-1) states; augmented model adds current_a(t) (retaining current at t among baseline? No: baseline excludes current_a(t), but has current_a(t-1); augmented adds current_a(t)). Compare paired squared errors on confirmation drives; bootstrap recording clusters 2000 times with seed 2027 and normalize by confirmation \u0394voltage variance. This is a control sensitivity on reused split, with no validation data.",
+   "parent": "H2",
+   "statistic": "recording-cluster bootstrap 95% lower bound for incremental held-out R\u00b2 of current_a(t) after contemporaneous and lagged-state controls",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "With 13 baseline predictors (six contemporaneous states excluding current_a(t), plus seven lagged states), adding current_a(t) yields held-out incremental R\u00b2 0.03504537; recording-cluster bootstrap CI [0.02955440, 0.04093642]. Lower bound exceeds the registered 0.001 threshold; H4 supported as robustness of predictive association under these controls.",
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "fit_recordings=121; confirm_recordings=121; fit_transitions=81318; confirm_transitions=69612; baseline predictors=13; added current_a(t)=1; confirm \u0394voltage variance=1.9247797525; incremental R\u00b2=0.0350453717; cluster-bootstrap 95% CI=[0.0295544039,0.0409364157]; resamples=2000; H4 lower bound=0.0295544039",
+   "value": 0.029554403907264392,
+   "alternatives": "This sensitivity adds lagged measured states and clusters uncertainty by recording, addressing some dynamic omitted-state structure and within-drive dependence; it reuses the H2 fit/confirmation drive partition, so it is not independent replication. Remaining unmeasured battery/internal states, filtering, drive context, and linear misspecification can confound or shape the association. Conditioning observationally does not identify an intervention effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submit the checked pooled linear-increment model without validation-driven tuning. Submission #2 validation one-step R\u00b2=0.0971, matching the VAR(1) reference; this is not confirmation of edge causality. Cite only H2 and H4 for the robust predictive current_a\u2013voltage_v claim. Keep speed_kmh\u2192current_a unresolved (H3) and all other directed pairs provisional. Preserve full graph coverage to avoid unsupported absence claims.",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    },
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "result": "Submission #2 validation one-step R\u00b2=0.0971; check rollout change R\u00b2=0.100 (1-step), 0.124 (10-step); 1 SD push=0.41 range and 3 SD=0.63 range; 56 equation terms; 42/42 directed pairs included",
+   "value": 0,
+   "alternatives": "Validation is only a one-step predictive score. Training checks do not validate causal structure; robust conditional prediction may remain confounded and out-of-distribution push behavior is only a diagnostic.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D5",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Clarify H4's tested estimand: although the hypothesis claim sentence said 'all seven contemporaneous states,' test_h4.py correctly excluded current_a(t) from the baseline because that is the variable being added, while controlling for the other six contemporaneous states and all seven states at t-1. Therefore H4 supports incremental conditional prediction given those 13 controls only, not incremental prediction beyond current_a(t) already in the baseline (which would be impossible). This correction is documented in the registered test_plan and result; do not overstate it.",
+   "parent": "H4",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "result": "test_h4.py baseline had 13 predictors: six contemporaneous variables excluding current_a(t), plus seven t-1 variables; augmented model adds current_a(t).",
+   "value": 0,
+   "alternatives": "This narrower tested comparison still leaves measured and unmeasured contextual confounding and shared battery-state explanations; observational controls do not identify causation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05271,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0971,
+   "error": "",
+   "hypothesis": "Telemetry exhibits high persistence. On a held-out set of training drives, current_a at time t conditionally predicts the next change in voltage_v beyond the other measured states (H2); this is predictive evidence only, not an identified causal intervention. The current_a\u2013soc_pct predictive claim (H1) was inconclusive and is not cited as support. Submitted equations are pooled linear one-step regressions; their coefficients are predictive fit, not causal identifications. Graph retains all 42 directed non-self pairs provisionally, with current_a\u2192voltage_v ranked highest; no absences are claimed.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.9791666666666666,
+    "heldout_r2": 0.0933333971002976,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0971,
+   "error": "",
+   "hypothesis": "In these recorded drives, current_a(t) has a robust conditional predictive association with the next change in voltage_v after controls for measured contemporaneous states, and this persists when prior measured states are also controlled (H2 and H4). These observational results do not identify a causal or intervention effect. The speed_kmh\u2192current_a predictive usefulness test was inconclusive (H3); other pair rankings and the pooled linear equations are provisional. The submitted linear-increment predictor has good training rollout and push diagnostics, but those checks do not establish intervention truth.",
+   "supported_by": [
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.9791666666666666,
+    "heldout_r2": 0.0933333971002976,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "nal predictive association only. | Unmeasured internal battery state, sensor filtering, temperature/resistance, and drive context could explain it. No intervention; not a causal identification. |\n\n## Model/submission\n- Submitted `equations.json`, `model.py`, and `graph.json`; equations are pooled OLS one-step increment fits, not causally identified dynamics. Graph includes all non-self pairs as provisional rankings; `current_a \u2192 voltage_v` is ranked highest on H2 predictive evidence, not causal proof. No absence claims intended.\n- Submission 1 validation one-step R\u00b2 = 0.0971, same as stated VAR(1) reference. This score is predictive only. The requested `check` of rollout/push stability/term count/coverage was **not run** because episode step budget was exhausted before submission. This is a major unresolved model diagnostic.\n- No interventions or causal edge identifications. Avoid language claiming current causes voltage from this observational test.\n\n## Episode 2 next\n1. Continue rather than restart. First investigate an unresolved rival/unexamined class: whether the strong H2 current\u2013voltage prediction is robust to within-drive dependence/lag controls, or explore the untested `speed_kmh \u2192 current_a` branch, with recording-held-out confirmation and controls. Distinguish conditional prediction from causality.\n2. Reserve selection and confirmation drives before testing; correct for screening/multiplicity. A failed usefulness margin is not absence.\n3. Build an early parsimonious candidate and run `check`; inspect rollout and 1/3-SD pushes, then targeted revision/recheck if unstable. Document failures.\n4. Audit graph: keep predictive H2 separate from causal edge evidence, retain untested pairs provisionally, and only omit pairs after adequately precise absence testing. Improve beyond persistence/VAR without validation tuning.\n\n# Episode 2 update\n\n## New evidence and decisions\n- H3 `speed_kmh(t)` \u2192 useful conditional prediction of `\u0394current_a`: inconclusive. `test_h3.py`, seed-412 recording split, 121 fit / 121 confirm drives, incremental R\u00b2 0.001074; cluster bootstrap CI [0.000673, 0.001509]. Lower bound missed 0.001. This does not establish absence and is not causal evidence.\n- H4 robustness refinement of H2: adding contemporaneous `current_a(t)` to controls (other six contemporaneous state variables plus all seven variables at t\u22121) predicts `\u0394voltage_v`; `test_h4.py`, incremental R\u00b2 0.03505, recording-cluster CI [0.02955, 0.04094]. Supported as a sensitivity result, but reused the H2 split and is not an independent replication. The hypothesis's claim sentence imprecisely said all seven contemporaneous states; the actual tested baseline correctly excludes `current_a(t)` (the added predictor). Do not overstate.\n- H2 and H4 jointly support a robust **conditional predictive association** current_a\u2192next voltage change, not an identified causal edge. Unmeasured battery state, temperature/resistance, filtering, and driving context remain rivals.\n\n## Candidate model diagnostic and submission\n- Ran `check`: training rollout change R\u00b2 0.100 (one step), 0.124 (10 steps); largest 10-step move 0.41 data range for 1-SD pushes and 0.63 range for 3-SD pushes; 56 equation terms; graph covers 42/42 directed pairs. No targeted repair seemed justified. This is not intervention truth.\n- Submitted the existing pooled linear-increment model as submission #2: validation one-step R\u00b2 0.0971, equal to VAR(1) reference. No validation tuning or causal inference from this score.\n- Graph retains all directed pairs (no tested absences), with current_a\u2192voltage_v highest on supported predictive evidence. All other scores are provisional rankings, not causal probabilities. Equations are predictive fitted terms only.\n- Episode 2 record order: H3 inconclusive; H4 supported but a control-sensitivity on reused drives; training checks passed numerical stability; final model submitted. No causal edges identified; speed\u2192current and H1 soc prediction remain unresolved.\n"
+}

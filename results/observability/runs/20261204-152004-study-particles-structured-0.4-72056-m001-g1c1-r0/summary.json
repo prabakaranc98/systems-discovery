@@ -1,0 +1,850 @@
+{
+ "run_id": "20261204-152004-study-particles-structured-0.4-72056-m001-g1c1-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 3,
+  "spent_usd": 0.07292,
+  "seconds": 267,
+  "observations": 1,
+  "hypotheses": 18,
+  "tests": 18,
+  "decisions": 3,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 12,
+   "refuted": 0,
+   "inconclusive": 6
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Report: train 12,000 rows in 3 independent recordings; validation 8,000 rows in 2. Every series has dt=0.05 s and no missing values; columns x1..x4,v1..v4. Positions range roughly -1.84..1.71 training and -1.83..1.73 validation; velocities roughly -3.08..3.44 and -3.28..3.18. User supplies x units and v=x/s. Strong autocorrelation: at lag 1 x\u22480.9986 and v\u22480.972. Lagged raw correlations show neighboring positions associate, but this is screening only. Script's printed report is the source.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The conditional linear effect of current x1 on next-step acceleration of particle 2 is nonzero after controlling all current positions and velocities.",
+   "prediction": "In a recording-fixed-effects acceleration regression, the x1 coefficient for v2 has Holm-adjusted HAC p<0.05 among 12 cross-position effects.",
+   "test_plan": "Estimate acceleration (v2[t+1]-v2[t])/.05, OLS on all 8 current state variables and recording indicators; Newey-West HAC bandwidth 100 samples within each recording; Holm-correct 12 cross-position tests. This decides only a conditional linear effect under this control/model set.",
+   "statistic": "Holm-adjusted HAC two-sided p-value x1->v2",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "HAC and recording intercepts address within-series autocorrelation at bandwidth 5 s and run-level offsets; unmodeled nonlinear conditional effects or hidden drivers remain plausible. This is training-data evidence and not independent recording-held-out confirmation.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The conditional linear effect of current x2 on next-step acceleration of particle 1 is nonzero after controlling all current positions and velocities.",
+   "prediction": "The x2 coefficient for acceleration v1 has Holm-adjusted HAC p<0.05 among 12 cross-position effects.",
+   "test_plan": "Fit recording-fixed-effects acceleration regression with all 8 states; Newey-West HAC bandwidth 100; Holm correction over all 12 cross-position effects.",
+   "statistic": "Holm-adjusted HAC two-sided p-value x2->v1",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "HAC addresses autocorrelation up to 5 s approximately and run intercepts, but model misspecification/hidden causes remain; selected on training only, no validation confirmation yet.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The conditional linear effect of current x2 on next-step acceleration of particle 3 is nonzero after controlling all current positions and velocities.",
+   "prediction": "The x2 coefficient for acceleration v3 has Holm-adjusted HAC p<0.05 among the 12 cross-position effects.",
+   "test_plan": "Fit recording-fixed-effects acceleration regression with all 8 states; Newey-West HAC bandwidth 100; Holm correction over all 12 cross-position effects.",
+   "statistic": "Holm-adjusted HAC two-sided p-value x2->v3",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "HAC addresses autocorrelation up to 5 s approximately and run intercepts, but nonlinear omitted controls/hidden causes remain; training evidence only.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The conditional linear effect of current x3 on next-step acceleration of particle 2 is nonzero after controlling all current positions and velocities.",
+   "prediction": "The x3 coefficient for acceleration v2 has Holm-adjusted HAC p<0.05 among the 12 cross-position effects.",
+   "test_plan": "Fit recording-fixed-effects acceleration regression with all 8 states; Newey-West HAC bandwidth 100; Holm correction over all 12 cross-position effects.",
+   "statistic": "Holm-adjusted HAC two-sided p-value x3->v2",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "HAC addresses within-recording serial dependence, but shared latent forces/nonlinear effects and bandwidth sensitivity remain. Not independent confirmation.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The conditional linear effect of current x3 on next-step acceleration of particle 4 is nonzero after controlling all current positions and velocities.",
+   "prediction": "The x3 coefficient for acceleration v4 has Holm-adjusted HAC p<0.05 among the 12 cross-position effects.",
+   "test_plan": "Fit recording-fixed-effects acceleration regression with all 8 states; Newey-West HAC bandwidth 100; Holm correction over all 12 cross-position effects.",
+   "statistic": "Holm-adjusted HAC two-sided p-value x3->v4",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "HAC addresses autocorrelation, but hidden confounding and conditional nonlinearities remain; the result is training-based.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The conditional linear effect of current x4 on next-step acceleration of particle 3 is nonzero after controlling all current positions and velocities.",
+   "prediction": "The x4 coefficient for acceleration v3 has Holm-adjusted HAC p<0.05 among the 12 cross-position effects.",
+   "test_plan": "Fit recording-fixed-effects acceleration regression with all 8 states; Newey-West HAC bandwidth 100; Holm correction over all 12 cross-position effects.",
+   "statistic": "Holm-adjusted HAC two-sided p-value x4->v3",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "HAC addresses within-recording autocorrelation; latent common forcing and nonlinear misspecification remain. Training-based finding only.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "cond_effects.py",
+   "hypothesis_id": "H1",
+   "result": "x1->v2 conditional coefficient=0.3710181, HAC SE=0.0701820, z=5.2865; raw p=1.247e-7; Holm-adjusted p=1.371e-6 across 12 cross-position tests.",
+   "value": 1.371e-06,
+   "alternatives": "The pre-registered conditional linear-effect criterion is met. HAC within-recording covariance with 100-lag bandwidth and run intercepts address major serial correlation/run offsets; hidden common causes or nonlinear misspecification remain possible, and evidence uses training recordings only.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "cond_effects.py",
+   "hypothesis_id": "H2",
+   "result": "x2->v1 coefficient=0.4014150, HAC SE=0.0733775, z=5.4705; raw p=4.487e-8; Holm-adjusted p=5.384e-7 across 12 tests.",
+   "value": 5.384e-07,
+   "alternatives": "HAC and recording intercepts address serial dependence and run offsets; omitted nonlinear/latent causes remain. Training-only conditional association does not prove intervention-level causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "cond_effects.py",
+   "hypothesis_id": "H3",
+   "result": "x2->v3 coefficient=0.3069266, HAC SE=0.0721655, z=4.2531; raw p=2.108e-5; Holm-adjusted p=0.0002108.",
+   "value": 0.0002108,
+   "alternatives": "Autocorrelation correction and fixed recording intercepts used; nonlinear confounding and common latent drivers remain. This is selected training evidence, not independent confirmation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "cond_effects.py",
+   "hypothesis_id": "H4",
+   "result": "x3->v2 coefficient=0.3354737, HAC SE=0.0849202, z=3.9505; raw p=7.80e-5; Holm-adjusted p=0.000624.",
+   "value": 0.000624,
+   "alternatives": "HAC addresses serial correlation and fixed effects control run offsets; hidden forces/nonlinear terms and bandwidth dependence remain. Training only.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "cond_effects.py",
+   "hypothesis_id": "H5",
+   "result": "x3->v4 coefficient=0.2959751, HAC SE=0.0794430, z=3.7256; raw p=0.0001948; Holm-adjusted p=0.001364.",
+   "value": 0.001364,
+   "alternatives": "HAC and run intercepts address serial correlation and run offsets; omitted nonlinear or latent causes remain. Training-based conditional result only.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "cond_effects.py",
+   "hypothesis_id": "H6",
+   "result": "x4->v3 coefficient=0.3101333, HAC SE=0.0737004, z=4.2080; raw p=2.576e-5; Holm-adjusted p=0.0002318.",
+   "value": 0.0002318,
+   "alternatives": "HAC and recording indicators address much autocorrelation/run offsets; hidden common causes and nonlinearities remain; no independent validation confirmation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The x1\u2192v2 conditional linear acceleration effect found in training recurs in independent validation recordings when controlling all current states.",
+   "prediction": "In validation, Holm-adjusted HAC p<0.05 for the x1 coefficient in the v2 acceleration equation among 12 cross-position coefficients.",
+   "test_plan": "Apply same preregistered fixed-intercept regression and 100-lag HAC method independently to validation recordings; Holm over 12 cross-position effects. This is confirmation, not new discovery.",
+   "parent": "H1",
+   "statistic": "validation Holm-adjusted HAC p-value x1->v2",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Independent runs mitigate training selection and shared time trends across split; only two validation runs, HAC bandwidth approximation and nonlinear/latent confounding remain.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "cond_validation.py",
+   "hypothesis_id": "H7",
+   "result": "Validation x1->v2 coefficient=0.3354590, HAC SE=0.0938176, z=3.5756, raw p=0.0003494, Holm-adjusted p=0.003843 across 12 cross-position tests.",
+   "value": 0.003843,
+   "alternatives": "Independent validation runs confirm the conditional linear association after family correction, reducing selection/shared-trend concerns. Two runs and HAC approximation remain limited; an unmeasured common force could still confound a causal interpretation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current v1 has a nonzero conditional linear effect on the one-step rate of change of x1, controlling all other current states.",
+   "prediction": "The v1 coefficient in dx1/dt regression exceeds zero significantly (two-sided) after Holm correction among the four own-particle velocity\u2192position tests.",
+   "test_plan": "Regress (x1[t+1]-x1[t])/.05 on all current positions and velocities and recording fixed intercepts. Newey-West HAC bandwidth 100 per recording; Holm adjust 4 own kinematic coefficients.",
+   "statistic": "Holm-adjusted HAC p-value v1->x1",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Recording-wise HAC handles serial dependence; state measurement relationships are near deterministic. This tests conditional predictive effect, not experimentally manipulated causation.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "kinematic.py",
+   "hypothesis_id": "H8",
+   "result": "v1->x1 conditional coefficient=0.99043062 per second, Holm-adjusted HAC p=0 (numerical underflow; effectively <1e-300) across four own kinematic pairs. Same coefficients \u22480.989\u20130.990 for all four.",
+   "value": 0,
+   "alternatives": "Strong conditional kinematic relation; HAC accounts serial dependence but response is state-to-state position rate and coefficient near one, so mechanical state identity explains association. This is a predictive conditional relation, not an intervention study.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Found six cross-position linear conditional acceleration effects: x1\u2192v2 and x2\u2192v1, x2\u2192v3, x3\u2192v2, x3\u2192v4, x4\u2192v3, with training Holm/HAC support; x1\u2192v2 independently confirmed in validation. A kinematic v1\u2192x1 effect is supported, consistent with all four own velocity-to-position slopes \u22480.99. The untested cross-pairs remain unresolved (nonsignificance is not absence). Fit a compact linear acceleration model with recording intercepts excluded from deployment and exact kinematic update; use all linear state terms for prediction but do not equate coefficients with verified causal edges. Next assess rollout/stability using harness.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Current v1 has a nonzero conditional linear effect on next-step acceleration of particle 1, controlling all four current positions, all four velocities, and recording intercepts.",
+   "prediction": "The v1 coefficient in the v1 acceleration regression is nonzero; among all 16 velocity-to-acceleration coefficients, its HAC p-value survives Holm correction at 0.05.",
+   "test_plan": "Estimate the four accelerations from within-recording one-step differences on training recordings with all 8 contemporaneous states plus recording intercepts. Compute Newey-West HAC standard errors (bandwidth 100 samples), two-sided p-values for all 16 velocity coefficients, Holm-adjust across all 16. Repeat independently on validation recordings as replication, not combine the results.",
+   "statistic": "training Holm-adjusted HAC p-value for v1->v1 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H10",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Current v2 has a nonzero conditional linear effect on next-step acceleration of particle 2, controlling all four current positions, all four velocities, and recording intercepts.",
+   "prediction": "The v2 coefficient in the v2 acceleration regression is nonzero; among all 16 velocity-to-acceleration coefficients, its HAC p-value survives Holm correction at 0.05.",
+   "test_plan": "Estimate accelerations using all 8 contemporaneous states plus recording intercepts on training recordings. Compute Newey-West HAC standard errors (bandwidth 100 samples), two-sided p-values for all 16 velocity coefficients, Holm-adjust across all 16. Repeat independently on validation recordings as replication.",
+   "statistic": "training Holm-adjusted HAC p-value for v2->v2 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H11",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Current v3 has a nonzero conditional linear effect on next-step acceleration of particle 3, controlling all four current positions, all four velocities, and recording intercepts.",
+   "prediction": "The v3 coefficient in the v3 acceleration regression is nonzero; among all 16 velocity-to-acceleration coefficients, its HAC p-value survives Holm correction at 0.05.",
+   "test_plan": "Estimate accelerations using all 8 contemporaneous states plus recording intercepts on training recordings. Compute Newey-West HAC standard errors (bandwidth 100 samples), two-sided p-values for all 16 velocity coefficients, Holm-adjust across all 16. Repeat independently on validation recordings as replication.",
+   "statistic": "training Holm-adjusted HAC p-value for v3->v3 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H12",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Current v4 has a nonzero conditional linear effect on next-step acceleration of particle 4, controlling all four current positions, all four velocities, and recording intercepts.",
+   "prediction": "The v4 coefficient in the v4 acceleration regression is nonzero; among all 16 velocity-to-acceleration coefficients, its HAC p-value survives Holm correction at 0.05.",
+   "test_plan": "Estimate accelerations using all 8 contemporaneous states plus recording intercepts on training recordings. Compute Newey-West HAC standard errors (bandwidth 100 samples), two-sided p-values for all 16 velocity coefficients, Holm-adjust across all 16. Repeat independently on validation recordings as replication.",
+   "statistic": "training Holm-adjusted HAC p-value for v4->v4 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "velocity_effects.py",
+   "hypothesis_id": "H9",
+   "result": "Training coefficient -0.51402943, Holm p=1.27435306e-65; validation independent coefficient -0.61638123, Holm p=1.94392535e-38. Family was all 16 conditional velocity-to-acceleration coefficients.",
+   "value": 1.27435306e-65,
+   "alternatives": "HAC bandwidth 100 addresses substantial serial correlation approximately and Holm controls the 16 coefficient tests. Validation independently reproduces sign and significance. With only three and two independent recordings, HAC inference still relies on within-recording asymptotics; omitted nonlinearities or measurement error can produce conditional associations, so this is not intervention identification.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T10",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "velocity_effects.py",
+   "hypothesis_id": "H10",
+   "result": "Training coefficient -0.52437727, Holm p=5.05340466e-50; validation independent coefficient -0.56470127, Holm p=2.61901754e-41. Family was all 16 conditional velocity-to-acceleration coefficients.",
+   "value": 5.05340466e-50,
+   "alternatives": "HAC bandwidth 100 addresses serial correlation approximately and Holm controls all 16 tests. Independent validation repeats the negative effect. Few recordings, residual nonlinear dependence, and state measurement error remain possible explanations; this is a conditional linear effect, not an intervention-identified result.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T11",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "velocity_effects.py",
+   "hypothesis_id": "H11",
+   "result": "Training coefficient -0.57009720, Holm p=3.78326319e-48; validation independent coefficient -0.51251857, Holm p=3.20738599e-31. Family was all 16 conditional velocity-to-acceleration coefficients.",
+   "value": 3.78326319e-48,
+   "alternatives": "HAC bandwidth 100 addresses serial correlation approximately and Holm controls the tested family; validation confirms negative sign and significance. With few independent runs, long-memory or nonlinear omitted-state effects could affect HAC calibration and interpretation. Conditional effect is not an intervention result.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T12",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "velocity_effects.py",
+   "hypothesis_id": "H12",
+   "result": "Training coefficient -0.55153370, Holm p=2.59036971e-55; validation independent coefficient -0.58402046, Holm p=4.28985083e-34. Family was all 16 conditional velocity-to-acceleration coefficients.",
+   "value": 2.59036971e-55,
+   "alternatives": "HAC bandwidth 100 addresses serial dependence approximately and Holm controls all 16 candidate velocity effects; the validation result independently confirms. Few recordings and nonlinear/measurement confounding remain; not an intervention-identified effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H13",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional linear x1 coefficient in particle 3's acceleration is practically negligible: absolute effect is below 0.1 acceleration units per position unit, controlling all current state variables and recording intercepts.",
+   "prediction": "On untouched validation recordings, the family-wise 95% Bonferroni HAC confidence interval for x1->v3 acceleration lies wholly within [-0.1,0.1].",
+   "test_plan": "Confirm the previously unselected/non-significant x-to-v candidate on validation, fitting all current states and recording indicators; HAC bandwidth 100. Bonferroni simultaneous two-sided 95% intervals across the six carry-forward unresolved cross-position pairs. Decide this magnitude claim only if the maximum absolute interval endpoint is <0.1.",
+   "statistic": "maximum absolute endpoint of validation simultaneous 95% CI for x1->v3 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H14",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional linear x1 coefficient in particle 4's acceleration is practically negligible: absolute effect is below 0.1 acceleration units per position unit, controlling all current state variables and recording intercepts.",
+   "prediction": "On untouched validation recordings, the family-wise 95% Bonferroni HAC confidence interval for x1->v4 acceleration lies wholly within [-0.1,0.1].",
+   "test_plan": "Confirm this training-screened candidate on validation, fitting all current states and recording indicators; HAC bandwidth 100. Bonferroni simultaneous two-sided intervals across six unresolved cross-position pairs. The magnitude claim passes only if maximum absolute interval endpoint <0.1.",
+   "statistic": "maximum absolute endpoint of validation simultaneous 95% CI for x1->v4 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H15",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional linear x2 coefficient in particle 4's acceleration is practically negligible: absolute effect is below 0.1 acceleration units per position unit, controlling all current state variables and recording intercepts.",
+   "prediction": "On untouched validation recordings, the family-wise 95% Bonferroni HAC confidence interval for x2->v4 acceleration lies wholly within [-0.1,0.1].",
+   "test_plan": "Confirm this training-screened candidate on validation, fitting all current states and recording indicators; HAC bandwidth 100. Bonferroni simultaneous two-sided intervals across six unresolved cross-position pairs. The magnitude claim passes only if maximum absolute interval endpoint <0.1.",
+   "statistic": "maximum absolute endpoint of validation simultaneous 95% CI for x2->v4 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H16",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional linear x3 coefficient in particle 1's acceleration is practically negligible: absolute effect is below 0.1 acceleration units per position unit, controlling all current state variables and recording intercepts.",
+   "prediction": "On untouched validation recordings, the family-wise 95% Bonferroni HAC confidence interval for x3->v1 acceleration lies wholly within [-0.1,0.1].",
+   "test_plan": "Confirm this training-screened candidate on validation, fitting all current states and recording indicators; HAC bandwidth 100. Bonferroni simultaneous two-sided intervals across six unresolved cross-position pairs. The magnitude claim passes only if maximum absolute interval endpoint <0.1.",
+   "statistic": "maximum absolute endpoint of validation simultaneous 95% CI for x3->v1 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H17",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional linear x4 coefficient in particle 1's acceleration is practically negligible: absolute effect is below 0.1 acceleration units per position unit, controlling all current state variables and recording intercepts.",
+   "prediction": "On untouched validation recordings, the family-wise 95% Bonferroni HAC confidence interval for x4->v1 acceleration lies wholly within [-0.1,0.1].",
+   "test_plan": "Confirm this training-screened candidate on validation, fitting all current states and recording indicators; HAC bandwidth 100. Bonferroni simultaneous two-sided intervals across six unresolved cross-position pairs. The magnitude claim passes only if maximum absolute interval endpoint <0.1.",
+   "statistic": "maximum absolute endpoint of validation simultaneous 95% CI for x4->v1 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H18",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional linear x4 coefficient in particle 2's acceleration is practically negligible: absolute effect is below 0.1 acceleration units per position unit, controlling all current state variables and recording intercepts.",
+   "prediction": "On untouched validation recordings, the family-wise 95% Bonferroni HAC confidence interval for x4->v2 acceleration lies wholly within [-0.1,0.1].",
+   "test_plan": "Confirm this training-screened candidate on validation, fitting all current states and recording indicators; HAC bandwidth 100. Bonferroni simultaneous two-sided intervals across six unresolved cross-position pairs. The magnitude claim passes only if maximum absolute interval endpoint <0.1.",
+   "statistic": "maximum absolute endpoint of validation simultaneous 95% CI for x4->v2 acceleration coefficient",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T13",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.1,
+   "program": "unresolved_x_effects.py",
+   "hypothesis_id": "H13",
+   "result": "Validation coefficient -0.16183217, HAC SE 0.08935923, simultaneous CI [-0.39758480, 0.07392047], max absolute endpoint 0.39758480.",
+   "value": 0.3975848,
+   "alternatives": "The validation recording split avoids reusing training screening data, and Bonferroni covers the six candidates. HAC bandwidth 100 addresses serial dependence approximately. The wide interval reflects limited effective independent data; failure to establish equivalence is not evidence of a nonzero edge. Nonlinear effects remain untested.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "T14",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.1,
+   "program": "unresolved_x_effects.py",
+   "hypothesis_id": "H14",
+   "result": "Validation coefficient -0.15285898, HAC SE 0.08714106, simultaneous CI [-0.38275950, 0.07704155], max absolute endpoint 0.38275950.",
+   "value": 0.3827595,
+   "alternatives": "Independent validation and six-candidate Bonferroni address selection and multiplicity; HAC handles serial dependence approximately. CI is too wide to establish the prespecified practical null; cannot interpret as absence. Nonlinear mechanisms are not ruled out.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "T15",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.1,
+   "program": "unresolved_x_effects.py",
+   "hypothesis_id": "H15",
+   "result": "Validation coefficient 0.02732852, HAC SE 0.07988476, simultaneous CI [-0.18342803, 0.23808508], max absolute endpoint 0.23808508.",
+   "value": 0.23808508,
+   "alternatives": "Validation is held out and Bonferroni covers six candidates; HAC addresses serial correlation approximately. The confidence interval does not fit inside the equivalence region, so lack of significance is not absence. Nonlinear effects and small effective sample size remain.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "T16",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.1,
+   "program": "unresolved_x_effects.py",
+   "hypothesis_id": "H16",
+   "result": "Validation coefficient -0.10430234, HAC SE 0.08256084, simultaneous CI [-0.32211908, 0.11351440], max absolute endpoint 0.32211908.",
+   "value": 0.32211908,
+   "alternatives": "Independent recordings and family-wise Bonferroni address screening and multiplicity; HAC handles serial dependence approximately. Wide CI cannot support practical equivalence nor establish a nonzero effect. Unmodeled nonlinearities remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "T17",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.1,
+   "program": "unresolved_x_effects.py",
+   "hypothesis_id": "H17",
+   "result": "Validation coefficient -0.15633315, HAC SE 0.08184926, simultaneous CI [-0.37227257, 0.05960627], max absolute endpoint 0.37227257.",
+   "value": 0.37227257,
+   "alternatives": "Independent validation and Bonferroni over six candidates address selection and multiplicity; HAC handles serial dependence approximately. The CI is wide and does not demonstrate practical equivalence. This does not decide causal absence and nonlinear effects are possible.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "T18",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.1,
+   "program": "unresolved_x_effects.py",
+   "hypothesis_id": "H18",
+   "result": "Validation coefficient 0.02192141, HAC SE 0.07865412, simultaneous CI [-0.18558840, 0.22943122], max absolute endpoint 0.22943122.",
+   "value": 0.22943122,
+   "alternatives": "Held-out validation and Bonferroni address selection and multiplicity; HAC handles serial dependence approximately. Interval too wide for the practical-null threshold; nonsignificance cannot imply absence. Nonlinear effects remain untested.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage prioritized the previously untested velocity-driver class: all 16 conditional v->acceleration coefficients were tested with Holm/HAC, and each diagonal damping coefficient was independently confirmed on validation. I then revisited the six training-screened unresolved x->acceleration candidates using validation-only simultaneous equivalence bounds; all six intervals were too wide, so these remain unresolved rather than absences. For submission, retain the compact linear update with exact observed-state rate terms and fitted training acceleration coefficients; do not claim nonlinear forces or infer intervention effects. Correct graph coverage to all 56 non-self ordered pairs; make confirmed pairs highest and rank remaining pairs provisionally by conditional screening strength.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Pre-submission check is acceptable for this modest linear model: training change-R\u00b2 is .533 at one step and .537 at ten; 1/3-SD push responses are bounded over ten steps (largest move .48/.70 data range); 40 terms; graph lists all 56 non-self pairs. This is credible rollout/stability, not a causal test. Important limitation: prior validation submission scored .5228, essentially the stated linear VAR reference .523, so there is no demonstrated one-step gain. Preserve the full linear acceleration terms for prediction but regard unsupported coefficients and all untested graph ranks as provisional; diagonal v->v damping is represented in equations but omitted from the non-self graph universe.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: pre-register the criterion. Give statistic (the number your test will compute), op ('>' or '<') and threshold: the claim holds if statistic op threshold."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.07292,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The system is consistent with nearly kinematic position updates and damped, coupled approximately linear accelerations. Six position-to-acceleration effects were supported by family-adjusted HAC tests after controlling all observed states, and x1\u2192v2 replicated in independent validation recordings. Treat these as conditional linear effects rather than intervention-proven causal effects. Untested pair ranks remain provisional; equations use an OLS linear state-transition model. Training check showed one-step change R\u00b2 0.533 and 10-step rollout 0.537, with finite responses to 1/3 SD pushes; graph over-includes low-confidence/unresolved pairs.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100333333336
+    },
+    "heldout_r2": 0.5220413176736926,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The data support several conditional linear associations: six cross-position x->acceleration effects from episode 1, v1->x1, and all four diagonal velocity-to-acceleration damping effects (H9-H12, independently replicated in validation). They are observational conditional effects, not intervention-identified causal mechanisms. The final predictor uses exact kinematic-rate terms and a compact fitted linear acceleration update; its rollout is stable over the tested 10-step pushes, but the prior validation score .5228 was essentially the VAR reference .523. Graph scores for all remaining pairs are provisional screening ranks, not established edges or absences; nonlinear interactions and several off-diagonal effects remain untested.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "H10",
+    "H11",
+    "H12"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100333333336
+    },
+    "heldout_r2": 0.5220413176736926,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The data support six conditional cross-position linear effects on acceleration and v1->x1, alongside independently replicated diagonal velocity damping effects v1->v1 through v4->v4. These are conditional observational effects, not intervention-identified mechanisms. The submitted equations use a fitted linear acceleration update and kinematic rate terms; training rollout/push checks are stable over ten steps, but validation score .5228 is essentially the VAR reference .5231. The graph ranks every non-self pair, giving supported effects highest scores and using screening strength only provisionally for unresolved pairs; it does not assert untested absences. Nonlinear interactions and various cross effects remain unresolved.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "H10",
+    "H11",
+    "H12"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100333333336
+    },
+    "heldout_r2": 0.5220413176736926,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "ubmitted. Check: training change-R2 .533 at 1 step, .537 at 10 steps; stable-looking push responses (largest move .48 data range under 1 SD and .70 under 3 SD, 10 steps); 40 equation terms. Submission validation one-step change R\u00b2=.5228, essentially VAR(1) reference .5231\u2014not a major improvement.\n- `graph.json` has all 64 pairs including self pairs although checker reports 64/56 expected ordered non-self pairs; correct graph coverage and remove self-pairs next episode. It ranks verified effects at top but lower-scored untested pairs are provisional, not discoveries. `equations.json` has a full 40-term model with many unverified terms.\n\n## Carry-forward coverage ledger\n- Verified conditional effects: the six x\u2192v pairs above; independent confirmation especially strong for x1\u2192v2. Individual existence claims remain bounded to linear control set and data.\n- Kinematic branch: v1\u2192x1 tested, and all four diagonal rates descriptive; v2\u2192x2, v3\u2192x3, v4\u2192x4 not individually preregistered/tested.\n- Major unexamined driver class: v\u2192acceleration effects (including diagonal damping and cross-velocity influences) are in the fitted equation but were not separately tested. Test this before further one-step predictor tuning.\n- Untested/ unresolved x\u2192v pairs from family: x1\u2192v3, x1\u2192v4, x2\u2192v4, x3\u2192v1, x4\u2192v1, x4\u2192v2. Training non-significance is not evidence of absence. Test equivalence bounds or independent replication if making absence claims.\n- Possible rival: nonlinear relative-position force (e.g. curved/nonlinear pair effects) could explain residuals and linear coefficients. Use a preregistered conditional nonlinear comparison on held-out recordings, with error control; distinguish predictive improvement from direct conditional existence.\n- Re-run data report and build on `lab.jsonl`; first episode had no push experiments beyond truth-free check.\n\n## Episode 2 results / final ledger\n- Tested the formerly unexamined velocity-driver class first. `velocity_effects.py` tested all 16 conditional velocity-to-acceleration coefficients with HAC bandwidth 100 and Holm adjustment. Diagonal damping v1\u2192v1, v2\u2192v2, v3\u2192v3, v4\u2192v4 had training adjusted p-values 1.27e-65, 5.05e-50, 3.78e-48, 2.59e-55, respectively; each independently replicated with same sign in validation (adjusted p-values 1.94e-38, 2.62e-41, 3.21e-31, 4.29e-34). H9\u2013H12 supported as conditional linear associations after controlling all current state variables, not intervention-identified effects. Other velocity-source coefficients did not pass tests but remain undecided.\n- `unresolved_x_effects.py` tested the six previously unresolved cross-position candidates on validation, after training screening, using simultaneous 95% Bonferroni HAC intervals. None fit within the predeclared \u00b10.1 coefficient equivalence band: max endpoints ranged .229\u2013.398. H13\u2013H18 are inconclusive, not evidence of absence; validation intervals are wide and some estimates sizable.\n- Final graph is corrected to all 56 non-self ordered pairs. The six prior supported cross-position effects and supported v1\u2192x1 get high scores; other edges are ranked by absolute conditional HAC-z screening and are explicitly provisional, not decided. Self-edge effects are not represented in expected graph universe (56 non-self pairs), though damping terms remain in the equations.\n- Final check: training rollout change-R\u00b2 .533 at 1 step/.537 at 10; max push moves .48/.70 data range for 1/3 SD over 10 steps; 40 terms; 56/56 graph pairs. Previous submission validation R\u00b2 .5228 essentially matches VAR reference .523, so no validated prediction gain. Maintain simple linear update; nonlinearity and intervention responses are unsupported.\n- Outstanding questions: the six unresolved x\u2192v pairs lack meaningful-equivalence evidence; cross-velocity effects and off-diagonal v\u2192x links remain unresolved; possible nonlinear relative-position force was not tested. Existing positive linear effects may still reflect unmeasured/common dynamics or measurement issues.\n"
+}

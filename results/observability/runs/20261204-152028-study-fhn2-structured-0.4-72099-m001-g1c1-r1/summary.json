@@ -1,0 +1,510 @@
+{
+ "run_id": "20261204-152028-study-fhn2-structured-0.4-72099-m001-g1c1-r1",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04806,
+  "seconds": 158,
+  "observations": 1,
+  "hypotheses": 10,
+  "tests": 10,
+  "decisions": 4,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 0,
+   "inconclusive": 4
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings (9000 rows), validation 2 (6000); columns a1,b1,a2,b2, dimensionless, dt 0.1. No missing values. Ranges train a1[-2.050,1.948], b1[-.488,1.612], a2[-2.058,1.993], b2[-.474,1.604]. Lag-one autocorrelation ~1; within corresponding pairs cross correlations extremely high, so shared dynamics and autocorrelation can confound naive pair screening. Lagged correlation matrix, lengths and ranges reproduced by script.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a1 has a nonzero direct conditional effect on the instantaneous change in a2, after controlling current b1,a2,b2 and quadratic state terms; this is a test of conditional dependence, causal interpretation requires measured-state sufficiency.",
+   "prediction": "In a full degree-2 polynomial model of \u0394a2/0.1, the HAC Wald test for all terms involving current a1 rejects.",
+   "test_plan": "Fit full quadratic model on training recordings; compute per-recording Newey-West score covariance (lag 30), Wald chi-square p-value for source's linear, squared and interaction terms. Bonferroni across 12 directed cross-variable pairs, threshold p<0.05/12. Correlated state and temporal dependence are addressed approximately by conditioning and HAC; only three independent recordings limit certainty.",
+   "statistic": "-log10(HAC Wald p-value), threshold -log10(0.05/12)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a2 has a nonzero direct conditional effect on the instantaneous change in a1, controlling current b1,a2,b2 and quadratic terms; causal reading requires state sufficiency.",
+   "prediction": "Full quadratic conditional derivative model rejects the terms involving a2.",
+   "test_plan": "Full quadratic OLS, Newey-West HAC lag 30 within recordings, Wald test of source terms. Correct across 12 cross-variable edges, p<.00417; test conditional dependence, not rule out hidden common causes.",
+   "rival": "H1",
+   "statistic": "-log10(HAC Wald p-value)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "b1 has a nonzero direct conditional effect on the instantaneous change in b2, controlling current a1,b1,a2 and quadratic state terms; causal reading requires state sufficiency.",
+   "prediction": "Quadratic conditional derivative model rejects terms involving b1.",
+   "test_plan": "Full quadratic OLS with Newey-West HAC lag 30 within recordings; Wald test b1 terms, p<.05/12 for cross-variable screen.",
+   "rival": "H1",
+   "statistic": "-log10(HAC Wald p-value)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "b1",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "b2 has a nonzero direct conditional effect on the instantaneous change in b1, controlling current a1,b1,a2 and quadratic state terms; causal reading requires state sufficiency.",
+   "prediction": "Quadratic conditional derivative model rejects terms involving b2.",
+   "test_plan": "Full quadratic OLS with Newey-West HAC lag 30 within recordings; Wald test b2 terms, p<.05/12.",
+   "rival": "H3",
+   "statistic": "-log10(HAC Wald p-value)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "b2",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "quad_hac.py",
+   "hypothesis_id": "H1",
+   "result": "a1->a2 Wald chi-square(5)=1.556, p=.90654, -log10p=.042615; far below threshold.",
+   "value": 0.042615,
+   "alternatives": "Quadratic controls and HAC address measured-state nonlinear confounding and serially correlated residual scores only approximately; common forcing/unmeasured state, only 3 independent recordings, polynomial misspecification, and low power remain. Non-rejection is not evidence of absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "quad_hac.py",
+   "hypothesis_id": "H2",
+   "result": "a2->a1 Wald chi-square(5)=8.908, p=.112787, -log10p=.947742; below threshold.",
+   "value": 0.947742,
+   "alternatives": "HAC addresses serial correlation only approximately and there are just 3 independent recordings. Conditional quadratic model addresses modeled state controls; unmeasured common drivers, model misspecification and low power remain. No rejection does not prove no effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "quad_hac.py",
+   "hypothesis_id": "H3",
+   "result": "b1->b2 Wald chi-square(5)=4.020, p=.54655, -log10p=.262371; below threshold.",
+   "value": 0.262371,
+   "alternatives": "HAC addresses temporal dependence imperfectly with only 3 independent runs. Controls include current states and quadratic terms; hidden common causes, functional-form errors and low power remain. This non-rejection is not an absence finding.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "quad_hac.py",
+   "hypothesis_id": "H4",
+   "result": "b2->b1 Wald chi-square(5)=8.170, p=.14713, -log10p=.832299; below threshold.",
+   "value": 0.832299,
+   "alternatives": "Only 3 independent runs; HAC is approximate. Nonlinear controls account for the included state basis but not omitted causes or misspecification; low power is plausible. Non-rejection is not absence evidence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current a1 has a nonzero direct conditional effect on b1's instantaneous change given current b1,a2,b2, allowing quadratic and interaction terms; causal interpretation requires state sufficiency.",
+   "prediction": "The five degree-2 terms containing a1 in target b1's conditional derivative model jointly differ from zero.",
+   "test_plan": "Use full quadratic model and per-recording Newey-West HAC lag 30 Wald test in quad_hac.py. Family-wise correction across all 12 directed cross-variable pairs is p<.05/12, equivalent -log10(p)>2.38. This was selected after broad screening, so correction covers the 12 pairwise tests but not arbitrary model searches.",
+   "statistic": "-log10(HAC Wald p-value)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current a2 has a nonzero direct conditional effect on b2's instantaneous change given b2,a1,b1, allowing quadratic and interaction terms; causal interpretation requires state sufficiency.",
+   "prediction": "The five degree-2 terms containing a2 in target b2's conditional derivative model jointly differ from zero.",
+   "test_plan": "Full quadratic conditional derivative model with HAC lag 30 and Bonferroni p<.05/12 across cross-variable pairs; statistic -log10(p), threshold 2.38.",
+   "rival": "H5",
+   "statistic": "-log10(HAC Wald p-value)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "a2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "quad_hac.py",
+   "hypothesis_id": "H5",
+   "result": "a1->b1 Wald chi-square(5)=167.768, p=2.18e-34, -log10p=33.6606.",
+   "value": 33.6606,
+   "alternatives": "Strong conditional dependence survives state controls, approximate HAC serial-correlation correction, and 12-edge Bonferroni. However only three independent recordings, model-selection flexibility, unmeasured common causes, and quadratic model misspecification remain; this is not intervention evidence.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "quad_hac.py",
+   "hypothesis_id": "H6",
+   "result": "a2->b2 Wald chi-square(5)=174.638, p=7.47e-36, -log10p=35.1267.",
+   "value": 35.1267,
+   "alternatives": "Strong conditional association after modeled controls, approximate HAC dependence correction and 12-edge Bonferroni; three independent recordings, hidden common causes and model misspecification remain. Not randomized intervention evidence.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The broad quadratic screen supports conditional effects a1\u2192b1 and a2\u2192b2, while a1\u2194a2 and b1\u2194b2 candidates remain unresolved, not absent. Strong synchronized correlations between the two cells did not translate into decisive same-variable cross-cell conditional effects. Next prioritize equation structure for the two recurrent pairs and rollouts; avoid calling predictive terms causal.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Carry forward all four inconclusive same-class cross-cell pairs (a1\u2194a2, b1\u2194b2), the six untested ordered pairs listed in the handoff, and H5/H6 as supported but single-recording-set results. Before tuning equations, test a distinct lagged-driver class conditional on current state, then use independent validation recordings for the omitted direct-edge branch and replication. Non-rejection remains unresolved, not absence.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the 12 ordered cross-variable previous-sample values has an incremental predictive association with the next instantaneous change, conditional on the full current four-state quadratic basis, on the independent validation recordings. This tests delayed predictive information, not direct causal edge existence.",
+   "prediction": "For each source-target pair, add previous-sample source value and its interaction with current source to the current-state quadratic regression; at least one pair has HAC Wald evidence passing Bonferroni across 12 pairs.",
+   "test_plan": "Fit current-state quadratic controls and estimate separate source-specific lag extensions within validation recordings; Newey-West HAC lag 30 within each recording. Report 12 tests and max -log10(p); familywise criterion max > -log10(.05/12)=2.38. This is a confirmatory screen of a distinct delayed-driver class; cross-lag conditioning does not prove causality.",
+   "statistic": "maximum across 12 delayed-source joint Wald tests of -log10(HAC p-value)",
+   "op": ">",
+   "threshold": 2.38,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "lag_screen.py",
+   "hypothesis_id": "H7",
+   "result": "Across validation recordings, maximum delayed-source HAC -log10(p)=54.0002 (a2\u2192a1 lagged predictor); significant delayed predictors include a1\u2192a2 and a2\u2192a1. The registered familywise criterion is exceeded.",
+   "value": 54.0002,
+   "alternatives": "Bonferroni across 12 addresses selection among cross-lags; HAC addresses within-recording serial dependence. The lagged terms remain highly collinear with current state and can proxy omitted nonlinear/current dynamics, measurement noise, or shared synchronized trajectories. Thus this is predictive evidence only, not direct delayed causation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the six previously untested ordered pairs a1\u2192b2, b1\u2192a1, b1\u2192a2, a2\u2192b1, b2\u2192a1, b2\u2192a2 has a nonzero direct conditional association with the target's instantaneous change on independent validation recordings, after conditioning on all four current variables and their quadratic terms.",
+   "prediction": "In a full-state quadratic regression, at least one listed source's main, square, or pair-interaction terms jointly pass HAC Wald inference after Bonferroni correction for 12 possible cross-variable pairs.",
+   "test_plan": "On validation recordings only, regress each target derivative on full current-state quadratic basis, compute recording-wise Newey-West HAC Wald tests for the five terms involving each source, and report listed six with adjusted threshold -log10(.05/12)=2.38. Group conclusion is at least one, not every listed pair.",
+   "statistic": "maximum across the six specified pairs of -log10(HAC Wald p-value)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b2",
+     "present": true
+    },
+    {
+     "source": "b1",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "b1",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "b1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The previously supported conditional effect a1\u2192b1 replicates on independent validation recordings under the same current-state quadratic controls.",
+   "prediction": "The source a1's five nonconstant quadratic-basis terms in the b1 derivative jointly reject zero under HAC at the familywise threshold -log10(.05/12)>2.38.",
+   "test_plan": "Validation-only full quadratic regression, Newey-West HAC lag 30 within each recording, five-term Wald test; use the original 12-pair Bonferroni threshold. Replication tests conditional association, not intervention causality.",
+   "parent": "H5",
+   "statistic": "-log10(validation HAC Wald p-value for a1\u2192b1)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H10",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The previously supported conditional effect a2\u2192b2 replicates on independent validation recordings under the same current-state quadratic controls.",
+   "prediction": "The source a2's five nonconstant quadratic-basis terms in the b2 derivative jointly reject zero under HAC at the familywise threshold -log10(.05/12)>2.38.",
+   "test_plan": "Validation-only full quadratic regression, Newey-West HAC lag 30 within each recording, five-term Wald test; use the original 12-pair Bonferroni threshold. Replication tests conditional association, not intervention causality.",
+   "parent": "H6",
+   "statistic": "-log10(validation HAC Wald p-value for a2\u2192b2)",
+   "op": ">",
+   "threshold": 2.38,
+   "about": [
+    {
+     "source": "a2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "val_quad.py",
+   "hypothesis_id": "H8",
+   "result": "Among the six listed unexamined pairs, the largest validation -log10(HAC p) is b1\u2192a1 at 7.24168 (p=5.732e-08); the group criterion passes. Other group members have -log10p: a2\u2192b1 1.9063, b2\u2192a1 2.13157, a1\u2192b2 0.9062, b1\u2192a2 2.3342, b2\u2192a2 2.6609.",
+   "value": 7.24168,
+   "alternatives": "Validation recordings are independent of training screening, and Bonferroni threshold guards 12 cross-pair tests; HAC addresses serial dependence approximately. Nonlinear misspecification, synchronized hidden common inputs, only two validation recordings, and pooled asymptotic HAC remain. The group test supports at least one, not each listed edge; post-hoc largest pair is not individually declared decided.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "val_quad.py",
+   "hypothesis_id": "H9",
+   "result": "Validation a1\u2192b1 Wald chi-square(5)=125.791, p=1.8599e-25, -log10p=24.7305; exceeds registered adjusted threshold.",
+   "value": 24.7305,
+   "alternatives": "Independent validation recordings provide replication beyond training selection and HAC addresses serial correlation. Hidden common drivers, model misspecification, only two validation recordings, and approximate HAC inference remain; result is conditional association, not intervention proof.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T10",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 2.38,
+   "program": "val_quad.py",
+   "hypothesis_id": "H10",
+   "result": "Validation a2\u2192b2 Wald chi-square(5)=156.356, p=5.9149e-32, -log10p=31.2281; exceeds registered adjusted threshold.",
+   "value": 31.2281,
+   "alternatives": "Independent validation recordings provide replication beyond training selection and HAC addresses serial correlation. Hidden common drivers, model misspecification, only two validation recordings, and approximate HAC inference remain; result is conditional association, not intervention proof.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Independent validation strongly replicated the a1\u2192b1 and a2\u2192b2 quadratic conditional associations. A separate lagged-driver screen found strong delayed predictive associations across a1/a2 but not direct delayed causation; full-state validation group test for six formerly untested direct pairs passed at least-one level, driven by b1\u2192a1, but this post-hoc maximum does not decide any individual pair. Keep individual edges other than replicated H5/H6 unresolved; do not add lagged terms to equations solely for predictive-screen significance. Preserve paired cubic ODE as a conservative rollout candidate and inspect its truth-free checks before submit.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Truth-free check on the paired cubic Euler model: training one-step change R\u00b2=.589 averaged over variables; 10-step rollout R\u00b2=.890; push response largest move .35\u00d7data range at 1 SD and 1.36\u00d7 at 3 SD; 40 equation terms. It is a compact candidate with credible rollouts, but the push test is not a causal response test and 3-SD behavior is a meaningful extrapolation. Rebuilt graph to include exactly all 12 ordered pairs: only a1\u2192b1 and a2\u2192b2 are individually replicated supported; all remaining scores rank unresolved candidates using validation screening, not asserted absences. Group and lagged findings are not promoted to individual graph edges.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04806,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5475,
+   "error": "",
+   "hypothesis": "The best-supported measured-state conditional associations are a1\u2192b1 and a2\u2192b2, each detected in training and replicated on independent validation recordings with full current-state quadratic controls and HAC inference. This supports conditional dependence, not intervention-identified direct causation. A separate lagged-state screen was strongly predictive for the a1/a2 cross-pair but is not interpreted as a direct causal edge. The six-pair validation group screen supports at least one effect but does not decide any individual pair. Therefore the graph lists all 12 pairs ranked by evidence, with the other ten provisional and unresolved rather than absences. Equations use a paired cubic vector field as a predictive model; its training rollouts and modest push behavior pass the truth-free ch",
+   "supported_by": [
+    "H5",
+    "H6",
+    "H9",
+    "H10"
+   ],
+   "truth": {
+    "graph_auroc": 0.8333333333333334,
+    "terms": {
+     "precision": 0.35,
+     "recall": 0.875,
+     "terms_found": 40,
+     "terms_true": 16,
+     "median_rel_error": 0.13794000000000006
+    },
+    "heldout_r2": 0.5457747459661519,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "ocorrelation and synchronized cross-cell variables (a1~a2, b1~b2); don't infer direct edges from raw lag correlations.\n- Observation report reproducible with `python observe.py`.\n- Quadratic derivative conditional screen is in `quad_hac.py`: OLS on full degree-2 current-state basis, Newey-West lag 30 within each recording, Wald tests of five terms involving a candidate source, Bonferroni alpha .05/12. H5 a1\u2192b1 and H6 a2\u2192b2 pass strongly (p=2.18e-34, 7.47e-36); supports conditional dependence given measured states, but not intervention-identified causality. Only three independent train recordings; HAC across pooled trajectories may understate uncertainty.\n- H1 a1\u2192a2, H2 a2\u2192a1, H3 b1\u2192b2, H4 b2\u2192b1 all failed to reject (p .907, .113, .547, .147). They are inconclusive, NOT decided absences. Broad scan also gave a2\u2192b1 p=.046 (not Bonferroni significant), b2\u2192a1 p=.215, a1\u2192b2 p=.066, b1\u2192a2 p=.117; these other pairs are untested hypotheses at adjusted level.\n- The synchronized cross-cell pairs are major unresolved branch. Next episode: carry all unresolved/untested pairs forward; test a different driver class or rival before tuning the model. Explore recording-held-out conditional tests / block bootstrap or alternative conditional-independence method, with confirmatory data separation. Do not equate predictive association and direct causal effect.\n\n## Model status\n- `fitpoly.py` showed full cubic all-state regression overfits collinear predictors; paired cubic regressions are compact and achieved train change R\u00b2 [.856,.305,.853,.309] and validation change R\u00b2 [.852,.279,.841,.275]. Baseline validation average reference VAR(1)=.314, but this componentwise R\u00b2 is not directly the same reported aggregate metric.\n- Current files use separate paired cubic vector fields, Euler step .1: `model.py`, `equations.json`. Coefficients are regression fit only, not mechanistically established. Graph ranks measured conditional effects highest and leaves all other pair directions provisional; do not read low ranks as proven absences.\n- Episode 1 did not run `check` due step limit. Episode 2 should check rollouts, pushed stability and coverage before submission; revise if unstable. Check explicit multi-step behavior and compare simpler paired linear/cubic alternatives. Need validation holdout performance and new conditional evidence.\n\n## Episode 2 closeout\n- Independent validation replication: a1\u2192b1 H9 HAC quadratic Wald p=1.86e-25; a2\u2192b2 H10 p=5.91e-32. Together with train H5/H6, these are the only individually supported measured-state conditional pairs. Interpret as conditional dependence, not intervention-identified causation.\n- Validation six-pair group test H8 passed (at least one); its maximum was b1\u2192a1, but this exploratory group result does not individually decide b1\u2192a1 or other pairs. Validation screening -log10 p: b1\u2192a1 7.24, b2\u2192a2 2.66, b1\u2192a2 2.33, b2\u2192a1 2.13, a2\u2192b1 1.91, a1\u2192a2 1.74, a2\u2192a1 1.41, a1\u2192b2 .91, b1\u2192b2 .96, b2\u2192b1 .10. Remaining cross-pairs unresolved (do not infer absence).\n- Distinct delayed-source predictive screen H7 strongly supported a1/a2 lagged values predicting each other's target changes conditional on current quadratic state (max -log10p=54), but is predictive only; collinearity/current-dynamics misspecification are plausible explanations, so no delayed causal edges in graph/equations.\n- Graph now lists all 12 pairs exactly once, with only H5/H6 replicated edges high-confidence; other scores are provisional rankings, not decisions. Equation model remains paired cubic Euler field, 40 terms. Truth-free training check: 1-step R\u00b2 .589, 10-step .890; 1SD/3SD push largest moves .35/1.36 data ranges. Validation submission #1 one-step R\u00b2=.5475 versus VAR(1) .3142.\n- Submitted files are current. No individually decided absences. All same-variable cross-cell branches and six formerly untested branches remain unresolved except H5/H6; future causal claims require intervention or stronger identification and more independent recordings.\n"
+}

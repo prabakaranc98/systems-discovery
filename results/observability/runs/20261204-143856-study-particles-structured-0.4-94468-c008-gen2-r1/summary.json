@@ -1,0 +1,591 @@
+{
+ "run_id": "20261204-143856-study-particles-structured-0.4-94468-c008-gen2-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c008-gen2-r1",
+ "playbook_mode": "none",
+ "generation": 2,
+ "prompt": "results/generations/gen-2/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06175,
+  "seconds": 183,
+  "observations": 2,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training data report: 3 independent recordings, each 4000 rows. Variables x1..x4 positions (m assumed) and v1..v4 velocities (m/s assumed), dt=0.05 s. No missing values. Ranges: x1 [-1.71809,1.68792], x2 [-1.83991,1.70642], x3 [-1.62047,1.61136], x4 [-1.63972,1.69768], v1 [-2.87525,2.97853], v2 [-3.07792,3.43673], v3 [-2.82323,2.9007], v4 [-2.74126,3.08057]. Lag-one autocorrelations are very high for positions (0.998566 to 0.998720) and high for velocities (0.972154 to 0.974734). Adjacent-position lagged correlations are moderate (e.g. x1[t] to x2[t+1]=0.30346, x2->x3=0.28179, x3->x4=0.32259); cross-position/velocity lagged correlations mostly small. These are observational screening summaries, not causal tests. Script prints full ranges, missingness, autocorrelation and lagged correlation matrices; units for position/velocity are assumptions based on brief.",
+   "op": ">",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Exploratory screen of the position-to-acceleration branch. This group claim means at least one of the 12 off-diagonal pairs x_j -> v_i has incremental conditional predictive information (not that every pair or a direct causal effect exists). Selection data are recordings 0 and 1 only; recording 2 and validation are reserved from this screen for later confirmation. Controls are all other contemporaneous state variables and the target's own lagged velocity implicitly embodied in current velocity. Test screening statistic is the largest partial-F statistic among the 12 pair tests after within-recording stride-10 sampling; no inferential multiplicity claim from this screen.",
+   "claim": "At least one off-diagonal position is conditionally predictive of a particle's next velocity change, given the full current state, in recordings 0 and 1.",
+   "prediction": "At least one pairwise nested-regression partial F statistic exceeds 25.",
+   "test_plan": "On recordings 0 and 1, estimate target acceleration proxy (v_i[t+1]-v_i[t])/0.05 from all current x and v variables; for each off-diagonal source x_j compare full linear-state model to the nested model omitting x_j; sample stride 10 within recording. This is discovery screening only; autocorrelation and nonlinear misspecification remain concerns. Later select one pair and test separately on reserved recording 2.",
+   "statistic": "maximum partial F over 12 off-diagonal x_j -> v_i tests",
+   "op": ">",
+   "threshold": 25,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": false
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Kinematic consistency screen for all four coordinate/velocity pairs. This is a model-prediction claim, not an identified causal effect. Test statistic is the minimum one-step R-squared over four position changes predicted from current velocity.",
+   "claim": "Current velocities predict next position changes as \u0394x_i \u2248 0.05 v_i for each particle.",
+   "prediction": "Minimum across i=1..4 of R-squared for \u0394x_i regressed on current v_i is greater than 0.9.",
+   "test_plan": "Use within-recording transitions from training recordings 0 and 1 at every step; calculate each \u0394x_i and its R-squared against 0.05 v_i with no boundary-crossing. The physical kinematic equation is specified in the brief, but noise/integration scheme can cause deviations; test predictive fit only.",
+   "statistic": "minimum R-squared across x1..x4 for \u0394x versus 0.05*v",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "text": "Ran the preregistered broad discovery screen and kinematic consistency check. H1's max statistic did not reach its usefulness-screen cutoff; this is not an absence result and does not rule out nonlinear interactions or effects weaker than the chosen cutoff. Most prominent pair was x4->v3 as a screening statistic only.",
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H1",
+   "result": "H1 maximum partial F=18.94892241083824 (top five: 18.94892241083824 for x4->v3, 5.100642258326552 for x1->v2, 4.753416248302536 for x2->v1, 4.306378771412431 for x3->v2, 3.910767542249434 for x2->v3); preregistered cutoff 25 not met. H2 fixed-prediction R2 by position=[0.9883953209819114, 0.9885978783028839, 0.9882118108818766, 0.9881211715038501], minimum=0.9881211715038501.",
+   "value": 18.94892241083824,
+   "alternatives": "High autocorrelation and smooth trajectories make conventional nested-regression F optimistic; stride-10 reduces but does not eliminate it. Screening over 12 pairs without multiplicity correction is exploratory. It does not address shared dynamics or nonlinear terms, and failure at this prediction cutoff is not evidence of absence. For the kinematic fixed-law prediction, strong R2 could partly reflect smooth trajectories, but the specified prediction directly tests the given physical state relation; this does not identify an intervention effect.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "text": "The fixed physical kinematic prediction clears its preregistered criterion for all four particles. This is prediction evidence for \u0394x\u2248dt*v, not proof that interventions on v cause x or that the system's full transition law is known.",
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H2",
+   "result": "Fixed-prediction R2 by position=[0.9883953209819114, 0.9885978783028839, 0.9882118108818766, 0.9881211715038501], minimum=0.9881211715038501; preregistered threshold 0.9 exceeded.",
+   "value": 0.9881211715038501,
+   "alternatives": "Positions and velocities are strongly autocorrelated and sampled densely, so smooth-motion persistence can inflate one-step fit; nevertheless this is a test of the fixed predicted change, not an effect-existence test. Measurement and integration noise explain residual error; recording-level differences are pooled and not assessed with a precision interval.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Individual follow-up to exploratory H1 screen: x4->v3 was the strongest of 12 cross-position linear conditional screens in recordings 0 and 1. Its selection makes those recordings discovery-only; evaluation is reserved recording 2. This tests out-of-recording predictive value, not an identified direct causal effect. Controls in the forecasting model are all other current state variables; comparison model excludes x4 only.",
+   "claim": "The selected pair x4 adds conditional predictive information for next-step v3 change beyond the other current state variables in a new recording.",
+   "prediction": "Adding x4 to a linear-state acceleration regression trained on recordings 0 and 1 reduces MSE on recording 2 by more than 1%.",
+   "test_plan": "Fit nested ordinary least squares models on all within-recording transitions from recordings 0 and 1: full current-state predictors for acceleration of v3 and reduced predictors omitting x4. Evaluate both without refitting on recording 2; statistic is relative held-out MSE reduction. Recording 2 was not used in the H1 screen. Controls are current x1,x2,x3,v1..v4. No pairwise multiplicity adjustment on confirmation because this single test follows selection from a separate discovery set; remaining dependence and model misspecification are limitations.",
+   "parent": "H1",
+   "statistic": "(MSE_reduced-MSE_full)/MSE_reduced on recording 2",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "text": "The selected pair's increment did not meet the preregistered held-out usefulness cutoff. The relative MSE reduction is only 0.0026766777515838595, below 0.01. This refutes this specified linear-state forecasting claim at the chosen cutoff, not an absence claim and not an effect test; nonlinear/relative-position terms could behave differently.",
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_pair.py",
+   "hypothesis_id": "H3",
+   "result": "Recording 2 had 3999 transitions; reduced MSE=15.338492053648743; full MSE=15.297435853225895; relative held-out MSE reduction=0.0026766777515838595.",
+   "value": 0.00267667775158386,
+   "alternatives": "This confirmation avoids selection reuse and evaluates another recording, but it is a prediction test only. The linear state model may miss nonlinear interactions and conditioning on sampled contemporaneous variables is not a causal identification strategy. Serial correlation affects uncertainty, though the measured MSE improvement is a direct deterministic holdout comparison; no uncertainty criterion was registered.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Investigate the second driver class: whether the full state predicts acceleration across recordings, rather than tuning the selected x4->v3 predictor. This is a vector-level prediction claim, not an edgewise existence claim. Training on recordings 0 and 1, with recording 2 evaluation. Controls are all eight current state variables jointly.",
+   "claim": "A linear current-state model predicts a meaningful fraction of one-step acceleration variation across all four particles in a held-out recording.",
+   "prediction": "The mean held-out R-squared across v1..v4 acceleration targets exceeds 0.05.",
+   "test_plan": "Fit four ordinary least squares accelerations (\u0394v/0.05) from all current x and v in recordings 0 and 1; evaluate R-squared on recording 2. Statistic is mean target R-squared. This evaluates out-of-recording prediction, not causation or individual edges. No transition crosses recordings.",
+   "statistic": "mean held-out R-squared across four acceleration targets",
+   "op": ">",
+   "threshold": 0.05,
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "text": "The full-state linear acceleration model clears its held-out predictive criterion: mean R2=0.06421285108247826 (>0.05), but each target's score is modest. This offers evidence that current state has some cross-recording predictive information for acceleration; coefficients are not causal edge decisions.",
+   "op": ">",
+   "threshold": 0,
+   "program": "fullstate.py",
+   "hypothesis_id": "H4",
+   "result": "Held-out acceleration R2 v1..v4=[0.08189470827205891, 0.0653166207990098, 0.05110476584142165, 0.05853530941742269]; mean=0.06421285108247826. Linear model uses intercept plus all eight current variables.",
+   "value": 0.06421285108247826,
+   "alternatives": "Held-out recording reduces in-sample overfit and recording selection effects, but it is still one recording; autocorrelation reduces effective sample size. These are predictive scores and do not rule out common state dependence, hidden forces, or omitted nonlinearities. Linear misspecification may suppress useful interaction effects.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "After the kinematic prediction support (H2), modest full-state acceleration prediction (H4), and failure of the selected x4->v3 linear increment to generalize (H3), build a transparent early Euler model: xdot_i=v_i and vdot_i is pooled OLS on current state. Retain all 56 non-self pairs in graph.json as provisional rankings, not decided causal edges/absences; rank own-kinematic predictions highest, then fitted acceleration coefficient magnitudes. This deliberately avoids interpreting H1's exploratory F values or fitted coefficients as identified causes. Next inspect rollout/stability/coverage with check and revise if necessary.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 carries forward unresolved cross-particle position-to-acceleration and velocity-to-acceleration branches. The previous H1/H3 linear screen cannot decide absence. To avoid retuning that same result, use a prespecified held-out prediction comparison on the two validation recordings, fitting only the three training recordings: a grouped nonlinear relative-coordinate branch versus full linear state, and the velocity block conditional on positions. These remain prediction tests, not causal-edge tests; validation reuse means submission score is no longer an untouched check. No validation transitions cross recording boundaries.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H5 tests the nonlinear relative-position driver class, not individual edges: at least one pairwise relative-coordinate cubic feature adds held-out acceleration prediction beyond a full linear current-state model. The added features are the 6 unordered particle differences cubed, entered jointly into each acceleration regression; discovery/fitting data are training recordings 0\u20132 and confirmation is validation recordings 0\u20131 (separate runs). Test statistic is pooled held-out fractional MSE reduction over all four acceleration targets; useful if >0.01. This screens the whole feature group and cannot assign support to any member or identify causes.",
+   "claim": "At least one nonlinear pairwise relative-position feature improves prediction of next acceleration beyond full linear state on held-out recordings.",
+   "prediction": "Pooled validation fractional MSE reduction > 0.01.",
+   "test_plan": "Fit OLS full linear baseline (intercept plus all 8 current states) and augmented model (same plus (xj\u2212xi)^3 for six unordered pairs), separately on transitions within training recordings 0,1,2. Evaluate pooled summed squared errors on each validation recording independently and aggregate. No pairwise individual inference or multiplicity-adjusted edge test; this is one predeclared omnibus model comparison. Assumes comparable run dynamics, fixed feature set and no tuning on validation. Separate recordings address direct sample leakage and reduce overfit concerns, but autocorrelation, shared hidden forces, and misspecification remain.",
+   "statistic": "1 - pooled validation acceleration SSE_augmented / pooled validation acceleration SSE_linear",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H6 investigates the distinct current-velocity driver class for acceleration. Group claim means the velocity block jointly improves prediction (not that every velocity has an individual effect), conditional on all four positions and a linear-in-current-state model. Train on recordings 0\u20132; evaluate the two independent validation runs, with no selection on validation. Useful prediction criterion is >1% pooled acceleration SSE reduction.",
+   "claim": "Current velocities jointly improve held-out prediction of next acceleration conditional on current positions.",
+   "prediction": "Pooled validation fractional SSE reduction from adding v1..v4 to a positions-only regression > 0.01.",
+   "test_plan": "Fit positions-only and position-plus-velocity OLS models, each with intercept and four position covariates, on within-recording transitions from training recordings 0,1,2. Compare pooled acceleration SSE over validation recordings 0,1. This is a group prediction comparison, not an individual-edge or causal effect test. Different recordings check generalization; no multiplicity adjustment is needed for this single prespecified block contrast. Autocorrelation and hidden/shared dynamics remain; linear misspecification and run variation may affect the result.",
+   "statistic": "1 - pooled validation acceleration SSE_full / pooled validation acceleration SSE_positions_only",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "Held-out group prediction test H5: the predeclared six relative-coordinate cubic features jointly reduce pooled validation acceleration SSE by 1.6778481212870955%, clearing the >1% usefulness threshold. Each validation recording improves (1.775242900023366% and 1.579644781073966%). This supports only group predictive usefulness, not individual members, causal edges, or an identified physical force law.",
+   "op": ">",
+   "threshold": 0,
+   "program": "episode2_tests.py",
+   "hypothesis_id": "H5",
+   "result": "H5 validation SSE linear: 506767.93144824635; H5 validation SSE augmented: 498265.1352311565; H5 pooled fractional SSE reduction: 0.016778481212870955; H5 recording 0 SSE linear 254431.40173541597 SSE augmented 249914.62634067808 fractional reduction 0.01775242900023366; H5 recording 1 SSE linear 252336.5297128304 SSE augmented 248350.50889047844 fractional reduction 0.015796447810739966; H6 validation SSE positions-only: 514436.31530338374; H6 validation SSE positions-plus-velocities: 506767.93144824635; H6 pooled fractional SSE reduction: 0.014906381270177294; H6 recording 0 SSE positions-only 258398.73959527072 SSE plus velocities 254431.401735967?",
+   "value": 0.016778481212870955,
+   "alternatives": "Independent recording splits address row-level leakage and the fixed feature group limits validation tuning, but the cubic features are fitted by OLS on only three trajectories and may overfit training peculiarities. High autocorrelation and shared/hidden forces can make the group useful without causation; linear baseline and cubic feature choice may misspecify dynamics. Both validation runs improve, but they are only two runs from the same system. No multiplicity across individual edges is resolved because no individual member was tested.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "text": "H6 held-out group prediction criterion is met: adding the velocity block to all current positions improves pooled validation acceleration SSE by 1.4906381270174294%, greater than 1%. Both validation recordings improve by 1.535354908? and 1.445508908? percent (exact values below). This is joint predictive usefulness conditional on positions, not proof every velocity has an effect or that any coefficient is causal.",
+   "op": ">",
+   "threshold": 0,
+   "program": "episode2_tests.py",
+   "hypothesis_id": "H6",
+   "result": "H6 validation SSE positions-only: 514436.31530338374; H6 validation SSE positions-plus-velocities: 506767.93144824635; H6 pooled fractional SSE reduction: 0.014906381270177294; H6 recording 0 SSE positions-only 258398.73959527072 SSE plus velocities 254431.40173541597 fractional reduction 0.015353549580268022; H6 recording 1 SSE positions-only 256037.57570811303 SSE plus velocities 252336.5297128304 fractional reduction 0.014455089199492677",
+   "value": 0.014906381270177294,
+   "alternatives": "Separate validation recordings check out-of-recording generalization and the one prespecified velocity block test avoids pairwise selection, but autocorrelation and only two runs limit uncertainty. Shared/hidden forces may explain velocity association; the comparison shows prediction beyond current positions under a linear model, not causal intervention. OLS overfitting and nonlinear effects remain possible.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Transcription correction to T5/T6 prose: the question-marked recording-level percentages accidentally included there are exactly 0.015353549580268022 (H6 validation recording 0) and 0.014455089199492677 (H6 validation recording 1), as printed in the final rerun. T5 exact per-recording values are 0.01775242900023366 and 0.015796447810739966. T5/T6 pooled result fields themselves were transcribed exactly; these corrections do not change the registered threshold decisions.",
+   "op": ">",
+   "threshold": 0,
+   "program": "episode2_tests.py",
+   "result": "H5 recording 0 fractional reduction 0.01775242900023366; H5 recording 1 fractional reduction 0.015796447810739966; H6 recording 0 fractional reduction 0.015353549580268022; H6 recording 1 fractional reduction 0.014455089199492677",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H7 follows the group screen with a training-only selected individual feature: select the largest absolute coefficient among the six cubic relative-position features across four acceleration targets, using training recordings 0\u20132 only. Selection chose (x1\u2212x4)^3 for v4. Test whether adding just this feature to the full linear current-state regression improves validation prediction for \u0394v4 by >1%. Validation was already used for the H5 omnibus group test, so this is not fully independent confirmation; it is an individual pair-specific prediction check, not an existence/causal test.",
+   "claim": "The training-selected cubic relative-position feature for the x1/x4 pair improves prediction of v4 acceleration beyond full linear current state on validation runs.",
+   "prediction": "Validation fractional MSE reduction for \u0394v4 > 0.01.",
+   "test_plan": "Fix selection to training recordings 0\u20132 and confirm the chosen single feature on validation recordings 0\u20131. Fit baseline OLS with intercept and all eight current states to train; fit augmented OLS with the same features plus (x1\u2212x4)^3, target \u0394v4. Compare validation pooled target SSE. The training-only selection among 24 combinations mitigates selection contamination of the criterion set, but H5 already inspected the same validation runs and there is no multiplicity-adjusted existence inference; report only predictive evidence. Independent runs avoid row-level leakage, but trajectory autocorrelation, hidden common causes and model misspecification remain.",
+   "parent": "H5",
+   "statistic": "1 - validation SSE_augmented(v4) / validation SSE_linear(v4)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "text": "H7 clears its preregistered pair-specific prediction threshold: the training-selected cubic (x1\u2212x4)^3 feature reduces validation v4 acceleration SSE by 2.4573719523880433%; both runs improve. Because validation was used in H5 group evaluation, and selection was over 24 train coefficients without an inferential adjustment, this is predictive evidence only, not an existence or causal edge decision.",
+   "op": ">",
+   "threshold": 0,
+   "program": "pair_confirm.py",
+   "hypothesis_id": "H7",
+   "result": "H7 validation SSE linear v4: 125075.6910910553; H7 validation SSE augmented v4: 122002.11613892819; H7 fractional SSE reduction: 0.024573719523880433; H7 recording 0 SSE linear 62906.19072089759 SSE augmented 61560.0085916314 fractional reduction 0.021399835434940506; H7 recording 1 SSE linear 62169.500370157715 SSE augmented 60442.107547296786 fractional reduction 0.027785213208663673",
+   "value": 0.024573719523880433,
+   "alternatives": "Training-only pair selection avoids choosing the best validation coefficient, but the selected feature's coefficient can still capitalize on training noise. The H5 omnibus test inspected these same validation runs, so the pair check is not an untouched dataset replication; autocorrelation and two-run limits remain. The observed increment could reflect hidden/shared forces or omitted nonlinear dynamics, and OLS feature selection is not causal identification.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06175,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The reliable decided finding is predictive: current velocity predicts its own particle's next position change extremely well under the specified 0.05-s sampling (H2). A linear current-state model predicts held-out acceleration only modestly better across recordings (H4). H1 was an exploratory off-diagonal screen and missed its cutoff; H3's selected x4->v3 linear increment did not generalize. Neither establishes nor refutes causal effects. There are no identified causal effects or tested absences; graph.json therefore lists every non-self pair as a provisional ranking, with v_i->x_i highest for kinematic prediction and acceleration relationships ranked by pooled regression magnitude. Equations are an Euler predictive candidate, not verified causal laws. Unresolved rivals include shared dyna",
+   "supported_by": [
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100002624401
+    },
+    "heldout_r2": 0.5220413176556736,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "Physical dynamics are consistent with near-kinematic position updates (\u0394x\u22480.05v) and modest acceleration prediction from current state. Grouped cubic pairwise relative-position features and the velocity block each improved held-out prediction, and the training-selected (x1\u2212x4)^3 feature improved v4 prediction, but these are observational predictive findings only. No individual cross-particle causal edge or absence is identified; H1/H3 refuted usefulness criteria are not absence tests. Submitted graph retains provisional rankings for all non-self pairs, and equations/model remain the previously checked pooled linear-acceleration Euler model rather than the newly tested cubic alternatives.",
+   "supported_by": [
+    "H2",
+    "H4",
+    "H5",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100002624401
+    },
+    "heldout_r2": 0.5220413176556736,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": " shares the same confirmation recording as H3. No independent confirmation of the final model on validation dynamics/pushes.\n\n## Pair-status ledger\nStatus meanings: supported here means the stated prediction test, not causal edge existence.\n- v1->x1, v2->x2, v3->x3, v4->x4: **prediction supported** by H2 fixed-law \u0394x=0.05v check, min per-particle R\u00b2 0.9881211715038501 (recordings 0,1). This is not an identified intervention effect.\n- 12 off-diagonal x_j -> v_i candidates: **screened only** by H1 (recordings 0,1, stride 10; max partial F 18.94892241083824 for x4->v3, cutoff 25 missed). H1's screen claim was refuted at its usefulness threshold, not an absence test. No individual edge was confirmed.\n- x4->v3: **prediction-only, usefulness criterion refuted** by H3. Fit full/reduced state linear acceleration models on recordings 0,1 and evaluate record 2: relative MSE reduction 0.0026766777515838595 (<0.01). Does not establish absence; nonlinear relative-position effects not tested.\n- Other state-to-acceleration and cross-particle pairs: **untested/inconclusive** for edge existence. H4 is a full-state prediction result, not an edge-level test.\n- All non-self ordered pairs are retained in `graph.json` to satisfy ranking/coverage; scores are provisional, not binary causal decisions. No absence is claimed and no causal effect is identified.\n\n## Results and candidate model\n- H2 supported: \u0394x_i predicted by fixed 0.05v_i, per-particle R\u00b2 [0.9883953209819114, 0.9885978783028839, 0.9882118108818766, 0.9881211715038501], minimum 0.9881211715038501.\n- H1: maximum linear partial F 18.94892241083824, under preregistered 25 screening threshold; strongest screen x4->v3. Strong autocorrelation and multiplicity mean this is not an edge test.\n- H3: x4 addition reduced held-out MSE only 0.2677%, below preregistered 1% prediction usefulness cutoff.\n- H4 supported: pooled full current-state OLS acceleration model trained records 0,1 and evaluated record 2 gave R\u00b2 [0.08189470827205891, 0.0653166207990098, 0.05110476584142165, 0.05853530941742269], mean 0.06421285108247826 (>0.05). Modest usefulness only.\n- Candidate `model.py`/`equations.json`: explicit Euler with xdot=v and each vdot a pooled linear function of current x,v. `check` on training: mean change R\u00b2 0.533 at 1 step and 0.537 at 10 steps; largest displacement under 1 SD and 3 SD pushes was 0.48 and 0.70 data ranges. 40 equation terms; graph lists all 56 non-self pairs. Push behavior only truth-free model check, not a physical intervention validation.\n- Submission #1 validation one-step R\u00b2 = 0.5228, near VAR(1) reference 0.5231. This does not establish correct causal graph, terms or pushed behavior.\n\n## Unresolved rivals / next episode agenda\n1. Investigate position-to-acceleration structure by testing relative coordinates (x_j-x_i), especially nearest-neighbor interactions, and possibly nonlinear/potential terms. Test on a genuinely reserved recording; selection must not reuse that recording. Test whether the apparent fit is shared trend/autocorrelation or real incremental out-of-recording prediction.\n2. Carry forward pair-status ledger: no individual cross-particle effect or absence is decided. Design individual conditional tests for plausible pairs with explicit controls and multiplicity; use block-aware inference or independent recordings. Do not promote screens or prediction to causal graph edges.\n3. Investigate velocity damping / other driver classes against persistence using reserved recording-level prediction. Separate predictor usefulness from effect existence.\n4. Recheck the linear model against simpler baselines and alternative sparse relative-position models using rollout/stability/push checks. Stability in current check is useful but pushed response is unvalidated and equations are fitted rather than identified.\n5. Preserve independent confirmation data. Training has only three runs; validation has two and should be held for confirmation rather than repeated tuning if possible.\n"
+}

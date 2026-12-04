@@ -1,0 +1,239 @@
+{
+ "run_id": "20261204-131804-study-particles-structured-0.2-41515-c001-five-systems-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2",
+ "protocol": "structured-0.2",
+ "tag": "c001-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04602,
+  "seconds": 196,
+  "observations": 4,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 2,
+   "supported": 0,
+   "refuted": 1,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 4000-step recordings and validation 2 independent 4000-step recordings, sampled at 0.05 s, with four position and four velocity variables. Position/velocity scales are roughly 0.9; the supplied playbook reports a prior shared oscillator model with onsite cubic force and nearest-neighbor coupling, and recommends acceleration-scale fitting and the half-acceleration position update. I will verify this on the current training recordings using recording-wise holdout, not validation tuning.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dominant deterministic dynamics are a coupled second-order oscillator: each particle's acceleration depends on its own velocity (damping), its own position and cubic position, and displacement from adjacent particles; no distant or cross-velocity terms are needed. Position follows velocity over each 0.05 s step, so midpoint/trapezoidal integration may improve one-step prediction.",
+   "prediction": "Pooling per-particle \u0394v/0.05 over training runs will yield stable nonzero coefficients for own v, x, x\u00b3 and immediate-neighbor displacement, while adding distant or cross-velocity terms will not improve held-out-recording acceleration R\u00b2; a position forecast from x+dt*(v+v_next)/2 will predict position transitions substantially better than persistence.",
+   "test_plan": "Fit pooled shared physical and expanded candidate acceleration regressions on each leave-one-recording-out split; assess held-out acceleration R\u00b2 and coefficient stability. Separately regress observed \u0394x/dt against current v, next v and their midpoint; score one-step predictions within each held-out recording.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "analyze.py",
+   "hypothesis_id": "H1",
+   "result": "Leave-one-recording-out acceleration R\u00b2 for shared 5-term model (intercept, v_i, x_i, x_i^3, sum adjacent(x_j\u2212x_i)): 0.2678, 0.2733, 0.2766. Coefficients consistent across folds: damping \u22120.550 to \u22120.573, linear onsite +3.84 to +3.96, cubic \u22123.87 to \u22123.95, neighbor coupling +0.304 to +0.314. Expanded model adding all other positions, all other velocities, x_i\u00b2, and x_i*v_i gave respectively 0.2674, 0.2730, 0.2765 (no benefit; extra terms unstable/small). Position transition fit across held-out recordings: current velocity R\u00b2\u22480.988, midpoint velocity R\u00b2\u22480.9962\u20130.9965 (coefficient \u22481); fitted acceleration half-step position update R\u00b2\u22480.990. Full-train shared coefficients [-0.02415, -0.55804, 3.91034, -3.91696, 0.30757].",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A shared physical parameterization with the identified acceleration law, plus kinematic position update using current velocity and half-step acceleration, generalizes as a one-step predictor across independent recordings; graph edges are own velocity to own position and acceleration, own position to own acceleration, and immediate-neighbor positions to acceleration.",
+   "prediction": "Training-only leave-one-recording-out one-step prediction R\u00b2 averaged equally across all eight state variables will be positive and well above persistence, with positions contributing near 0.99 and velocity predictions limited by thermal acceleration noise.",
+   "test_plan": "On each recording held out from coefficient estimation, predict next position and velocity from the pooled physical coefficients fitted on the other two runs; calculate variable-wise R\u00b2 of changes and their mean, respecting run boundaries.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "score_train.py",
+   "hypothesis_id": "H2",
+   "result": "Three leave-one-recording-out folds, fitting physical coefficients on two recordings and predicting the held-out run. Mean one-step change R\u00b2 across the 8 variables: 0.6286, 0.6319, 0.6327. Mean variable-wise scores pooled across folds: x1 0.9912, x2 0.9907, x3 0.9891, x4 0.9901; v1 0.2879, v2 0.2728, v3 0.2530, v4 0.2735. Thus mean is 0.6310 versus persistence 0, with expected velocity uncertainty.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Proceed with the compact pooled nearest-neighbor oscillator model. The physical acceleration terms and coefficient signs are stable under all three recording-level holdouts; broad terms do not improve held-out fit. Use all training recordings for final shared coefficients, retain only supported graph edges, and predict positions with the half-acceleration (midpoint expected-velocity) update; do not tune against validation.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Submitted the pooled physical model based on H1/H2. The one-step validation score was 0.6224, exceeding the provided VAR(1) reference (0.5231) and matching the earlier playbook's reported result for this system. The submission implements the tested nearest-neighbor damped cubic oscillator and kinematic half-acceleration forecast.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Train has 3 independent recordings (4,000 samples each) and validation has 2 (4,000 each), sampled at dt=0.05 with x1..x4 and v1..v4. The existing workspace model uses shared nearest-neighbor cubic acceleration dynamics and the physical kinematic one-step update; inherited notes report validation change-R\u00b2 0.6224. No cross-recording transitions should be formed.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Velocity innovations contain a predictable temporal component beyond the current-state shared oscillator law, so adding lagged acceleration/innovation features may improve one-step velocity and overall change prediction.",
+   "prediction": "On leave-one-recording-out training folds, a model augmenting the compact acceleration law with prior-step velocity increments will improve average one-step change R\u00b2 relative to the state-only physical model without relying on a particular recording.",
+   "test_plan": "Build within-recording transitions, fit candidate acceleration regressions using current physical terms and previous-step \u0394v features on two recordings, and score the induced x/v forecast on the held-out recording; compare all three folds.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "program": "test_models.py",
+   "hypothesis_id": "H1",
+   "result": "Across three leave-one-recording-out folds, the compact baseline scored mean one-step R\u00b2 0.6288, 0.6320, 0.6335. Adding other current positions/velocities and local x\u00b2/x\u00b7v terms yielded 0.6287, 0.6319, 0.6335; adding previous-own or previous-all-particle velocity increments yielded 0.6287, 0.6318, 0.6335. No gain; lagged innovation is unsupported.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The local force law may contain additional smooth nonlinear terms (higher powers of displacement/velocity or nonlinear nearest-neighbor force) that the compact cubic-plus-linear-coupling model omits.",
+   "prediction": "A restrained augmentation of the shared acceleration regression will improve average one-step change R\u00b2 consistently across leave-one-recording-out folds if such terms carry reproducible predictive information.",
+   "test_plan": "Compare nested shared feature sets for own-coordinate powers, velocity powers, and nonlinear nearest-neighbor displacement terms using recording-held-out one-step forecasts.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The damping force may include a weak nonlinear cubic-velocity component, which can explain a small but consistent residual reduction seen in the broad polynomial feature set.",
+   "prediction": "Adding only v_i^3 to the shared acceleration law should have a stable coefficient sign and improve held-out acceleration/one-step velocity scores in most recording folds; x-power/coupling additions alone should not be required.",
+   "test_plan": "Compare base, base+v^3, and base+individual own-coordinate higher powers in all recording-held-out folds; score exact state changes using the half-acceleration update.",
+   "parent": "H2",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "v3_cv.py",
+   "hypothesis_id": "H3",
+   "result": "Base+v\u00b3 held-out one-step mean R\u00b2 by fold was 0.62893, 0.63210, 0.63351 versus base 0.62891, 0.63213, 0.63348. Cubic-velocity coefficients varied (-0.0177, -0.0240, -0.0118), without consistent score improvement. x\u2074 did not improve; x\u2075 effects were mixed.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "rich_cv.py",
+   "hypothesis_id": "H2",
+   "result": "Adding own x\u00b2/x\u2074/x\u2075 and nonlinear coupling did not improve across folds. Expanded velocity polynomial features increased acceleration R\u00b2 only by about 0.0005\u20130.0013 versus base, and included unstable/collinear coefficients; overall gains were very small and broad rich model lacked a clear robust structure.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The recording-held-out experiments did not establish a reproducible improvement over the compact shared cubic-oscillator model: lagged innovations gave no gains, and richer nonlinear terms were tiny, inconsistent, or unstable. Retain the conservative nearest-neighbor damped-cubic law and kinematic half-acceleration update; avoid selecting a weak augmentation. Use the inherited tested graph/equations and pooled-fit coefficients.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The retained compact physical model submitted as #2 achieved validation one-step change R\u00b2 0.6224, matching the prior score and exceeding the VAR(1) reference 0.5231. No richer candidate was submitted because recording-held-out improvements were not reliable.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "spent_usd": 0.04602,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6224,
+   "error": "",
+   "hypothesis": "Four particles form a nearest-neighbor chain of damped nonlinear oscillators. Position derivatives equal their velocities. Each velocity derivative is a shared intercept plus linear damping, onsite linear/cubic restoring forces, and a linear displacement coupling to adjacent positions; one-step positions use the expected half-acceleration update.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522539999999999
+    },
+    "heldout_r2": 0.6216100780401003,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.6224,
+   "error": "",
+   "hypothesis": "A shared damped cubic oscillator describes the system: x\u0307_i=v_i; v\u0307_i=c0+\u03b3v_i+\u03b1x_i+\u03b2x_i^3+k\u2211_{j:|j\u2212i|=1}(x_j\u2212x_i). Use the half-acceleration one-step update. Recording-wise validation supports this compact model; attempted lagged and richer nonlinear features did not yield reliable improvements.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522539999999999
+    },
+    "heldout_r2": 0.6216100780401003,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "Episode 1 learned that this is a four-particle damped nonlinear oscillator chain. For each particle, dx_i/dt = v_i and the shared acceleration law is approximately\n\n  dv_i/dt = -0.024 - 0.558 v_i + 3.910 x_i - 3.917 x_i^3 + 0.308 * sum_{j adjacent to i}(x_j - x_i).\n\nThe chain is x1\u2014x2\u2014x3\u2014x4; endpoints have one neighbor, interior particles two. Training-only leave-one-recording-out fits gave stable coefficients (gamma -0.550 to -0.573, alpha 3.84 to 3.96, beta -3.87 to -3.95, coupling 0.304 to 0.314) and acceleration R\u00b2 0.268\u20130.277. Adding other positions/velocities, x_i^2 or x_i*v_i gave no held-out gain. Position transitions closely track midpoint velocity. The submitted expected one-step update was v_next=v+dt*a and x_next=x+dt*v+0.5*dt^2*a, dt=0.05.\n\nTraining leave-one-recording-out mean one-step change R\u00b2 was 0.631. Validation was 0.6224, versus VAR(1) 0.5231. The saved graph/equations/model implement the shared physical form. Validation is already used; do not tune to it or spend another submission without a training-only improvement.\n\nNext run: first reproduce the pooled physical fit and recording-level CV. If improving, inspect training residuals and test only a small number of principled alternatives (e.g. discrete-time/implicit damping or lagged residual structure) with whole-recording holdouts. Thermal acceleration variability limits velocity forecast accuracy (~0.25\u20130.29 R\u00b2), so avoid broad per-particle or high-order libraries. Preserve the simple model unless a replicated holdout gain appears.\n"
+}

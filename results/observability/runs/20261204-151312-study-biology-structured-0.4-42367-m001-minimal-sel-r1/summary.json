@@ -1,0 +1,216 @@
+{
+ "run_id": "20261204-151312-study-biology-structured-0.4-42367-m001-minimal-sel-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-minimal-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_minimal_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04144,
+  "seconds": 127,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 1,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 separate recordings, each 21 samples from t=0 to 1000 at 50-unit intervals; validation has 1 recording with same design. Ten normalized-expression variables, complete/no missing values. Within-series lag-1 correlations vary substantially by variable and recording; screening correlations of predictor state with next change are often sizable but likely confounded by common time/perturbation transients and tiny effective sample size. Report includes ranges, units implied normalized expression, lag autocorrelations and top lagged correlations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A strongly shrunken linear state-to-change model captures a small amount of dynamics that generalizes across these recordings better than persistence.",
+   "prediction": "Leave-one-recording-out pooled change R\u00b2 for ridge regression of next-step changes on current genes (alpha=100 after feature standardization, unpenalized intercept) is greater than 0.",
+   "test_plan": "Fit on two training recordings, predict the third, repeat for each; pool the 60 held-out transitions and compute 1-SSE/SST where the null prediction is zero change.",
+   "statistic": "pooled leave-one-recording-out change R\u00b2 of standardized linear ridge (alpha=100)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_loso.py",
+   "hypothesis_id": "H1",
+   "result": "pooled_change_R2=0.01574819786284265; SSE=5.290032020811224; SST=5.37467344161799",
+   "value": 0.01574819786284265,
+   "alternatives": "The apparent tiny gain could reflect chance tuning of alpha, temporal autocorrelation, or one recording dominating; LOO keeps each full perturbation recording out and alpha was fixed in advance, reducing leakage, but there are only three folds and this is not a significance test. The effect is too small to establish reliable gene-specific edges.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The perturbation onset and removal intervals have substantially larger changes than ordinary within-phase intervals in training, consistent with unobserved intervention inputs being a major source of observed dynamics.",
+   "prediction": "Mean Euclidean norm of changes at t=0 and t=500 divided by mean norm at all other transitions exceeds 1.5.",
+   "test_plan": "Compute changes separately within each recording, pool by interval position, and compare the mean Euclidean norm at the two event intervals (0\u219250 and 500\u2192550) against all other transitions.",
+   "statistic": "event-interval mean change norm / non-event mean change norm",
+   "op": ">",
+   "threshold": 1.5,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 1.5,
+   "program": "test_events.py",
+   "hypothesis_id": "H2",
+   "result": "event_mean_norm=0.510551381321359; other_mean_norm=0.25466334686942865; ratio=2.0048090453438108",
+   "value": 2.0048090453438108,
+   "alternatives": "The boundary intervals also differ in state and are only three independent recordings; noise or unrelated rapid transitions could inflate the ratio. Pooling all genes and comparing the same interval positions across recordings is suggestive, not proof that perturbation input alone caused the increase. This pattern cautions against treating correlations as gene edges.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A self-state-only linear change model is more transferable across the three recordings than the full 10-gene state model, because the short trajectories and recording-specific perturbations make cross-gene coefficients overfit.",
+   "prediction": "In leave-one-recording-out evaluation, the best self-only ridge has higher macro per-gene change R\u00b2 than the full-state ridge at alpha=100.",
+   "test_plan": "Fit both standardized ridge regressions with intercept on two recordings at a time; score held-out transitions using the mean across genes of 1-SSE/sum(delta^2). Pick self-only alpha from a fixed grid using the training-recording folds only? For unbiased comparison use alpha=100 for each; compare held-out macro score aggregated across all folds.",
+   "statistic": "LOSO macro change R\u00b2 difference (self-only minus full, alpha 100)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_self.py",
+   "hypothesis_id": "H3",
+   "result": "full_macro=0.014125040289998414; self_macro=0.07471583955897776; difference=0.060590799268979346",
+   "value": 0.060590799268979346,
+   "alternatives": "Self-only fitting has fewer coefficients and can benefit from shrinkage, but with only three recordings this difference may be driven by a few transitions or a shared low-dimensional timing pattern rather than true autoregulatory edges. Whole-recording holdout avoids random-row leakage, yet only three folds provide weak uncertainty; supports predictive simplicity, not absence of cross-gene biology.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The self-only shrinkage model has a repeatable positive cross-recording predictive gain over persistence, not just a pooled artifact.",
+   "prediction": "At alpha=100, its leave-one-recording-out macro change R\u00b2 exceeds 0.05 and every fold has positive macro change R\u00b2.",
+   "test_plan": "Use the existing self-only diagonal ridge procedure in test_self.py; compute macro change R\u00b2 separately for each held-out recording, then average folds and verify min fold score > 0. Report mean as pre-registered statistic; 0.05 threshold.",
+   "parent": "H3",
+   "statistic": "mean of three held-out recording macro change R\u00b2 scores",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "test_self_folds.py",
+   "hypothesis_id": "H4",
+   "result": "fold_scores=[0.09546140608129629, 0.08334284811746573, 0.05856812076663372]; mean_macro=0.07912412498846524; minimum_fold=0.05856812076663372",
+   "value": 0.07912412498846524,
+   "alternatives": "Positive scores in all three folds reduce the chance that the gain is only one unusually easy recording, and folds hold out entire recordings. Still, these folds are few, share a simulator/network, and do not establish validation performance or causal self-edges; the patterns can reflect shared perturbation responses.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The earlier full-state ridge submission was badly worse than persistence. Whole-recording holdouts now favor a diagonal self-state ridge and it scores positively in every fold, so I will replace the cross-gene model with the simpler diagonal model. The evidence is predictive only; retain every graph pair and treat non-self rankings as weak screening, not causal exclusions.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Unknown rival State-dependent structure is too recording-specific and persistence is equally good or better on held-out recordings.."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Unknown hypothesis H1; record the hypothesis first."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04144,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1987156, Requested 13618. Please try again in 24ms. Visit ",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -2.7175,
+   "error": "",
+   "hypothesis": "The observed system has strong intervention-related transients, while state-only ridge dynamics provide only a tiny pooled leave-one-recording-out gain and are unstable in rollout checks. The submitted equations are a heavily shrunken linear approximation, and edge ranks are exploratory coefficient screens rather than established causal links.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5457777777777778,
+    "heldout_r2": -3.860461293988706,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "Episode 1 findings (DREAM4 10-gene time series)\n\n- Data: 3 training recordings and 1 validation recording, 21 samples each, 50-unit spacing, no missing values. Only 60 train transitions, with perturbation onset and removal causing strong transients.\n- Evidence: the mean Euclidean change norm at 0\u219250 and 500\u2192550 was 0.511 versus 0.255 at other intervals (ratio 2.005; H2 supported). These observed boundary events plausibly include exogenous inputs not represented in state-only models.\n- State-only standardized linear ridge (alpha 100) achieved pooled leave-one-recording-out change R\u00b2 0.0157, only a tiny gain over persistence (H1 supported under its weak criterion). This was not convincing gene-level causal evidence.\n- The fitted shrinkage model was unstable/poor in truth-free checks: rollout change R\u00b2 -1.356 at one step, -13.518 at ten; push tests moved as far as 3.19 data ranges. Submitted validation one-step R\u00b2 was -2.7175, worse than the stated VAR(1) reference -1.8144 and persistence 0. The model clearly did not generalize. Graph scores came from ridge coefficient magnitudes, not validated causal edges; all are speculative.\n- Next episode: first prioritize a reliable prediction baseline and validation score. Compare strict persistence, heavily shrunken/target-wise models, and a phase-aware or bounded model if its inputs permit; avoid interpreting the time-locked perturbation response as gene-to-gene causation. Check all-variable metrics and rollout stability before submission. With a second submission, try persistence if the first candidate performs badly.\n"
+}

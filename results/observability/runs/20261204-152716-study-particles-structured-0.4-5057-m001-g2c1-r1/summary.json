@@ -1,0 +1,279 @@
+{
+ "run_id": "20261204-152716-study-particles-structured-0.4-5057-m001-g2c1-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c1-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05197,
+  "seconds": 189,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 1,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings \u00d7 4000 rows, validation 2 \u00d7 4000; dt=0.05 s exactly, no missing values. x ranges about [-1.84,1.71], v about [-3.08,3.44]. Lag-1 autocorrelations are ~0.998-0.999 for positions and ~0.968-0.978 for velocities. Cross-lag correlations show neighbor position relationships, but common smooth trajectories may inflate them.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Local cubic confinement is a dominant part of acceleration dynamics beyond a linear VAR-like force model.",
+   "prediction": "A cubic-feature regression will achieve mean held-recording acceleration R\u00b2 above 0.20 on the three training recordings.",
+   "test_plan": "Leave one complete recording out in turn; fit a pooled regression with intercept, all positions and velocities, and each position squared/cubed; compute mean per-target R\u00b2 on held-out rows. Compare with linear model as a diagnostic.",
+   "statistic": "mean held-recording R\u00b2 (4 targets \u00d7 3 folds) for polynomial acceleration model",
+   "op": ">",
+   "threshold": 0.2,
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "mean held-recording R\u00b2=0.269837; per-target/fold R\u00b2=[0.27165,0.26350,0.22723,0.29827,0.28021,0.27095,0.29377,0.24052,0.30899,0.28018,0.22577,0.27701]",
+   "value": 0.2698373711,
+   "alternatives": "Serial dependence and shared trajectory patterns can make random-row validation optimistic; entire recordings were held out, although all runs may share the same stationary dynamics. A linear baseline performed much worse in exploration. This establishes predictive value, but does not by itself assign each polynomial term causal status.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Neighbor position x2 has a positive direct linear contribution to particle 1 acceleration, conditional on the other state variables and local polynomial self-forces.",
+   "prediction": "The familywise-adjusted 99.6875% one-sided HAC lower confidence bound for the x2 coefficient in dv1/dt is above zero.",
+   "test_plan": "Fit the prespecified polynomial acceleration regression, estimate the coefficient using concatenated per-recording score contributions with Newey-West HAC lag 40 (without joining recording boundaries), and compute the Bonferroni one-sided bound for 16 possible position-to-acceleration links.",
+   "parent": "H1",
+   "statistic": "HAC beta(x2 -> dv1/dt) minus 2.73 times its HAC standard error",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "beta=0.366729, HAC SE=0.088512, Bonferroni one-sided lower bound=0.125092 (Newey-West lag 40; 16-edge family correction)",
+   "value": 0.1250922633,
+   "alternatives": "Thermal autocorrelation could make ordinary least-squares errors too small; the Newey-West covariance accounts for serial dependence through 40 samples within recordings and never crosses a run boundary. Correlated particle positions or omitted nonlinear cross-forces could still bias the conditional coefficient; the regression includes all positions, velocities, and each local square/cube, but unmodeled terms remain possible.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's velocity directly determines its own position derivative (kinematic update); test the x1\u2013v1 relation first.",
+   "prediction": "The conditional coefficient of v1 in dx1/dt has a familywise-adjusted HAC lower bound above zero.",
+   "test_plan": "Regress within-recording (x1[t+1]-x1[t])/0.05 on all current state variables and compute Newey-West lag-40 uncertainty; use a one-sided Bonferroni cutoff for the four candidate velocity-to-position edges.",
+   "statistic": "HAC beta(v1 -> dx1/dt) minus 2.5 times its standard error",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "beta 0.9904469681467356 hac_se 0.000852464856111652 lower_bound 0.9883158060064565 lag 40",
+   "value": 0.9883158060064565,
+   "alternatives": "The near-unit coefficient could reflect numerical differentiation and smooth position trajectories rather than causal kinematics. The test uses within-recording finite differences and conditions on the complete current state; HAC lag 40 handles serial correlation, but these observational data cannot exclude shared measurement/thermal dynamics. Strong coefficient and physical relation make the kinematic edge compelling.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Position x1 has a positive direct linear contribution to particle 2 acceleration after conditioning on the full state and local nonlinear confinement.",
+   "prediction": "In a pooled conditional acceleration regression, beta(x1) minus 2.5 Newey-West standard errors will exceed zero.",
+   "test_plan": "For each recording, compute acceleration from velocity differences; regress particle-2 acceleration on intercept, all positions and velocities, and squares/cubes of each position. Compute Newey-West HAC covariance at lag 40 within recordings; use the same conservative 2.5 cutoff used for the 16 candidate position-to-acceleration links.",
+   "statistic": "HAC beta(x1 -> dv2/dt) minus 2.5 times its standard error",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "beta 0.3324270634952787 hac_se 0.08548818903352251 lower_bound 0.1187065909114724 lag 40",
+   "value": 0.1187065909114724,
+   "alternatives": "HAC reduces inflation from serial correlation, and conditioning on all current positions/velocities plus local square/cubic terms addresses the dominant nonlinear confinement. Correlated positions and omitted pairwise nonlinear forces could still bias this coefficient; so the supported direct edge is conditional on this model class, not an intervention result.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Position x3 has a positive direct linear contribution to particle 2 acceleration, conditional on the full state and local cubic confinement.",
+   "prediction": "The position coefficient's Newey-West lag-40 lower bound using the 2.5-SE corrected threshold will be above zero.",
+   "test_plan": "Same conditional acceleration regression and within-recording HAC calculation as H4, now targeting particle-2 acceleration and testing the x3 coefficient; cutoff 2.5 reflects familywise correction across 16 candidate position-to-acceleration edges.",
+   "statistic": "HAC beta(x3 -> dv2/dt) minus 2.5 times its standard error",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "beta 0.3268921786593566 hac_se 0.08548818903352251 lower_bound 0.11317170607555033 lag 40",
+   "value": 0.11317170607555033,
+   "alternatives": "The model conditions on the other positions and velocities and flexible local nonlinear terms; HAC addresses substantial autocorrelation. A shared interaction force or other omitted nonlinear feature could still make this linear partial coefficient an approximation rather than a pure direct causal effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the compact Euler candidate with exact kinematic position updates, own-position cubic confinement, own-velocity damping, and nearest-neighbor linear position forces. H3 confirms the x1 kinematic relation; H2, H4, H5 independently support three adjacent position-to-acceleration links, while held-recording H1 supports nonlinear confinement. Keep weaker/routine terms in the predictive equations because conditional linear fits indicate nonzero neighboring force contributions, but rank them below individually supported edges. Removed same-variable graph self-pairs because the graph schema expects 56 directed pairs between distinct variables; retained all 56 rather than asserting unsupported absences.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05197,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.6207,
+   "error": "",
+   "hypothesis": "The observed system is well approximated by Euler kinematics with positions advancing from their own velocities, while accelerations combine local cubic confinement, velocity damping, and primarily nearest-neighbor position forces. The nonlinear acceleration contribution predicts across held-out recordings (H1); conditional HAC tests support x2\u2192v1, x1\u2192v2, and x3\u2192v2 (H2, H4, H5), and the v1\u2192x1 kinematic edge is strongly supported (H3). Other listed graph edges are lower-confidence screening/model-based candidates, not individually established.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.043653455882352976
+    },
+    "heldout_r2": 0.6196684789515727,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 2 \u2014 particles\n\n## What was learned\n- The data consist of three training and two validation recordings, 4000 rows each, sampled every 0.05 s, with no missing values. Trajectories are strongly autocorrelated, so recording-level holdouts and within-recording robust uncertainty estimates were preferable to random row splits.\n- A polynomial acceleration model with local square/cube features achieved mean leave-one-recording-out R\u00b2 = 0.26984 across four acceleration targets and three held-out runs (H1 supported). This supports nonlinear predictive structure beyond a linear acceleration model, but does not prove every polynomial term is causal.\n- Conditional regression of finite-difference acceleration, controlling for all current positions and velocities and local position squares/cubes, with Newey\u2013West lag 40 and a conservative 2.5-SE cutoff, supported three positive position effects: x2\u2192v1 (beta 0.36673, SE 0.08851; H2), x1\u2192v2 (beta 0.33243, SE 0.08549; H4), and x3\u2192v2 (beta 0.32689, SE 0.08549; H5). HAC controls serial error correlation but cannot rule out bias from omitted interactions or correlated state variables.\n- The conditional estimate for v1\u2192dx1/dt was beta 0.99045, HAC SE 0.00085, and adjusted lower bound 0.98832 (H3 supported), consistent with the kinematic update. Other particle kinematics were not individually tested this episode.\n- Submitted equations used Euler updates, own-velocity damping, local cubic confinement, and nearest-neighbor linear position terms. Training checker: one-step change R\u00b2 0.640, 10-step 0.849, 1-SD perturbation stayed within 1.52 data ranges, but 3-SD perturbation diverged to 12.07 ranges. Do not rely on extrapolation.\n- The submitted graph lists 56 distinct-variable directed pairs; omitting diagonal pairs fixed the checker\u2019s graph coverage from 64/56 to 56/56. Unverified links remain screening/model-based guesses, not established edges.\n- Submission #1 scored validation one-step change R\u00b2 = 0.6207, above the VAR(1) reference 0.5231. No further submission was made.\n\n## What to try next\n- If another episode is available, test v2\u2192x2, v3\u2192x3, and v4\u2192x4 individually with the same robust conditional procedure; replicate supported adjacent force effects in other recordings or via a second test design.\n- Screen and then test the other neighbor position-to-acceleration links, using a prespecified multiple-comparison correction and HAC computed separately within recordings. Test non-edges only when the data have enough power to distinguish absence from uncertainty.\n- Investigate whether pairwise relative-position terms (e.g. x_i\u2212x_j) better express interactions than separate position coefficients. Compare held-recording prediction and stability, not in-sample fit alone.\n- Seek better large-state stability: try regularization or a physically constrained force basis; preserve local validation performance while reducing extreme push divergence. Do not tune against validation repeatedly.\n- Keep the submitted version as a useful baseline; use the second submission only if a clearly better candidate is supported by training checks and a principled validation comparison.\n"
+}

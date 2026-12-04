@@ -1,0 +1,660 @@
+{
+ "run_id": "20261204-152000-study-grid-structured-0.4-72076-m001-g1c1-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 0,
+  "spent_usd": 0.04698,
+  "seconds": 189,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 5,
+  "decisions": 0,
+  "refusals": 2,
+  "status": {
+   "open": 1,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: 3 train recordings and 2 validation recordings, each 4000 samples (dt=0.05 s), all 0 missing. w1..w5 ranges train roughly [-1.51,1.45], validation [-1.60,1.51] (frequency units unspecified); phi2..phi5 radians roughly train [-1.21,0.58], validation [-1.36,0.53]. Within-recording lag-1 autocorrelation averages are high: w \u22480.975 and phases \u22480.994-0.996. Lagged correlations x(t) vs \u0394y(t+1) show a strong local pattern: each phase predicts its own-frequency change positively (phi2\u2192w1 +.378; phi3\u2192w3 -.276; phi4\u2192w4 -.362; phi5\u2192w5 -.372; signs depend phase convention), while each frequency predicts phase change: w1 is correlated negatively with all phase changes (-.695 to -.734), and wi (i=2..5) strongly predicts \u0394phi_i (+.685 to +.758). These are screening associations only, potentially driven by contemporaneous mechanical relation or autocorrelation. No raw data cleaning needed. Script reproduces the report.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Test exact kinematic phase law using training recordings, holding out recording 2 entirely: phase differences should advance as \u0394phi_i(t) \u2248 0.05\u00b7(w_i(t)-w1(t)) for i=2..5. Statistic is pooled out-of-recording R\u00b2 of predicted phase changes, with the fixed coefficient law; it is a predictive/mechanical consistency test, not by itself proof of causal edge existence.",
+   "claim": "The first-order phase update law predicts phase changes on an unused recording with R\u00b2 > 0.95.",
+   "prediction": "On training recording 2, pooled R\u00b2 of fixed \u0394phi_i=0.05(w_i-w1) exceeds 0.95.",
+   "test_plan": "Standalone script computes within-recording one-step changes and fixed-law R\u00b2 on recording 2; no pairs across recording boundaries.",
+   "statistic": "held-out pooled R\u00b2 for phase changes from \u0394phi_i=0.05(w_i-w1)",
+   "op": ">",
+   "threshold": 0.95,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "text": "The fixed phase kinematics law passes a recording-held-out prediction check. This supports using \u0394phi_i\u2248dt(w_i-w1) in equations, but the prediction statistic does not independently decide any individual edge's causal existence.",
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phase.py",
+   "hypothesis_id": "H1",
+   "result": "heldout_R2=0.9883435784908405, n=15996, rmse=0.002553932986150062",
+   "value": 0.9883435784908405,
+   "alternatives": "The very high score could reflect near-deterministic physical kinematics; validation is a training recording not used to fit a model and boundary pairs are excluded. The test does not rule out omitted states or establish direct interventions; phase-law associations are observational.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Conditional direct kinematic effects: for each phase derivative \u0394phi_i/dt, regress on all contemporaneous w1..w5 and phase coordinates; the coefficient of w1 is negative and wi positive, after controlling every other measured state. Claim concerns every one of these eight listed effects. Confirm on the unused training recording 2; criterion is min signed HAC t-statistic > 4.5, a conservative familywise threshold for eight directional tests. This is an observational conditional-dynamics test, not a manipulation.",
+   "claim": "All eight stated frequency-to-phase conditional effects are nonzero with the predicted signs after adjustment for the other measured state variables.",
+   "prediction": "In held-out recording 2, minimum signed Newey-West t statistic among the eight target coefficients exceeds 4.5.",
+   "test_plan": "Fit each phase change rate on all nine current states on recording 2 only; compute HAC covariance with 1 s bandwidth (20 lags); report estimates and signed t values. Fixed effects and signs are not selected on this recording; all eight tested together.",
+   "parent": "H1",
+   "statistic": "minimum of the eight signed Newey-West t statistics for w1 and wi in each phase equation",
+   "op": ">",
+   "threshold": 4.5,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "text": "All eight conditional frequency-to-phase effects passed the pre-registered familywise directional criterion in the untouched recording. Coefficients are close to -1 for w1 and +1 for local wi (per second), strongly consistent with the kinematic law. These are conditional effects in measured-state equations, while observational regression cannot eliminate an unmeasured simultaneous disturbance.",
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phase_edges.py",
+   "hypothesis_id": "H2",
+   "result": "Eight signed HAC t statistics range 396.8\u2013488.2; minimum=396.78625998163324 (>4.5). Estimated coefficients range w1: -0.991..-0.989; local wi: +0.990..+0.993.",
+   "value": 396.78625998163324,
+   "alternatives": "One-second Newey-West HAC addresses serial dependence in within-record residuals, and recording 2 was not used for fitting the kinematic claim. The very large t values may still understate uncertainty if disturbances persist longer than one second or the derivative law is deterministic; it does not rule out latent common causes or demonstrate response to intervention. This test confirms conditional dynamic effects, not universal causal identification from observational data.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Swing-network branch: test whether at least one undirected bus-pair coupling has a nonzero conditional effect in the five frequency-derivative equations, under a symmetric sine-coupling model controlling bus-specific intercepts, self-frequency damping, and all 10 candidate phase-difference terms. Group claim is AT LEAST ONE conditional effect, not every listed edge. Confirm on training recording 2; family-wise adjusted p-values use Bonferroni across 10 terms.",
+   "claim": "At least one direct pairwise phase-difference coupling drives a frequency derivative in the measured 5-bus state equations.",
+   "prediction": "In full symmetric 10-edge swing regression on recording 2, minimum Bonferroni-adjusted two-sided HAC p-value across pair parameters is below 0.01.",
+   "test_plan": "Construct q=(0,phi2,...,phi5), one sin(q_b-q_a) predictor per unordered bus pair, with opposite signs in the two bus derivative rows; include target-specific intercept and wi. Fit only recording 2, use 20-lag Bartlett HAC clustered by time, and compute adjusted p-values from normal reference z.",
+   "statistic": "minimum Bonferroni-adjusted p-value among 10 symmetric pair-coupling parameters",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "text": "The familywise group test rejects the null of no symmetric sine coupling: at least one pairwise coupling is conditionally nonzero in the measured-state swing regression. Several individual fit terms are extremely strong in this screening recording, while others are weak; because all were tested in the same recording used to screen, do not treat individual coefficients as decided. Carry the specific candidates to an independent-recording confirmation.",
+   "op": ">",
+   "threshold": 0,
+   "program": "test_swing_group.py",
+   "hypothesis_id": "H3",
+   "result": "All-pair symmetric regression: minimum Bonferroni-adjusted p=1.606351266565619e-112 (<0.01). Strong screen coefficients include bus pairs (1,2),(1,5),(2,3),(2,4),(3,4),(4,5); (1,4) weaker; (1,3),(2,5),(3,5) not significant in this recording.",
+   "value": 1.606351266565619e-112,
+   "alternatives": "The regression conditions on all candidate sinusoidal phase differences and own frequency and accounts for one-second serial dependence with HAC, with the 10-term family controlled by Bonferroni. Only one recording was used and there may be misspecification, latent disturbances, shared load noise, or autocorrelation beyond one second. Group support means at least one effect only; individual edges remain unconfirmed. The symmetric physical parametrization also makes inferred pair couplings conditional on that model.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Recording-held-out confirmation of six candidate bus connections screened in H3's recording 2: candidates {1-2,1-5,2-3,2-4,3-4,4-5}. Claim concerns EVERY one of these six symmetric sine-coupling coefficients being nonzero conditional on all 10 candidate phase differences and bus-specific damping/intercepts. Confirm with recordings 0 and 1 only; selection was made using the disjoint recording 2. Familywise criterion: maximum Bonferroni-adjusted p across the six < .01.",
+   "claim": "Each of the six screened bus-pair couplings has a nonzero conditional symmetric sine effect on the corresponding frequency equations in recordings 0 and 1.",
+   "prediction": "The largest Bonferroni-adjusted two-sided HAC p-value among the six named pair parameters is below 0.01.",
+   "test_plan": "Fit the full 10-pair sine swing regression on recordings 0 and 1, with distinct segments and no cross-record lags; use 20-lag Bartlett HAC contributions within each recording and adjust p-values across six preselected coefficients. Do not reinterpret as evidence that the other four edges are absent.",
+   "parent": "H3",
+   "statistic": "maximum Bonferroni-adjusted two-sided HAC p-value over bus pairs 1-2,1-5,2-3,2-4,3-4,4-5",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "text": "Independent recording confirmation supports all six preregistered candidate connections. In the full 10-term symmetric model fitted jointly to recordings 0 and 1, each of the six coefficients is \u22481.92\u20132.02 and has a Bonferroni-adjusted 20-lag HAC p-value below 2e-240. This decides those six conditional effects in the chosen parametric dynamics. It does not decide the four remaining possible connections; their initial non-significance was not an absence test.",
+   "op": ">",
+   "threshold": 0,
+   "program": "test_swing_confirm.py",
+   "hypothesis_id": "H4",
+   "result": "All six independent-confirmation adjusted p-values < 1.85e-240; maximum_adjusted_p_six=1.8425872111243813e-240. Coefficients (1,2)=1.991, (1,5)=2.015, (2,3)=2.014, (2,4)=1.916, (3,4)=1.927, (4,5)=1.994.",
+   "value": 1.8425872111243813e-240,
+   "alternatives": "The two confirmation recordings were not used to select the six candidates; the fit includes all 10 candidate links and controls own frequency and all other sine phase-difference terms, and HAC is segmented by recording with 20-lag bandwidth. This addresses selection reuse, linear omitted candidate edges, and short-lag serial dependence. Longer autocorrelation, misspecified swing dynamics, unmeasured common causes and simultaneous load noise remain. This identifies conditional effects under a symmetric sine model, not physical connectivity proven by interventions.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the 20 cross-bus frequency-to-frequency conditional effects is nonzero in the measured-state frequency derivative law, after controlling for all five current frequencies, intercepts, and all 10 candidate phase-difference sine terms; this is a group claim of AT LEAST ONE, not a claim about every listed pair. Estimate the class jointly on recordings 0 and 1 without screening on these outcomes.",
+   "prediction": "The minimum Bonferroni-adjusted two-sided 20-lag Newey-West p-value across the 20 cross-frequency coefficients is < 0.01.",
+   "test_plan": "Fit a common five-output linear regression of \u0394w/.05 on intercept, all five w values, and all 10 sin(phase_j-phase_i) features, with phase_1=0. Compute vector HAC covariance separately by recording and combine; Bonferroni-correct all 20 cross-frequency ordered coefficients. This tests direct conditional linear effects in the specified model, not general intervention effects.",
+   "statistic": "minimum Bonferroni-adjusted two-sided HAC p-value across 20 cross-frequency coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "program": "test_cross_w.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_cross_w.py",
+   "hypothesis_id": "H5",
+   "result": "Minimum Bonferroni-adjusted p=0.1427847 for w4\u2192w5. Other coefficients also fail familywise significance; see printed coefficient/p table.",
+   "value": 0.14278470250647543,
+   "alternatives": "The test addresses serial dependence with 20-lag vector Newey-West errors, controls simultaneously for all current frequencies and ten sine phase differences, and adjusts across 20 pairs. This does not rule out nonlinear or delayed cross-frequency effects, omitted state, or inadequate HAC coverage; there are only two recordings analyzed. The initial implementation briefly pooled a shared slope across outputs; it was corrected before recording the value, and the final standalone script uses output-specific parameters.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Each of the four bus pairs not confirmed in H4 (1\u20133, 1\u20134, 2\u20135, 3\u20135) has a conditional symmetric sine-coupling coefficient practically equivalent to zero (absolute value <0.20 in the chosen frequency-derivative model), controlling for intercepts, own frequency damping, and all 10 candidate phase-difference terms. Claim concerns EVERY listed pair.",
+   "prediction": "The largest absolute endpoint among the four simultaneous Bonferroni 95% HAC confidence intervals for these coefficients is < 0.20.",
+   "test_plan": "On independent training recordings 0 and 1 (the four candidates were not confirmed during H4 and were screened separately on recording 2), fit the symmetric 10-pair sine swing model jointly. Compute vector 20-lag Newey-West covariance by recording. Use normal critical value z_(1-.05/(2*4)) for simultaneous two-sided familywise 95% intervals; conclude practical absence only if all four intervals fit inside [-.20,.20].",
+   "parent": "H4",
+   "statistic": "maximum over four unresolved pairs of (abs(coefficient)+Bonferroni simultaneous critical z times HAC SE)",
+   "op": "<",
+   "threshold": 0.2,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w3",
+     "present": false
+    },
+    {
+     "source": "w1",
+     "target": "w4",
+     "present": false
+    },
+    {
+     "source": "w2",
+     "target": "w5",
+     "present": false
+    },
+    {
+     "source": "w3",
+     "target": "w5",
+     "present": false
+    }
+   ],
+   "program": "test_unresolved_phase.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "reason": "about: unknown variable in {'source': 'bus1-bus2', 'target': 'frequency equations', 'present': True}; use the variable names ['w1', 'w2', 'w3', 'w4', 'w5', 'phi2', 'phi3', 'phi4', 'phi5']."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04698,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1986572, Requested 15216. Please try again in 54ms. Visit ",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 1 notes \u2014 power network\n\n## Data / methods\n- 3 train recordings and 2 validation recordings, 4000 samples each, dt=.05s, no missing values. Frequency units unspecified; phases radians. Strong lag-1 autocorrelation (w about .975, phases about .994\u2013.996), so na\u00efve independent-row standard errors are inappropriate.\n- `report.py` reproduces ranges, units, missingness, autocorrelation and lagged-correlation screening. The lag screen is association only.\n- H1/T1: fixed phase kinematics \u0394phi_i=.05(w_i-w1), held-out train recording 2, R\u00b2=.98834. H2/T2: conditional regressions on all measured states in recording 2 had all eight expected frequency-to-phase coefficients near \u00b1.99 and minimum signed 1-second HAC t=396.8; supports conditional dynamic effects, not intervention evidence.\n- H3/T3: symmetric all-pair sine swing regression on recording 2 found at least one conditional coupling (min Bonferroni p=1.6e-112), but this was group-level screening only.\n- H4/T4: independent recordings 0 and 1 confirmed all six screened pair coefficients (1-2, 1-5, 2-3, 2-4, 3-4, 4-5), conditional on all ten phase-difference features; six-adjusted p max=1.84e-240. This does not decide the four other bus pairs (1-3,1-4,2-5,3-5); do not call them absent.\n- `model.py` uses exact Euler phase updates and symmetric sine terms for the six confirmed pairs, with fitted bus intercepts and damping. `check`: one-step change R\u00b2=.579, 10-step rollout R\u00b2=.859; 1-SD and 3-SD pushes stable by reported bounds (largest move .61 and .77 data ranges). 30 terms. Graph lists all 72 non-self ordered variable pairs; supported variable edges scored highest, other scores are provisional screening rankings only. The equation/intercept fit is predictive; it does not prove unsupported graph edges.\n\n## What to try next (episode 2)\n1. Explicitly test the four unresolved bus pairs, preferably with recording-held-out confirmation and an equivalence/confidence-bound design if attempting absence (nonsignificance alone is not absence). Analyze each pair conditionally on all other pair terms; account for multiplicity.\n2. Investigate an unexamined branch/rival: robust nonlinear/lagged or common-load effects; compare the symmetric sine law with less constrained target-specific models and recording-specific estimates. Check longer-lag residual dependence and whether coupling estimates replicate across all recordings.\n3. Compare the fitted physical model with VAR(1) (reference validation R\u00b2=.588), and inspect validation one-step R\u00b2 through submission. Current check's 1-step training R\u00b2=.579 is close to VAR reference but not itself a validation result.\n4. Before final submission, revisit graph scoring: top entries include tested conditional effects; all remaining pairs are unverified, not decided absent. Keep model terms restricted to tested dynamics and run `check` after revisions.\n"
+}

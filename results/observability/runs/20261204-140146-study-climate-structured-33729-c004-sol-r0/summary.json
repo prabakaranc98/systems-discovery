@@ -1,0 +1,386 @@
+{
+ "run_id": "20261204-140146-study-climate-structured-33729-c004-sol-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E009",
+ "model": "gpt-6-sol",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c004-sol-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.87311,
+  "seconds": 126,
+  "observations": 2,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Native yearly matrices Ni\u00f1o/SOI, anomaly section of wind (not the normalized section), and dated WWV anomaly /1e14 aligned without missing months for 1980\u20132015. Data report includes units, ranges, acf, lagged correlations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Coupled instantaneous state variables forecast month-ahead changes better than independent autoregressions; warm water and trade winds impart predictability beyond each variable's persistence.",
+   "prediction": "Full coupled linear transition exceeds diagonal-only linear transition on 2005\u20132009 held-out monthly changes.",
+   "test_plan": "Fit OLS on 1980\u20132004, evaluate average per-variable change R\u00b2 on 2005\u20132009; calculate coupled minus diagonal score.",
+   "statistic": "held-out average change R2 coupled minus diagonal",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    },
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    },
+    {
+     "source": "nino34",
+     "target": "wwv",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_linear.py",
+   "hypothesis_id": "H1",
+   "result": "full False mean 0.09119; full True mean 0.28756; difference 0.196371 (component scores printed by script).",
+   "value": 0.196371,
+   "alternatives": "Autocorrelation is accounted for by modeling the own-state diagonal baseline; contiguous future years avoid in-sample artifacts. Correlated wind/SOI can confound individual directed coefficients, so this tests coupled predictive graph rather than establishing each directed edge individually; slow climate regime changes might still affect extrapolation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The ENSO monthly drift contains useful nonlinear interactions beyond a coupled linear VAR, captured by a regularized quadratic state model.",
+   "prediction": "A degree-two ridge regression on the 1980\u20132004 states will improve held-out 2005\u20132009 mean change R\u00b2 relative to unregularized full linear.",
+   "test_plan": "Compare a quadratic feature matrix with ridge penalty 10 on standardized features against OLS linear on 2005\u20132009; report both and their score difference.",
+   "rival": "H1",
+   "statistic": "quadratic ridge minus linear average change R2, 2005\u20132009",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_nonlinear.py",
+   "hypothesis_id": "H2",
+   "result": "linear mean 0.287557, quadratic alpha10 mean 0.266579; difference -0.020978. Exploratory cubic alpha10 mean 0.29755 but unstable component changes.",
+   "value": -0.020978,
+   "alternatives": "A weak quadratic effect may be masked by sampling variability or inadequate regularization; lagged monthly autocorrelation and rare ENSO extremes reduce effective sample size. This held-out check rejects the particular quadratic predictive claim, not all nonlinear mechanisms.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Quadratic nonlinearities worsened holdout performance; prefer a compact physically interpretable linear drift, then test individual directional recharge\u2013discharge edges using out-of-sample ablations across multiple forward chronological folds.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ni\u00f1o 3.4 and equatorial warm water volume exert bidirectional predictive influence at a one-month time step after accounting for concurrent winds and SOI.",
+   "prediction": "Removing either nino34\u2192wwv or wwv\u2192nino34 reduces average forward-chaining out-of-sample change R\u00b2 in the affected equation.",
+   "test_plan": "For three 60-month forward folds starting 1995, 2000, 2005, OLS full versus one-predictor-removed; statistic minimum across the two edges of the mean fold-level R\u00b2 gains.",
+   "parent": "H1",
+   "statistic": "min of fold-averaged conditional ablation gains for nino34->wwv and wwv->nino34",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wwv",
+     "present": true
+    },
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "ablation.py",
+   "hypothesis_id": "H3",
+   "result": "Conditional ablation fold-mean nino34->wwv 0.27952; wwv->nino34 0.21163; minimum 0.211629. Fold-level 4x4 scores printed.",
+   "value": 0.211629,
+   "alternatives": "Common unobserved drivers can make a predictive cross-lag noncausal; contemporaneous SOI/winds and own-state are controlled, with three temporal holdouts mitigating autocorrelation and overfitting. Data are observational, so this supports a predictive coupling rather than intervention identification.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ni\u00f1o temperature anomalies lead subsequent changes in both the trade-wind and Southern Oscillation atmospheric indices conditional on the other measured indices.",
+   "prediction": "Ablating nino34 from either atmospheric-index equation will degrade forward-chaining out-of-sample prediction.",
+   "test_plan": "Use the same three folds and full-versus-ablated linear forecasts as H3; report minimum mean ablation gain for nino34->wind850 and nino34->soi.",
+   "parent": "H1",
+   "statistic": "minimum fold-mean ablation R2 gains nino34->wind850, nino34->soi",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wind850",
+     "present": true
+    },
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_atmosphere.py",
+   "hypothesis_id": "H4",
+   "result": "mean fold ablation gains nino34->wind850 0.06216 and nino34->soi 0.16241; minimum 0.062156.",
+   "value": 0.062156,
+   "alternatives": "The temperature index and atmosphere share ENSO dynamics, so an omitted driver may explain these edges despite conditioning on WWV, winds, SOI and the target's own value. Independent forward folds disfavor an artifact of in-sample overfit; nino34->wind850 is relatively weak.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Re-read native source layouts and aligned 1980\u20132015 data; anomaly units explicitly checked. 432 complete monthly states, training 1980\u20132009, 359 transitions. Ni\u00f1o \u00b0C, WWV anomaly /1e14, wind anomaly m/s, SOI index. Strong autocorrelation and cross-lags; see script output.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A cubically saturating ENSO response improves out-of-time monthly change prediction over linear VAR(1).",
+   "prediction": "Full degree-3 polynomial ridge drift (penalty 10 on standardized features) improves mean change R\u00b2 over unregularized linear VAR on 3 expanding historical folds.",
+   "test_plan": "Use folds training 1980\u20131994, 1980\u20131999 and 1980\u20132004; test 1995\u20131999, 2000\u20132004 and 2005\u20132009 respectively. Compute mean of the 12 target/fold R\u00b2 differences, without touching 2010\u20132015.",
+   "parent": "H2",
+   "statistic": "three-fold average target-mean change R2 improvement, cubic ridge10 minus VAR",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_cubic.py",
+   "hypothesis_id": "H5",
+   "result": "Three-fold mean linear change R\u00b2 0.28621; cubic ridge10 0.12490; improvement -0.161317. First fold cubic sharply degrades WWV and SOI.",
+   "value": -0.161317,
+   "alternatives": "Cubic terms can extrapolate sharply in short histories; all forecasts on independent forward blocks control in-sample overfitting but do not resolve shifts in climate regime. Clearly fails prespecified criterion.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Small ridge regularization stabilizes the full linear coupled ENSO drift across historical decades.",
+   "prediction": "Penalty 10 on standardized linear predictors beats unpenalized VAR by >0.002 average change R\u00b2 on expanding historical folds.",
+   "test_plan": "Compare exact same independent forward folds as H5; use only four linear states, unpenalized intercept, and standardized predictors before ridge.",
+   "parent": "H1",
+   "rival": "H5",
+   "statistic": "three-fold mean change R2 ridge10 minus unregularized VAR",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_ridge.py",
+   "hypothesis_id": "H6",
+   "result": "OLS forward-fold change R\u00b2 [0.336576,0.234506,0.287557]; ridge10 [0.341204,0.235413,0.290385], improvement 0.002788.",
+   "value": 0.002788,
+   "alternatives": "Benefits are small, could be sampling variability or shared ENSO confounding; independent chronological holdouts and gains in each decade mitigate in-sample overfit but do not prove a genuine causal mechanism.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "ENSO coupling parameters drift over decades; recency-weighted VAR estimation improves future prediction compared with full-history ridge10.",
+   "prediction": "Exponentially downweight older samples by half every 120 months, relative to the linear ridge10 model, improves three-fold mean held-out change R\u00b2.",
+   "test_plan": "Use same three forward folds, standardized states (weighted means), weighted linear regression with penalty 10; report recency-weighted minus uniform ridge10 mean change R\u00b2.",
+   "rival": "H6",
+   "statistic": "three-fold mean change R2 exponential half-life120 ridge10 minus uniform ridge10",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_recency.py",
+   "hypothesis_id": "H7",
+   "result": "Uniform ridge fold R\u00b2 [0.341204,0.235413,0.290385]; exponential recency fold R\u00b2 [0.332938,0.248015,0.322169]; mean improvement 0.01204.",
+   "value": 0.01204,
+   "alternatives": "Could be chance or differences in effective regularization rather than physical climate nonstationarity; two folds improve, early fold worsens; out-of-time tests reduce but do not eliminate selection bias and confounding.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Trade-wind anomaly is a predictive precursor to WWV change after conditioning on Ni\u00f1o34, SOI and WWV.",
+   "prediction": "Dropping wind850 from WWV's monthly equation worsens forward-fold mean change R\u00b2 by more than 0.03.",
+   "test_plan": "Use same 3 expanding historical folds; OLS full and ablated WWV change regression; score target WWV change on next five years for each fold.",
+   "parent": "H3",
+   "statistic": "mean wind850->wwv conditional ablation gain change R2",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "wwv",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_windwwv.py",
+   "hypothesis_id": "H8",
+   "result": "Wind850->WWV OLS conditional ablation gains by chronological fold [0.100070,-0.006040,0.052045], average 0.048692.",
+   "value": 0.048692,
+   "alternatives": "Nino34 and atmospheric variables share latent drivers; conditional control reduces measured confounding but observational data cannot establish interventions. One fold slightly contradicts the claim, though mean passes preset threshold.",
+   "verdict": "supported"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.87311,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.155,
+   "error": "",
+   "hypothesis": "Four-index coupled linear one-month ENSO drift with bidirectional Ni\u00f1o\u2013WWV recharge, and Ni\u00f1o-to-atmosphere feedback, fitted on the 1980\u20132009 train period.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.21212540144671765,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5384033548190099
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2403,
+   "error": "",
+   "hypothesis": "Linear coupled monthly ENSO drift with ten-year half-life recency weighting and ridge stabilization; bidirectional tropical temperature / warm-water feedback, atmospheric response to nino, and wind influence on WWV. Edges are predictive dependencies rather than proven interventions.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4",
+    "H6",
+    "H7",
+    "H8"
+   ],
+   "truth": {
+    "graph_auroc": 0.9166666666666666,
+    "heldout_r2": 0.2873989783358189,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5354848471117009
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "Episode 1: See report.py, ablation.py, test_nonlinear.py and build.py. Baseline VAR(1) equation files in workspace, submitted validation R\u00b2=0.1550. In episode 2, seek genuine multi-fold improvements from shrinkage or selected nonlinear terms; do not fit on validation. Wind ANOMALY block is lines 42:84; WWV anomaly /1e14. Supported lab hypotheses H1, H3, H4; H2 refuted. Distinguish predictive from interventional causality. See playbook.md for strategy and findings.\nEpisode 2 submitted recency-weighted ridge10 linear dynamics (half-life 120 months): validation 0.2403; graph five supported cross-edges. Scripts test_cubic.py, test_ridge.py, test_recency.py, test_windwwv.py and build_recency.py. Full cubic fails historical chronological folds; wind->WWV ablation mostly positive. Data original layouts in report.py.\n"
+}

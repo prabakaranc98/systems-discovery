@@ -1,0 +1,485 @@
+{
+ "run_id": "20261204-152000-study-particles-structured-0.4-72091-m001-g1c1-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.06175,
+  "seconds": 260,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 0,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 4
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: train has 12,000 rows across three independent 4,000-row recordings; validation has 8,000 rows across two 4,000-row recordings; dt exactly 0.05 s. No missing values. Positions are length units, velocities length/s. Ranges on train: x1 [-1.718,1.688], x2 [-1.840,1.706], x3 [-1.620,1.611], x4 [-1.640,1.698]; v1 [-2.875,2.979], v2 [-3.078,3.437], v3 [-2.823,2.901], v4 [-2.741,3.081]. Train lag-1 autocorrelations are 0.9986-0.9987 for positions and 0.9722-0.9747 for velocities. Adjacent position cross-correlations are appreciable (x1-x2 about 0.30, x2-x3 about 0.28, x3-x4 about 0.32); lagged correlations are screening only, not causal evidence. Script prints full ranges, missingness, per-variable autocorrelation and all lagged cross-correlations separately for train and validation.",
+   "op": "<",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "For each particle i=1..4, current v_i has a positive direct conditional effect on its own one-step position change, after controlling the other seven state variables; every listed edge v_i -> x_i exists in the sampled-state conditional-mean equation.",
+   "prediction": "In each of four multi-state linear regressions of (x_i[t+1]-x_i[t])/0.05 on all eight midpoint state variables, the coefficient of v_i is positive and substantial; a simultaneous block-bootstrap 99% lower bound for the minimum of the four slopes exceeds 0.5.",
+   "test_plan": "Use training recordings only, form within-recording adjacent differences and midpoint states, fit all-state OLS per target x, and resample contiguous blocks of 50 rows independently within each recording to form simultaneous one-sided 99% bootstrap lower bounds. This is conditional predictive effect evidence on observed trajectories, not a randomized intervention.",
+   "statistic": "minimum simultaneous 99% block-bootstrap lower confidence bound among four own-velocity slopes",
+   "op": ">",
+   "threshold": 0.5,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "OLS own-velocity slopes [1.000773, 1.000775, 1.001347, 1.000295]; simultaneous 99% block-bootstrap lower bounds [0.999561, 0.999676, 1.000215, 0.999069]; minimum lower bound 0.999069.",
+   "value": 0.9990693313898563,
+   "alternatives": "The all-state controls remove linear association attributable to other measured state variables, and contiguous 50-step resampling accounts partly for temporal autocorrelation. Bootstrap blocks and only three independent training recordings do not eliminate unmeasured confounding or establish an intervention, but the near-unit kinematic relation replicates in the observed trajectories.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each nearest-neighbor position has a positive direct conditional linear effect on the adjacent particle's next acceleration: for i=1,2,3, x_{i+1}->v_i and x_i->v_{i+1}, controlling all other positions and velocities. This is a six-edge, every-edge claim about the conditional linear component, not all nonlinear effects.",
+   "prediction": "For acceleration (v[t+1]-v[t])/0.05 regressed on all eight midpoint state variables, all six adjacent-position coefficients have a simultaneous one-sided 99% lower bound greater than 0.1.",
+   "test_plan": "Use all eight state variables as controls. Obtain contiguous 50-transition block-bootstrap resamples within each training recording; construct familywise simultaneous 99% lower confidence bounds for the six pre-specified adjacent-position slopes using the bootstrap maximum absolute studentized deviation. These are training-trajectory conditional effects; block resampling addresses short-lag autocorrelation but not all causal confounding.",
+   "statistic": "minimum of six familywise 99% lower confidence bounds for adjacent position -> acceleration slopes",
+   "op": ">",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The same six nearest-neighbor position -> adjacent acceleration conditional effects specified in H2 are positive in independent validation recordings; this is a confirmation in a distinct recording population, not a test that the full dynamical mechanism is causal.",
+   "prediction": "All six validation conditional linear slopes have familywise one-sided 99% block-bootstrap lower bounds above zero.",
+   "test_plan": "Fit acceleration on all eight midpoint states using the two held-out validation recordings only; bootstrap contiguous 50-transition blocks within recording and use a max-absolute-studentized bound over the six adjacency slopes. No validation outcomes are used to fit these slopes before this test.",
+   "parent": "H2",
+   "statistic": "minimum familywise 99% lower bound for six adjacency slopes using validation data only",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Validation slopes [0.318321, 0.341925, 0.163204, 0.187286, 0.290517, 0.253082]; familywise 99% lower bounds [0.080294, 0.100544, -0.068403, -0.043820, 0.047231, 0.001510]; minimum -0.068403. Thus the registered all-six positive-edge confirmation was not met; validation is suggestive for some coefficients but does not confirm every edge at the registered level.",
+   "value": -0.06840342552703094,
+   "alternatives": "Held-out recordings avoid reusing training outcomes for confirmation. Within-recording blocks partly address autocorrelation, but there are only two validation runs and wide interval estimates. All-state controls address measured linear confounding, but not nonlinear conditional dependence or hidden common causes.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditioning on all positions and velocities, every current velocity has no practically large direct linear effect on any particle's next acceleration: all 16 velocity coefficients have magnitude below 0.20 per second in the sampled-state conditional linear mean.",
+   "prediction": "A familywise 90% simultaneous block-bootstrap interval for each velocity coefficient lies entirely inside [-0.20, 0.20].",
+   "test_plan": "Fit each acceleration on all eight midpoint state variables in training data, and resample 50-transition blocks within each training recording. A maximum absolute studentized bootstrap quantile across the 16 velocity coefficients supplies simultaneous intervals. This equivalence test addresses only linear conditional effects within the stated margin, not nonlinear or causal absence.",
+   "statistic": "maximum absolute endpoint among 16 familywise 90% confidence intervals for velocity -> acceleration coefficients",
+   "op": "<",
+   "threshold": 0.2,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "v2",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "v3",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "v4",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "v1",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "v3",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "v4",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "v1",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "v2",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "v4",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "v1",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "v2",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "v3",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "All 16 velocity slopes were close to zero, but simultaneous 90% intervals were too wide for the registered equivalence margin: maximum absolute interval endpoint 0.258088, exceeding 0.20. Thus meaningful velocity effects are unresolved, not refuted.",
+   "value": 0.2580875815064244,
+   "alternatives": "Block bootstrap partly addresses autocorrelation and max-statistic controls the 16 coefficients. Three training recordings and weak excitation make equivalence difficult; nonlinear velocity effects, hidden confounding and effects outside the sampled range are not excluded.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Adding cubic nearest-neighbor position-gap terms to a linear all-position acceleration predictor improves next-step acceleration prediction by at least 0.5% in held-out validation recordings. This is a predictive rival to the linear-force form, not a claim that any individual gap causes acceleration.",
+   "prediction": "The one-sided 95% block-bootstrap lower confidence bound for the validation relative MSE reduction (linear-position baseline MSE minus cubic-gap model MSE, divided by baseline MSE) exceeds 0.005.",
+   "test_plan": "Fit both pooled least-squares models on the three training recordings using midpoint positions and finite-difference accelerations. The expanded model adds the six directed adjacent-gap cubics (x_i-x_j)^3 for edges between neighboring particles. Evaluate paired squared-error differences on the two independent validation recordings and resample paired errors in within-recording contiguous blocks (length 50) for a one-sided 95% lower bound. This tests the previously unexamined nonlinear position-response class, not causal edge existence.",
+   "rival": "H2",
+   "statistic": "one-sided 95% within-recording block-bootstrap lower bound for relative held-out acceleration MSE reduction",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "Validation acceleration SSE was 514286.258 for the linear all-position model and 514131.801 with six adjacent-gap cubics; relative reduction was 0.000300. The registered one-sided 95% block-bootstrap lower bound was -0.000708 (upper bound 0.001304), so the pre-registered criterion for at least 0.5% gain was not met.",
+   "value": -0.0007075268044126384,
+   "alternatives": "Validation recordings are independent of training, and paired contiguous block resampling addresses temporal autocorrelation in prediction errors. The result provides no support for useful cubic-gap prediction; the narrow upper bound is evidence against a 0.5% gain for this specified feature/model class, but does not address other nonlinearities or causal effects. Only two validation recordings limit across-run generalization.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.1,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "The six pooled training slopes were [0.370864, 0.337926, 0.332975, 0.314009, 0.314934, 0.324705]. Familywise 99% block-bootstrap lower bounds were [0.141269, 0.127060, 0.095667, 0.104607, 0.092317, 0.097770]; their minimum, the registered statistic, was 0.092317. The requirement that every adjacent effect exceed 0.1 was not decided.",
+   "value": 0.0923167181938645,
+   "alternatives": "The all-state conditional regressions distinguish the specified linear conditional association from marginal correlation, while block resampling and max-statistic address autocorrelation and six-way multiplicity. This remains observational and can be affected by omitted variables or collinearity; training-only testing does not independently confirm the edges. Failure to clear the >0.1 magnitude threshold is inconclusive, not evidence that any edge is absent.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "In the independent validation runs, x2 has a positive direct conditional linear association with v1's next acceleration, conditional on all four positions and all four velocities at the midpoint state. This observational conditional-effect claim is not equivalent to intervention-identified causation.",
+   "prediction": "The pair's one-sided 99% familywise block-bootstrap lower confidence bound, simultaneous over the six pre-specified nearest-neighbor position-to-acceleration slopes, is greater than zero.",
+   "test_plan": "Use validation recordings only; fit all-state OLS for acceleration, with independent recording boundaries respected. Block-bootstrap within each recording and use the max-t critical value across the six neighboring slopes. Report the x2->v1 lower bound, not the group minimum. The six-way simultaneous bound addresses screening/multiplicity; validation data are independent of the training fit/screen.",
+   "rival": "H3",
+   "statistic": "99% simultaneous lower confidence bound for x2->v1 conditional acceleration coefficient",
+   "op": ">",
+   "threshold": 0.0,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "In validation, the conditional x2->v1 acceleration slope was 0.318321. The six-way simultaneous 99% block-bootstrap lower bounds were [0.080294, 0.100544, -0.068403, -0.043820, 0.047231, 0.001510]; for x2->v1 the registered lower bound was 0.080294, above zero.",
+   "value": 0.08029441686260996,
+   "alternatives": "The six-way max-t interval controls multiplicity for the pre-specified adjacency screen, and validation recordings are unused for the training estimate. Block bootstrap partly handles autocorrelation. This supports a direct conditional linear predictive association in these sampled observational states, not intervention-identified causation; unmeasured common drivers, state-space restrictions, nonlinear effects, and only two validation runs remain plausible limitations.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The four same-particle velocity-to-position-change effects found in training replicate as positive direct conditional linear effects in validation, each larger than 0.5, controlling all other positions and velocities.",
+   "prediction": "The minimum one-sided 99% familywise block-bootstrap lower confidence bound across the four own-velocity coefficients in validation exceeds 0.5.",
+   "test_plan": "On the two validation recordings, regress each midpoint position change/dt on the full midpoint state, then resample contiguous 50-row blocks within each recording and use the max-t four-coefficient critical value for one-sided simultaneous lower bounds. This is an independent-recording replication of H1 and keeps the magnitude criterion fixed.",
+   "parent": "H1",
+   "statistic": "minimum one-sided familywise 99% block-bootstrap lower confidence bound across v_i->dx_i/dt coefficients",
+   "op": ">",
+   "threshold": 0.5,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.5,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "Validation own-velocity slopes for dx_i/dt were [1.000699, 1.001160, 1.001076, 1.001688]. Simultaneous 99% lower bounds were [0.998725, 0.999251, 0.999031, 0.999836], with minimum 0.998725, exceeding 0.5.",
+   "value": 0.9987245202299712,
+   "alternatives": "Independent validation recordings provide genuine recording-held-out replication; full-state controls and a four-way max-t bootstrap address conditional association, autocorrelation, and multiplicity. The near-kinematic relation is compelling in the observed states, but not an intervention experiment; measurement coupling and broader out-of-range behavior remain possible.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06175,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5157,
+   "error": "",
+   "hypothesis": "Observed dynamics are consistent with near-kinematic position updates (supported in training and independently replicated in validation for all particles), plus a linear position-based acceleration approximation. Validation also supports a positive all-state conditional association x2->v1. Other force terms in the linear equations and graph are provisional observational screens, not verified causal edges; cubic nearest-neighbor gap terms did not improve held-out prediction materially, and the remaining adjacency effects and velocity-to-acceleration effects are unresolved. The fitted Euler-style model is intended as a compact predictive approximation, not a validated intervention model.",
+   "supported_by": [
+    "H1",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.5833333333333334,
+     "recall": 0.6363636363636364,
+     "terms_found": 24,
+     "terms_true": 22,
+     "median_rel_error": 0.09480690940787176
+    },
+    "heldout_r2": 0.5149132855342132,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "999069 > 0.5.\n- H7/T7 (validation replication of H1; supported): validation all-state conditional own-velocity slopes for dx_i/dt were [1.000699, 1.001160, 1.001076, 1.001688], with four-way simultaneous 99% lower bounds [0.998725, 0.999251, 0.999031, 0.999836]. Strong independent recording-held-out replication of sampled kinematics; observational, not intervention evidence.\n- H2/T5 (magnitude; inconclusive): six nearest-neighbor position->adjacent acceleration slopes in training were positive (0.314\u20130.371); simultaneous 99% lower bounds [0.141269, 0.127060, 0.095667, 0.104607, 0.092317, 0.097770]. The minimum missed the registered 0.1 magnitude criterion, so the claim that every edge exceeds 0.1 is unresolved. This does not mean edge absence.\n- H3/T2 (validation group; inconclusive): simultaneous 99% lower bounds for all six adjacency slopes were [0.080294, 0.100544, -0.068403, -0.043820, 0.047231, 0.001510]. The group claim that all are positive is unresolved.\n- H6/T6 (individual existence; supported): independent validation supports a positive all-state conditional linear x2->v1 acceleration coefficient, estimate 0.318321 and six-edge familywise 99% lower bound 0.080294 > 0. This is an observational direct conditional association under the model and sampled state space; hidden confounding remains possible. Do not extend to all adjacency edges.\n- H4/T3 (magnitude; inconclusive): the 16 all-state linear velocity->acceleration effects did not meet the registered equivalence margin 0.2; max absolute endpoint of familywise 90% intervals was 0.2581. Do not call velocities absent.\n- H5/T4 (prediction; inconclusive): adding six adjacent-gap cubics to the all-position acceleration predictor gave held-out relative SSE reduction 0.000300; paired block-bootstrap 95% interval approx [-0.000708, 0.001304]. No evidence of a useful >=0.5% gain for this specific cubic feature set; this is neither a causal absence test nor a test of all nonlinearities.\n\n## Model / scores\n- Submitted linear Euler-style position/acceleration model. Validation one-step change R\u00b2 = 0.5157, versus provided VAR(1) reference 0.5231; not a predictive improvement over that reference.\n- Training truth-free check: rollout R\u00b2 0.524 at 1 step and 0.439 at 10 steps. Pushes of 1 SD and 3 SD for 10 steps produced largest moves 0.54 and 0.80 of data range. 24 equation terms. Graph file lists all 64 source-target entries (including self pairs), with all 56 distinct ordered pairs covered; graph ranks beyond supported findings are screening/provisional only.\n- Current equation coefficients were fitted position-only acceleration terms; terms do not individually establish causal edges. Validation did not validate pushed responses or long rollouts.\n\n## Coverage ledger and next priorities\n- Supported: v_i->x_i sampled conditional kinematic effects (H1,H7); x2->v1 positive conditional acceleration association in validation (H6).\n- Not decided: remaining five neighboring position->acceleration effects, including their edgewise existence/absence; any practical linear velocity->acceleration effects; long-range position effects; nonlinear force forms beyond the one cubic-gap prediction test; other pairs among the 8 variables; causal identification under hidden confounding.\n- Next: first investigate a genuinely untested branch rather than tuning the submitted predictor. Prefer preregistered, multiplicity-controlled edgewise effects for selected non-neighbor position->acceleration pairs or velocity-dependent acceleration nonlinearities, with validation recording confirmation where feasible. Preserve group-vs-pair distinctions and control autocorrelation. Consider independent push/intervention-style predictive tests if available. Then refit a stable/simple dynamical model, compare with persistence and VAR, inspect rollout/push checks, and do not promote its terms into causal graph edges. The one-step submitted score was slightly below VAR, so avoid claiming overall predictive superiority.\n"
+}

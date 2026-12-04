@@ -342,3 +342,87 @@ def build(root: Path, campaign: str) -> dict:
     studies = {k: study(k, root) for k in {s["system"] for s in runs}}
     return {"tree": tree(root, campaign, runs, studies), "graphs": graphs(root, campaign, runs, studies),
             "sims": sims(root, campaign, runs, studies)}
+
+
+def _wrap(s: str, n: int = 26, lines: int = 2) -> str:
+    words, out, cur = s.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > n:
+            out.append(cur)
+            cur = w
+            if len(out) == lines:
+                break
+        else:
+            cur = (cur + " " + w).strip()
+    if len(out) < lines and cur:
+        out.append(cur)
+    text = "\n".join(out)
+    return text + ("…" if len(" ".join(out)) < len(s) else "")
+
+
+def hypothesis_trees(root: Path, run_ids: list[str], out_name: str = "hypothesis_trees.svg") -> Path:
+    """Each study's hypotheses as a tree: the question at the root, refinements under their parent, laid out so siblings
+    spread and parents sit over their children. Fill: verdict. Ring and mark: were its edge claims true. Square: episode 2.
+    Numbers: the order the agent created them (its traversal)."""
+    from .study import build
+    ps.use()
+    fig, axes = plt.subplots(1, len(run_ids), figsize=(6.2 * len(run_ids), 6.4), squeeze=False)
+    for ax, rid in zip(axes[0], run_ids):
+        s = json.loads((root / "runs" / rid / "summary.json").read_text())
+        st = build(s["system"], root)
+        hyps = [e for e in s["lab"] if e["kind"] == "hypothesis"]
+        tests = [e for e in s["lab"] if e["kind"] == "test"]
+        kids = {}
+        for h in hyps:
+            kids.setdefault(h.get("parent") if h.get("parent") in {x["id"] for x in hyps} else "Q", []).append(h["id"])
+        pos, nxt = {}, [0]
+
+        def place(node, depth):
+            ch = kids.get(node, [])
+            if not ch:
+                pos[node] = (nxt[0], depth)
+                nxt[0] += 1
+                return pos[node][0]
+            xs = [place(c, depth + 1) for c in ch]
+            pos[node] = ((min(xs) + max(xs)) / 2, depth)
+            return pos[node][0]
+        place("Q", 0)
+        H = {h["id"]: h for h in hyps}
+        for parent, ch in kids.items():
+            for c in ch:
+                (x0, y0), (x1, y1) = pos[parent], pos[c]
+                ax.plot([x0, x0, x1, x1], [y0, (y0 + y1) / 2, (y0 + y1) / 2, y1], color=ps.PENCIL, lw=0.8, zorder=1)
+        for h in hyps:
+            if h.get("rival") in pos:
+                (x0, y0), (x1, y1) = pos[h["rival"]], pos[h["id"]]
+                ax.plot([x0, x1], [y0, y1], color=ps.REST, lw=0.9, ls=(0, (2, 2)), zorder=1)
+        x, y = pos["Q"]
+        ax.plot([x], [y], "D", ms=11, color=ps.TITLE, zorder=3)
+        ax.text(x, y - 0.32, f"{s['system']}: {s.get('model', '').replace('gpt-6-', '')}, {s.get('protocol')}"
+                + (f", gen {s['generation']}" if s.get("generation") is not None else ""), ha="center", fontsize=8.5,
+                color=ps.TITLE, fontweight="semibold")
+        for hid, h in H.items():
+            x, y = pos[hid]
+            mark = _truth_mark(h, st)
+            ax.plot([x], [y], "s" if h["episode"] == 2 else "o", ms=13, mfc=FILL.get(h.get("status", "open"), "white"),
+                    mec=ps.ACCENT if mark == "✓" else ps.INK, mew=1.8 if mark == "✓" else 0.9, zorder=3)
+            ax.text(x, y, hid[1:], ha="center", va="center", fontsize=6.5, zorder=4,
+                    color="white" if h.get("status") == "supported" else ps.INK)
+            t = [z for z in tests if z.get("hypothesis_id") == hid]
+            label = _wrap(str(h.get("claim", "")), 24) + (f"\n{h.get('test_type', '')} · {t[-1].get('verdict')}" if t else "\nnever tested")
+            ax.text(x, y + 0.24, label + (f"  {mark}" if mark else ""), ha="center", va="top", fontsize=5.8, color=ps.INK2, zorder=4)
+        subs = s.get("submissions", [])
+        ax.text(0.0, -0.02, "submissions: " + "; ".join(
+            f"#{x['id']} ep{x['episode']} val R² {x['val_r2']} AUROC {round((x.get('truth') or {}).get('graph_auroc') or 0, 2)}" for x in subs),
+            transform=ax.transAxes, fontsize=6.5, color=ps.LABEL, va="top")
+        ax.set_xlim(-0.8, max(nxt[0] - 0.2, 0.8))
+        ax.set_ylim(max(p[1] for p in pos.values()) + 1.1, -0.6)
+        ax.axis("off")
+    fig.suptitle("Hypothesis trees: the question at the top, refinements below their parent; numbers are the order the agent made "
+                 "them. Filled: supported; open: refuted; grey: inconclusive or untested; square: episode 2; green ring: its edge "
+                 "claims were true", x=0.01, ha="left", color=ps.TITLE, fontsize=8.5, fontweight="semibold")
+    fig.tight_layout(rect=(0, 0.02, 1, 0.95))
+    path = root / "results" / "figures" / out_name
+    fig.savefig(path)
+    plt.close(fig)
+    return path

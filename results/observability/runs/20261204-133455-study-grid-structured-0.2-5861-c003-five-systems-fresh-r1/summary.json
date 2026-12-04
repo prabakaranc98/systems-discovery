@@ -1,0 +1,201 @@
+{
+ "run_id": "20261204-133455-study-grid-structured-0.2-5861-c003-five-systems-fresh-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.07723,
+  "seconds": 249,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 3,
+  "decisions": 1,
+  "refusals": 2,
+  "status": {
+   "open": 1,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings of 4,000 samples each (200 s at 0.05 s); validation has 2 recordings of 4,000. Variables are five frequencies and four phases relative to bus 1. Values are bounded in moderate ranges (frequencies roughly around 0, phase angles near -0.5 to 0.5 rad); recordings must be handled separately. The sampling rate and power-network context suggest smooth coupled dynamics with load noise.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The phases evolve approximately as d(phi_i)/dt = w_i - w_1, while frequency accelerations are driven by local damping and sparse pairwise sinusoidal phase-coupling terms (including a constant net injection).",
+   "prediction": "Regression of one-step changes on the current state should predict phase changes accurately using the relative-frequency term, and a sparse sinusoidal-coupling model should outperform persistence on frequency changes and generalize across recordings.",
+   "test_plan": "Fit phase and frequency derivative regressions from within-recording finite differences. Compare phase identity and frequency models with linear VAR and sinusoidal phase-difference predictors using held-out recordings and report coefficient stability.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "fit1.py",
+   "hypothesis_id": "H1",
+   "result": "Within-recording finite-difference phase derivative identity dphi_i/dt = w_i-w_1 achieved R\u00b2 0.9885\u20130.9902. Frequency derivative regression on only linear frequency features gave poor held-out recording R\u00b2 0.006\u20130.013; adding all 10 sine phase-pair features raised held-out R\u00b2 to 0.176\u20130.337 (in-sample 0.214\u20130.326). The phase identity and a meaningful phase-coupling signal are supported, though the dense pair model is not yet specific enough to infer topology.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency dynamics have a sparse physical topology: each bus's acceleration is damping plus phase-difference sine terms from only directly connected buses; averaging over multi-sample windows will reduce load-noise contamination and expose stable edges.",
+   "prediction": "For a small subset of bus-pair sine features, coefficients should recur across recording-level holdouts and remain nonzero across window lengths; sparse models should match or improve held-out prediction over a dense sine model.",
+   "test_plan": "Fit forward-window average derivatives over several horizons using recording-separated CV. Compare dense and L1-penalized candidate sine-pair regressions, inspect feature selections/coefficient stability, and quantify held-out R\u00b2.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The identified sparse topology forms the dominant frequency equations: each bus has a constant net injection, weak self-frequency damping, and coefficient about 2 on each directly connected neighbor's sine phase-difference term. The phase rates are the relative bus frequencies.",
+   "prediction": "A structured physical model fitted only on those incident edges should yield stable coupling coefficients near 2 and validation one-step change R\u00b2 substantially above persistence, with phase variables near the phase-identity benchmark.",
+   "test_plan": "Fit constants, own-frequency coefficient, and only incident sine terms using 0.5-s averaged changes on train. Evaluate one-step predicted changes on both held-out validation recordings and report per-variable and mean R\u00b2.",
+   "parent": "H2",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "fit4.py",
+   "hypothesis_id": "H3",
+   "result": "Constrained 0.5-s-window fits gave all neighbor-coupling magnitudes 1.92\u20132.22, constants [1.507,-0.493,-0.508,1.098,-1.572], and self-frequency coefficients [-0.028,-0.099,0.008,-0.018,-0.021]. The two validation recordings' per-variable one-step change R\u00b2 averaged to 0.581 (frequency R\u00b2 approximately 0.19\u20130.34, phase R\u00b2 approximately 0.989). This is far above persistence, though around slightly below the stated VAR(1) reference 0.588.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 begins with an existing physical-model submission at validation R\u00b2 0.581 (submission #1), just below the linear VAR reference 0.588. The workspace preserves prior tests and a fitted sparse topology: bidirectional links 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, 4\u20135; phase rates are relative frequencies. New summaries confirm 3\u00d74000 training and 2\u00d74000 validation rows, consistent states and dt=0.05 s. The previous physical implementation directly estimated frequency drift, while phase updates were deterministic identities. The remaining submission should target the small linear-VAR gap and test out-of-recording stability.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "One-step frequency changes are more accurately predicted by a regularized linear combination of the current frequencies and relative phases (VAR/increment regression) than by the previous hand-structured physical coefficients; keeping exact phase-rate identities and selectively blending candidate models should improve validation change R\u00b2.",
+   "prediction": "On leave-one-recording-out splits, ridge/OLS models fitted to within-recording one-step increments will match or beat the physical model and produce consistent gains for frequency targets. A model choice validated on these splits will score at least the previous 0.581, potentially improve toward the 0.588 VAR reference.",
+   "test_plan": "Fit pooled within-recording frequency increments with linear ridge/OLS and phase-sine/linear feature variants. Evaluate per-target and mean one-step change R\u00b2 on each held-out training recording, then evaluate the shortlisted versions on validation (without crossing recording boundaries), checking exact phase identities separately.",
+   "hypothesis_id": "H6",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "The VAR/increment-regression comparison found pooled linear-current-state derivative fits (all nine state inputs) gave validation frequency-change R\u00b2 [0.200, 0.351, 0.246, 0.319, 0.210], versus the previous model's reported overall score 0.581. Exact relative-frequency phase updates remain ~0.989. Leave-one-recording-out mean frequency R\u00b2 was about 0.255. Dense nonlinear/polynomial additions did not improve this. The evidence supports retaining the phase identity and that a data-fit current-state model can match the physical model, though it does not uniquely establish causality.",
+   "program": "test_h6.py",
+   "hypothesis_id": "H4",
+   "result": "Linear derivative-model CV mean frequency R\u00b2 0.2547; validation [0.2002,0.3507,0.2465,0.3190,0.2101]. Compared with the previous one-step score 0.581, the candidate with exact phases is around or above the VAR reference; expanded nonlinear terms showed no consistent gain.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "For the final one-step predictor, use direct one-sample derivative fits with the supported local phase-coupling features and exact phase-rate identity, rather than long-window coefficients intended to identify the latent drift. The one-step fit's held-out-recording and validation scores consistently improve over horizon-2\u201320 fits; don't add cross-frequency or higher-order terms that did not generalize. Preserve the previously supported sparse physical topology.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "reason": "A hypothesis needs a claim, a measurable prediction and a test plan."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.07723,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.581,
+   "error": "",
+   "hypothesis": "The system follows swing-like dynamics: phase derivatives are relative frequencies, and frequency derivatives are net-injection constants plus weak self-damping and sparse sine-of-phase-difference coupling. The inferred bidirectional network is 1-2, 1-5, 2-3, 2-4, 3-4, and 4-5. The incident coupling magnitudes are close to 2. The submitted Euler one-step model uses parameters fit to 0.5-second averaged frequency changes; its validation change R\u00b2 in our explicit check was 0.581.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.9545454545454546,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.019604999999999984
+    },
+    "heldout_r2": 0.5678652927536921,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "The phases obey d(phi_i)/dt = w_i - w1. Frequency derivatives have constant injections, strong local damping in the one-step forecast representation, and sparse sinusoidal phase-difference coupling over the supported bidirectional topology 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135. I refit the local model directly to one-step changes for forecasting, retaining the phase identities.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.9545454545454546,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.015879844342307825
+    },
+    "heldout_r2": 0.5748220313439708,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 2 notes\n\n## What was learned\n- The prior sparse physical predictor scored 0.581; its long-window parameters represented latent smooth drift but were not optimal for one-step change prediction.\n- Fit frequency increments directly at one sample (dt=0.05), using within-recording differences and current-state features. The local sine-coupling features plus each bus's own frequency fit yielded validation R\u00b2 0.58734 across variables, nearly matching the 0.588 VAR(1) reference. The five frequency R\u00b2 values were [0.201, 0.351, 0.248, 0.319, 0.211]; relative-frequency phase updates scored about 0.989 each.\n- Direct one-step fitting outperformed models fit at 2\u201320 sample windows when evaluated against one-step validation changes. Dense all-pair or higher-order features did not help consistently. Adding every frequency as a predictor offered no clear gain over each target's own frequency plus the local sine terms.\n- The discovered physical graph from earlier tests remained a sparse bidirectional network: 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, 4\u20135. Phase rates are relative bus frequencies.\n- One-step regressions produced self-frequency coefficients around -0.5, whereas multi-sample averaging produced weak damping around -0.03. This distinction likely reflects the one-step prediction objective/state noise rather than a revised interpretation of the latent smooth dynamics; don't conflate fitted forecast coefficients with the physical drift without additional noise analysis.\n\n## Next ideas\n- Test whether a modest blend of direct one-step and smoothed-window physical fits improves out-of-recording score; choose blend by leave-one-recording-out CV, then verify validation.\n- Test simple regularization/shrinkage or per-target calibration of the one-step fit, but use held-out recordings to avoid tuning to the two validation recordings.\n- When possible, estimate measurement/load-noise effects explicitly and distinguish predictive conditional means from the latent deterministic power-flow equations.\n"
+}

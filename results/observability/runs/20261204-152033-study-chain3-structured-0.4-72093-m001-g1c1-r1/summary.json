@@ -1,0 +1,464 @@
+{
+ "run_id": "20261204-152033-study-chain3-structured-0.4-72093-m001-g1c1-r1",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05135,
+  "seconds": 198,
+  "observations": 1,
+  "hypotheses": 9,
+  "tests": 9,
+  "decisions": 3,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 7,
+   "refuted": 0,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Script output reports 7500 train rows (3 recordings, each 2500) and 5000 validation rows (2 recordings, each 2500), columns recording,t,s1,s2,s3; dimensionless s variables and nominal dt=0.1. Missing counts all zero. Train variable ranges: s1 [1.06984,3.76316], s2 [0.0762755,2.40953], s3 [0.658411,2.68492]. Validation: s1 [0.0792243,5.03335], s2 [0.001,3.861], s3 [0.001,2.68973]. Each printed per-recording dt range is [0.09999999999999432,0.10000000000002274]. Train lag1 autocorrelation tuples (s1,s2,s3): rec0 [.988,.978,.986], rec1 [.990,.984,.989], rec2 [.991,.985,.990]; validation rec0 [.989,.979,.987], rec1 [.996,.994,.997]. Script also prints each run's lagged state-to-change correlation matrix; the consistently notable screening associations are s1 with \u0394s2 positive, s2 with \u0394s1 negative and \u0394s3 positive, and s3 with \u0394s2 negative. These are predictive associations only, not causal conclusions; high autocorrelation makes confounding/trend a concern.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the observed training regime, s2 has a nonzero direct conditional effect on the one-step derivative of s1 beyond s1 and s3, represented by its linear and quadratic interactions in a full degree-2 state polynomial.",
+   "prediction": "A recording-wise HAC-robust joint Wald test of the s2-containing terms in the conditional polynomial derivative model gives p < 0.0083 (Bonferroni family-wise threshold for six directed pairs). This tests a conditional association under the specified model, not intervention-identifiable causality.",
+   "test_plan": "Fit pooled OLS to \u0394s1/0.1 with recording intercepts and all degree-1/2 monomials in current s1,s2,s3. Compute Bartlett Newey-West score covariance separately inside each recording (lag 100), sum covariance contributions, and joint Wald test coefficients of s2,s1*s2,s2*s3,s2^2. Record all six edge hypotheses as family; threshold p<.05/6. Explicitly limit interpretation to conditional effect in this model; recording-level replication and serial correlation addressed imperfectly.",
+   "statistic": "HAC joint Wald p-value for s2-containing terms predicting \u0394s1/0.1",
+   "op": "<",
+   "threshold": 0.0083333333,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the observed training regime, s1 has a nonzero direct conditional effect on the derivative of s2 beyond s2 and s3, in the full degree-2 polynomial conditional model.",
+   "prediction": "Recording-wise HAC joint Wald p for s1 terms is <0.00833.",
+   "test_plan": "Same pooled polynomial regression, recording intercepts and Newey-West within-recording lag 100 as H1; six-edge Bonferroni family. This model-specific conditional test does not identify intervention causality.",
+   "statistic": "HAC joint Wald p-value for s1-containing terms predicting \u0394s2/0.1",
+   "op": "<",
+   "threshold": 0.0083333333,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the observed training regime, s3 has a nonzero direct conditional effect on the derivative of s2 beyond s2 and s1, in the full degree-2 polynomial conditional model.",
+   "prediction": "Recording-wise HAC joint Wald p for s3 terms is <0.00833.",
+   "test_plan": "Same pooled polynomial regression, recording intercepts and Newey-West within-recording lag 100; six-edge Bonferroni family. Model-specific conditional association, not intervention identification.",
+   "statistic": "HAC joint Wald p-value for s3-containing terms predicting \u0394s2/0.1",
+   "op": "<",
+   "threshold": 0.0083333333,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the observed training regime, s2 has a nonzero direct conditional effect on the derivative of s3 beyond s3 and s1, in the full degree-2 polynomial conditional model.",
+   "prediction": "Recording-wise HAC joint Wald p for s2 terms is <0.00833.",
+   "test_plan": "Same pooled polynomial regression, recording intercepts and Newey-West within-recording lag 100; six-edge Bonferroni family. Model-specific conditional association, not intervention identification.",
+   "statistic": "HAC joint Wald p-value for s2-containing terms predicting \u0394s3/0.1",
+   "op": "<",
+   "threshold": 0.0083333333,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the observed training regime, s1 has a nonzero direct conditional effect on the derivative of s3 beyond s3 and s2, in the full degree-2 polynomial conditional model.",
+   "prediction": "Recording-wise HAC joint Wald p for s1 terms is <0.00833.",
+   "test_plan": "Same pooled polynomial regression, recording intercepts and Newey-West within-recording lag 100; six-edge Bonferroni family. Model-specific conditional association, not intervention identification.",
+   "statistic": "HAC joint Wald p-value for s1-containing terms predicting \u0394s3/0.1",
+   "op": "<",
+   "threshold": 0.0083333333,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the observed training regime, s3 has a nonzero direct conditional effect on the derivative of s1 beyond s1 and s2, in the full degree-2 polynomial conditional model.",
+   "prediction": "Recording-wise HAC joint Wald p for s3 terms is <0.00833.",
+   "test_plan": "Same pooled polynomial regression, recording intercepts and Newey-West within-recording lag 100; six-edge Bonferroni family. Model-specific conditional association, not intervention identification.",
+   "statistic": "HAC joint Wald p-value for s3-containing terms predicting \u0394s1/0.1",
+   "op": "<",
+   "threshold": 0.0083333333,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H1",
+   "result": "s2->s1 Wald=3742.49453 df=4 p=0",
+   "value": 0,
+   "alternatives": "HAC handles serial correlation only approximately (Bartlett lag 100); conditional polynomial controls reduce confounding by measured states but omitted dynamics, shared trends, model misspecification, and only three independent recordings may still produce spurious direct-effect evidence. Numerical p underflows to 0.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H2",
+   "result": "s1->s2 Wald=1283.60776 df=4 p=1.1917793907e-276",
+   "value": 1.1917793907e-276,
+   "alternatives": "HAC lag 100 partially addresses serial correlation, not omitted variables/trends or polynomial misspecification. Only three independent training recordings limits replication.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H3",
+   "result": "s3->s2 Wald=676.780669 df=4 p=3.7123118555e-145",
+   "value": 3.7123118555e-145,
+   "alternatives": "HAC lag 100 partially addresses serial correlation; measured-state conditioning may not remove shared trends/hidden state, and three recordings are few. Polynomial terms assume functional form.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H4",
+   "result": "s2->s3 Wald=564.636754 df=4 p=6.96564600473e-121",
+   "value": 6.96564600473e-121,
+   "alternatives": "HAC lag 100 partially addresses serial correlation; hidden drivers/shared trends and misspecified polynomial effects remain possible. Only three independent runs.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H5",
+   "result": "s1->s3 Wald=13.4583565 df=4 p=0.00924034839772",
+   "value": 0.00924034839772,
+   "alternatives": "Does not cross the preregistered Bonferroni threshold, so existence is unresolved rather than absent. HAC lag 100 incompletely handles serial dependence; hidden state, shared trends, misspecification, and only three training recordings remain concerns.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H6",
+   "result": "s3->s1 Wald=8.41366729 df=4 p=0.0775477253405",
+   "value": 0.0775477253405,
+   "alternatives": "Does not cross the Bonferroni threshold; this is not evidence of absence. HAC lag 100 incompletely handles serial dependence; hidden state, shared trends, misspecification, and only three training recordings remain concerns.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "All four training-supported conditional driver effects (s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3) replicate in the two independent validation recordings in the same degree-2 conditional derivative model.",
+   "prediction": "Each validation HAC joint Wald p-value falls below 0.0125 (four-effect Bonferroni family). This group claim requires every listed effect to pass; it is independent-recording confirmation, though model selection used training data.",
+   "test_plan": "Apply the pre-specified full quadratic model and Bartlett HAC lag-100 test to validation only. Compute all four p-values and their maximum; decide the all-four confirmation by max(p)<0.0125.",
+   "statistic": "Maximum HAC joint Wald p-value among four specified directed pairs on validation",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_validation.py",
+   "hypothesis_id": "H7",
+   "result": "s2->s1 p=0; s1->s2 p=0; s3->s2 p=2.66934291444e-135; s2->s3 p=7.65985675471e-111; s1->s3 p=0.373296809127; s3->s1 p=0.115819246903. Maximum among the four preregistered effects = 7.65985675471e-111 (<0.0125).",
+   "value": 7.65985675471e-111,
+   "alternatives": "Validation recordings independently confirm all four selected effects under the same conditional polynomial/HAC procedure. This limits training selection and within-series autocorrelation (approximate lag-100 HAC), but still does not rule out unmeasured common causes, shared dynamical state, model misspecification, or the weaknesses of recording-level replication (only two validation recordings). This is conditional dependence evidence, not a randomized intervention.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage ledger: retain four current-state conditional effects supported on training and validation (s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3); s1\u2192s3 and s3\u2192s1 remain inconclusive, not absent. A distinct unexamined driver class is temporal history: whether t\u22121 states add conditional information about the next derivative beyond the full current-state quadratic. Test this before any predictor tuning. Current evidence is observational and does not exclude latent common causes. Afterward, revisit the two unresolved contemporaneous pairs with a distinct model/recording analysis if budget permits, then validate model dynamics and submit.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "In the two held-out validation recordings, at least one target derivative has a nonzero conditional association with the one-step-lagged state vector after controlling for the complete current-state quadratic and recording intercepts; this is a temporal-history effect, not a contemporaneous edge.",
+   "prediction": "For at least one of the three target-specific joint tests of all three lagged-state coefficients, Bartlett-HAC Wald p < 0.0166667 (Bonferroni over three targets).",
+   "test_plan": "On validation only, align lag/current/next states strictly within recordings. Regress \u0394x(t)/0.1 on recording intercepts, all 9 current-state quadratic terms, and all three states at t\u22121. For each target jointly test the 3 lag coefficients using Bartlett HAC lag 100. Group claim is at least one target, not every lagged pair; control familywise error over three target blocks with threshold .05/3.",
+   "statistic": "Minimum HAC joint Wald p-value across three target-specific lag-state blocks on validation",
+   "op": "<",
+   "threshold": 0.0166666667,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0166666667,
+   "program": "history_test.py",
+   "hypothesis_id": "H8",
+   "result": "Validation HAC joint Wald tests: s1 target p=0.211604972871; s2 target p=0.010905475364; s3 target p=0.994310474666. Minimum p=0.010905475364, below the preregistered .0166667 family threshold.",
+   "value": 0.010905475364,
+   "alternatives": "The target-specific joint tests control serial dependence approximately with Bartlett HAC lag 100 and the three-target family with Bonferroni; validation recordings were not used to select the lag candidate. The result is a group-level temporal-history conditional association, driven by the s2 target block, not proof that every lagged variable or any contemporaneous pair is causal. Residual nonstationarity, latent time-varying drivers, model misspecification, and only two validation recordings can still produce the result; HAC does not remove these.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "History branch is now supported only at the group level (one or more t\u22121-state coefficients for the s2 derivative); do not add these as instantaneous graph edges. Next retain both unresolved contemporaneous pairs in the ledger and test robustness to a richer current-state functional-form rival before adjusting the predictive model. The inference remains conditional association, not intervention identification.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the two previously unresolved contemporaneous conditional effects (s1\u2192s3 or s3\u2192s1) remains nonzero in an expanded degree-3 current-state derivative model on validation, controlling the other states and recording intercepts.",
+   "prediction": "At least one pair's driver-containing degree-1 through degree-3 coefficient block has Bartlett-HAC joint Wald p < 0.00833333; this uses the six-directed-pair family threshold to account for the original screening across all pairs. This is a robustness test and not evidence of intervention causality.",
+   "test_plan": "On validation, regress each derivative on recording indicators and every nonconstant monomial in current standardized s1,s2,s3 of total degree 1\u20133. For the two unresolved pairs, joint test all terms containing the driver using Bartlett HAC lag 100. Report both p-values; at-least-one claim requires min p below .05/6. Do not interpret a failure to pass as absence.",
+   "parent": "H5",
+   "statistic": "Minimum HAC joint Wald p among s1\u2192s3 and s3\u2192s1 under degree-3 adjustment",
+   "op": "<",
+   "threshold": 0.0083333333,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0083333333,
+   "program": "cubic_unresolved.py",
+   "hypothesis_id": "H9",
+   "result": "Validation degree-3 conditional HAC block p-values: s1\u2192s3 p=6.27721316626e-09 (10 df); s3\u2192s1 p=0.238892545152 (10 df). Minimum p=6.27721316626e-09, below .00833333.",
+   "value": 6.27721316626e-09,
+   "alternatives": "The planned six-pair threshold is conservative for this subset, and HAC lag 100 addresses serial correlation approximately. The validation sample was previously inspected for quadratic conditional tests; this richer functional form was specified before this test but the data are not a pristine holdout for the unresolved-edge question. Degree-3 flexibility, shared trends, latent common causes, nonstationarity and two recordings remain alternatives. The registered claim is at least one unresolved effect, so this result does not by itself decide which individual pair exists or prove a direct intervention effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Pre-submission diagnostics: the supplied degree-2 derivative model remains the preferred compact predictor; episode-1 independent validation R\u00b2 for predicted changes averaged 0.2457 (per-variable 0.3794, 0.3042, 0.0534), above the provided validation VAR(1) baseline 0.164 and persistence 0. The truth-free training check gives rollout change-R\u00b2 0.200 at 1 step and 0.633 at 10; largest 10-step movement under 1-SD and 3-SD pushes is 0.41 and 0.65 data ranges; 30 terms. These checks support limited predictive/stability utility, not causal response correctness. Graph lists all six pairs: four replicated conditional effects top; both s1\u2194s3 unresolved, with s1\u2192s3 ranked above s3\u2192s1 following a validation cubic-block signal but not upgraded to decided individual edge because H9 was group-level and functional-form / data reuse limitations remain. No pair omitted; equations are predictive polynomial approximations, not causal term attribution. Avoid adding lag terms to contemporaneous graph: H8 only supports a group history association for the s2 derivative.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05135,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.2457,
+   "error": "",
+   "hypothesis": "The most defensible account is a three-state system with four well-replicated observed current-state conditional effects: s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3. These are not experimentally identified intervention causes. Both s1\u2194s3 remain unresolved as individual direct effects; a degree-3 validation block test supported the group claim that at least one survives richer adjustment, but did not decide which pair under its registered group design. A separate history test found a group-level lagged-state association for the s2 derivative, which should not be represented as a same-time graph edge. Submit the compact degree-2 model as a predictive approximation, not a causal equation: it has validation mean change-R\u00b2 0.2457 versus the stated VAR baseline 0.164, and training rollouts/pushes are finite",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H7",
+    "H8",
+    "H9"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.14327833773931786
+    },
+    "heldout_r2": 0.1687836580408868,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": ". Raw correlations are screening only.\n\n## Model and diagnostics\nDegree-2 polynomial regression on current standardized states predicts derivatives, ridge alpha .1; validation change-R\u00b2 is .3794, .3042, .0534 by variable, mean .2457, versus linear VAR benchmark .164. Degree 3 performed worse (mean .097). model.py/equations.json are predictive approximations; do not treat all polynomial terms as causal. Truth-free check: training rollout change-R\u00b2 .200 at 1 step and .633 at 10 steps; push by 1 SD and 3 SD moves max .41 and .65 of data range respectively over 10 steps; 30 equation terms. Push behavior does not establish correct causal responses, and rollout R\u00b2 does not establish the graph. Graph file ranks all six edges; four tested-supported first and two unresolved lower. No submission was made in this episode.\n\n## Episode 2 priorities\nCarry forward unresolved direct s1\u2194s3 edges and any untested lag/history/hidden-driver rivals. Before further model tuning, investigate a distinct driver class or alternative conditional method and keep the independent-recording confirmation separation. Improve causal identification cautiously: use recording-level/block-resampling, sensitivity to HAC lag and polynomial basis, conditional prediction on held-out recordings, and be explicit that observational tests cannot rule out latent confounding. Compare competing low-complexity models and check validation rollout/stability; preserve unsupported consequences as qualified.\n\n# Episode 2 results and final handoff\n\n## New coverage\n- Explicitly pursued unexamined temporal-history driver class before model tuning. H8 tested the group claim (at least one target) that previous-step state adds conditional information beyond current quadratic state. Validation joint HAC p-values by target were s1=.21160, s2=.010905, s3=.99431, family cutoff .016667. Supported only as a group history association, driven by s2 target; not a contemporaneous graph edge or an intervention result.\n- Revisited the unresolved s1\u2192s3 / s3\u2192s1 branch under full degree-3 current-state adjustment. Validation joint HAC p-values were s1\u2192s3=6.28e-9 and s3\u2192s1=.2389, with registered min-p group criterion (at least one) under .00833 passed. Because the registered claim was group-level, this does not decide which individual pair is present; s1\u2192s3 is a stronger screened candidate, s3\u2192s1 remains lower ranked, neither is a verified absence. Richer functional form and reuse of previously inspected validation recordings warrant caution.\n- Four quadratic direct conditional effects remain supported from episode 1: s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3; training tests followed by independent-recording validation confirmation. Interpret as observational model-conditional evidence, not randomized causal identification. Latent confounding and nonlinear misspecification remain possible.\n\n## Submitted model and limitations\nSubmitted compact degree-2 derivative polynomial, graph lists all six directed pairs with verified four at top and two unresolved candidates ranked beneath. Validation one-step change R\u00b2 = .2457, versus VAR(1) .1639 and persistence 0. Training truth-free check: rollout change-R\u00b2 .200 at one step/.633 at ten; 10-step largest movement .41 and .65 of data range for 1-SD/3-SD pushes; 30 terms. Stable-looking training checks do not prove true push responses. Equations/model are prediction-focused, not causal decomposition. H8 history effect is not included as a same-time edge. No pairwise absence was established; all six remain in graph.\n\n## Remaining questions\n1. Get genuinely independent recording/intervention confirmation for s1\u2194s3 and the lag/history association; do not label either unresolved edge absent.\n2. Determine whether H8 reflects genuine memory, latent time-varying drivers, a sampling/measurement effect, or misspecified instantaneous dynamics.\n3. Evaluate model rollouts and pushed responses against new intervention or simulation ground truth; validation one-step R\u00b2 alone is insufficient.\n"
+}

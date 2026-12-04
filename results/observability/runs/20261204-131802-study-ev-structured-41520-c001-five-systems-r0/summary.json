@@ -1,0 +1,329 @@
+{
+ "run_id": "20261204-131802-study-ev-structured-41520-c001-five-systems-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3",
+ "protocol": "structured",
+ "tag": "c001-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05652,
+  "seconds": 193,
+  "observations": 2,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 242 recordings/151,414 rows; validation 81 recordings (report script output gives rows and summaries). No missing values. Variables and units are speed_kmh (km/h), current_a (A, negative discharge), voltage_v (V), soc_pct (%), oat_c (\u00b0C), heater_w (W), ac_w (W). Training ranges: speed 0\u2013132.08, current \u2212250.5\u2013113.5, voltage 345.5\u2013395.5, SOC 9.63415\u2013100, OAT \u221215.5\u201336, heater 0\u20134250, AC 0\u20133100. Validation ranges were also reported. At lag 1 train autocorrelations are respectively 0.9956, 0.9140, 0.9876, ~1, ~1, 0.9996, 0.9986, showing strong persistence; lagged cross-correlations include current(t) with speed(t+1) \u22120.387, speed(t) with current(t+1) \u22120.272, voltage(t) with SOC(t+1) 0.819, and OAT(t) with heater(t+1) \u22120.580. These observational correlations are not causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A target-specific nonlinear polynomial ridge model of current state predicts one-step changes better than a pooled linear VAR(1) on unseen drives.",
+   "prediction": "Across five recording-group folds within training, the mean of seven held-out per-variable change R\u00b2 scores is at least 0.01 higher for targetwise polynomial ridge than for linear VAR(1).",
+   "test_plan": "Assign entire recordings deterministically to five folds; form adjacent transitions only within recording. Fit each model on four folds and score the held-out transitions by per-variable change R\u00b2, then average across folds and variables. Use targetwise polynomial degree/inputs/penalties from playbook, standardized features, and compare to linear ridge VAR.",
+   "statistic": "5-fold mean targetwise polynomial minus linear VAR change R\u00b2",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "cvtest.py",
+   "hypothesis_id": "H1",
+   "result": "poly_r2=[0.560852, 0.083049, 0.265168, 0.003701, -0.001128, -0.013574, -0.001446]; linear_r2=[0.407298, 0.059874, 0.19602, 0.002684, -0.000050, 0.001004, 0.001022]; mean_poly=0.12808895645127757; mean_linear=0.09540723944385175; difference=0.03268171700742582",
+   "value": 0.03268171700742582,
+   "alternatives": "Whole-drive folds prevent adjacent samples from the same drive leaking across train/test, and the baseline is evaluated on the identical held-out transitions. However, shared route/driver patterns across drives or strong autocorrelation within drives can still make cross-drive predictive performance optimistic; the result establishes predictive value, not causal orientation. Small negative auxiliary-target scores are fragile.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current causally influences SOC change: with the convention that negative current is discharge, larger (more positive) current predicts a more positive SOC change, so current_a -> soc_pct is present.",
+   "prediction": "Adding current_a to a state-conditioned linear model yields positive held-out incremental R\u00b2 for \u0394soc_pct across recording-group folds.",
+   "test_plan": "Use the same five recording-group folds. Predict \u0394SOC from the current state excluding current, then including current; compare held-out R\u00b2. The test is conditional on speed, voltage, SOC, OAT, heater and AC. This tests conditional predictive evidence consistent with the physical battery mechanism, not an intervention.",
+   "statistic": "held-out \u0394SOC R\u00b2(full with current) minus R\u00b2(without current)",
+   "op": ">",
+   "threshold": 0.0001,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_soc.py",
+   "hypothesis_id": "H2",
+   "result": "r2_without_current=0.0024508370447744454; r2_with_current=0.002683661179431085; increment=0.00023282413465663954; mean_current_slope_pct_per_A=-5.9209617666993204e-05",
+   "value": 0.00023282413465663954,
+   "alternatives": "The added-current score increment exceeds the registered threshold but is very small, and the conditional coefficient has the opposite sign from the proposed discharge convention. SOC quantization, voltage-based SOC estimation, collinearity, and omitted battery-management state could create this weak observational association. Group holdout addresses recording leakage but does not establish an intervention or causal direction; therefore the causal claim is not decided despite weak predictive evidence.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current directly affects terminal voltage on the next sample (current_a -> voltage_v), with load/discharge current associated with voltage sag.",
+   "prediction": "Conditioning on the other observed state variables, adding current improves held-out \u0394voltage R\u00b2 by more than 0.01 across whole-drive folds.",
+   "test_plan": "Use five recording-group folds and compare linear one-step \u0394voltage models with all state variables versus all except current. Report the cross-validation R\u00b2 increment and the partial current coefficient. This controls measured operating state but cannot remove unobserved battery-management or load confounding.",
+   "statistic": "held-out \u0394voltage R\u00b2(full) minus R\u00b2(without current)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H3",
+   "result": "r2_without_current=0.028157465941667348; r2_with_current=0.1960199549650531; increment=0.16786248902338574; mean_current_slope_V_per_A=0.025239131924655905",
+   "value": 0.16786248902338574,
+   "alternatives": "The substantial held-out increment survives whole-drive folds and controls the other recorded states. Yet voltage/current may share unrecorded battery-management dynamics, and both are highly autocorrelated; an unmeasured electrical load or latent operating mode could generate the association. The test supports a robust predictive edge consistent with battery voltage response, but it is not an intervention and does not prove direct causation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Vehicle speed is a driver of subsequent battery-current change (speed_kmh -> current_a), reflecting changing traction demand.",
+   "prediction": "Adding speed to a linear state-conditioned \u0394current model gives held-out incremental R\u00b2 greater than 0.01 across recording-group folds.",
+   "test_plan": "Use five whole-recording folds and compare held-out \u0394current prediction using all state columns versus all except speed. Also report the partial coefficient. This checks predictive evidence conditional on measured current, voltage, SOC, temperature and accessory loads.",
+   "statistic": "held-out \u0394current R\u00b2(full) minus R\u00b2(without speed)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_speed_current.py",
+   "hypothesis_id": "H4",
+   "result": "r2_without_speed=0.05924722156996787; r2_with_speed=0.0598738371143791; increment=0.0006266155444112353; mean_speed_slope_A_per_kmh=0.013659066336018145",
+   "value": 0.0006266155444112353,
+   "alternatives": "The whole-drive held-out score increment is far below the registered threshold, although the partial slope is positive. Driver demand, acceleration, road grade, and speed control can be unobserved common causes; linear conditioning may also miss nonlinear effects. This test fails to support the claimed predictive edge, not proof that traction demand has no physical role.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use recording-group validated targetwise polynomial ridge for one-step prediction because it exceeded linear VAR by 0.03268 mean change-R\u00b2. Keep the causal graph sparse: current -> voltage has strong conditional predictive support; current -> SOC remains unresolved (tiny signal with opposite expected partial sign), and speed -> current did not meet its preregistered criterion. Do not equate prediction with causal proof.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Train: 242 recordings, 151,414 rows; validation: 81 recordings, 49,? rows (lengths and exact counts in report output). No missing values. Variables and units are speed_kmh (km/h), current_a (A, negative=discharge), voltage_v (V), soc_pct (%), oat_c (\u00b0C), heater_w (W), ac_w (W). Train ranges: speed 0\u2013132.08, current \u2212250.5\u2013113.5, voltage 345.5\u2013395.5, SOC 9.63415\u2013100, OAT \u221215.5\u201336, heater 0\u20134250, AC 0\u20133100. Validation ranges are printed in the report. Lag-1 autocorrelations train/validation are very high: [.9956,.9140,.9876,1.000,1.000,.9996,.9986] / [.9956,.9108,.9823,1.000,1.000,.9995,.9984]; cross-correlations printed by lag. Measurements are one-second telemetry; drives are separate. The report output was generated anew for this episode.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Past battery current contains reproducible information about the next voltage change beyond the other recorded state variables; this is a predictive edge consistent with the battery's internal-resistance response.",
+   "prediction": "Adding current to a linear next-\u0394voltage model improves whole-recording held-out R\u00b2 by more than 0.05 and the mean partial slope is positive (A increasing toward charge corresponds to voltage increase).",
+   "test_plan": "On five folds grouped by recording, compare next \u0394voltage prediction from all variables except current against all seven variables; report incremental held-out R\u00b2 and unscaled current slope. This is predictive conditional evidence, not intervention proof.",
+   "statistic": "held-out \u0394voltage R\u00b2 increment from adding current",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Targetwise nonlinear polynomial ridge dynamics generalize better to unseen drives than a linear VAR(1), especially for the strongly nonlinear speed/current/voltage transitions.",
+   "prediction": "Five-fold drive-group held-out average \u0394-state R\u00b2 of preconfigured targetwise polynomial ridge exceeds linear VAR by more than 0.01.",
+   "test_plan": "Use fixed recording-group folds and compare exactly the prescribed polynomial ridge configs against a linear VAR, scoring each target's held-out change R\u00b2 then averaging. No transitions cross drive boundaries.",
+   "statistic": "mean held-out change-R\u00b2(poly) minus mean held-out change-R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H5",
+   "result": "r2_without_current=0.028157465941667348; r2_with_current=0.1960199549650531; increment=0.16786248902338574; mean_current_slope_V_per_A=0.025239131924655905",
+   "value": 0.16786248902338574,
+   "alternatives": "The strong increment and expected positive partial slope replicate across whole-drive held-out folds, which reduces chance of row-level autocorrelation leakage. Current and voltage are tightly linked by battery electrochemistry, but shared operating state and unmeasured battery controls can still confound; this is conditional predictive evidence, not an intervention. Linear form could miss interactions, but signal is large.",
+   "verdict": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cvtest.py",
+   "hypothesis_id": "H6",
+   "result": "poly_r2=[0.560852,0.083049,0.265168,0.003701,-0.001128,-0.013574,-0.001446]; linear_r2=[0.407298,0.059874,0.19602,0.002684,-0.00005,0.001004,0.001022]; mean_poly=0.12808895645127757; mean_linear=0.09540723944385175; difference=0.03268171700742582",
+   "value": 0.03268171700742582,
+   "alternatives": "Folds are grouped by recording and the score uses only held-out transitions, so adjacent temporal autocorrelation does not leak between train/test folds; polynomial complexity can still overfit the finite set of drives. The main gains on speed/current/voltage persist in held-out folds, while thermal/accessory targets are weak and occasionally worse. The prescribed settings were fixed from the prior development, not tuned on these held-out predictions.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the targetwise standardized polynomial-ridge predictor already generated from all training transitions: drive-group CV supports an average +0.03268 change-R\u00b2 advantage over linear VAR, with most improvement on speed/current/voltage. Keep the causal graph deliberately sparse with only current_a -> voltage_v, backed by a repeated conditional whole-drive holdout effect; do not infer speed -> current or current -> SOC from association alone. The equation coefficients are a predictive fit, not a uniquely identified physical law.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Using linear state dependence instead of the high-degree polynomial model for OAT, heater and AC dynamics improves recording-held-out mean change-R\u00b2, because these slowly varying accessory/climate targets show little nonlinear predictive signal and polynomial overfit.",
+   "prediction": "A hybrid retaining the current polynomial models for speed/current/voltage/SOC but replacing OAT/heater/AC with a linear VAR improves group-held-out mean change-R\u00b2 by more than 0.0015.",
+   "test_plan": "Use same five drive-group folds as cvtest. Refit the pre-specified polynomial target models for speed/current/voltage/SOC; compare poly predictions vs ordinary least squares linear VAR predictions for OAT, heater and AC. Compute held-out \u0394-R\u00b2 for all seven targets and mean difference.",
+   "parent": "H6",
+   "statistic": "mean held-out \u0394-R\u00b2 of hybrid minus all-polynomial predictor",
+   "op": ">",
+   "threshold": 0.0015,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_hybrid_cv.py",
+   "hypothesis_id": "H7",
+   "result": "poly_r2=[0.5608524312239122,0.08304936671173391,0.26516783670086974,0.0037009131400635997,-0.0011283394620653642,-0.013573521455197746,-0.0014459917003732947]; hybrid_r2=[0.5608524312239122,0.08304936671173391,0.26516783670086974,0.0037009131400635997,-0.000049987586974595724,0.0010035084694599572,0.0010217483100144475]; mean_poly=0.12808895645127757; mean_hybrid=0.1306779738527252; improvement=0.0025890174014476163",
+   "value": 0.0025890174014476163,
+   "alternatives": "The comparison is on unseen whole drives and the hybrid has fewer degrees of freedom only for the three weak, slowly evolving outputs; it reduces clear negative held-out R\u00b2 for heater/OAT/AC. Folds are the same as the earlier evaluation, so this is not an independent replication and the chosen hybrid is post hoc; actual validation performance remains unknown. It passes the pre-registered gain threshold but not an external test.",
+   "verdict": "supported"
+  }
+ ],
+ "refusals": [],
+ "spent_usd": 0.05652,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": null,
+   "error": "missing graph.json",
+   "hypothesis": "A recording-group held-out test supports target-specific polynomial ridge dynamics over linear VAR for one-step prediction (H1). A separate conditioned whole-drive test finds a substantial predictive contribution from battery current to next-step voltage change, consistent with an electrical response (H3), but observational evidence does not establish direct causal orientation. Keep the graph conservative: current_a -> voltage_v; leave weak or inconclusive links out. The fitted equations/model use all seven observed state variables targetwise as predictive dynamics, not as causal coefficients.",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {}
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "Drive-level predictive dynamics are nonlinear: targetwise regularized polynomial models for next-state changes outperform a linear VAR on whole-recording cross-validation. For causal interpretation, the most defensible observed link is battery current_a -> voltage_v: adding current improves held-out voltage-change prediction substantially and its partial slope is positive. Other associations are omitted from the sparse graph; equations represent predictive dynamics rather than confirmed mechanistic laws.",
+   "supported_by": [
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.12687166588442747,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Episode 1 notes (EV telemetry)\n\n- Data: 242 training drives / 151,414 rows and 81 validation drives, no missing values; construct transitions only within a recording. All series have very high autocorrelation (lag-1 from 0.914 for current to nearly 1 for SOC/OAT), so lagged correlations alone are weak causal evidence.\n- Tested targetwise standardized polynomial ridge using whole-recording folds. It beats linear VAR by mean held-out change-R\u00b2 0.03268 (0.12809 vs 0.09541), principally speed/current/voltage. Use the targetwise settings in playbook. Full-training fit matched the prior best validation score: per-target R\u00b2 [0.53785, 0.08740, 0.27453, 0.00490, 0.00180, 0.01026, 0.00443], mean 0.13159.\n- Conditional test current -> voltage: adding current raised held-out \u0394voltage R\u00b2 from .02816 to .19602 (increment .16786), partial slope +.02524 V/A. This supports a predictive edge consistent with battery electrical response but is not intervention-level causal identification. Sparse graph has current_a -> voltage_v only.\n- Current -> SOC was inconclusive: incremental held-out \u0394SOC R\u00b2 only .000233, partial slope \u22125.92e-5 pct/A (opposite the simple physical expectation), perhaps due to SOC quantization/estimation and collinearity. Do not claim this edge from this test.\n- Speed -> current failed its preregistered threshold: \u0394R\u00b2 increment .000627 (< .01), though slope was positive. This does not negate physical traction demand; measured speed alone does not identify it after conditioning.\n- `fit_artifacts.py` generates `model.py` and expanded `equations.json`; full model uses stable standardized polynomial features in inference. Do not threshold/prune tiny raw equation coefficients. Important operational gotcha: submit requires `graph.json` as well as equations/model; the first submission attempt failed only because graph.json was missing. One submission may remain; submit all three files.\n\n## Next attempt\nTry a restrained grouped holdout comparison of additive splines / locally linear models for speed and voltage, the dominant outputs. Keep identical whole-drive folds and compare against the current poly model. For causal structure, test load/thermal-control associations only if a credible quasi-intervention or robust conditional test can be designed; avoid promoting cross-correlation or weak tiny score gains to graph edges. Always create/check all three submission files before submit.\n"
+}

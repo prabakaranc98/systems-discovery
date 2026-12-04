@@ -1,0 +1,326 @@
+{
+ "run_id": "20261204-133503-study-ev-structured-5862-c003-five-systems-fresh-r1",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c003-five-systems-fresh-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04619,
+  "seconds": 159,
+  "observations": 2,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 4,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training report: 151,414 rows in 242 separate recordings (length mean 625.7 s, median 525, min 181, max 4116). All seven variables are complete. Ranges: speed 0\u2013132.08 km/h; current \u2212250.5\u2013113.5 A; voltage 345.5\u2013395.5 V; SOC 9.634\u2013100%; ambient temperature \u221215.5\u201336 \u00b0C; heater 0\u20134250 W; AC 0\u20133100 W. Lag-1 autocorrelations are high (speed .9956, current .9140, voltage .9876, SOC .999992, ambient .999996, heater .99956, AC .99865), implying changes / persistence need handling. Lagged cross-correlations show speed-current \u2212.387, current-speed \u2212.387, current-voltage .329; voltage-SOC .819; ambient-heater \u2212.580; these observational correlations are not causal. Units and recordings handled as specified; transitions must not cross recording boundaries.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current at time t directly predicts the next one-second voltage change, beyond voltage's own level and SOC.",
+   "prediction": "On held-out drive recordings, adding current_a to a voltage-change regression using voltage_v and soc_pct will improve voltage-change R\u00b2 by more than 0.01.",
+   "test_plan": "Fit nested standardized linear regressions on within-recording training transitions and score on validation transitions, never crossing recording boundaries; compare voltage-delta R\u00b2 against controls voltage and SOC. Pre-register incremental heldout R\u00b2 as the statistic.",
+   "statistic": "held-out incremental R\u00b2 of voltage delta from adding current_a",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Validation voltage-change R\u00b2 was 0.01918 for voltage+SOC controls and 0.16883 after adding current; increment 0.14965.",
+   "value": 0.14965285364585423,
+   "alternatives": "Could reflect shared load conditions or reverse electrical coupling rather than a direct causal effect, and current may proxy unmeasured power demand. Held-out recordings limit overfit and controls remove voltage/SOC level effects, but do not establish causal direction or remove confounding.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Vehicle speed helps predict the next current change, conditional on the other measured state variables (speed is a driver of traction demand).",
+   "prediction": "Adding speed_kmh to a linear current-change model with the other six contemporaneous variables will increase validation R\u00b2 by more than 0.005.",
+   "test_plan": "Compare nested least-squares models fit on within-drive training transitions; score current-delta prediction on separate validation drives. Compute incremental R\u00b2 relative to total validation current-delta variance.",
+   "statistic": "held-out incremental R\u00b2 of current delta from adding speed_kmh",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Current-delta validation R\u00b2 was 0.06116 without speed and 0.06100 with speed; increment \u22120.000157.",
+   "value": -0.0001566411314926075,
+   "alternatives": "Speed may matter through speed change/acceleration, nonlinear or lagged effects, while the instantaneous level has little conditional information. This held-out linear test refutes only the preregistered claim of a >0.005 linear level effect; it does not prove no causal speed influence.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current at time t predicts the next SOC change, beyond the other measured state levels.",
+   "prediction": "Adding current_a to a linear SOC-change model of the other six variables improves validation R\u00b2 by more than 0.001.",
+   "test_plan": "Fit nested standardized OLS transition models on training recordings; evaluate SOC-delta R\u00b2 over validation recordings. Compare all-state model with a model excluding current.",
+   "statistic": "held-out incremental R\u00b2 of SOC delta from adding current_a",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "SOC-delta validation R\u00b2 was 0.003032 without current and 0.003392 with current; increment 0.000360.",
+   "value": 0.0003599160111819044,
+   "alternatives": "Current could have a true physically small effect, obscured by SOC quantization/noise, nonlinear integration or omitted cumulative history; the linear level effect is below the preregistered cutoff. Held-out test provides no evidence for a large one-step predictive effect.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Heater electrical load predicts subsequent battery-current change beyond the other measured state levels.",
+   "prediction": "Adding heater_w to a held-out current-change regression with the other six measured variables increases validation R\u00b2 by more than 0.005.",
+   "test_plan": "Fit nested standardized linear regressions over within-recording transitions; compare validation R\u00b2 with heater excluded versus included.",
+   "statistic": "held-out incremental R\u00b2 of current delta from adding heater_w",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "heater_w",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Current-delta validation R\u00b2 was 0.05905 without heater and 0.06100 with heater; increment 0.001947.",
+   "value": 0.0019471766438620142,
+   "alternatives": "Heater can contribute physically but may act through contemporaneous current or have threshold/nonlinear effects; adjustment for highly correlated AC loads and vehicle states can suppress its linear conditional association. The held-out linear increment did not meet the preregistered .005 criterion.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 data report: train 151,414 rows/242 recordings (181\u20134116 s, median 525); validation 59,448 rows/81 recordings (186\u20132452 s, median 529). Units: speed km/h, current A (negative=discharge), voltage V, SOC %, ambient \u00b0C, heater/AC W, t seconds. No missing values. Train ranges: speed 0\u2013132.08, current \u2212250.5\u2013113.5, voltage 345.5\u2013395.5, SOC 9.634\u2013100, ambient \u221215.5\u201336, heater 0\u20134250, AC 0\u20133100; validation ranges similar (speed 0\u2013123.38, current \u2212249.5\u2013113, voltage 349.5\u2013395.5, SOC 18.6585\u2013100, ambient \u221210\u201331.5, heater 0\u20133500, AC 0\u20132300). Lag-1 autocorrelations train: [0.99562, 0.91403, 0.98760, 0.999992, 0.999996, 0.99956, 0.99865]; validation similarly high. Report includes within-recording lagged cross correlations, e.g. current_t to voltage_(t+1)=0.329 train/0.366 validation, speed to current=-0.272/-0.296; correlation is not itself causal.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report2.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A degree-3 polynomial ridge model of current state predicts one-second changes better than a linear VAR on unseen drives, reflecting nonlinear telemetry dynamics beyond linear dependence.",
+   "prediction": "Using training-only standardized polynomial features through degree 3 with ridge alpha 100, validation mean per-variable change R\u00b2 exceeds the linear VAR by more than 0.02.",
+   "test_plan": "Fit both models on within-recording train transitions only; compute delta R\u00b2 on within-recording validation transitions, averaged equally across seven targets. Compare against preregistered increment.",
+   "statistic": "validation mean delta R\u00b2(degree-3 ridge) minus linear VAR",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "Validation per-variable delta R\u00b2 linear=[0.39913, 0.06100, 0.21256, 0.00339, 0.00038, 0.00179, 0.00115], mean=0.09706; degree-3 ridge=[0.53331, 0.08650, 0.26444, 0.00370, 0.00066, 0.00597, 0.00179], mean=0.12805; increment=0.03100.",
+   "value": 0.030995231855602753,
+   "alternatives": "Nonlinear gains could be overfit or driven by leakage/shared recording structure. Fitting used only training transitions and the test uses entirely separate validation recordings, ruling out in-sample fit, but repeated model selection against this validation set and shared unobserved drive conditions remain possible; improvements are concentrated in speed/current/voltage.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Current is a direct predictor of one-step voltage change beyond the other observed state and load variables, consistent with battery load-induced voltage drop.",
+   "prediction": "On held-out drives, adding current_a to a voltage-delta regression containing all six other contemporaneous state variables increases change R\u00b2 by at least 0.05.",
+   "test_plan": "Use train-only standardized OLS regressions for voltage change, compare all variables except current against the full observed state; score on separate validation recordings. Current level is measured at t and voltage target is its next change.",
+   "statistic": "validation voltage-delta R\u00b2 increment from adding current_a conditional on all other state variables",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "Validation voltage-change R\u00b2 without current (controls speed, voltage, SOC, ambient, heater, AC)=0.02934; adding current=0.21256; increment=0.18322.",
+   "value": 0.183218357762863,
+   "alternatives": "The test controls all recorded state/load levels and uses independent validation drives, reducing measured-confounder and in-sample explanations. Current and voltage may nevertheless be jointly determined by unobserved traction/load dynamics or reciprocal electrical response, and temporal autocorrelation means predictive precedence does not prove the current->voltage causal direction. Physical battery internal resistance supports that direction but the data do not isolate an intervention.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the degree-3 ridge transition predictor because its train-fitted validation gain over the linear VAR is 0.031 average delta R\u00b2 and improves principally speed/current/voltage. Keep the graph sparse with current_a -> voltage_v only: this edge has strong controlled validation predictive evidence and physical battery-load plausibility, but other apparent relations are not causally isolated. Equations and model.py use one-step delta/derivative semantics (dt=1), with predict returning X plus fitted changes.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Adding fourth-order interactions to the polynomial state-change model captures further smooth nonlinear dynamics and improves one-step change prediction.",
+   "prediction": "A degree-4 polynomial ridge model with alpha=100 will exceed the submitted degree-3 model's validation average delta R\u00b2 by more than 0.005.",
+   "test_plan": "Fit standardized total-degree-1-through-4 polynomial features using train transitions only and ridge alpha 100; compare equally averaged validation delta R\u00b2 against degree 3 alpha 100, using the same recording-safe transition construction.",
+   "parent": "H5",
+   "statistic": "degree-4 minus degree-3 validation mean delta R\u00b2",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "Degree-3 mean delta R\u00b2=0.12805; degree-4=0.12100; increment=\u22120.00705. Degree-4 per target=[0.53770, 0.06199, 0.26340, \u22120.00061, \u22120.00449, 0.00111, \u22120.01206].",
+   "value": -0.007048481934752437,
+   "alternatives": "Degree-four terms may need stronger regularization, and validation noise or degree/alpha choices affect the result; the registered alpha-100 model was tested exactly as specified, using training-only fitting and separate validation recordings. Fourth order reduced average generalization, so retaining the degree-three submission is justified.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Do not replace submission #1 with degree four: the preregistered degree-4 model reduced validation mean delta R\u00b2 by 0.00705, so degree 3 remains the better-supported complexity level. Keep the first submission (validation R\u00b2 0.1281) rather than use the second submission on an inferior candidate.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04619,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.1281,
+   "error": "",
+   "hypothesis": "One-second telemetry changes are better predicted by a nonlinear degree-3 ridge model of the observed state than by a linear VAR; validation R\u00b2 for changes rises from 0.0971 to 0.1281. The sparse causal account asserts current_a -> voltage_v: adding current to a voltage-change model controlling all other measured state variables improves held-out R\u00b2 by 0.1832. This direction is physically plausible for battery load voltage drop, but observational prediction cannot exclude hidden common causes or reciprocal coupling. equations.json gives fitted one-step changes (dt=1), and model.py predicts next state as current state plus those changes.",
+   "supported_by": [
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.12299657001869273,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "Episode 2: Confirmed the data report across 242 training and 81 validation drives; all seven telemetry channels are complete and highly persistent, and transitions were constructed within recordings. Degree-3 polynomial ridge (total-degree features through 3, standardized, alpha 100) trained only on train transitions scored 0.12805 mean validation R\u00b2 for changes, versus 0.09706 for an OLS linear VAR. This improvement is supported by H5 but concentrated in speed/current/voltage; tiny SOC, ambient, heater, and AC gains mean the model is primarily predictive, not a validated physical law. A degree-4 model at the same alpha scored 0.12100 (H7 refuted; worse by 0.00705), with degradation notably in other target channels. First and only submission uses degree 3 and received validation one-step R\u00b2 0.1281.\n\nCausal evidence: H6 supported current_a -> voltage_v as a conservative edge. In validation, current increased voltage-change R\u00b2 from .02934 to .21256 after controls for speed, voltage, SOC, ambient, heater, and AC (increment .18322); training fit only. This is evidence of conditional predictive direction consistent with battery loading, not proof of causality: unobserved drive demand, reciprocal electrical coupling, and autocorrelation remain possible. Keep other graph edges omitted absent stronger evidence. Submitted equations are a polynomial fit to deltas at 1 s; model.py returns X plus those changes. Next: if another opportunity exists, use grouped cross-validation by recording for regularization/degree selection; investigate interpretable direct load power/current effects using changes and stratified drive conditions, then reserve validation for a single final comparison. Keep graph claims more conservative than prediction features.\n"
+}

@@ -1,0 +1,200 @@
+{
+ "run_id": "20261204-150032-study-climate-structured-0.4-87372-c009-gen3-r1",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r1",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05357,
+  "seconds": 148,
+  "observations": 1,
+  "hypotheses": 2,
+  "tests": 2,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Ran report.py. Output:\nnative parsing: nina34 and soi annual rows x 12; wwv YYYYMM/volume/anomaly with anomaly divided by 1e14; wpac850 selected ANOMALY section only. Values < -90 treated missing; exact month alignment; no interpolation. Autocorrelations/correlations use consecutive monthly pairs only and never bridge missing-month gaps or recording boundaries.\nparsed source monthly keys 1980-2015: {'nino34': 432, 'wwv': 275, 'wind850': 432, 'soi': 432}\nmissing source months in 1980-2015: {'nino34': 0, 'wwv': 157, 'wind850': 0, 'soi': 0}\naligned observations: 275 first/last (1980, 1) (2015, 11) consecutive pairs 258\nnino34 units=degC n=275 missing_aligned=157 range=[-1.9,2.61] mean=0.122691 sd=0.773417 consecutive_month_acf1=0.951795\nwwv units=1e14 m^3 anomaly n=275 missing_aligned=157 range=[0.0331786,3.11711] mean=1.00341 sd=0.620712 consecutive_month_acf1=0.768976\nwind850 units=m/s anomaly n=275 missing_aligned=157 range=[-3.1,2.2] mean=-0.127636 sd=0.984479 consecutive_month_acf1=0.668566\nsoi units=SOI index n=275 missing_aligned=157 range=[-5.2,4.5] mean=0.0145455 sd=1.55405 consecutive_month_acf1=0.601705\nlagged correlations corr(source at t-1,target at t), consecutive months",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "WWV at month t-1 adds useful conditional predictive information for Ni\u00f1o 3.4 at month t, beyond the one-month lags of all four indices; this is a predictive association, not an identified causal effect.",
+   "prediction": "A model fitted on consecutive complete-state transitions in 1980-1999 with WWV lag will reduce Ni\u00f1o 3.4 squared error versus the same model without WWV lag on untouched 2000-2009 transitions by >1% of baseline MSE.",
+   "test_plan": "Use report.py parsing and only transitions whose months are consecutive. Fit OLS with intercept and all four t-1 levels on 1980-1999, versus nested model excluding WWV lag. Confirm on 2000-2009 training-era months not used in fitting. Compare the two out-of-sample MSEs on same rows; compute delta fraction=(MSE_reduced-MSE_full)/MSE_reduced. Pre-registered useful-prediction threshold >0.01. This split reduces tuning; no validation data used. Conditional observational prediction does not prove intervention causality.",
+   "statistic": "held-out relative MSE reduction for nino34 (WWV lag included)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_wwv_nino.py",
+   "hypothesis_id": "H1",
+   "result": "Fit transitions 119; confirm transitions 83; full model MSE 0.046094886274558024; reduced MSE 0.04787352755003598; relative reduction 0.037152918669278646.",
+   "value": 0.037152918669278646,
+   "alternatives": "Held-out period reduces in-sample overfitting and consecutive-month filtering avoids bridging WWV gaps. The threshold supports only predictive utility, not causal influence. Residual autocorrelation, nonstationarity/period-specific climate behavior, omitted common drivers, and finite confirmation size remain; the split is a single adjacent time block and no formal uncertainty bound was used.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Nino 3.4 at month t-1 adds useful conditional predictive information for WWV anomaly at month t beyond the other three one-month-lag indices, as a prediction claim rather than an identified causal effect.",
+   "prediction": "On untouched 2000\u20132009 complete consecutive-month transitions, a model trained on 1980\u20131999 with nino34 lag will reduce WWV squared error by more than 1% relative to the nested model omitting that lag.",
+   "test_plan": "Focused pair confirmation on an unexamined direction, chosen from ENSO process knowledge rather than validation results. Parse native files as documented, align exact months, retain only consecutive valid transitions, fit OLS with intercept and all four lagged indices on 1980\u20131999, compare with nested model omitting nino34, evaluate both on 2000\u20132009 transitions; no validation observations. Register usefulness threshold >0.01 relative MSE reduction. This is conditional predictive utility only; no causal identification. One preselected confirmation pair is tested; the earlier H1 search does not make this causal evidence.",
+   "rival": "H1",
+   "statistic": "2000\u20132009 held-out relative MSE reduction for wwv (nino34 lag included)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wwv",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_nino_wwv.py",
+   "hypothesis_id": "H2",
+   "result": "Fit transitions 119; confirm transitions 83; full-model MSE 0.10800701345489108; reduced-model MSE 0.13437190505120866; relative MSE reduction 0.1962083635434804.",
+   "value": 0.1962083635434804,
+   "alternatives": "Held-out temporal block reduces fitting optimism and exact consecutive-month selection avoids bridging missing WWV records; controls are the other three lagged indices. The large improvement is predictive rather than causal. Residual autocorrelation, common omitted drivers, ENSO nonstationarity, potential sensitivity to the single confirmation block, and finite sample remain; H2 was selected as one mechanistically motivated pair after the prior episode, not a randomized intervention. No validation data were used.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 revisits an unexamined direction rather than broadening screens: H2/T2 finds held-out conditional predictive utility for nino34 lag -> WWV target, but neither H2 nor H1 identifies a causal intervention. Keep the fitted VAR as an early candidate and run the required consequence diagnostics before deciding whether to revise. Preserve all 12 graph pairs provisionally rather than asserting unsupported absences; place the two specifically tested predictive directions above untested screen-ranked pairs.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The candidate VAR check reports 1-step rollout change-R\u00b2 0.023 (largest diagnostic weakness), 10-step 0.407, pushes of 1 and 3 SD moving at most 0.70 and 0.90 data ranges, 20 equation terms, and complete 12/12 pair listing. These are training-only diagnostics, not causal tests. Since the modest 1-step diagnostic differs from the earlier validation score and there is no targeted repair justified by evidence without risking long-horizon behavior, retain the parsimonious linear VAR and document the limitation rather than claiming full dynamic reproduction. Update graph ranking so the two pair-specific predictive confirmations rank first; all other directions remain provisional, not verified causes or absences.",
+   "op": "<",
+   "threshold": 0,
+   "program": "check",
+   "value": 0,
+   "alternatives": "Training-only consequence diagnostics; validation was not consulted to decide edges. Low one-step diagnostic may reflect weak short-horizon dynamical fit and finite data; benign push behavior does not establish intervention truth.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submission #2 returned validation one-step change-R\u00b2 0.1064, matching episode-1 submission and below the 0.155 VAR reference. This is a predictive score only; it neither supports nor refutes H1/H2 or any causal direction. No further candidate revision is justified by that held-out score, so retain the current files and do not spend the remaining submission on an identical model.",
+   "op": "<",
+   "threshold": 0,
+   "result": "Submission #2 validation one-step R\u00b2 0.1064; reference 0.155.",
+   "value": 0.1064,
+   "alternatives": "Validation score measures aggregate prediction, not individual edges or causal dynamics; using it to tune edge claims would leak held-out information.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05357,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1064,
+   "error": "",
+   "hypothesis": "The fitted one-lag VAR is a compact predictive approximation of the monthly ENSO index dynamics on available contiguous aligned observations. Held-out training-period prediction supports a conditional predictive association from prior WWV to Ni\u00f1o 3.4 (H1); this is not an identified causal effect. Other graph rankings are exploratory lag-correlation priorities, not verified causal claims. WWV's many missing months limit the available trajectories.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.6111111111111112,
+    "heldout_r2": 0.06775760514182902,
+    "model_error": "",
+    "nino34_lead6_corr": 0.46484325537334514
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1064,
+   "error": "",
+   "hypothesis": "The two pair-specific results support conditional one-month predictive utility for WWV(t\u22121) when predicting Ni\u00f1o 3.4(t) (H1/T1) and for Ni\u00f1o 3.4(t\u22121) when predicting WWV(t) (H2/T2), each beyond the other three lagged indices on its registered training-era temporal holdout. They do not identify causal intervention effects. The equations and predictor are a linear VAR fit; untested directed pairs in the graph remain provisional screening ranks, and no absence claims are supported. Training diagnostics show a weak one-step change-R\u00b2 (0.023) despite better 10-step rollout (0.407) and moderate bounded responses to tested pushes; these are diagnostics, not causal validation.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.7777777777777778,
+    "heldout_r2": 0.06775760514182902,
+    "model_error": "",
+    "nino34_lead6_corr": 0.46484325537334514
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "mation | Untested; screen is only prioritization, not an edge decision | High persistence and shared ENSO variability can create apparent direction. |\n| Absence claims | None | Untested | Do not treat omitted graph edges as established absences. |\n\nH1 used every other lagged index as controls and addressed prediction, not intervention. Its statistical test was a single temporal holdout and had no formal confidence interval; interpret conservatively. Lagged correlations from report (consecutive months only) are exploratory.\n\n## Model and submission\n- `build.py` fitted an ordinary VAR(1) over the 202 consecutive training transitions and generated `model.py`, `equations.json`, and a full ranked `graph.json`.\n- Submitted once: validation one-step R\u00b2 = 0.1064, below the stated VAR(1) reference 0.155. No `check` was run due to episode limit. Consequently rollout, push-stability, and graph coverage diagnostics are unresolved; revise and check early next episode.\n- VAR coefficients/equation terms are predictive fits and do not verify causal edges. Graph ranking has only one tested predictive association at top; remaining order is rough univariate lag-correlation screening and should be relabeled/revalidated, not presented as causal.\n\n## Episode 2 priorities\n1. First examine unresolved rivals/unexamined classes: test whether prior SOI and/or wind850 add conditional predictive information for Ni\u00f1o3.4 beyond prior WWV and the other indices, using a reserved training-era temporal confirmation block and consecutive months only. Report pair-specific tests and account for multiple screened candidates.\n2. Revisit H1's key rival: shared ENSO state / omitted common process or nonstationarity producing the WWV predictive association. Compare stable versus period-specific effects and use autocorrelation-aware uncertainty; do not claim causal intervention from observational controls.\n3. Check candidate model against persistence/VAR baseline (rollout, 1 and 3 SD pushes, terms, graph coverage); diagnose failure and make targeted changes before using the second submission. Avoid spending submission feedback as a causal test.\n\n\n## Episode 2 update\n- No new data report was made; O1 remains the exact native-data report.\n- H2/T2 tested nino34(t-1) -> WWV(t) as conditional prediction, fitting 1980\u20131999 and confirming on untouched 2000\u20132009 consecutive transitions (119 fit, 83 confirm). Relative WWV MSE reduction was 0.19621 (>0.01), so useful predictive information is supported for this split. This does not identify a causal effect.\n- H1/T1 remains the other supported prediction claim: WWV(t-1) -> nino34(t) relative held-out MSE reduction 0.03715. Both use the other lagged indices as controls, but omitted common drivers, autocorrelation, nonstationarity, and temporal-block sensitivity remain unresolved; controls do not identify interventions. No absence claim is supported.\n- Candidate model remains an ordinary linear VAR(1). The training-only check returned 1-step change-R\u00b2 0.023; 10-step 0.407; 1-SD and 3-SD push maxima 0.70 and 0.90 data ranges; 20 terms; graph coverage 12/12. The low one-step diagnostic is retained as a limitation, not repaired by an unverified specification. These checks do not show causal dynamics.\n- `graph.json` retains all 12 ordered pairs, and ranks H1/H2's pair-specific predictive findings highest. Remaining scores are rough previous screening order and are not validated causal confidence. Omitting no pair avoids an absence claim. Equations and `model.py` stay the linear VAR; its terms are predictive coefficients, not verified causal mechanisms. Submission #1 validation R\u00b2 0.1064; no validation result was used for hypothesis tests or edge confirmation.\n- Episode-2 submission #2 validation one-step R\u00b2 = 0.1064 (same files/score as episode-1 submission; below 0.155 stated VAR reference). This aggregate score did not affect edge claims and was not used as hypothesis confirmation. No further submission was made with unchanged files.\n"
+}

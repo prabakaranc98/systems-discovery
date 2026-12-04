@@ -1,0 +1,617 @@
+{
+ "run_id": "20261204-143248-study-particles-structured-0.4-67359-c007-gen1-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c007-gen1-r0",
+ "playbook_mode": "none",
+ "generation": 1,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.06642,
+  "seconds": 190,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 6,
+  "decisions": 2,
+  "refusals": 2,
+  "status": {
+   "open": 1,
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Read the supplied CSVs independently by recording; each has 4000 rows per recording, dt exactly 0.05 s, no missing/nonfinite entries. Positions are about [-1.84,1.73], velocities about [-3.08,3.44]. Training/validation lag-1 autocorrelations: positions ~0.9986-0.9989, velocities ~0.9698-0.9748. Within-recording lagged correlation of v_i(t) with x_i(t+1)-x_i(t) is ~0.9935-0.9945; position sources weakly correlate with own velocity change (-0.21 to -0.24), while cross-position/velocity-change correlations mostly near zero in this marginal screen. High serial dependence means marginal association is not direct causality. Report script includes within-recording handling, units, missingness, ranges, autocorrelation and full lagged correlation matrix.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage ledger for episode 1: investigate position\u2192acceleration direct conditional effects, velocity\u2192acceleration effects (especially cross-velocity damping/coupling), and kinematic velocity\u2192position transitions. Treat marginal lag correlations only as screens. First fit controlled acceleration regressions with all measured positions/velocities; use nonlinear position bases and serial-correlation-robust inference, then later inspect interaction/distance rivals and rollout. Unresolved: true nonlinear pair/distance forces, direct vs proxy under limited state coverage, and whether any cross-particle edge exists. Keep graph rankings provisional until branch-specific tests.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Group existence claim: at least one off-diagonal position x_j has a direct conditional effect on some acceleration v_i change. Controls: all four current positions (linear and cubic terms) and all four current velocities (linear), fitted jointly per acceleration target; comparison is dropping each cross-position's linear+cubic block. This tests conditional additive polynomial effects, not arbitrary interactions or an unmeasured cause.",
+   "claim": "At least one off-diagonal x_j \u2192 v_i edge is nonzero in the specified controlled polynomial acceleration model.",
+   "prediction": "The joint heteroskedasticity/autocorrelation-robust Wald test for all 24 off-diagonal position-basis coefficients rejects the zero-effect null at family level.",
+   "test_plan": "OLS of \u0394v_i/0.05 on intercept, x1..x4, x1^3..x4^3 and v1..v4 using within-recording training transitions; calculate Newey-West HAC covariance separately within recordings (lag 40) and combine score covariances. Joint Wald chi-square tail p; no cross-recording transitions. Report edgewise block tests descriptively but do not infer each edge from the group.",
+   "statistic": "1 - HAC Wald chi-square p-value for joint 24-coefficient off-diagonal position null",
+   "op": ">",
+   "threshold": 0.99,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "alternatives": "HAC addresses serially correlated errors under a stationary/mixing approximation; controls address measured-state confounding. It does not rule out shared unmeasured forcing, nonlinear interactions omitted from the additive model, finite-sample model misspecification, or few independent recordings. The group result cannot decide individual edges.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Group existence claim: at least one cross-particle velocity v_j has a direct conditional effect on some acceleration \u0394v_i/\u0394t. Controls: all positions with linear and cubic terms and all velocities jointly; compare the full model to dropping off-diagonal velocity coefficients. This is a conditional linear cross-velocity effect in the specified acceleration model, not general coupling.",
+   "claim": "At least one off-diagonal v_j \u2192 v_i edge is nonzero in the controlled acceleration model.",
+   "prediction": "The HAC joint Wald test for all 12 off-diagonal velocity coefficients rejects at p<0.01.",
+   "test_plan": "Same within-recording acceleration regressions as H1; Newey-West HAC covariance with lag 40 per recording; joint Wald chi-square on the 12 cross-velocity coefficients.",
+   "statistic": "1 - HAC Wald chi-square p-value for joint 12-coefficient off-diagonal velocity null",
+   "op": ">",
+   "threshold": 0.99,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "alternatives": "HAC addresses serial error correlation, and all measured positions/velocities are controlled. Shared unmeasured forcing, few independent recordings, or omitted nonlinear velocity interactions remain possible. A group result does not confirm every listed edge.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_controlled_classes.py",
+   "hypothesis_id": "H2",
+   "result": "velocity: target_wald_p=[0.558998632076, 0.815018820142, 0.414095241419, 0.134612417572] joint_wald=11.4341468 df=12 p=0.492123487022 statistic=0.507876512978. Thus cross-velocity linear coefficients are not jointly distinguishable from zero under the test; this is not evidence of edge absence beyond this test form.",
+   "value": 0.507876512978,
+   "alternatives": "The controlled model includes all measured positions and velocities and HAC lag 40, addressing measured-state confounding and short-lag autocorrelation. The test may miss nonlinear or lagged velocity effects; shared forcing and only three recordings remain limitations. Criterion fails, but this tests existence only for the specified cross-velocity linear terms.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Refined test of H1's group claim with the tail probability itself as the pre-registered statistic, avoiding loss of precision in 1-p when p is extremely small. It concerns at least one off-diagonal x_j\u2192v_i association, conditional on all x linear/cubic and v linear terms, in that specified model.",
+   "claim": "At least one off-diagonal position source has a direct conditional effect in the controlled additive polynomial acceleration model.",
+   "prediction": "The joint HAC Wald tail p-value for the 24 cross-position coefficients is below 0.01.",
+   "test_plan": "Rerun the same per-target OLS with recording-segmented Newey-West lag-40 covariance and joint chi-square statistic used in H1. The result identifies a group effect only.",
+   "parent": "H1",
+   "statistic": "HAC joint Wald chi-square tail p-value for 24 off-diagonal position coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "alternatives": "Inference remains conditional on polynomial model correctness, a stationary/mixing approximation for HAC, and no unmeasured common cause. The group finding cannot identify a particular source-target edge.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_controlled_classes.py",
+   "hypothesis_id": "H3",
+   "result": "position: joint_wald=416.874544 df=24 p=2.5576512676e-73",
+   "value": 2.5576512676e-73,
+   "alternatives": "The HAC test supports at least one off-diagonal conditional position association in this polynomial model, not each edge. HAC relies on stationary/mixing assumptions; shared unmeasured forcing and additive-model misspecification remain, with only three recording-level replicates.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 strategy: preserve H3 as a group-only training result; do not infer its individual edges. First test the previously unexamined kinematic driver class v_i\u2192x_i, rather than tune the acceleration predictor. Then use held-out recordings for replication of cross-position effects and/or test a mechanistic pair-distance rival. The remaining ordered pairs and velocity-source effects remain unresolved; a group result will not be expanded to every pair.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the four own-velocity terms v_i\u2192x_i has a direct conditional effect in the sampled kinematic equation, conditional on all eight current-state variables; this is an existence claim for the four-term family, not a claim that all four effects are nonzero.",
+   "prediction": "Regress the within-recording finite-difference position rate (x_i[t+1]-x_i[t])/0.05 on all 8 state variables separately by target, with recording-segmented HAC covariance (lag 40), and jointly test the four corresponding v_i coefficients. The joint chi-square tail p-value is below 0.01.",
+   "test_plan": "Pre-specified linear kinematic model; use training recordings only, no cross-recording transitions. Compute a four-restriction Wald test with Newey-West covariance segmented at recording boundaries. HAC addresses serial correlation; this decides conditional association in the tested equation, not intervention causality absent confounding.",
+   "statistic": "HAC joint Wald chi-square tail p-value for own-velocity coefficients in four position-rate equations",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_kinematic.py",
+   "hypothesis_id": "H4",
+   "result": "joint_wald=5030199.40784 df=4 p=0 statistic=0; own_velocity_coefficients=[0.99044697, 0.99017861, 0.98983319, 0.98929352]",
+   "value": 0,
+   "alternatives": "The four terms are tested jointly with time-segmented HAC (lag 40) and cross-target score covariance, mitigating serial dependence and equation dependence. All four estimated slopes are near 0.99. The result is strongly conditional-association evidence in the linear sampled position-rate model, but thermal/shared forcing, measurement error, model specification, and the stationarity approximation remain; this is not an intervention experiment.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one off-diagonal position term in the controlled additive polynomial acceleration model has a conditional association in the two unused validation recordings, replicating H3's group-level claim on independent runs; this does not assert every listed edge.",
+   "prediction": "On validation only, regress each acceleration finite difference on intercept, four positions, four position cubes, and four velocities, then use recording-segmented lag-40 HAC with cross-target covariance to jointly test the 24 off-diagonal linear/cubic position coefficients. The joint chi-square tail p-value is below 0.01.",
+   "test_plan": "Exact model class and edge family as H3 but validation recordings were not used for its original test or training fit. Include all listed off-diagonal x_j\u2192v_i terms, test at least one via a 24-df system Wald test. Report an independent-recording replication; shared underlying dynamics and HAC assumptions remain.",
+   "parent": "H3",
+   "statistic": "Validation segmented-HAC joint Wald chi-square tail p-value for 24 off-diagonal position coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_validation_crosspos.py",
+   "hypothesis_id": "H5",
+   "result": "joint_wald=287.467809685 df=24 p=5.53942403426e-47 statistic=5.53942403426e-47; offdiag linear and cubic coefficients printed by script",
+   "value": 5.53942403426e-47,
+   "alternatives": "This is held-out-recording replication using the same functional class, with HAC segmented by recording and cross-target score covariance. It addresses overfitting to the three training recordings and serial dependence. The selected group is the same as H3, and the two data partitions share the same system; nonlinear/mechanistic misspecification, thermal common causes, and stationarity assumptions remain. It establishes at least one conditional association, not every edge or intervention causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The training-screened pair x2\u2192v1 has a nonzero direct conditional effect in the controlled additive polynomial acceleration model on the unused validation recordings, where the edge effect is the joint linear and cubic x2 coefficient in the v1 acceleration equation, controlling for every other position (linear and cubic) and all velocities.",
+   "prediction": "The two-restriction, recording-segmented lag-40 HAC Wald test in validation for x2 and x2^3 coefficients in the v1 acceleration equation has a chi-square tail p-value below 0.01.",
+   "test_plan": "Pair x2\u2192v1 is selected only from the earlier training-regression screen (linear coefficient 0.35887); validation is an unused confirmation set. Test the pair's two polynomial coefficients jointly with HAC residual covariance segmented at validation recording boundaries. This is a specific edge test in this specified functional model, not proof against unmeasured confounding.",
+   "parent": "H3",
+   "statistic": "Validation HAC two-df Wald chi-square tail p-value for x2 and x2^3 terms in v1 acceleration",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_pair_x2_v1.py",
+   "hypothesis_id": "H6",
+   "result": "joint_wald=71.3339716424 df=2 p=3.23612189429e-16 statistic=3.23612189429e-16; x2_linear=0.61930992211 x2_cubic=-0.201770753532",
+   "value": 3.23612189429e-16,
+   "alternatives": "The pair was screened on training but its single pair-specific test was performed only on independent validation recordings, avoiding reuse of the screen for confirmation and avoiding multiplicity from a validation scan over many pairs. HAC allows within-recording serial dependence. Confounding/shared forcing and polynomial misspecification remain; inference is conditional on these sampled observables, not an intervention.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Each of the four own-velocity links v_i\u2192x_i has a nonzero conditional coefficient in its linear sampled position-rate equation on the held-out validation recordings, controlling for all eight state variables. The claim concerns every listed edge, not merely at least one.",
+   "prediction": "On validation, each own-velocity coefficient's two-sided segmented-HAC Wald p-value is below 0.0025 (Bonferroni familywise alpha 0.01); equivalently the maximum of the four p-values is below 0.0025.",
+   "test_plan": "Independent-recording confirmation of the kinematic branch: regress each position finite-difference rate on all eight state variables; use lag-40 within-recording HAC and full cross-target score covariance. Compute all four individual two-sided p-values; Bonferroni addresses the four-edge family. This validates the linear conditional terms only, not intervention causality under arbitrary confounding.",
+   "parent": "H4",
+   "statistic": "Maximum of four validation HAC two-sided Wald p-values for own v_i coefficients",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_kinematic_individual.py",
+   "hypothesis_id": "H7",
+   "result": "coefficients=[0.9881255925, 0.9898043672, 0.9906959341, 0.989929526]; wald_chi2=[729681.7867, 745336.15822, 827310.84104, 755027.51735]; p_values=[0.0,0.0,0.0,0.0]; max_p=0 threshold=0.0025 statistic=0",
+   "value": 0,
+   "alternatives": "All four individual conditional slopes replicate on validation, with extremely large HAC Wald statistics; the four-edge family is controlled by the prespecified Bonferroni cutoff. This handles selection of a kinematic class on training by testing validation independently. HAC assumptions and unmeasured common influences remain, so the conclusion is a direct conditional association in the sampled position-rate equations, not proof of intervention effects.",
+   "verdict": "supported",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_controlled_classes.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_controlled_classes.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06642,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.621,
+   "error": "",
+   "hypothesis": "Training acceleration is well predicted by a controlled polynomial of all positions plus velocities, with large self-position and self-cubic terms and damping; one group HAC test supports at least one off-diagonal position-to-acceleration conditional association, but it does not identify any particular cross-particle edge. Cross-velocity linear effects were not jointly detected in the tested form. Equations use Euler integration at 0.05 s. Graph cross-position rankings are provisional screens, not individual causal findings; nonlinear pair interactions and response to large pushes are unresolved. The truth-free check showed good 10-step rollout on training but divergence under 3-SD pushes, so extrapolation is not claimed.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.4230769230769231,
+     "recall": 1.0,
+     "terms_found": 52,
+     "terms_true": 22,
+     "median_rel_error": 0.0426978823529412
+    },
+    "heldout_r2": 0.6203909960730993,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": ", dt=.05, no missingness. Position autocorrelation ~.999, velocity ~.97; beware serial dependence.\n- H3/T2 supported only a group existence claim: at least one off-diagonal position\u2192acceleration conditional association in a linear+cubic position / linear velocity regression (HAC lag 40, p=2.56e-73). This is not identification of any particular one of the 12 edges; individual cross-position rankings are screening from coefficients.\n- H2/T1 did not find jointly significant off-diagonal linear velocity\u2192acceleration effects (p=.492); this is not a blanket absence result and misses nonlinear velocity effects.\n- Own x\u2192own acceleration (double-well-like x and x^3 coefficients) and v\u2192same x kinematics are large regression terms but not individually confirmed causal tests.\n- Model is Euler with dt=.05 based on OLS coefficients. Check rollout/stability before trusting; equations include weak cross-position terms from a low-order model.\n\nEpisode 2 agenda: explicitly confirm/disconfirm individual cross-position edges on unused recordings; test a nonlinear pair-distance/interactions rival and/or kinematic v_i\u2192x_i, with an unexamined driver class before tuning prediction. Carry untested all other pairs forward. Separate group from edge-level claims; do not use the validation score alone as causal evidence.\n\n## Episode 1 closeout\n- Submission #1 achieved validation one-step R\u00b2 = 0.6210, above the stated VAR(1) reference 0.5231. This is predictive validation only, not causal validation.\n- Truth-free check: mean change R\u00b2 0.640 at one step and 0.851 at 10-step rollout on training, but 3-SD pushes diverged (largest move 12.05 data ranges; 1-SD move 1.52 ranges). Equation behavior under extreme pushes is a known deficiency; do not present as robust beyond the sampled attractor.\n- Check listed 64 edges against 56 ordered non-self pairs; graph includes self-pairs. In episode 2, use precisely the 56 non-self ordered pairs unless the schema/check clarifies self-loops are intended.\n- H1's recorded-statistic encoding (1-p with p tiny rounded to 1) was not accepted by the harness; refined H3 registered p directly and was recorded supported. Prefer numerically stable registered statistics that print directly.\n- Next: confirm specific x_j\u2192v_i links on unused recordings, test pairwise-distance/nonlinear interaction alternatives, and examine kinematic v_i\u2192x_i; maintain caveat that HAC over time samples with only three independent train runs is not fully protected against run-level common causes. If feasible, compare controlled equations with shrinkage/baselines and improve push stability without trading away sampled-range performance.\n\n\n## Episode 2 closeout\n- H4/T3: training-system HAC conditional regression of sampled position rates on all state variables finds very large own-velocity slopes (~0.99), group association. H7/T6 independently confirms every own v_i\u2192x_i term on validation with per-edge Bonferroni control (max p=0 under numerical tail underflow). These are strong sampled kinematic conditional effects; intervention language remains qualified.\n- H5/T4 independently replicates the group off-diagonal position\u2192acceleration polynomial association on validation (24-df HAC p=5.54e-47); it still does not decide all cross-position pairs. H6/T5 confirms the train-screened x2\u2192v1 pair on validation in the specified linear+cubic controlled model (joint p=3.24e-16).\n- Graph ranks H7/H6 individually supported links highest. Remaining pairs are retained and ordered by prior screening scores; they are untested individually, including most x_j\u2192v_i pairs and off-diagonal v_j\u2192v_i. H2 remains a failure to detect a jointly linear off-diagonal velocity class, not individual absences.\n- Final check: sampled training rollout looks credible (1-step mean change R\u00b2=.640; 10-step=.851), but 3-SD pushes diverge (12.05 data ranges); do not claim robust extrapolation. 52 equation terms and previous validation one-step R\u00b2=.621. No additional fitting was attempted after check.\n"
+}

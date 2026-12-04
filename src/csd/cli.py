@@ -150,6 +150,11 @@ def cmd_implications(args) -> None:
     print(f"wrote results/studies/IMPLICATIONS.md ({len(rows)} runs)")
 
 
+def cmd_observe(args) -> None:
+    from .observe import build as build_obs
+    print(f"wrote {build_obs(ROOT).relative_to(ROOT)} and results/observability/")
+
+
 def cmd_cost(args) -> None:
     from .cost import estimate, headroom, power, spent
     s = spent(ROOT)
@@ -371,6 +376,7 @@ def main() -> None:
     sy.add_argument("--no-playbook-update", action="store_true", help="write the run's playbook to history only")
     sy.add_argument("--playbook", choices=["none", "strategy", "full"], default="strategy",
                     help="what the run inherits: none (measures discovery), strategy (methods only), full (also findings)")
+    sub.add_parser("observe", help="results/OBSERVABILITY.md and an event log of every level, kept in git (no cost)")
     co = sub.add_parser("cost", help="spend by experiment and model, caps, estimates, headroom and power (no cost)")
     co.add_argument("--estimate", help="a campaign config to estimate")
     co.add_argument("--headroom", help="comma-separated systems: are their baselines at the ceiling?")
@@ -412,7 +418,7 @@ def main() -> None:
     sub.add_parser("compare", help="results/COMPARE.md: every assessed run side by side, by experiment")
     sub.add_parser("report", help="rebuild results/RESULTS.md and figures from results/runs.jsonl")
     args = ap.parse_args()
-    {"diagram": cmd_diagram, "data": cmd_data, "baselines": cmd_baselines, "tune": cmd_tune, "snapshots": cmd_snapshots, "trace": cmd_trace, "audit": cmd_audit, "study": cmd_study, "campaign": cmd_campaign, "implications": cmd_implications, "dashboard": cmd_dashboard, "systems": cmd_systems, "solutions": cmd_solutions, "traces": cmd_traces, "meta": cmd_meta, "generations": cmd_generations, "evaluate": cmd_evaluate, "harness-audit": cmd_harness_audit, "metasearch": cmd_metasearch, "task": cmd_task, "cost": cmd_cost, "assess": cmd_assess, "loop": cmd_loop, "agent": cmd_agent, "report": lambda a: rebuild(RESULTS), "compare": lambda a: print(write_compare(RESULTS))}[args.cmd](args)
+    {"diagram": cmd_diagram, "data": cmd_data, "baselines": cmd_baselines, "tune": cmd_tune, "snapshots": cmd_snapshots, "trace": cmd_trace, "audit": cmd_audit, "study": cmd_study, "campaign": cmd_campaign, "implications": cmd_implications, "dashboard": cmd_dashboard, "systems": cmd_systems, "solutions": cmd_solutions, "traces": cmd_traces, "meta": cmd_meta, "generations": cmd_generations, "evaluate": cmd_evaluate, "harness-audit": cmd_harness_audit, "metasearch": cmd_metasearch, "task": cmd_task, "cost": cmd_cost, "observe": cmd_observe, "assess": cmd_assess, "loop": cmd_loop, "agent": cmd_agent, "report": lambda a: rebuild(RESULTS), "compare": lambda a: print(write_compare(RESULTS))}[args.cmd](args)
 
 
 if __name__ == "__main__":

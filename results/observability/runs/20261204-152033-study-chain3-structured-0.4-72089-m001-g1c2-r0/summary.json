@@ -1,0 +1,310 @@
+{
+ "run_id": "20261204-152033-study-chain3-structured-0.4-72089-m001-g1c2-r0",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04682,
+  "seconds": 154,
+  "observations": 1,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 3,
+  "refusals": 3,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 2500-row recordings and validation 2\u00d72500; dt=0.1, no missing values, dimensionless positive s1-s3. Strong own lag autocorrelation (~.978-.991 training); cross-lag correlations especially s1\u2192s2 and s2\u2192s1 negative. Validation has a second recording with much wider ranges and values near 0.001, indicating substantial run-to-run variation/noise. Exact ranges/correlations are printed by script.",
+   "op": ">",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage ledger: screen suggests s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3 are sizable conditional derivative associations; s3\u2192s1 and s1\u2192s3 are near zero. This is screening only. First test the four prominent directions as a group of all-four effects using a preregistered nonlinear conditional derivative test on independent validation recordings. Unexamined classes (lagged Granger and alternate/ nonlinear functional forms) and the two weak directions remain unresolved; absence will not be inferred from weak screening.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each of s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3 has a nonzero direct conditional effect on the target's instantaneous change, represented by linear and quadratic state terms, conditional on the other full-state polynomial terms of degree \u22642.",
+   "prediction": "In the two unused validation recordings, each driver block's four coefficients in the central-difference derivative regression differs jointly from zero by Newey\u2013West HAC Wald test; require maximum of the four p-values < .0125 (Bonferroni familywise .05 for these four edge tests).",
+   "test_plan": "Script fits pooled validation regressions for each target using intercept, all three states, and all degree-2 monomials; derivative is centered finite difference within each recording. Compare joint driver-involving terms using HAC sandwich with Bartlett lag 20 separately accumulated within recordings (no cross-recording lags). This is conditional observational evidence under the measured-state, quadratic derivative model, not an intervention.",
+   "statistic": "maximum HAC joint Wald chi-square p-value over four listed edges",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "s2\u2192s1 Wald \u03c7\u00b2(4)=3596.77, p underflow 0; s1\u2192s2 \u03c7\u00b2(4)=2859.32, p underflow 0; s3\u2192s2 \u03c7\u00b2(4)=694.08, p=6.67e-149; s2\u2192s3 \u03c7\u00b2(4)=507.93, p=1.29e-108; max p=1.28933e-108.",
+   "value": 1.28933e-108,
+   "alternatives": "Validation recordings are independent from screening/training but only two runs; HAC handles serial dependence within runs up to lag 20 (2 time units), not longer memory or misspecified quadratic effects. A shared observed state or omitted hidden driver could still explain conditional association; this is not randomized intervention evidence. Very large effects in both recordings make finite-sample noise/overfitting unlikely, but Wald calibration beyond bandwidth assumptions remains a limitation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The conditional predictive magnitude of the two screened weak directions s3\u2192s1 and s1\u2192s3, in the quadratic state-derivative model, is small on validation: each adds less than 1% of reduced-model derivative residual variance in each validation recording.",
+   "prediction": "All four per-recording partial-R\u00b2 values are <0.01.",
+   "test_plan": "Fit target derivative on intercept, all state linear and quadratic terms; compare with reduced design omitting terms involving nominated driver, separately in each unused validation recording. This tests a practically small quadratic-model increment, not causal absence; no positive edge is ruled out.",
+   "statistic": "maximum per-recording nested partial R\u00b2 across the two directions and two validation recordings",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": false
+    },
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Carry forward episode-one unresolved weak directions s3\u2192s1 and s1\u2192s3; their low partial R\u00b2 is only magnitude evidence and does not decide absence. Following handoff before any predictor tuning, test an unexamined driver class: lagged cross-variable changes as incremental predictors conditional on current full quadratic state and the target's own lagged change. Keep this distinct from contemporaneous direct-effect claims. Coverage ledger: four cross edges H1 supported as conditional quadratic contemporaneous effects; two weak directions H2 open magnitude, not absences; all six lagged predictive directions untested until this test; possible unmodeled nonlinear/hidden-driver rivals remain.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the six lagged cross-variable directions adds a nonzero linear conditional predictive effect on next-step change in validation recordings, beyond current full quadratic state and the target's own one-step change history.",
+   "prediction": "For at least one ordered pair driver != target, the coefficient of the driver's lagged change is nonzero after controls; across six tests the minimum HAC Wald p-value is <0.05/6.",
+   "test_plan": "Use validation recordings as independent confirmation (not screened for this lagged class). For each target, regress (s_target[t+1]-s_target[t])/0.1 on intercept, all linear and quadratic current-state terms, target's own previous one-step change, and one non-target driver's previous change. Pool the two recordings, but compute Newey-West HAC covariance with Bartlett lag 20 separately within each recording. Test each added driver coefficient with chi-square(1); pre-register a Bonferroni group test for at least one of six directions. This is incremental temporal prediction, not a contemporaneous direct causal effect.",
+   "statistic": "minimum HAC Wald p-value over six ordered cross-variable lagged-change terms",
+   "op": "<",
+   "threshold": 0.008333333333333333,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "s2\u2192s1 p=0.142683910379; s3\u2192s1 p=0.241992078865; s1\u2192s2 p=0.666489889466; s3\u2192s2 p=0.620421375834; s1\u2192s3 p=0.871441899069; s2\u2192s3 p=0.966778320273; minimum HAC p=0.142683910379.",
+   "value": 0.1426839103794855,
+   "alternatives": "HAC lag 20 and Bonferroni address serially correlated errors and six-direction testing approximately; only two independent validation runs and very high state autocorrelation limit power, while linear lag increments may miss nonlinear or longer-lag predictive effects. Conditioning on full current state and all three previous changes sharply narrows the prediction claim. This is not evidence against contemporaneous H1 effects or proof of no lagged effect.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "recording=0 s3\u2192s1 partial_R2=0.00338129436; recording=0 s1\u2192s3 partial_R2=0.00302473599; recording=1 s3\u2192s1 partial_R2=0.000837424882; recording=1 s1\u2192s3 partial_R2=0.000867826762; max_partial_R2=0.0033812943629680792.",
+   "value": 0.003381294362968079,
+   "alternatives": "The four-run criterion is evaluated on validation data and establishes small increments only for these quadratic derivative comparisons, not causal absence; nested regressions can be affected by derivative noise and model misspecification. Recording-specific increments avoid pooling away run heterogeneity, but there are only two confirmation recordings and the threshold does not address nonlinear or lagged effects.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "H3's exploratory lagged-prediction group test was inconclusive (minimum HAC p=.143, not below .00833); do not interpret this as absence or revise H1, which concerns a different contemporaneous conditional effect. H2 is now supported as a magnitude result: the two directions s3\u2192s1 and s1\u2192s3 each have <1% nested quadratic-model increment per validation recording. This is not an edge-absence finding, so retain both as low-confidence/unresolved graph pairs rather than omit them. Existing fitted quadratic central-derivative dynamics remain the submission model: check reports training rollout change R\u00b2 .186 at 1 step and .596 at 10 steps, and largest 10-step moves under 1-SD and 3-SD pushes are .39 and .67 data ranges, respectively (no runaway in these checks). Prior submission validation one-step R\u00b2=.2449 exceeded the provided VAR benchmark .164. These checks support predictive rollout/stability only on tested training ranges, not causal identification or extrapolative stability. Keep all terms as a compact fitted state-dynamics model; individual terms are not promoted to graph edges.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running test_h2.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04682,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2449,
+   "error": "",
+   "hypothesis": "Conditional derivative modeling supports s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3 as direct effects under the observed-state quadratic dynamics assumption (H1). The two other directions had very small quadratic-model partial R\u00b2 in validation exploration, but no tested causal absence is asserted; their graph scores are low provisional rankings. Equations use pooled training central-difference polynomial estimates and remain unverified for multi-step stability because the episode's final step had to be used for submission.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.2785653377665318
+    },
+    "heldout_r2": 0.1598555077670046,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2449,
+   "error": "",
+   "hypothesis": "The contemporaneous measured-state conditional quadratic dynamics contain strongly supported s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3 effects (H1, validation HAC tests after training screening). The two remaining directions, s3\u2192s1 and s1\u2192s3, have small (<1% per recording) incremental predictive magnitude in the specified quadratic derivative model (H2), but their causal/edge absence is not established, so they remain in the graph at low provisional rank. A lagged-change prediction screen was inconclusive (H3), not evidence of absence. Submit the pooled quadratic central-difference equations and one-step model as predictive dynamics; check showed acceptable 10-step training rollout and bounded 1/3-SD pushes, but this does not validate causal graph semantics or behavior beyond tested ranges.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.2785653377665318
+    },
+    "heldout_r2": 0.1598555077670046,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": "creened conditional quadratic derivative increments in training: s2\u2192s1 (partial R\u00b2 .343\u2013.419), s1\u2192s2 (.245\u2013.289), s3\u2192s2 (.089\u2013.126), s2\u2192s3 (.121\u2013.147) were large in all three recordings. s3\u2192s1 and s1\u2192s3 were weak (<.005 in each train run).\n- Supported H1: independent validation central-difference derivative regressions, full quadratic terms with full-state controls; HAC Wald tests for the four screened edges all passed familywise threshold .0125 (max p=1.28933e-108). This supports conditional effects in the measured-state quadratic model, not randomized causation.\n- Script test_h2.py showed validation partial R\u00b2 for s3\u2192s1 and s1\u2192s3 all below .0034. H2 was registered as a magnitude claim (<.01), but the record tool rejected its test record twice for a script/result reproducibility mismatch. Treat it as descriptive exploration, not a notebook-supported decision; in any case it is not an absence test.\n- Submitted graph ranks the four H1 edges high, weak two directions low provisionally. The equations are pooled polynomial central-difference fits (degree \u22642); no `check` was run due to episode step budget. Validation one-step R\u00b2 submitted = 0.2449 (VAR reference .1639). Dynamics, stability and equations remain unverified.\n\n## Carry-forward / next actions\n1. Before more coefficient tuning, investigate another driver class/rival: lagged Granger / conditional lagged prediction, with recordings kept separate and controls for own past and the other variables. Interpret as prediction, not direct contemporaneous effect.\n2. Revisit weak directions s3\u2192s1 and s1\u2192s3 with an error-controlled test and/or test alternative nonlinear/sinusoidal forms. Do not call them absent from low partial R\u00b2.\n3. Reproduce the report script, preserve independent recordings and report ranges. Use validation only for confirmation, not repeated tuning.\n4. Run `check` on the current files immediately; inspect rollout and push stability. Repair the model and recheck if feasible before any second submission. Compare against persistence and simple linear VAR.\n5. For any test record, make the script print a unique exact `STATISTIC ...` line at full precision, and ensure `result`, `value` exactly match that line; H2 recording was rejected despite rerunning, so resolve that protocol issue.\n\n# Episode 2 completion (final)\n- Followed the handoff before tuning: H3 tested lagged one-step changes of each driver conditional on current full quadratic state and all three previous changes. Validation HAC tests (lag 20), Bonferroni over six pairs: minimum p=.14268; group result inconclusive, not evidence of no lagged prediction.\n- H2 was successfully recorded on rerun: max per-recording partial R\u00b2 for s3\u2192s1 and s1\u2192s3 = .0033813 (<.01). This supports only the registered small-increment magnitude claim for these quadratic derivative comparisons. Neither edge is declared absent.\n- H1 continues as supported: four strong conditional contemporaneous effects on validation with HAC multiple-test control; not randomized causation.\n- Coverage ledger: s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3 are supported conditional effects; s3\u2192s1 and s1\u2192s3 have small tested quadratic predictive increments but remain unresolved as causal absences; six lagged predictive directions screened jointly with inconclusive outcome. Hidden drivers, nonlinear alternatives, and other lags remain unexamined.\n- Checked the submitted model: training rollout change R\u00b2 .186 at one step and .596 at ten steps; maximum 10-step displacement .39 data range for 1-SD pushes and .67 for 3-SD pushes. Term count 30; all six directed pairs are in graph. These are training diagnostics, not causal validation.\n- Final submission #2 retained the episode-one pooled degree-2 central-difference model and graph ranking; validation one-step R\u00b2=.2449 (provided VAR benchmark .1639). No further submission needed. Residual limitations: only three training and two validation recordings, high autocorrelation, run range heterogeneity, and no intervention evidence.\n"
+}

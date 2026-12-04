@@ -1,0 +1,459 @@
+{
+ "run_id": "20261204-152744-study-chain3-structured-0.4-5042-m001-g2c1-r0",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 3,
+  "spent_usd": 0.04119,
+  "seconds": 164,
+  "observations": 1,
+  "hypotheses": 9,
+  "tests": 7,
+  "decisions": 2,
+  "refusals": 3,
+  "status": {
+   "open": 2,
+   "supported": 2,
+   "refuted": 5,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "rows 7500 recordings 3 variables ['s1', 's2', 's3'] units dimensionless; dt=0.1\nrecording 0 n 2500 t 0.0 249.9\ns1 range 1.40469 3.52944 missing 0 lag1_ac 0.988\ns2 range 0.33188 1.76529 missing 0 lag1_ac 0.9778\ns3 range 0.95802 2.58649 missing 0 lag1_ac 0.9863\nlagged corr state(t) -> delta(t+1) rows source,target\ns1 [np.float64(-0.0768), np.float64(0.3025), np.float64(-0.1059)]\ns2 [np.float64(-0.397), np.float64(-0.1054), np.float64(0.2597)]\ns3 [np.float64(0.1305), np.float64(-0.2027), np.float64(-0.0815)]\nrecording 1 n 2500 t 0.0 249.9\ns1 range 1.26537 3.758 missing 0 lag1_ac 0.9905\ns2 range 0.18732 2.00546 missing 0 lag1_ac 0.9839\ns3 range 0.70285 2.60305 missing 0 lag1_ac 0.9885\nlagged corr state(t) -> delta(t+1) rows source,target\ns1 [np.float64(-0.0697), np.float64(0.366), np.float64(-0.1379)]\ns2 [np.float64(-0.4525), np.float64(-0.0896), np.float64(0.2876)]\ns3 [np.float64(0.1697), np.float64(-0.2363), np.float64(-0.0815)]\nrecording 2 n 2500 t 0.0 249.9\ns1 range 1.06984 3.76316 missing 0 lag1_ac 0.9906\ns2 range 0.07628 2.40953 missing 0 lag1_ac 0.9852\ns3 range 0.65841 2.68492 missing 0 lag1_ac 0.9898\nlagged corr state(t) -> delta(t+1) rows source,target\ns1 [np.float64(-0.0723),",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s2 directly influences s1 in a generalized Lotka\u2013Volterra rate law: after conditioning on other states, the coefficient of s2 in \u0394s1/s1 is nonzero and stable across independent recordings.",
+   "prediction": "The two-sided t-test of the three per-recording conditional GLV coefficients has p<0.01/6 (Bonferroni family-wise control over six directed edges).",
+   "test_plan": "Within each recording regress \u0394s1/(0.1*s1) on intercept and all three state variables; estimate the s2 coefficient. Test its mean across the three independent recordings using a two-sided t test (df=2), report all three coefficients.",
+   "statistic": "two-sided Student t-test p-value for mean recording-level GLV coefficient on s2",
+   "op": "<",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_s2_s1.py",
+   "hypothesis_id": "H1",
+   "result": "coefficients -0.528249339 -0.49512651 -0.463104688; mean -0.495493512 t -26.3468777 df 2 p 0.00143748878",
+   "value": 0.00143748878,
+   "alternatives": "The very long within-run autocorrelation and finite model misspecification could make individual-recording OLS coefficients biased; treating recordings as independent is conservative about serial dependence but with only three runs the t reference is fragile. All three coefficients have same sign and similar magnitude, supporting a robust conditional association, not uniquely causal identification; unmeasured deterministic state or functional-form error may remain.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s1 directly influences s2 in a GLV rate law, conditional on other states.",
+   "prediction": "The two-sided t-test across three recording-level coefficients of s1 in \u0394s2/(0.1*s2) has p<0.0016667 (Bonferroni correction for six edges).",
+   "test_plan": "Regress normalized \u0394s2 on intercept and all states separately within each recording; test the mean s1 coefficient across recordings with t(df=2).",
+   "statistic": "two-sided t-test p-value for recording-level s1 coefficient",
+   "op": "<",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s2 directly influences s3 in a GLV rate law, conditional on other states.",
+   "prediction": "The two-sided t-test across three recording-level coefficients of s2 in \u0394s3/(0.1*s3) has p<0.0016667 (Bonferroni correction for six edges).",
+   "test_plan": "Regress normalized \u0394s3 on intercept and all states separately within each recording; test the mean s2 coefficient across recordings with t(df=2).",
+   "statistic": "two-sided t-test p-value for recording-level s2 coefficient",
+   "op": ">",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s2 directly influences s3 in a GLV rate law, conditional on other states.",
+   "prediction": "The two-sided t-test across three recording-level coefficients of s2 in \u0394s3/(0.1*s3) has p<0.0016667 (Bonferroni correction for six edges).",
+   "test_plan": "Regress normalized \u0394s3 on intercept and all states separately within each recording; test the mean s2 coefficient across recordings with t(df=2).",
+   "statistic": "two-sided t-test p-value for recording-level s2 coefficient",
+   "op": "<",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s3 directly influences s2 in a GLV rate law, conditional on other states.",
+   "prediction": "The two-sided t-test across three recording-level coefficients of s3 in \u0394s2/(0.1*s2) has p<0.0016667 (Bonferroni correction for six edges).",
+   "test_plan": "Regress normalized \u0394s2 on intercept and all states separately within each recording; test the mean s3 coefficient across recordings with t(df=2).",
+   "statistic": "two-sided t-test p-value for recording-level s3 coefficient",
+   "op": "<",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_glv_screen.py",
+   "hypothesis_id": "H2",
+   "result": "s1->s2 coefs 0.494758433 0.516970355 0.579643067 mean 0.530457285 t 20.8717839 p 0.00228764484",
+   "value": 0.00228764484,
+   "alternatives": "The recording-level t-test controls the directed-edge family at roughly 1% Bonferroni with six tests, but only three independent runs make the t tail approximate. The coefficient is same positive sign in each run; significance misses the pre-registered stringent cutoff, so evidence is suggestive but insufficient for this existence criterion.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_glv_screen.py",
+   "hypothesis_id": "H4",
+   "result": "s2->s3 coefs 0.315121545 0.300095487 0.303273634 mean 0.306163556 t 66.9650218 p 0.000222924977",
+   "value": 0.000222924977,
+   "alternatives": "A shared omitted nonlinear state variable could drive both quantities, and the GLV linear rate-law may misspecify. However the coefficient is nearly identical and positive across independent recordings; the recording-level t-test handles serial samples by using runs as units but is limited by three runs.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "s3 directly influences s2 in the GLV rate law conditional on s1 and s2's own state.",
+   "prediction": "In each training recording, the coefficient of s3 in \u0394s2/(0.1\u00b7s2), regressed on an intercept and all current states, estimates the direct effect; the two-sided recording-level t-test p-value is below 0.0016667.",
+   "test_plan": "Fit the specified GLV rate regression independently per training recording, then calculate a two-sided Student t-test of the three coefficient estimates against zero; use the preregistered familywise cutoff from the six ordered cross-variable edges.",
+   "statistic": "two-sided run-level t-test p-value for s3 coefficient in the s2 rate regression",
+   "op": "<",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_s3_s2.py",
+   "hypothesis_id": "H6",
+   "result": "coefficients -0.432334263 -0.379645117 -0.436585072; mean -0.416188151 t -22.7267795 df 2 p 0.00193047949",
+   "value": 0.00193047949,
+   "alternatives": "The negative coefficient is consistent across all runs, but only three independent recordings make the run-level t calibration fragile and the nominal lagged regression can confound causal effects with omitted dynamics or shared state trends. The criterion misses the preregistered cutoff narrowly; this is not evidence of absence.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "s1 directly influences s3 in the GLV rate law conditional on the other current states.",
+   "prediction": "The s1 coefficient in per-recording regressions of \u0394s3/(0.1\u00b7s3) on intercept and all states has a two-sided run-level t-test p-value below 0.0016667.",
+   "test_plan": "Fit one GLV rate regression per training recording and test the three recording-level s1 coefficients against zero with a two-sided Student t-test; familywise cutoff 0.0016667.",
+   "statistic": "two-sided run-level t-test p-value for s1 coefficient in the s3 rate regression",
+   "op": "<",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "s3 directly influences s1 in the GLV rate law conditional on the other current states.",
+   "prediction": "The s3 coefficient in per-recording regressions of \u0394s1/(0.1\u00b7s1) on intercept and all states has a two-sided run-level t-test p-value below 0.0016667.",
+   "test_plan": "Fit one GLV rate regression per training recording and test the three recording-level s3 coefficients against zero with a two-sided Student t-test; familywise cutoff 0.0016667.",
+   "statistic": "two-sided run-level t-test p-value for s3 coefficient in the s1 rate regression",
+   "op": "<",
+   "threshold": 0.0016667,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_unresolved_edges.py",
+   "hypothesis_id": "H7",
+   "result": "s1\u2192s3 coefficients 0.0235939553, -0.00434122746, 0.00838894409; mean 0.00921389064 t 1.14107661 df 2 p 0.372053569",
+   "value": 0.372053569,
+   "alternatives": "The test is low power with three independent runs and tests only a linear GLV conditional association; nonlinear or delayed effects could be missed. It does not rule out s1\u2192s3, and omitted dynamics or measurement noise may bias coefficients.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_unresolved_edges.py",
+   "hypothesis_id": "H8",
+   "result": "s3\u2192s1 coefficients 0.0196471417, 0.0113649846, 0.0161030488; mean 0.0157050584 t 6.54617485 df 2 p 0.0225495904",
+   "value": 0.0225495904,
+   "alternatives": "All recording coefficients are positive, though they do not pass the preregistered stringent cutoff. Because serial dependence is large and only three recordings are independent, uncertainty is high; a real weak effect or model misspecification is plausible. This does not establish absence.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Continue from the supported GLV structure rather than treating failed significance cutoffs as non-edges: the unresolved-edge and s3\u2192s2 coefficients miss the strict cutoff despite coherent nonzero estimates. First check the existing pooled GLV model for rollout/stability, then compare a modest nonlinear candidate with run-wise holdout on training data before spending a validation submission.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A quadratic extension of the pooled GLV rate model predicts held-out recording changes better than the linear-rate GLV model.",
+   "prediction": "Leave-one-recording-out mean change R\u00b2 across variables is higher for degree-2 polynomial state terms than for degree-1 terms.",
+   "test_plan": "For each held-out recording, fit pooled per-target rate regressions on the other two recordings, then predict all held-out transitions. Compare average per-variable R\u00b2 of predicted \u0394x to observed changes. Use the degree2-minus-degree1 mean R\u00b2 difference as the statistic; require it to exceed 0.01 to support a practically useful improvement.",
+   "statistic": "leave-one-recording-out mean change R\u00b2 difference (quadratic minus linear GLV)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "compare_poly_cv.py",
+   "hypothesis_id": "H9",
+   "result": "degree1 mean R\u00b2 0.1889824085; degree2 mean R\u00b2 0.188199757; quadratic-minus-linear difference -0.000782651532. Fold/variable R\u00b2 are printed by script.",
+   "value": -0.000782651532,
+   "alternatives": "Only three leave-one-recording-out folds limit precision; each training fit has two runs and serially correlated transitions. This comparison rules against a substantial gain from this unregularized quadratic expansion in this CV design, but not every nonlinear or noise model.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the original pooled GLV equations and model: its second validation submission reproduced R\u00b2 0.2586, and the check found 10-step rollout R\u00b2 0.628 with modest push responses. Do not add quadratic terms; leave-one-recording-out CV showed a small negative change in mean R\u00b2. Keep the complete graph ranking as graded evidence, not binary conclusions: s2\u2192s1 and s2\u2192s3 are best supported; s3\u2192s2 and s1\u2192s2 have strong but cutoff-missing associations; s3\u2192s1 is weaker; s1\u2192s3 has little support. Non-significance under three-run testing is not evidence of absence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04119,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2586,
+   "error": "",
+   "hypothesis": "The dynamics are approximately generalized Lotka\u2013Volterra: each derivative is a state times a linear rate function of all three states. Supported tests provide evidence for s2\u2192s1 (H1) and s2\u2192s3 (H4); the remaining screened links are lower-confidence rather than declared absent. Parameters are pooled OLS fits on training runs. Stability checks were not run because of the episode step limit.",
+   "supported_by": [
+    "H1",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.25,
+     "recall": 0.375,
+     "terms_found": 12,
+     "terms_true": 8,
+     "median_rel_error": 0.9995805257215912
+    },
+    "heldout_r2": 0.16936392062149394,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2586,
+   "error": "",
+   "hypothesis": "Dynamics are well approximated by a generalized Lotka\u2013Volterra model: each state derivative is the state multiplied by a linear rate function of the three current states. The recording-level tests support s2\u2192s1 and s2\u2192s3; other tested cross-effects did not meet the stringent preregistered threshold and are not claimed absent. The pooled model has acceptable training rollout/stability checks, and a quadratic rate extension did not improve run-held-out prediction, so I retain the parsimonious GLV candidate.",
+   "supported_by": [
+    "H1",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.25,
+     "recall": 0.375,
+     "terms_found": 12,
+     "terms_true": 8,
+     "median_rel_error": 0.9995805257215912
+    },
+    "heldout_r2": 0.16936392062149394,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.2586,
+   "error": "",
+   "hypothesis": "Same pooled GLV model as the prior submission. The leading causal evidence is s2\u2192s1 and s2\u2192s3 (H1, H4); the remaining cross-pairs are retained and ranked as uncertain screening candidates, not asserted absent. Quadratic terms were not adopted because run-held-out prediction did not improve.",
+   "supported_by": [
+    "H1",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.25,
+     "recall": 0.375,
+     "terms_found": 12,
+     "terms_true": 8,
+     "median_rel_error": 0.9995805257215912
+    },
+    "heldout_r2": 0.16936392062149394,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": "t.\n- Evidence: GLV-style per-run regression of \u0394target/(dt\u00b7target) on intercept and all states. For s2\u2192s1 coefficient estimates were [-0.52825,-0.49513,-0.46310], two-sided run-level t p=0.0014375 (H1 supported at registered 0.0016667). For s2\u2192s3 estimates [.31512,.30010,.30327], p=.000222925 (H4 supported). s1\u2192s2 estimates [.49476,.51697,.57964], p=.0022876; consistent, but missed the registered familywise cutoff. The s3\u2192s2 estimate also same negative sign in all runs, but p=.0019305, just above cutoff. Do not interpret failure of these stringent tests as evidence of no effect. Three run-level replicates make p-values fragile.\n- Fit a pooled GLV derivative model and submitted equations/graph/model. Validation one-step R\u00b2 was 0.2586, above VAR reference 0.1639. No second submission and no `check` stability/rollout assessment; next episode should run it before finalizing. Model's all-state linear rate terms were fit to train deltas by pooled OLS.\n- Next: inspect equations and stability, try a second candidate model (e.g. regularized quadratic or nonlinear/lag-aware model) only after train-only check; compare validation via allowed submission if budget permits. Preserve independent recording boundaries and base uncertainty on recordings/blocks, not nominal 7500 transitions.\n\n## Episode 2 update\n- Reused the Episode 1 observation report; no data-report redo. Re-tested s3\u2192s2 via independent per-recording GLV regressions: coefficients [-0.4323,-0.3796,-0.4366], two-sided run-level p=.0019305, narrowly above the .0016667 threshold. This fails the registered existence criterion but is emphatically not a tested non-edge.\n- Screened remaining pairs with the same conditioning: s1\u2192s3 coefficients [.02359,-.00434,.00839], p=.3721; s3\u2192s1 [.01965,.01136,.01610], p=.02255. Again, the strict cutoff does not establish absence. Graph ranks s3\u2192s2 and s1\u2192s2 as plausible medium-high candidates and s3\u2192s1 above s1\u2192s3.\n- Training-only leave-one-recording-out comparison of quadratic GLV rate features vs linear GLV: mean per-variable change R\u00b2 .18820 vs .18898, difference -.000783. No case for the larger polynomial. `check` on the current GLV gave 1-step train change R\u00b2 .199, 10-step .628, push of 3 SD moved at most .67 data range; 12 equation terms and all six ordered cross-pairs listed.\n- Submitted the same pooled GLV model for Episode 2; validation R\u00b2 again .2586 (VAR reference .1639). Model and equations are unchanged. Graph scores updated to reflect the screening rank rather than mislabeling failed tests as absent.\n- Across the run, the strongest evidence favors s2\u2192s1 and s2\u2192s3. Three recordings are a major inferential limitation for between-run p-values; retain unknown edges as ranked candidates rather than making absence claims.\n\n## End-of-run handoff / next steps\n- Final model remains the pooled GLV model in `model.py` and `equations.json`; its two episode-2 submissions returned validation one-step change R\u00b2=.2586. Second submission was identical and served only to hand in updated graph rankings; no reason to spend a future submission on a no-op.\n- `playbook.md` now has portable Strategy guidance separated from system-specific Findings. Preserve all scripts (`report.py`, GLV screen/tests, `test_s3_s2.py`, `test_unresolved_edges.py`, `compare_poly_cv.py`) and notebook evidence.\n- For a future analysis, the main limitation is only three independent training runs. Seek independent recording-level replication or a defensible block/bootstrap method; the near-threshold s3\u2192s2 and s1\u2192s2 effects are unresolved, not negatives. Explore alternative noise-aware/measurement-error or discrete-time models only with run-wise holdout and stability checks. Do not complicate the current equations based on the quadratic result, which was slightly worse in CV.\n- Final graph ranks s2\u2192s3 and s2\u2192s1 highest, then s3\u2192s2 and s1\u2192s2, then s3\u2192s1, then s1\u2192s3. All ordered pairs are present in the file as ranked candidates; none of the weak candidates is asserted to be absent.\n"
+}

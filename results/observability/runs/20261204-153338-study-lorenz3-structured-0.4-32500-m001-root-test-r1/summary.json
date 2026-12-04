@@ -1,0 +1,299 @@
+{
+ "run_id": "20261204-153338-study-lorenz3-structured-0.4-32500-m001-root-test-r1",
+ "kind": "study",
+ "system": "lorenz3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-root-test-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.043,
+  "seconds": 152,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 1,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 samples each (t=0..49.98, dt=.02); validation has 2 of same length. All z values finite, dimensionless. Train ranges roughly z1 [-18.2,18.2], z2 [-24.3,24.5], z3 [5.75,45.49]; each has very high lag-1 autocorrelation (.983-.995). Across runs distributions and lag structure similar. Lagged level correlations are strong z1(t)->z2(t+1) (~.82) and z2(t)->z1(t+1) (~.92); z3 cross correlations weak. This resembles a smooth chaotic flow, so levels alone are confounded by persistence; analyze derivatives and jointly fit candidate continuous-time equations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A sparse Lorenz-like quadratic continuous-time model predicts held-out recording changes better than a linear flow model.",
+   "prediction": "When fitting each model on two train recordings and predicting one-step changes in the third, the quadratic model's average change R\u00b2 exceeds the linear model by >0.02.",
+   "test_plan": "Use Savitzky-Golay smoothed derivative targets (window 15, cubic) to fit restricted linear equations vs linear+the two cross-products x*z in dz2/dt and x*y in dz3/dt; evaluate dt*f(state) against raw next-minus-current changes on each held-out recording and average differences.",
+   "statistic": "mean held-out change-R\u00b2 gain (quadratic minus linear) across 3 recording folds",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_models.py",
+   "hypothesis_id": "H1",
+   "result": "Held-out per-variable change R\u00b2 linear vs quadratic: rec0 [0.982424,0.459269,-0.001001] vs [0.982424,0.965559,0.980729], rec1 [0.982661,0.457570,0.000113] vs [0.982661,0.965832,0.980598], rec2 [0.982282,0.450555,-0.000548] vs [0.982282,0.965270,0.980788]. Mean fold gain=0.4969798638.",
+   "value": 0.49697986378867737,
+   "alternatives": "The equations were estimated from smoothed derivatives, whose serial correlation can exaggerate fit quality, and nearby states are highly autocorrelated. However, scoring is on unsmoothed one-step changes in entirely held-out independent recordings; the same large improvement appears in all three folds and is specifically in the two targets with nonlinear terms. Measurement noise and finite-step error remain, but do not plausibly explain the gain.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The nonlinear interactions z1*z3 in dz2/dt and z1*z2 in dz3/dt are genuine, reproducible drivers (negative and positive coefficients, respectively), not just level correlations.",
+   "prediction": "Their signed coefficient means across three independently fitted training recordings have one-sided t statistics >2.92 (95% lower confidence bound above zero after expected sign orientation).",
+   "test_plan": "For each recording, estimate Savitzky-Golay (window 15, cubic) derivatives and regress dz2 on constant,z1,z2,z3,z1*z3 and dz3 on constant,z1,z2,z3,z1*z2. Calculate independent-recording t statistics for -coef(z1*z3) and +coef(z1*z2); require the weaker statistic >2.92.",
+   "parent": "H1",
+   "statistic": "minimum of the two sign-oriented recording-level t statistics",
+   "op": ">",
+   "threshold": 2.92,
+   "about": [
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    },
+    {
+     "source": "z2",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_interactions.py",
+   "hypothesis_id": "H2",
+   "result": "Per-recording oriented coefficients (-z1*z3 in dz2, +z1*z2 in dz3): rec0 0.8842648, 0.9550899; rec1 0.8805060, 0.9541447; rec2 0.8852675, 0.9541069. Across-recording oriented t statistics are 609.5241 and 2968.1709; minimum=609.5241.",
+   "value": 609.5240766476339,
+   "alternatives": "Within-recording derivative residuals are autocorrelated, so treating thousands of points as independent would badly overstate certainty; instead the statistic uses only three independent runs as replicates. The t statistic is still based on just three runs and sensitive to run-to-run variation, and shared model misspecification is possible; however coefficients have the predicted sign and close magnitude in every run, and H1's held-out one-step gains independently support these nonlinear terms.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The core linear Lorenz flow links are reproducible: z2 positively drives z1 and z1 positively drives z2, while each variable has a negative self-damping term.",
+   "prediction": "Across three independent recording-level sparse regression fits, all five oriented coefficients have one-sided t-test p-values below .01 (Bonferroni control for five coefficients at family-wise .05).",
+   "test_plan": "Fit Savitzky-Golay window-9 cubic derivative models independently by recording: dz1~1+z1+z2; dz2~1+z1+z2+z3+z1*z3; dz3~1+z1+z2+z3+z1*z2. Compute across-recording one-sided t-test p-values for z2 in dz1, z1 in dz2, and negative self-coefficients in all three equations; report the maximum p.",
+   "parent": "H2",
+   "statistic": "maximum one-sided p-value among five oriented recording-level t tests",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z1",
+     "present": true
+    },
+    {
+     "source": "z2",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_linear_edges.py",
+   "hypothesis_id": "H3",
+   "result": "Oriented coefficient vectors by rec: [9.93165,26.82567,9.88314,.59571,2.57340], [9.94448,26.71957,9.91508,.56019,2.56903], [9.96075,26.86278,9.92276,.60145,2.56211]. One-sided p-values for z2->z1, z1->z2, -z1 self, -z2 self, -z3 self: 3.58e-7, 1.28e-6, 7.50e-7, 2.424e-4, 8.19e-7; maximum=0.0002424309.",
+   "value": 0.00024243091380859934,
+   "alternatives": "Within-run serial autocorrelation is not treated as thousands of independent replicates: inference uses the three independent recording-level coefficient estimates (df=2), with Bonferroni threshold .01. Yet only three runs provide limited inferential precision, and common equation misspecification could create stable coefficients. The simple sparse models and consistent directions in each run reduce but do not eliminate those concerns.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional on z1 and z2, the direct z3 coefficient in dz1/dt is practically negligible across the observed Lorenz-like trajectories (absolute coefficient below 0.1 per time unit per z3 unit).",
+   "prediction": "The 95% recording-level t confidence interval for the coefficient of z3 in dz1/dt, fitting an intercept, z1, z2 and z3 separately to each training recording's smoothed derivative, lies wholly within [-0.1, 0.1].",
+   "test_plan": "Use Savitzky-Golay smoothed derivatives (window 15, cubic) and estimate the conditional z3 coefficient separately for each independent recording. Compute the recording-level mean and 95% t interval (n=3, df=2); support practical negligibility only if both bounds are inside the pre-registered equivalence margin. This tests a conditional direct effect, not mediated or unobserved pathways.",
+   "statistic": "maximum absolute endpoint of the 95% recording-level t confidence interval for z3 coefficient in dz1/dt",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "z3",
+     "target": "z1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_z3_to_z1.py",
+   "hypothesis_id": "H4",
+   "result": "Per-recording conditional z3 coefficients were 0.0007754444, 0.0042901285, and -0.0103196977; mean -0.00175137495; recording-level 95% t CI [-0.0206945119, 0.0171917620]; maximum absolute endpoint 0.0206945119, less than 0.1, supporting H4's negligible-effect criterion.",
+   "value": 0.020694511900659303,
+   "alternatives": "High autocorrelation and derivative smoothing could bias coefficient estimates; treating whole recordings, not timepoints, as replicates avoids pseudoreplication but leaves only three replicates and a t interval with two degrees of freedom. Collinearity among Lorenz state coordinates and measurement noise can further obscure small effects. The interval is narrow relative to the preregistered margin in these trajectories, but this conditional observational test cannot rule out effects outside the sampled regime or hidden confounding.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the prior sparse Lorenz equations and RK4 predictor, and omit only z3\u2192z1 from graph.json after H4's pre-registered equivalence test. The training-only check showed stable short rollouts and submission #2 again scored validation one-step R\u00b2 0.9963; further parameter tuning is unlikely to be justified and risks degrading the validated baseline.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.043,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.9963,
+   "error": "",
+   "hypothesis": "The system is a Lorenz-type continuous-time flow: dz1/dt=sigma(z2-z1), dz2/dt=rho*z1-z2-z1*z3, dz3/dt=z1*z2-beta*z3. Parameters were fitted to training one-step transitions with RK4 and are sigma=9.97798, rho=28.03739, beta=2.65736. Quadratic cross-couplings and core linear/self terms were reproducible across independent recordings. All nine directed variable pairs are ranked; z3->z1 is retained with low confidence because its absence has not been explicitly tested.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 7,
+     "terms_true": 7,
+     "median_rel_error": 0.0013351978571428194
+    },
+    "heldout_r2": 0.9963096333637389,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.9963,
+   "error": "",
+   "hypothesis": "The system is well described by a Lorenz-like continuous-time flow: dz1/dt = sigma(z2-z1), dz2/dt = rho*z1 - z2 - z1*z3, dz3/dt = z1*z2 - beta*z3, with sigma\u22489.978, rho\u224828.037, beta\u22482.657, integrated by RK4 at dt=0.02. The supported interactions and linear links establish the included edges; H4's conditional recording-level equivalence test supports omitting a practically meaningful direct z3\u2192z1 edge within the observed regime. The model is anchored in held-out-recording prediction and training-only stability checks.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 7,
+     "terms_true": 7,
+     "median_rel_error": 0.0013351978571428194
+    },
+    "heldout_r2": 0.9963096333637389,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.4848700123088281
+ },
+ "notes": "# Episode 1 notes\n\n## What happened\n- This is a clean three-state continuous-flow dataset (dt=0.02), 3 train and 2 validation runs, 2500 points each, no missing values, highly autocorrelated levels.\n- Initial report showed weak z3 level correlations but strong z1/z2; these level correlations alone are confounded by persistence.\n- Savitzky-Golay derivative regressions and recording-held-out tests exposed sparse quadratic interactions. A restricted quadratic model beat a linear model by an average 0.497 held-out one-step change R\u00b2 across all three held-out train-recording folds (H1; linear missed most of dz2/dt and dz3/dt structure).\n- Run-level estimates gave stable oriented coefficients for -z1*z3 in dz2 and +z1*z2 in dz3 (H2). Across-recording inference is based on only three independent runs; do not regard thousands of serial samples as independent.\n- Core linear cross-links and negative self terms were stable across runs; conservative Bonferroni-adjusted max one-sided p = 0.000242 across five edges (H3).\n- Fitting the Lorenz-form continuous dynamics to train one-step transitions using RK4 yielded sigma=9.97798, rho=28.03739, beta=2.65736. RK4 model validation one-step R\u00b2 was 0.9963, far above VAR(1)'s 0.4849.\n- `check` reported training change R\u00b2 .996 at one step and .999 at 10 steps, 7 equation terms, reasonable push stability; graph includes every ordered pair because no absence claim was formally tested. z3->z1 is ranked low, not omitted.\n\n## Next\n- Episode 2 should build on H1-H3 rather than restart. Preserve the fitted sparse Lorenz form and RK4 integration as a strong baseline.\n- If an additional submission is available, test parameter/generalization sensitivity and/or explicitly test the z3->z1 absence (with a well-controlled conditional or predictive test), before omitting that graph edge. Consider comparing a discrete one-step fit against fitted continuous ODE integration, without tuning on validation beyond the allowed submission feedback.\n- Retain `observe.py`, `test_models.py`, `test_interactions.py`, `test_linear_edges.py`, and `fit_rk.py` as reproducible artifacts.\n"
+}

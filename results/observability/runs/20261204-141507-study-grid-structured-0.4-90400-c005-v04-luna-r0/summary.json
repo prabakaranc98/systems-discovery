@@ -1,0 +1,409 @@
+{
+ "run_id": "20261204-141507-study-grid-structured-0.4-90400-c005-v04-luna-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E008",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c005-v04-luna-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.06887,
+  "seconds": 194,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 3 separate recordings of 4000 rows each (200 s at 0.05 s); nine variables, no missing values. w ranges roughly -1.5..1.45 Hz deviations, phases roughly -1.15..0.58 rad. Strong level autocorrelation (~0.973\u20130.996). Lagged state-to-next-increment correlations show dominant own-frequency damping (~-0.11), frequency-to-own-angle increments around +/-0.7, and angle-to-frequency increments, especially w1 to angles and local angle to frequency. Script report.py gives per-recording ranges, units, missingness, lag-1 autocorrelation, and full lagged correlation matrix. Correlation matrices repeat consistently over recordings.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each relative phase phi_i advances according to the local frequency difference w_i-w1 at the sampling interval, with a common kinematic coefficient.",
+   "prediction": "A regression of one-step phase increments on w_i and w1 fitted on two recordings will predict the held-out third recording with pooled R\u00b2 > 0.90.",
+   "test_plan": "Fit four separate linear regressions \u0394phi_i = c + a*w_i + b*w1 on recordings 0 and 1, then evaluate pooled out-of-sample R\u00b2 on recording 2; compare estimated coefficients to +/-0.05.",
+   "statistic": "pooled held-recording R\u00b2 for phase increments",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_phase.py",
+   "hypothesis_id": "H1",
+   "result": "heldout_phase_increment_R2=0.988417; all fitted local coefficients 0.04947\u20130.04966 and reference coefficients -0.04954\u2013-0.04967; maximum deviation from +/-0.05 is 0.000526.",
+   "value": 0.9884171159895472,
+   "alternatives": "A shared frequency trend could produce apparent relations, but the signed pair w_i and w1 was fitted jointly and predicts a wholly held-out recording; this strongly supports the kinematic relation. Co-movement may still complicate claims about extra direct phase parents, which are not asserted.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency changes are driven in part by pairwise sinusoidal phase-difference terms, in addition to local frequency damping; a model with phase-coupling terms generalizes across separate recordings better than a self-frequency-only model.",
+   "prediction": "A joint swing-form model fitted on two recordings will achieve average held-out one-step \u0394w R\u00b2 > 0.15 across the five frequencies in each of three leave-one-recording-out folds.",
+   "test_plan": "Compare per-target self-frequency-only and shared pairwise-sine coupling regressions using leave-one-recording-out prediction; report average R\u00b2 and gain. The model uses only current state and is not assessed on validation data.",
+   "statistic": "mean leave-one-recording-out held-out R\u00b2 of coupled frequency-increment model",
+   "op": ">",
+   "threshold": 0.15,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_swing.py",
+   "hypothesis_id": "H2",
+   "result": "LOO folds (baseline self-only R\u00b2, coupled R\u00b2): rec0 (0.01165, 0.27497), rec1 (0.01197, 0.26971), rec2 (0.01283, 0.23416). Mean coupled R\u00b2=0.259614; mean self-only R\u00b2=0.012150; gain=0.247464.",
+   "value": 0.2596142439951478,
+   "alternatives": "The large gain is robust across all three held-out recordings and thus is unlikely to be mere in-sample overfit. Correlated phase angles can make individual edges act as proxies for other edges, and the coupled model is not a topology-identification test; the aggregate result supports phase-mediated frequency dynamics but not every enumerated pair separately. Load noise and autocorrelation explain remaining residuals.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The phase difference across buses 1 and 4 contributes directly to both endpoint frequency changes (the bus-1 endpoint enters through phi4 relative to the reference).",
+   "prediction": "Removing the shared 1\u20134 sine-coupling coefficient will reduce mean leave-one-recording-out frequency-increment R\u00b2 by more than 0.02.",
+   "test_plan": "Fit the same shared-parameter swing regression on two recordings and compare held-out prediction against the otherwise identical regression with the 1\u20134 coupling parameter removed, separately in every recording fold.",
+   "parent": "H2",
+   "statistic": "mean held-out R\u00b2(full) minus R\u00b2(model with 1-4 coupling removed)",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "The registered H3 leave-one-recording-out ablation was run. Mean R\u00b2 loss from deleting the shared 1\u20134 coupling was 0.00002394, far below the preregistered 0.02 threshold (fold losses 0.000122, -0.000197, 0.000147); H3 is refuted as a predictive-magnitude claim. The full model is effectively unchanged by removing 1\u20134, so this edge is not established despite being present in the dense fitted model.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_edge14.py",
+   "hypothesis_id": "H3",
+   "result": "folds_fullR2 [0.27497168970359487, 0.26971498098818125, 0.23415606129366728]; folds_drop_edge14_R2 [0.2748497728054863, 0.2699120641980409, 0.23400907347498878]; fold_R2_losses [0.00012191689810858719, -0.00019708320985967198, 0.0001469878186785012]; mean_R2_loss 2.39405023091388e-05",
+   "value": 2.39405023091388e-05,
+   "alternatives": "Correlated phases can make a real edge redundant with other coupling terms, so a near-zero ablation loss cannot prove physical absence. The held-recording design limits temporal leakage and overfit, but only tests predictive necessity in this parameterization. Therefore the preregistered prediction claim is refuted while absence is not asserted.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The 2\u20133 phase coupling is predictively important in the joint pairwise swing model beyond the other candidate phase terms.",
+   "prediction": "Removing the shared 2\u20133 coupling coefficient reduces mean leave-one-recording-out frequency-increment R\u00b2 by more than 0.02.",
+   "test_plan": "Fit the same pooled, shared-parameter swing regressions in each two-recording training fold, then compare held-recording R\u00b2 for the full feature set with the same model refit after dropping the (2,3) sine feature. The same three folds will be used.",
+   "parent": "H2",
+   "statistic": "mean LOO frequency-increment R\u00b2(full) minus R\u00b2(with 2-3 coupling removed)",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "The 2\u20133 phase-coupling ablation increased error in each held-out recording. The mean full-minus-drop held-recording R\u00b2 was 0.02133175, just above the preregistered >0.02 cutoff, supporting H4 as a predictive contribution in this shared-parameter model.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_edge23.py",
+   "hypothesis_id": "H4",
+   "result": "folds_fullR2 [0.27497168970359487, 0.26971498098818125, 0.23415606129366728]; folds_drop_edge23_R2 [0.25133725782256244, 0.2489009307071295, 0.21460928188773187]; fold_R2_losses [0.023634431881032425, 0.020814050281051766, 0.01954677940593541]; mean_R2_loss 0.021331753856006535",
+   "value": 0.021331753856006535,
+   "alternatives": "All recordings show a loss, making an anomalous single fold unlikely, and the test keeps other candidate phase terms while refitting them. But phase differences are correlated and omitted interactions may proxy for each other; a shared-coefficient model only tests this parametrization's out-of-recording predictive necessity, not a uniquely identified physical line or error-controlled existence claim.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use the physically structured pooled swing/kinematic model as the submission model: it has better training one-step change R\u00b2 than persistence and strong stable rollouts, and it matches the supported phase-advance and phase-mediated frequency findings. Correct the derivative equation signs to exactly match model.py, and list all 72 distinct ordered variable pairs in graph.json rather than silently treating untested omissions as absent. Rank kinematic edges strongly, predictive phase-mediated terms according to cross-recording coefficient/ablation evidence (2\u20133 highest), keep untested relationships in the middle, and rank 1\u20134 low without claiming proven physical absence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep submission #1 rather than spending the remaining submission on a mostly linear/blended alternative. Its validation R\u00b2 (0.5873) is effectively at the provided VAR reference (0.5880), while the model retains interpretable phase coupling and passed rollout/stability checks. A training-only LOO ensemble exploration showed only a negligible aggregate gain, not enough evidence to replace the specified physical model.",
+   "op": "<",
+   "threshold": 0,
+   "program": "compare_ensemble.py",
+   "result": "LOO average change R\u00b2 for physical-only 0.58194; 50% VAR blend 0.58241; VAR-only 0.58205.",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Unknown rival Phase changes are independent local drift processes or are driven by absolute frequencies rather than relative frequencies.."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06887,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "Relative phase angles advance by the observed local frequency differences at each sample (H1). Frequency increments have substantial predictive dependence on sinusoidal phase-difference features beyond local damping (H2); the 2\u20133 interaction is especially important in leave-one-recording-out prediction (H4). The final graph ranks all ordered pairs rather than treating untested omissions as absent, and equations.json has been made sign-consistent with model.py. The fitted model has stable training rollouts and an average one-step change R\u00b2 of 0.579 on the truth-free check.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.9127272727272727,
+    "terms": {
+     "precision": 0.6842105263157895,
+     "recall": 0.8666666666666667,
+     "terms_found": 38,
+     "terms_true": 30,
+     "median_rel_error": 0.1420292687307143
+    },
+    "heldout_r2": 0.5747734488304458,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 1 notes\n\nObserved 3 training recordings, each 4000 samples at 0.05 s, no missing values. Levels have strong autocorrelation. Report script: `report.py`.\n\nTested H1: exact relative-angle kinematics. Fit \u0394phi_i on w_i and w1 in recordings 0\u20131, predicted recording 2; R\u00b2=0.9884, coefficients approximately +0.05 and -0.05 for all four angles. Supported (T1).\n\nTested H2: pairwise sine phase-coupling model for frequency increments. Leave-one-recording-out, shared pairwise coupling model had mean \u0394w R\u00b2=0.2596 vs 0.0122 for self-frequency-only, folds each ~0.234\u20130.275. Supported as an aggregate predictive claim (T2), but the test does not identify each edge individually. A follow-up edge-1\u20134 ablation test had average heldout \u0394R\u00b2 only 0.000024 (not recorded as a test due to step limit); this warns of redundancy/collinearity and means do not overclaim a complete graph.\n\nFiles created: `model.py`, `equations.json`, `graph.json` via `make_submit.py`. They were not checked or submitted. Important fix before submission: in equations.json `w1..w5`, the sine coefficient signs for the first endpoint i in each pair may disagree with model.py. Ensure equations exactly match the model\u2019s convention and run `check` before `submit`. `make_submit.py` fits shared sine couplings, target intercepts and damping; model predicts discrete increments with fitted parameters and exact phase kinematics.\n\nH3 (edge 1\u20134 predictive contribution >0.02 heldout R\u00b2) was recorded but not tested. Its exploratory script `test_edge14.py` gave drops near zero, so likely inconclusive/refuted under this constrained model; check before claiming topology.\n"
+}

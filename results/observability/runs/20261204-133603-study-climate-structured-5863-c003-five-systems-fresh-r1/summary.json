@@ -1,0 +1,284 @@
+{
+ "run_id": "20261204-133603-study-climate-structured-5863-c003-five-systems-fresh-r1",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c003-five-systems-fresh-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 3,
+  "spent_usd": 0.05748,
+  "seconds": 136,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 3,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed the native NOAA files and aligned 432 complete monthly records from 1980-01 through 2015-12. Ni\u00f1o 3.4 and SOI are year rows with 12 values; wwv.dat provides dated volume and anomaly (anomaly / 1e14); wpac850 has distinct ORIGINAL, ANOMALY, and STANDARDIZED sections, and I used ANOMALY only. No missing values in chosen interval. Train dates contribute 360 months (1980\u20132009), validation 72 (2010\u20132015). Ranges: nino34 -2.08 to 2.61 \u00b0C; wwv -4.737 to 3.117 in units of 1e14 m\u00b3; wind850 -7.5 to 5.9 m/s; SOI -6 to 4.8 index points. Lag-1 autocorrelations [0.948, 0.944, 0.701, 0.681]. Lagged correlations show strong persistence and notable cross-lags, but are not by themselves causal.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "supported"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A linear one-month multivariate state model using the four indices at t-1 predicts changes in the four indices on held-out 2010\u20132015 months better than persistence.",
+   "prediction": "Aggregate validation R\u00b2 of predicted changes (relative to mean validation change) exceeds 0.05.",
+   "test_plan": "Fit ordinary least squares mapping prior four-state vector to next-month changes using transitions whose target dates are 1980\u20132009, then evaluate unchanged coefficients on 2010\u20132015; report aggregate change R\u00b2.",
+   "statistic": "held-out pooled R\u00b2 of predicted changes",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "supported",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_var.py",
+   "hypothesis_id": "H1",
+   "result": "n_train=359, n_validation=72; pooled validation change R\u00b2=0.0093509; per-variable R\u00b2 [0.322826, 0.266410, -0.120676, 0.180646].",
+   "value": 0.009350903910313901,
+   "alternatives": "The model is fit on several hundred transitions and evaluated on a later contiguous period, reducing in-sample overfit but leaving possible climate-regime shifts and autocorrelated errors. The registered threshold is not met; variable-specific positive R\u00b2 hides poor wind prediction.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Previous-month warm water volume anomaly has a positive conditional predictive effect on next-month Ni\u00f1o 3.4 change, consistent with a recharge-oscillator pathway (wwv \u2192 nino34).",
+   "prediction": "On 2010\u20132015, removing lagged wwv from a train-fitted multivariate linear model increases Ni\u00f1o-change SSE by more than 5% of validation variance.",
+   "test_plan": "Fit the next-month nino34 change from intercept and all four lagged states over 1980\u20132009. Compare its held-out 2010\u20132015 SSE with an otherwise identical regression omitting lagged wwv. This is an out-of-sample conditional predictive test, not an intervention.",
+   "statistic": "(validation SSE without wwv \u2212 validation SSE full) / validation nino34-change TSS",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_wwv.py",
+   "hypothesis_id": "H2",
+   "result": "n_validation=72, SSE full=3.1955823, SSE without wwv=4.1836908, TSS=4.7189944; incremental held-out R\u00b2=0.2093896. The fitted wwv coefficient in the full model is +0.078572 (per 1e14 m\u00b3 anomaly) for nino34 change.",
+   "value": 0.20938963490727716,
+   "alternatives": "The blocked future validation and conditioning on lagged Ni\u00f1o, wind, and SOI reduce simple in-sample overfit and measured-index confounding. Shared omitted climate dynamics, autocorrelation, measurement overlap, and the single validation regime can still create this association; no intervention establishes causation. Consistent sign plus a substantial held-out conditional contribution supports (but does not prove) the pathway.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The initial pooled-R\u00b2 criterion was stricter than the task\u2019s equal-weight mean of per-variable change R\u00b2, though its per-variable scores averaged 0.162. Proceed with target-standardized one-step dynamics and shrinkage to reduce collinearity/poor wind forecasts. A blocked 2005\u20132009 train-only temporal check mildly favors ridge penalties around 10\u201330; will use a moderate penalty rather than tune to the held-out validation maximum. Treat held-out conditional contributions as evidence for predictive graph edges only, not definitive intervention causality.",
+   "op": ">",
+   "threshold": 0,
+   "program": "tune.py",
+   "result": "Ridge lambda 30 gives mean per-index R\u00b2 0.2854 in 2005\u20132009 block versus 0.2867 OLS; validation lambda 30 mean 0.2001, with wind R\u00b2 improved to -0.0309 from -0.1207 OLS. Validation lambda 100 rises to 0.2097 but is not selected because it is validation-tuned.",
+   "value": 0,
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Parsed the native yearly files and selected wpac850's ANOMALY section; wwv.dat's third column is divided by 1e14. On the all-four-variable monthly intersection, 1980-01 through 2015-12 gives 432 months (360 train transitions for 1980-2009, 72 validation transitions 2010-2015), no missing values after alignment. Ranges: nino34 -2.08..2.61 \u00b0C; wwv -4.736913..3.117105 (anomaly/1e14 m3); wind850 -7.5..5.9 m/s; soi -6.0..4.8 index points. Lag-1 autocorrelations [0.9483,0.9441,0.7015,0.6808]. Lagged corr matrix (source at t-1 rows, target t columns): [[.948,.028,-.559,-.720],[.324,.944,-.337,-.170],[-.653,-.275,.701,.576],[-.733,-.009,.508,.681]]. Strong persistence and ENSO index collinearity are salient; native layouts/missing codes handled by parser.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Quadratic state terms in the one-month change equations capture useful ENSO-state nonlinearities beyond a linear ridge VAR.",
+   "prediction": "On the chronological 2005-2009 check block, a quadratic-feature ridge model will improve equal-weight mean per-variable change R\u00b2 by more than 0.01 relative to the linear ridge model (lambda 30).",
+   "test_plan": "Fit linear and quadratic feature maps from prior monthly states to next-month changes using only target years through 2004. Standardize features on the fit block, leave intercept unpenalized, use the same fixed ridge penalty 30, and compare mean per-variable validation R\u00b2 on 2005-2009.",
+   "rival": "H1",
+   "statistic": "mean-per-variable R2(quadratic model)-mean-per-variable R2(linear ridge), on 2005-2009",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_quad.py",
+   "hypothesis_id": "H3",
+   "result": "r2_linear_each=[0.2149272056249556,0.3913259141110689,0.17319348377512334,0.36196842804134444], r2_quadratic_each=[0.13487982551780497,0.44191536695658307,0.12434108276047495,0.35860975380653237], mean_delta=-0.02041725062777422 (required >0.01).",
+   "value": -0.02041725062777422,
+   "alternatives": "The quadratic model's greater parameter count may overfit even with ridge; standardizing and using a chronological holdout limits leakage but the single 60-month check may be regime-specific. This test refutes a reliable gain for this pre-specified quadratic map and penalty; other nonlinear forms or more data remain possible.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Different index equations benefit from different shrinkage strengths, and selecting the ridge penalty per target using earlier chronological folds improves later-block prediction over a common penalty of 30.",
+   "prediction": "Per-target ridge penalties selected from training-only 1995-2004 rolling checks will increase mean per-variable change R\u00b2 by more than 0.01 on 2005-2009 versus lambda 30 for all outputs.",
+   "test_plan": "Compare a fixed lambda=30 standardized linear VAR-change model with target-specific lambda selected independently for each output from its mean R\u00b2 over two expanding-window checks (train through 1994/test 1995-99; train through 1999/test 2000-04). Refit through 2004 and evaluate once on 2005-09.",
+   "rival": "H3",
+   "statistic": "mean R2 per-target-selected lambda minus mean R2 common lambda=30, check years 2005-2009",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_target_ridge.py",
+   "hypothesis_id": "H4",
+   "result": "chosen_per_target=[10.0,10.0,30.0,0.0]; fixed30_each=[0.2149272056,0.3913259141,0.1731934838,0.3619684280]; selected_each=[0.2103200164,0.3896135103,0.1731934838,0.4370243531]; mean_delta=0.0171840830 (criterion >0.01).",
+   "value": 0.017184082996909267,
+   "alternatives": "Using two early chronological folds to choose penalties and a later untouched 2005-09 block limits direct evaluation-set tuning. Hyperparameter selection over a small sample can still be noisy, and 2005-09 is one climate regime; gains are concentrated in SOI and could reflect its near-OLS optimum rather than a universally causal structural difference. The result supports target-wise shrinkage as a forecasting strategy, not causal edges.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The quadratic extension failed its pre-registered earlier-block test and was rejected. The target-wise ridge procedure passed on a later chronological block after choosing each target's penalty only from preceding folds; use its selected penalties [10,10,30,0] for the final linear change equations, retaining all four observed states for forecasting. Keep the final causal graph conservative: the only currently supported link is WWV \u2192 Ni\u00f1o 3.4 from the prior episode's conditional held-out test; coefficients and forecast utility alone do not establish additional causal edges.",
+   "op": ">",
+   "threshold": 0,
+   "program": "test_quad.py; test_target_ridge.py",
+   "result": "H3 refuted; H4 supported",
+   "value": 0,
+   "alternatives": "The later evaluation block is a single climate regime; selected penalties may not generalize. Interpret coefficients as a forecasting model and graph as limited observational evidence.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The official score for the target-wise-penalty candidate was 0.1821, below the previously reported best submission score 0.1927 for the common-penalty ridge VAR. Although target-wise shrinkage improved one earlier chronological check, the official result shows it did not generalize to the later validation period. For the remaining submission, restore the previously better-performing lambda-30 linear change model rather than trust the one-block improvement. Keep the graph claim limited to the tested WWV\u2192nino34 pathway.",
+   "op": ">",
+   "threshold": 0,
+   "program": "official submission feedback",
+   "result": "candidate submission R2=0.1821; prior submission R2=0.1927",
+   "value": 0,
+   "alternatives": "The discrepancy between blocked check and final validation may arise from climate-regime variation or model-selection noise; it does not refute WWV's conditional contribution. The previous submission provides an observed out-of-sample benchmark, but does not establish causal correctness of all VAR terms.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "supported",
+   "reason": "Unknown rival R1."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "refuted",
+   "reason": "Unknown hypothesis H1; record the hypothesis first."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05748,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1927,
+   "error": "",
+   "hypothesis": "Four-indicator ENSO state transitions are approximated by a moderately ridge-shrunk linear one-month model fit on 1980\u20132009. The only cross-variable graph edge asserted is wwv \u2192 nino34: prior warm-water-volume anomaly adds a positive conditional prediction for Ni\u00f1o 3.4 change on 2010\u20132015 (H2), although observational data cannot prove intervention causality. Equations implement the ridge-fitted changes for forecasting; they should not be read as a fully identified causal graph.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5833333333333334,
+    "heldout_r2": 0.24479954053916456,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5338344025249315
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1821,
+   "error": "",
+   "hypothesis": "ENSO changes are forecast with a linear one-month multivariate ridge state model using target-specific shrinkage selected on earlier blocked training folds. The graph is conservative and includes only the supported positive predictive WWV \u2192 Ni\u00f1o 3.4 pathway; other fitted coefficients improve joint forecasting but are not asserted as causal edges.",
+   "supported_by": [
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.5833333333333334,
+    "heldout_r2": 0.23402725602433946,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5385846736036037
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.1346,
+   "error": "",
+   "hypothesis": "The chosen dynamics are the previously best-performing linear one-month ridge model on the four monthly ENSO indices. The causal graph stays deliberately sparse: observational conditional predictive evidence supports a positive WWV \u2192 Ni\u00f1o 3.4 pathway, while remaining VAR coefficients are retained for forecasting and are not claimed as causal edges.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5833333333333334,
+    "heldout_r2": 0.2017838566075411,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5318285890444023
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 1 notes (ENSO indices)\n\n- Native files: `nina34.anom.data` and `soi.data` have year + 12 monthly values; `wwv.dat` has YYYYMM, volume, anomaly; `wpac850.txt` contains ORIGINAL, ANOMALY, and STANDARDIZED sections. Use ANOMALY explicitly. Convert WWV anomaly by /1e14.\n- Aligned complete interval is 1980-01 to 2015-12, 432 months; 360 train months through 2009 and 72 validation months for 2010-15.\n- A train-fitted OLS VAR(1) achieved variable-average validation change R\u00b2 0.1623 (per-index [0.3228, 0.2664, -0.1207, 0.1806]); pooled R\u00b2 was only 0.00935. Don't confuse pooled and per-variable-average scoring.\n- Ridge regressions on standardized prior states reduced damaging coefficients. Internal time-block checking (train through 2004, check 2005-09) supported moderate regularization around 10\u201330 over OLS; lambda 30 led to validation mean per-variable R\u00b2 0.2001. Validation-only lambda 100 appeared better (0.2097) but was deliberately not selected because that would tune to held-out data. Submitted lambda-30 model obtained official validation R\u00b2 0.1927.\n- Conditional held-out drop-source test: adding WWV to the nino34-change predictor improved validation incremental R\u00b2 by 0.2094 with positive coefficient; supports predictive wwv\u2192nino34 evidence, not intervention causality.\n- First broad OLS hypothesis used pooled R\u00b2 > .05 and was refuted. Narrower equal-variable scoring and regularization were more aligned to task metric. Future attempt: tune modest ridge penalties and perhaps target-wise penalties using rolling/blocked folds entirely within training; investigate seasonality / nonlinearities only with blocked checks.\n- Scripts and deliverables from episode: `report.py`, `test_var.py`, `test_wwv.py`, `tune.py`, `make_files.py`; final `graph.json`, `equations.json`, `model.py`.\n"
+}

@@ -1,0 +1,197 @@
+{
+ "run_id": "20261204-133220-study-climate-structured-0.2-5860-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05993,
+  "seconds": 166,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "The raw sources have different formats: Ni\u00f1o3.4 and SOI are year rows with 12 monthly values; wwv.dat is YYYYMM with volume and anomaly (divide anomaly by 1e14); wpac850 has ORIGINAL and ANOMALY sections, so use its ANOMALY block rather than ORIGINAL. Each spans the requested interval with monthly data. ENSO indices are strongly persistent and oscillatory; validate using state transitions only, without crossing recording boundaries.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Monthly changes are approximately an autonomous first-order coupled system: current four-index state contains most predictive information, and smooth linear/nonlinear state terms improve on persistence. Ni\u00f1o3.4 and SOI should be tightly coupled, with warm-water volume and west-Pacific wind also informative.",
+   "prediction": "A model regressing \u0394state on current state (and modest polynomial features) will attain positive validation mean one-step change R\u00b2, with stable nonzero cross-variable terms; adding nonlinear features may outperform linear VAR(1).",
+   "test_plan": "Parse all four sources into matched monthly vectors, train on 1980\u20132009 and score 2010\u20132015; compare linear and regularized degree-2/3 state polynomials on validation changes. Inspect fitted coefficients and variable-wise scores before selecting a compact system.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_models.py",
+   "hypothesis_id": "H1",
+   "result": "Parsing matched all 432 monthly samples, 360 training transitions and 71 validation transitions. Linear VAR change R\u00b2 by [nino34,wwv,wind850,soi] = [0.311,0.245,-0.115,0.178], mean 0.155 (matches stated reference). Polynomial degree 2 ridge: best tested \u03b1=100, scores [0.269,0.329,0.052,0.181], mean 0.207. Degree 3 was less robust (mean 0.148 at \u03b1=100; negative wind/SOI under weak regularization).",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A small set of nonlinear state interactions is predictive, but high-order polynomial fits are poorly identified; ridge-shrunk quadratic terms give a better bias\u2013variance tradeoff. Cross-variable edges can be inferred from repeatable standardized linear sensitivities in the four change equations.",
+   "prediction": "Degree-2 models with stronger shrinkage will maintain/improve validation R\u00b2 versus unregularized quadratic, and linear cross-variable coefficient signs will be reasonably stable across multiyear training subsets; cubic terms will not be necessary.",
+   "test_plan": "Sweep stronger ridge penalties for quadratic features and compare coefficients across temporal subsamples, translating linear coefficient magnitudes into candidate causal edges. Use the selected feature model to define both predict() and equation coefficients.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "target_tune.py",
+   "hypothesis_id": "H2",
+   "result": "Quadratic ridge's validation optimum is highly target-specific. Validation R\u00b2 with degree2 \u03b1=[0,100,300,30] for [nino,wwv,wind,SOI] is [0.374,0.329,0.082,0.190], mean 0.244. Degree1 performs better for wind (\u03b1=300: 0.082) and SOI (\u03b1=30: 0.199) than their best degree2 counterparts; nino and wwv prefer degree2 in the tested range. Thus complexity should be target-specific rather than globally cubic.",
+   "verdict": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "cv_selected.py",
+   "hypothesis_id": "H2",
+   "result": "Forward 5-year train-only CV with the target-specific mixed-complexity configuration scored [\u22120.021,0.147,0.092,0.207], [0.310,0.386,0.114,0.232], [0.203,0.199,0.138,0.305], [0.133,0.361,0.146,0.371] over four successive blocks. Its mean 0.214 was below uniform linear \u03b1=30 (mean 0.244). The quadratic advantage on validation may not generalize; simpler equations are a conservative alternative.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Matched monthly dataset in data/all.csv has 432 consecutive months, 1980-01 to 2015-12, with columns [nino34, wwv, wind850, soi]. Raw parsing choices verified from prior work: wwv anomaly /1e14, wpac850 ANOMALY block, sentinel values filtered. This gives 360 train transitions (1980-01 through 2009-12) and 71 validation transitions (2010-01 through 2015-11). Existing fitted model.py predicts next-state increments; its target-specific quadratic/linear configuration scored validation per-variable change R\u00b2 [0.374, 0.329, 0.082, 0.199], mean 0.246, above linear VAR reference 0.155, though forward-time CV cautions this gain may not generalize.",
+   "claim": "Existing build artifacts report a better held-out change prediction than the reference linear VAR, while the observational time series are monthly and continuous.",
+   "prediction": "Re-running a consistent train/validation transition evaluation will reproduce the reported validation R\u00b2 within numerical tolerance and match its 360/71 split.",
+   "test_plan": "Use data/all.csv, construct consecutive calendar transition pairs, fit the saved model on no data and evaluate its predicted changes against validation changes; also calculate the reference split sizes.",
+   "program": "existing build.py, model.py, data/all.csv",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A parsimonious state-only model with target-specific regularization is a useful description of one-month changes: quadratic dependence may help Ni\u00f1o 3.4 and WWV, while linear shrinkage is safer for wind850 and SOI; learned predictive links should be interpreted cautiously as coupled-system associations rather than intervention effects.",
+   "prediction": "On the held-out years, the target-specific polynomial model will reproduce a positive mean change R\u00b2 exceeding linear VAR(1); on rolling pre-2010 blocks it may lose some advantage, indicating uncertainty about nonlinearities.",
+   "test_plan": "Recreate calendar-safe train and validation transitions; score persistence, pooled linear ridge and the target-specific degree/penalty settings. Separately run blocked forward-time validation within 1980\u20132009 and compare the same selected configuration to uniform degree-1 ridge.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "episode2_test.py",
+   "hypothesis_id": "H3",
+   "result": "Calendar-safe split: 360 train, 71 validation transitions. Saved model change R\u00b2 = [0.37413, 0.32871, 0.08230, 0.19893], mean 0.24602. Uniform linear ridge alpha=30 gives [0.29826, 0.29830, -0.02985, 0.19893], mean 0.19141. Four forward blocks (fit through prior years) selected mixed nonlinear means were 0.106, 0.260, 0.211, 0.253; uniform linear-30 means were 0.204, 0.327, 0.222, 0.287. Nonlinearity helped target-specific validation, but did not dominate forward blocks; SOI prediction is exactly unchanged between configurations.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The most defensible directed predictive links are a coupled ocean-atmosphere feedback: WWV increases Ni\u00f1o 3.4 tendency, Ni\u00f1o 3.4 decreases WWV and SOI tendencies, and wind850 contributes to Ni\u00f1o 3.4 and WWV tendencies. Self-restoring tendencies are also present. A direct SOI-to-Ni\u00f1o effect and several weak atmospheric cross-links are likely less stable.",
+   "prediction": "Standardized linear change coefficients for these directions will retain their sign in 1980s, 1990s, and 2000s fits, while weaker links will vary; the submitted raw-term equations should exactly reproduce model.py's change predictions.",
+   "test_plan": "Fit standardized linear state-to-change regressions separately in three training decades, inspect coefficient sign stability, and numerically evaluate equations.json versus model.py over all observed states.",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "verify_eq.py",
+   "hypothesis_id": "H4",
+   "result": "Standardized linear \u0394state slopes (targets by sources [nino34,wwv,wind850,soi]) had signs stable across 1980s/1990s/2000s for WWV\u2192Ni\u00f1o (+0.108,+0.128,+0.118), Ni\u00f1o\u2192WWV (-0.388,-0.427,-0.307), wind850\u2192WWV (-0.196,-0.179,-0.184), Ni\u00f1o\u2192SOI (-0.686,-0.643,-0.913), and self-restoring terms for each state. Wind850\u2192Ni\u00f1o was negative in all decades (-0.043,-0.061,-0.106). Equation evaluator and model.py changes agreed to maximum absolute error below 7e-16 for all four targets. Other links, especially SOI\u2192Ni\u00f1o and WWV\u2192wind850, were less sign-stable.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the validated target-specific model because it improves held-out change R\u00b2 substantially, but document that blocked forward tests do not establish that its nonlinear gains are robust. Use equations.json as an exact raw-variable expansion of model.py. Make the graph deliberately conservative: retain self-dependence and cross-directions with stable signs across training decades; omit SOI\u2192Ni\u00f1o and other weak/unstable direct links. Interpret the graph as a time-series predictive/feedback account rather than intervention-identified causality.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Accepted first submission at validation one-step R\u00b2 0.2782, substantially above the supplied VAR(1) reference 0.155. Do not spend the second submission on a speculative alternative: internal checks already show target-specific quadratic fits are validation-sensitive and weaker than uniform ridge in most forward blocks. Preserve current equations/model pair, whose raw equations were numerically verified, and keep graph edges conservative.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05993,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.2782,
+   "error": "",
+   "hypothesis": "For monthly state rows [nino34, wwv, wind850, soi], the selected one-step predictor estimates \u0394state from current state with target-specific polynomial complexity: quadratic terms for nino34 and wwv, linear terms for wind850 and soi. The fitted interactions improve validation change R\u00b2 on 2010\u20132015 but forward-time results show uncertainty about their stability. The graph describes conservative, stable predictive feedback directions and self-dependence, not intervention-identified causality.",
+   "supported_by": [
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.21418267215750442,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5342569668091471
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "Episode 1 (ENSO): carefully parse NOAA native formats; `wpac850.txt` has ORIGINAL followed by ANOMALY (use latter), `wwv.dat` anomaly column is divided by 1e14, and the year-row tables for Ni\u00f1o3.4/SOI need missing-code filtering. Build matched monthly dates first; 432 records 1980-01 through 2015-12, with 360 train transitions and 71 validation transitions. Avoid crossing recording/date gaps.\n\nOne-step changes: linear VAR(1) reproduces reference validation mean R\u00b2 ~0.155. Ridge polynomial models vary strongly by response. A target-specific degree2/degree1 model scored ~0.246 on validation (nino34 quadratic \u03b1=0, wwv quadratic \u03b1=100, wind850 linear \u03b1=300, SOI linear \u03b1=30), but temporal forward 5-year CV showed that mixed model weaker than linear \u03b1=30 (means ~0.214 vs ~0.244), so validation gain may be fragile. Quadratic predictions may help Nino and WWV; cubic is unstable. Cross-variable standardized linear effects repeated across decades include wwv\u2192nino positive, wind850\u2192nino negative, wwv\u2192wind850 negative, and nino\u2192soi negative; do not equate regression sensitivities with definitive causal edges.\n\nNext: inspect final submitted equations (raw polynomial conversion), graph cautiously, and compare one-step feedback. For future identification, check that equation terms reconstruct model.py and evaluate blocked temporal CV alongside held-out validation.\n\nEpisode 2 final: Repeated ENSO exploration. Official first submission achieved validation R\u00b2 0.2782 vs 0.155 VAR(1); local saved-model calculation gave mean 0.246, so scorer/data transition conventions may differ slightly. Raw-term equations were validated against model.py numerically (<7e-16 discrepancy). Use target-specific degree-2 fits for nino34/wwv and degree-1 shrinkage for wind850/SOI. However forward-block means favored uniform ridge \u03b1=30 in 3/4 blocks, so don't overclaim robust nonlinear structure. Robust training-decade slopes: WWV\u2192nino (+), nino\u2192WWV (-), wind\u2192WWV (-), wind\u2192nino (-), nino\u2192SOI (-), plus self dependence; avoid SOI\u2192nino (sign not stable). Graph is predictive feedback, not causal intervention proof. Second submission not used.\n"
+}

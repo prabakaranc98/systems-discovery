@@ -1,0 +1,258 @@
+{
+ "run_id": "20261204-152707-study-biology-structured-0.4-5041-m001-g2c2-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.03787,
+  "seconds": 154,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 3,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Observed report.py output: data/train.csv rows 63, recordings [0,1,2], variables G1..G10; lengths {0:21,1:21,2:21}, each t min 0 max 1000, normalized expression units and t time units; missing values all 0. Ranges: G1 (0.0653015,0.829031), G2 (2.16e-05,0.189097), G3 (0.193598,0.571289), G4 (0.34946,0.796433), G5 (0.0912002,0.73547), G6 (0.233323,0.696229), G7 (0.0786808,0.679113), G8 (0.0875836,0.861968), G9 (0.547874,0.840538), G10 (0.571694,0.921533). Training lag1 level autocorrelation [0.773,0.246,0.113,0.765,0.67,0.119,0.368,0.401,0.102,0.093]. Training lagged delta cross-correlations show broad strong associations, including among G1,G4,G5,G6,G8. data/validation.csv rows 21, recording [0], length 21, t 0..1000; no missing. Ranges G1 (.51093,.896715), G2 (.0662469,.31822), G3 (.169639,.539322), G4 (.289556,.802818), G5 (.0947804,.150098), G6 (.243284,.576035), G7 (.0019713,.695047), G8 (.174672,.784972), G9 (.27894,.797094), G10 (.571471,.815656). Validation lag1 level autocorrelation [.305,.867,.767,.48,-.012,.577,.825,.808,.758,.13]. See report.py for complete lagged-change correlation matrices.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current expression state predicts a practically meaningful fraction of the next expression changes, beyond persistence, using a linear state model.",
+   "prediction": "A fixed ridge regression achieves leave-one-recording-out pooled change R\u00b2 greater than 0.05.",
+   "test_plan": "Fit standardized ridge alpha=1 to transitions from two training recordings and evaluate held-out third recording, pooling squared errors over three folds and all genes.",
+   "statistic": "LO-recording-out pooled change R\u00b2 for alpha=1 ridge",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_ridge.py",
+   "hypothesis_id": "H1",
+   "result": "pooled_change_r2=-1.327967299046664; n=600; change_sse=12.51206401514127; zero_sse=5.37467344161799",
+   "value": -1.327967299046664,
+   "alternatives": "Held-out transition errors are much worse than persistence. This does not show expression lacks causal effects: recording-level perturbations, small sample size, and nonlinear regulation can make linear pooled prediction fail. The recording-wise split appropriately avoids treating adjacent autocorrelated transitions as independent.",
+   "verdict": "refuted",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A heavily regularized linear state-to-change model captures a small but repeatable component of expression dynamics across separate perturbation recordings.",
+   "prediction": "Leave-one-recording-out pooled change R\u00b2 for standardized ridge alpha=300 exceeds 0.02.",
+   "test_plan": "With alpha fixed at 300, fit the standardized ten-gene state-to-next-change ridge on two train recordings, test on the held-out recording, and pool predictions over all three folds. Compare with the zero-change baseline using pooled R\u00b2.",
+   "rival": "H1",
+   "statistic": "LO-recording-out pooled change R\u00b2 for standardized ridge alpha=300",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_ridge300.py",
+   "hypothesis_id": "H2",
+   "result": "pooled_change_r2=0.04049320089617192; n=600; change_sse=5.157035710195233; zero_sse=5.37467344161799",
+   "value": 0.04049320089617192,
+   "alternatives": "The improvement is small and may reflect shared trends or perturbation composition rather than direct gene regulation; pooling uses only three recordings and no inferential uncertainty correction. Holding out whole recordings limits transition autocorrelation leakage but does not establish causal edges or guarantee transfer to a different perturbation.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The ordinary linear ridge model failed held-recording prediction badly, while a strongly shrunken version gave a small positive CV change-R\u00b2. Given only three training trajectories and likely perturbation/common-trend confounding, I will avoid strong causal-edge claims. Submit a strongly regularized full-state linear predictor as a provisional predictive approximation, rank graph pairs by descriptive lagged-change screens rather than calling them established causes, and use the required rollout/stability check before finalizing.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "I am retaining submission #1 rather than spending the second submission on an unvalidated alternative. Its validation one-step change R\u00b2 was 0.0447, consistent with a small gain over persistence and substantially better than the stated linear VAR reference (-1.8144). The result supports a weak predictive approximation only; it does not upgrade the descriptive graph screens to causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Episode 2 replication of the weak predictive effect with a more strongly regularized linear state-to-change estimator; this is a prediction claim, not evidence for individual regulatory edges.",
+   "claim": "A standardized ridge model with alpha=1000 generalizes better than persistence across held-out training recordings.",
+   "prediction": "Leave-one-recording-out pooled change R\u00b2 exceeds 0.02 when each fold fits scaling and coefficients only on the other recordings.",
+   "test_plan": "Fit standardized ridge alpha=1000 separately in each whole-recording-out fold, pool held-out predictions, and compare squared change error with the zero-change baseline. Do not mix transitions across recordings.",
+   "parent": "H2",
+   "statistic": "pooled held-recording change R\u00b2 for standardized ridge alpha=1000",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "The more-shrunken independent replication did not reach the pre-registered transfer threshold; this makes the earlier small effect sensitive to regularization strength.",
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_a1000.py",
+   "hypothesis_id": "H3",
+   "result": "pooled_change_r2=0.019174057941; n=60; change_sse=5.271619141634; zero_sse=5.374673441618",
+   "value": 0.019174057941,
+   "alternatives": "This is a small difference estimated from only three held-out recording folds. Failure to clear 0.02 may reflect low power or mismatch of regularization, and the folds are not independent biological replicates; it does not refute all state dependence.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "The within-gene response to expression level may be nonlinear, so a small additive cubic extension could transfer better than persistence despite the short trajectories.",
+   "claim": "An additive per-gene polynomial state-to-change model (linear, quadratic and cubic standardized terms) with ridge alpha=300 predicts held-out recording changes beyond the modest threshold.",
+   "prediction": "Pooled leave-one-recording-out change R\u00b2 exceeds 0.02 with fold-specific feature standardization and an L2 penalty of 300.",
+   "test_plan": "Construct 30 features from each gene's standardized current expression powers 1, 2, and 3, standardize those feature columns in training fold, fit multivariate ridge alpha=300 to changes, and score pooled held-out change R\u00b2 against zero change.",
+   "rival": "H2",
+   "statistic": "pooled held-recording change R\u00b2 for additive cubic ridge alpha=300",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "The cubic additive extension transferred very poorly and is not a useful replacement for the linear shrinkage model.",
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_cubic.py",
+   "hypothesis_id": "H4",
+   "result": "pooled_change_r2=-2.518375049432; n=60; change_sse=18.910116935833; zero_sse=5.374673441618",
+   "value": -2.518375049432,
+   "alternatives": "With only two recordings per training fold, polynomial moments and scales are unstable; this test strongly penalizes this specified fit but does not rule out all nonlinear regulation. Whole-recording holdout prevents transition leakage.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the existing dense linear ridge alpha=300 submission strategy. The previous validation result was positive (0.0447), H2 showed a small whole-recording-CV gain, whereas alpha=1000 missed its pre-registered replication threshold and the cubic extension failed badly. No edge-level causal test has been established; keep all 90 directed pairs as low-confidence descriptive screening ranks and leave equations as predictive derivatives rather than causal laws.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.03787,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0447,
+   "error": "",
+   "hypothesis": "The data are consistent with only weak state-dependent dynamics. An ordinary linear state-to-change model overfits across perturbation recordings (H1 refuted); a highly shrunken ridge model has a small positive leave-one-recording-out change R\u00b2 (H2 supported). Equations are a provisional regularized linear approximation, not recovered biochemical kinetics. Graph scores are only descriptive lagged-change screening ranks; no individual regulatory edge or absence is claimed as established.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6835555555555556,
+    "heldout_r2": -0.187328404937168,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0447,
+   "error": "",
+   "hypothesis": "A strongly shrunken dense linear map from current expression state to the next sampled state change is a weak predictive approximation. This is supported by H2's small positive leave-one-recording-out effect and the earlier validation score, but not by the alpha=1000 replication or nonlinear extension. The 90 graph entries are only descriptive screening ranks; no individual regulatory edge or absence is established. Equations encode the fitted per-step linear predictor divided by 50 time units, not identified biochemical laws.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6835555555555556,
+    "heldout_r2": -0.187328404937168,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "## Episode 1 summary\n\nThe system is the DREAM4 10-gene simulated network. Training contains only three 21-point recordings; validation contains one. Each is sampled every 50 units from 0 through 1000, with the stated perturbation removed at t=500. There are no missing values. Strong lagged-change correlations are widespread, so common perturbation trajectories and serial dependence are serious confounders for causal discovery.\n\n### Tests and evidence\n- H1: standardized state-to-change ridge alpha=1 tested by leave-one-recording-out pooling. Refuted: change R\u00b2=-1.32797 (600 target values; SSE 12.512 vs zero-change SSE 5.375). This indicates severe transfer overfit, not that genes have no causal effects.\n- H2: standardized ridge alpha=300, same whole-recording split. Supported for the preregistered modest magnitude threshold: pooled change R\u00b2=0.04049. This is small evidence of generic predictive state dependence, not edge-level causal evidence.\n- Artifact check: fitted alpha=300 model returned training multi-step change R\u00b2 .092 at 1 step and .267 at 10; pushes of 1 and 3 SD gave largest 10-step moves 0.72 and 1.03 data ranges. 110 equation terms and 90/90 directed distinct graph pairs listed.\n\n### Submission\nSubmission #1: validation one-step change R\u00b2=0.0447. It uses a highly shrunken dense linear predictor; equations are expressed as per-time-unit derivatives. Graph scores are descriptive screening ranks only. No individual edge or absence is established. One submission slot remained unused.\n\n### Next steps\nTry autonomous/self-only or sparse candidates with preregistered whole-recording CV and a persistence baseline; avoid selecting an alpha based on the same CV result without acknowledging selection. With only a few short recordings, focus on robust predictive transfer and avoid strong causal claims absent conditional/interventional evidence. Review playbook.md Strategy section.\n\n### Episode 2 update\n- Repeated the candidate alpha=300 submission (submission #2): validation one-step change R\u00b2 again 0.0447. This is stable for the same artifact, not an independent replication.\n- H3: standardized ridge alpha=1000 leave-one-recording-out pooled change R\u00b2=0.01917; missed the preregistered >0.02 threshold. It is a modestly positive but too-small-to-count replication.\n- H4: additive cubic standardized state features with ridge alpha=300 scored -2.5184 in recording-held-out CV, likely unstable/overfit with this data size.\n- Re-ran artifact check: training rollout change R\u00b2 0.092 at one step and 0.267 at ten; largest push moves 0.72/1.03 data ranges at 1/3 SD; 110 equation terms and complete 90/90 directed-pair screening coverage. Keep graph interpretation explicitly provisional; no causal edge/absence was tested.\n"
+}

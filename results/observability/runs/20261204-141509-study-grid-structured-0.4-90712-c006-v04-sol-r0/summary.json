@@ -1,0 +1,391 @@
+{
+ "run_id": "20261204-141509-study-grid-structured-0.4-90712-c006-v04-sol-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E008",
+ "model": "gpt-6-sol",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c006-v04-sol-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.8735,
+  "seconds": 150,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Three 4000-row recordings sampled 0.05 s; no missing; w in frequency deviation units, phi radians. Frequencies range roughly -1.51 to 1.45; phases -1.21 to 0.58; strong lag-1 autocorrelations w 0.975 and phi 0.994; phase cross-lag correlation up to 0.65 is confounded by shared trajectories.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Phase angles are kinematic differences: d phi_i/dt = w_i - w1 for i=2..5 (up to discretization).",
+   "prediction": "One-step phase changes are well predicted by 0.05*(w_i-w1), out-of-recording holdout R\u00b2 of changes >0.7 averaged across phases.",
+   "test_plan": "Compute per-variable change R\u00b2 on recording 2, fit calibration of phase differences on recordings 0,1 and compare to raw theoretical formula; print raw held-out mean change R\u00b2.",
+   "statistic": "holdout raw mean phase change R2",
+   "op": ">",
+   "threshold": 0.7,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "kin.py",
+   "hypothesis_id": "H1",
+   "result": "holdout raw mean phase change R2 0.9882330543139433; phase R\u00b2 [0.98914,0.98780,0.98903,0.98696].",
+   "value": 0.9882330543139433,
+   "alternatives": "Shared trends do not explain prediction of changes with 0.0025 rad residual; held-out recording and parameter-free formula avoid overfitting. Small residuals may be numerical integration and sensor noise; does not prove exact continuous-time law.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Six direct undirected bus links are 1-2, 1-5, 2-3, 2-4, 3-4, 4-5, producing restoring sinusoidal torques in each incident frequency equation.",
+   "prediction": "Each of the 12 directed torque coefficients is negative and statistically distinct from zero even after adjusting for each bus's own frequency, intercept, and its other incident links.",
+   "test_plan": "Fit each bus's own frequency and all four incident sine differences on recordings 0 and 1; evaluate negative coefficient t-test p-values using recording 2 as independent replication (fit there independently), take max one-sided p for asserted 12 coefficients.",
+   "statistic": "maximum one-sided negative-coefficient p-value among 12 coefficients on recording 2",
+   "op": "<",
+   "threshold": 0.0001,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.0001,
+   "program": "links.py",
+   "hypothesis_id": "H2",
+   "result": "Maximum one-sided negative-coefficient p-value among 12 coefficients on recording 2 4.853898870459571e-26; coefficient range -1.5383 to -2.1206.",
+   "value": 4.853898870459571e-26,
+   "alternatives": "Other incident edges included as covariates and independent-recording replication; autocorrelated derivative residuals could distort ordinary t values, but t-values exceed 10 and noise is load-driven, so nominal p-values are conservative to that degree only if very long correlations. Phase cross-correlation and unmeasured latent buses might still confound physical interpretation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Sparse swing equations and midpoint phase integration predict independent trajectories better than baseline persistence for changes.",
+   "prediction": "Physics model trained on recordings 0,1 achieves mean change R\u00b2 >0.55 on recording 2.",
+   "test_plan": "Fit restoring sinusoidal terms at six links and own damping per frequency using recordings 0,1, predict phase by midpoint integration using predicted next frequency, evaluate mean out-of-recording R\u00b2 on all nine changes.",
+   "parent": "H2",
+   "statistic": "holdout mean change R2 sparse model",
+   "op": ">",
+   "threshold": 0.55,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "physics.py",
+   "hypothesis_id": "H3",
+   "result": "holdout mean change R2 sparse model 0.5677537407244913, per-variable [0.19438,0.29363,0.17669,0.30679,0.17721,0.99165,0.98929,0.99116,0.98899].",
+   "value": 0.5677537407244913,
+   "alternatives": "Independent recording controls overfitting but shared generator regimes may be easier than deployment; large noise in frequencies limits R\u00b2 and high phase scores dominate the mean. Weak holdout w3 and w5 scores suggest additional noise or varying parameters.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Retain sparse swing model and trapezoidal phase integration: independent-recording test supported H3, training rollout stable, validation change R\u00b2 0.5883, marginally above linear VAR reference 0.588. Leave uncertain graph pairs ranked instead of asserting absent links, because absence has not been formally tested. Later episode should investigate discretization and spurious weak links.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Cross-bus frequency and kinematic second-order corrections to the discrete swing transition improve prediction beyond Euler sparse swing equations on an independent recording.",
+   "claim": "A richer discrete-time transition with all instantaneous w, sinusoidal bus-link features, and trapezoidal-angle phase approximation outperforms the sparse baseline on held-out recording 3.",
+   "prediction": "Mean R2 of predicted changes on recording 3 exceeds 0.568.",
+   "test_plan": "Fit on recordings 1 and 2, compare sparse baseline, all-w cross-terms, first-order and second-order kinematic correction on recording 3; assess the prespecified all-w midpoint candidate.",
+   "parent": "H3",
+   "rival": "H3",
+   "statistic": "held-out recording 3 mean change R2 all-w midpoint candidate",
+   "op": ">",
+   "threshold": 0.568,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "improve.py",
+   "hypothesis_id": "H4",
+   "result": "Holdout recording 3 mean change R2 sparse 0.5677537407244913, all-w 0.5675356917397385; extra off-diagonal w terms degrade generalization.",
+   "value": 0.5675356917397385,
+   "alternatives": "Coefficients may differ by recording or weak cross-bus terms may exist; this held-out prediction test refutes only superiority at the registered threshold, not existence of effects. Training recordings independent of heldout recording.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Calibrating the phase update as a linear regression on relative frequency and predicted acceleration improves prediction over fixed midpoint integration on an independent recording.",
+   "prediction": "Holding out recording 3, calibration of relative-frequency and predicted acceleration phase features gives mean 9-variable change R2 above 0.56776.",
+   "test_plan": "Fit sparse swing frequencies and OLS phase coefficients on recordings 1-2, assess on recording 3; compare fixed midpoint to calibrated phase features.",
+   "parent": "H1",
+   "statistic": "held-out recording 3 mean change R2 calibrated phase update",
+   "op": ">",
+   "threshold": 0.56776,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "calibrate.py",
+   "hypothesis_id": "H5",
+   "result": "Held-out mean change R2 calibrated phase update 0.5678154117119943 versus 0.5677537407244913 fixed midpoint; learned relative acceleration coefficient approximately 0.0202\u20130.02085 versus midpoint 0.025, and relative frequency coefficient approximately 0.05.",
+   "value": 0.5678154117119943,
+   "alternatives": "Gain is only 0.00006 R2, susceptible to recording differences; held-out recording avoids training overfit but not variation in the underlying noise process. Phase drift and underlying process noise can both yield the corrected coefficient.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Physical midpoint evaluation of sinusoidal couplings, accounting for relative frequency change within each sample, improves sparse swing predictions.",
+   "prediction": "Midpoint sine features with OLS calibrated phase update score mean held-out change R2 above 0.56782 on recording 3.",
+   "test_plan": "Fit both frequency and phase coefficients on recordings 1-2, compare frequency sine evaluated at phase at t versus phase + 0.025*(wi-wj); test on recording 3.",
+   "parent": "H3",
+   "statistic": "held-out recording 3 mean change R2 midpoint sine and calibrated phases",
+   "op": ">",
+   "threshold": 0.56782,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "midpoint.py",
+   "hypothesis_id": "H6",
+   "result": "Holdout recording 3 mean change R2 midpoint sine and calibrated phases 0.5678239810990593; ordinary calibrated phase model 0.5678154117119943; baseline 0.5677537407244913.",
+   "value": 0.5678239810990593,
+   "alternatives": "Numerical improvement of 0.0000086 versus calibrated phase alone is negligible and can reflect small recording-specific noise; heldout recording excludes direct overfit, yet no strong evidence of effect size.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the sparse six-link swing graph and continuous equations: all-frequency cross terms slightly worsened independent-recording prediction (H4), while phase calibration and midpoint evaluation improved held-out change R2 only by approximately 0.00007 in total (H5/H6). Full training check remained stable with 10-step R2 0.860; validation submission improved from 0.5883 to 0.5884. Do not assert absent untested edges.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.8735,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5883,
+   "error": "",
+   "hypothesis": "Swing dynamics have six sinusoidally coupled links (1-2, 1-5, 2-3, 2-4, 3-4, 4-5), individual inertia-normalized damping near 0.5 s^-1, bus-specific load torque intercepts and phase differences governed by dphi_i/dt=wi-w1. Remaining edges are ranked uncertain rather than asserted absent.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.9890909090909091,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.01769387895707053
+    },
+    "heldout_r2": 0.5756973511395251,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5884,
+   "error": "",
+   "hypothesis": "The network consists of six undirected phase restoring links, with local frequency damping and power injection; phase differences integrate relative frequencies. Calibrated phase correction and midpoint coupling adjust discrete-time mapping while retaining the continuous swing equations.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.9890909090909091,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.01769387895707053
+    },
+    "heldout_r2": 0.5759259513712661,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "Episode 1: read playbook.md (separate transferable Strategy and system-specific Findings), lab.jsonl, scripts report.py, kin.py, incident.py, links.py, physics.py and build.py. H1 phase kinematics held-out R\u00b2 .98823; H2 six physical links independent recording max p 4.85e-26; H3 sparse nine-variable mean holdout change R\u00b2 .56775. First submission validation change R\u00b2 .5883 versus linear VAR .5880, training check 10-step R\u00b2 .860. Current files submitted once. Next: test second-order dynamics, calibrate phase prediction and symmetric coupling with independent recording 2 and formal edge-absence testing; do not tune on validation feedback. Check uncertain weak unreciprocated apparent 1-4 coupling for discretization artifact. Keep rank all pairs until absent edges tested.\nEpisode 2: H4 all-w conditional frequency features failed independent holdout (.567536 versus sparse .567754). H5 phase-step OLS correction using predicted relative frequency increment gives mean held-out .567815; H6 mid-step sine with H5 gives .567824. build2.py generated model.py (discrete midpoint sine and calibrated phase integration) and equations.json (instantaneous continuous swing derivatives), retaining graph.json. check: 10-step R2 .860, stable 3-SD pushes; submission #2 validation .5884. This is the latest submission, and no claims of absent bus edges were justified.\n"
+}

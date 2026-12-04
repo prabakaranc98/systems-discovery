@@ -1,0 +1,243 @@
+{
+ "run_id": "20261204-143243-study-climate-structured-0.4-67356-c007-gen1-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c007-gen1-r0",
+ "playbook_mode": "none",
+ "generation": 1,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05856,
+  "seconds": 138,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed the raw NOAA formats, aligning 432 monthly observations from 1980\u20132015. Annual files contain year + 12 months; WWV is YYYYMM with anomaly column converted by /1e14; wind is specifically the second ANOMALY table (not ORIGINAL nor trailing duplicate table); SOI/Ni\u00f1o missing sentinels accounted for, none missing in interval. Ranges: Ni\u00f1o [-2.08,2.61] \u00b0C; WWV [-4.737,3.117] units of 1e14 m\u00b3 anomaly; wind [-7.5,5.9] m/s anomaly; SOI [-6,4.8]. Lag-1 autocorrelations .948,.944,.701,.681. Same-time correlations strong Ni\u00f1o-wind=-.591, Ni\u00f1o-SOI=-.730, wind-SOI=.682; raw lagged cross-correlations shown in observe.py. Because wind file has a duplicate later section, parser explicitly restricts to ANOMALY table rows. Training 1980\u20132009, validation 2010\u20132015.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "WWV anomaly at month t has a direct conditional linear effect on next-month Ni\u00f1o 3.4 change, after controlling for Ni\u00f1o, wind and SOI at t (a first-order state-conditioned predictive effect; not by itself proof of intervention causality).",
+   "prediction": "The coefficient of WWV(t) in a regression of \u0394Ni\u00f1o(t+1) on all four indices at t is nonzero and has the same sign in training and held-out validation; validation HAC p<0.05.",
+   "test_plan": "Fit the pre-specified four-predictor OLS on 1980\u20132009 and evaluate coefficient and Newey-West HAC p-value (6-month lag) on untouched 2010\u20132015, using sequential monthly observations. Support only if validation p<.05 and sign matches training; limited independent validation will otherwise be inconclusive. This is one edge specified in advance, no screening correction needed.",
+   "statistic": "validation two-sided Newey-West HAC p-value for WWV coefficient",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "SOI at month t has a direct conditional linear effect on next-month Ni\u00f1o 3.4 change, conditional on all four indices at t, in the 1980\u20132009 training period.",
+   "prediction": "The SOI coefficient in \u0394Ni\u00f1o(t+1) regressed on intercept and all four current indices is nonzero with two-sided Newey\u2013West HAC inference; significance must survive Holm correction across all 12 non-self lagged driver\u2192target coefficients in the four-equation system.",
+   "test_plan": "Fit each of four change equations to transitions within the training period (all four t indices as predictors); calculate Newey\u2013West HAC coefficient p-values with six-month bandwidth and Holm-adjust all 12 cross-variable coefficients. This is a state-conditioned lagged predictive effect, not an intervention claim. Test target coefficient SOI\u2192Ni\u00f1o at familywise .05; no validation observations used.",
+   "statistic": "Holm-adjusted two-sided HAC p-value for soi\u2192nino34 coefficient among 12 non-self lag coefficients",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "soi",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_wwv_nino.py",
+   "hypothesis_id": "H1",
+   "result": "Training \u03b2=0.07857, HAC p=3.79e-11; held-out 2010\u20132015 \u03b2=0.15224, HAC p=3.786e-05, both positive. Corrected the transition alignment in the standalone script (359 transitions for 360 states).",
+   "value": 3.78614168147743e-05,
+   "alternatives": "A four-state conditional regression adjusts for the other indices and persistence, and the validation period was unused for the original fitting; HAC accounts for short-range serial dependence. It does not rule out omitted climate drivers, nonstationarity, measurement error, or causal feedback, and validation is only six years.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_soi_nino.py",
+   "hypothesis_id": "H2",
+   "result": "SOI\u2192Ni\u00f1o \u03b2=-0.03240, raw HAC p=0.01681; Holm adjusted across the 12 non-self directed coefficients p=0.08406. The threshold was not met, so the test does not decide existence.",
+   "value": 0.08406219544035065,
+   "alternatives": "The all-state adjustment and Newey\u2013West bandwidth 6 mitigate measured-state confounding and monthly autocorrelation, and Holm controls familywise false positives across these 12 tests. Failure after correction is not evidence of absence; omitted drivers, limited model form, and autocorrelation beyond six months remain possible. The training data were used for broad screening and no independent confirmation exists for this edge.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Ni\u00f1o 3.4 at month t has a direct conditional linear effect on next-month WWV change, conditional on all four indices at t, in the held-out 2010\u20132015 period.",
+   "prediction": "The Ni\u00f1o coefficient in \u0394WWV(t+1) is nonzero by Newey\u2013West HAC inference and survives Holm correction across the 12 non-self coefficients in the four-equation system.",
+   "test_plan": "Use only 2010\u20132015 transitions; fit four state-conditioned change equations with all four current indices as predictors, HAC bandwidth 6, Holm correction across all 12 non-self lag coefficients. This candidate was highlighted by the training-period family screen, so validation is the independent confirmation. Interpret as conditional predictive association, not intervention causality.",
+   "statistic": "Holm-adjusted two-sided HAC p-value for nino34\u2192wwv among 12 non-self lag coefficients in validation",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wwv",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "West Pacific wind anomaly at month t has a direct conditional linear effect on next-month Ni\u00f1o 3.4 change, conditional on all four indices at t, in the held-out 2010\u20132015 period.",
+   "prediction": "The wind coefficient in \u0394Ni\u00f1o(t+1) is nonzero by Newey\u2013West HAC inference and survives Holm correction across the 12 non-self coefficients in the four-equation system.",
+   "test_plan": "Use only 2010\u20132015 transitions; fit four state-conditioned change equations with all four current indices as predictors, HAC bandwidth 6, Holm correction across all 12 non-self lag coefficients. This candidate was highlighted by the training-period family screen; validation is independent confirmation. Interpret as conditional predictive association, not intervention causality.",
+   "rival": "H2",
+   "statistic": "Holm-adjusted two-sided HAC p-value for wind850\u2192nino34 among 12 non-self lag coefficients in validation",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_validation_edges.py",
+   "hypothesis_id": "H3",
+   "result": "Validation Ni\u00f1o\u2192WWV \u03b2=-0.37043, raw HAC p=9.19e-7; Holm adjusted over all 12 non-self coefficients p=1.1033e-5.",
+   "value": 1.1033024777164398e-05,
+   "alternatives": "The validation interval is unused for the candidate's initial screening and Holm adjustment controls familywise testing across all 12 coefficients. All four current indices are conditioned on and HAC bandwidth 6 addresses some autocorrelation. Only 71 transitions give uncertain long-run asymptotics; nonstationarity, omitted variables, and model misspecification remain. The inference is conditional prediction, not an intervention effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_validation_edges.py",
+   "hypothesis_id": "H4",
+   "result": "Validation wind\u2192Ni\u00f1o \u03b2=-0.06147, raw HAC p=1.2884e-6; Holm adjusted across all 12 non-self coefficients p=1.4173e-5.",
+   "value": 1.4172642424129357e-05,
+   "alternatives": "The validation interval is independent of training screening, with Holm adjustment across the 12 candidate coefficients and six-month HAC bandwidth; all four measured indices are controlled. Nonetheless only 71 transitions are available, serial dependence may exceed the HAC bandwidth, and unmeasured common drivers, regime shifts, or feedback could explain association. This is conditional prediction, not intervention causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 prioritizes closure of the inherited WWV\u2192Ni\u00f1o conditional-effect test, then follows a distinct atmospheric/pressure-side branch (wind\u2192Ni\u00f1o, and SOI\u2192Ni\u00f1o as a competing measured driver), and a reverse ocean-memory branch (Ni\u00f1o\u2192WWV). A training-only 12-edge HAC screen was used to control the family and select two candidates for validation; its screening values do not independently establish edges. Holm-adjusted validation supports Ni\u00f1o\u2192WWV and wind\u2192Ni\u00f1o, while SOI\u2192Ni\u00f1o remains inconclusive after correction. Continue to treat all remaining ordered pairs as unresolved, not absent; build a compact predictive dynamics model and check rollout/stability rather than promote regression coefficients to causation.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The full four-variable linear change model fit on 1980\u20132009 scored validation \u0394-state R\u00b2 per variable [0.313, 0.241, -0.113, 0.179] (mean 0.155), comparable to the supplied VAR(1) reference. A diagonal own-lag model scored mean -0.207 and persistence approximately -0.001. Wind target is poorly predicted and negative R\u00b2. This is predictive model comparison, not edge evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "fit_model.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05856,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.155,
+   "error": "",
+   "hypothesis": "Use a fitted linear one-month change model for predictive equations, with tested conditional lagged predictive evidence (not intervention causality) for WWV\u2192Ni\u00f1o, Ni\u00f1o\u2192WWV, and wind850\u2192Ni\u00f1o, supported by H1, H3, and H4. Graph lists all 12 pairs; scores place these three tested-supported edges first and rank the rest provisionally by training/validation HAC screening. SOI\u2192Ni\u00f1o (H2) remains inconclusive, not absent. Full model beats persistence and diagonal AR on validation (mean change R\u00b2 0.155 versus approximately -0.001 and -0.207), but wind target validation R\u00b2 is -0.113. Training check: 10-step rollout R\u00b2 0.561; a 3-SD push produces a largest displacement 1.22 times the data range, so large-push response is a deficiency and equations' untested coefficients should not be interpreted caus",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.21212540144671765,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5384033548190099
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 1 carry-forward notes (ENSO)\n\n## Data ingestion / observation\n- `observe.py` is the reproducible data report. It reads NOAA raw files and reports 432 complete aligned months, 1980\u20132015, ranges, units, lag-1 autocorrelation and lagged cross-correlations.\n- Wind is tricky: `wpac850.txt` has ORIGINAL, ANOMALY, and a later repeated table. Use only the ANOMALY table (0-based lines 46:82, corresponding to 1980\u20132015; this deliberate line slice should be rechecked against headers). WWV uses the third/anomaly column divided by 1e14. Annual files are year plus 12 months. No missing values in chosen interval.\n- Training 1980\u20132009 (360 observations); validation 2010\u20132015 (72 observations).\n- High persistence: lag-1 ACF nino34=.948, wwv=.944, wind850=.701, soi=.681. Raw lagged associations are not direct effects.\n\n## Hypothesis/testing status\n- H1 in `lab.jsonl`: test a first-order conditional linear predictive effect of WWV(t) on \u0394Ni\u00f1o(t+1), conditioning on all four state variables at t, with validation HAC p<.05 and same direction as train.\n- `test_wwv_nino.py` was just written but its first execution FAILED before calculating any statistic due to an off-by-one design matrix: used `rows[:-1]` with an intercept of length n, while target diff has length n-1. No result or verdict exists. Fix design matrix as intercept plus `rows[:-1]`, and target `rows[1:,0]-rows[:-1,0]`; both then length n-1. Rerun standalone and record result if possible. Do not treat failed run as evidence.\n- No graph edge decided. Do not claim any causal edge from the raw correlations.\n\n## Episode 2 agenda / coverage ledger\n- First complete and record the H1 test or explicitly mark inconclusive. Validation is only 72 monthly points, so HAC inference is weak; model is conditional observational evidence, not intervention proof.\n- Then test another driver class/branch before tuning: a pre-registered conditional effect involving wind850 or SOI (consider wind -> nino34 / nino34 -> wind with lags and controls), preferably recording-held-out confirmation. Include own lags and other indices; use error control if screening multiple edges.\n- Untested pairs: all 12 directed non-self pairs among nino34, wwv, wind850, soi. Screen only to prioritize, do not infer absences from low score. Untested branches especially wind/SOI roles, WWV/SOI, and reverse directions remain unresolved.\n- Build simple, stable one-step dynamical equations from training, then run `check` before submission. Compare persistence and VAR(1), inspect multi-step rollouts and 1/3 SD pushes. Do not convert fitted equation terms into causal graph claims.\n"
+}

@@ -1,0 +1,264 @@
+{
+ "run_id": "20261204-131759-study-climate-structured-41516-c001-five-systems-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3",
+ "protocol": "structured",
+ "tag": "c001-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 0,
+  "spent_usd": 0.05612,
+  "seconds": 140,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed the NOAA native files into monthly values and aligned their intersection from Jan 1980 through Dec 2015 (432 months). Nino34 and SOI annual files skip -99.99; WWV uses its third-column anomaly divided by 1e14; wind uses the ANOMALY section of wpac850.txt. No missing values remain in the aligned interval. Ranges: Ni\u00f1o34 [-2.08,2.61]\u00b0C, WWV [-4.737,3.117] in 1e14 m\u00b3, wind [-3.1,2.5] m/s, SOI [-6.0,4.8]. Lag-1 autocorrelations are .948,.944,.700,.681. Contemporaneous Ni\u00f1o34 correlates with wind and SOI at -.59,-.73; at lag 1, wind/SOI predict subsequent Ni\u00f1o34 correlations -.652,-.733. These are observational correlations and may reflect persistence/common ENSO state.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The current wind850 anomaly carries a conditional one-month predictive influence on the subsequent nino34 change, beyond the current nino34, wwv, and soi values (wind850 -> nino34).",
+   "prediction": "On the fixed 2010-2015 validation interval, a linear one-step model fit on 1980-2009 including all four current states has nino34-change MSE lower than an otherwise identical model omitting wind850, by more than 1% of validation target-change variance.",
+   "test_plan": "Fit least-squares conditional nino34 change regressions on transitions with destination years before 2010. Evaluate both nested regressions only on destination years 2010-2015. Statistic is the reduced-minus-full heldout MSE divided by the heldout variance of nino34 changes. This controls the other three indices and uses held-out time for the comparison.",
+   "statistic": "heldout normalized MSE improvement from adding wind850 to nino34 change model",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_edge.py",
+   "hypothesis_id": "H1",
+   "result": "wind850->nino34 heldout conditional MSE improvement = 0.0968425; full MSE=0.0509916; reduced MSE=0.0573388; target variance=0.0655416",
+   "value": 0.09684250510223069,
+   "alternatives": "The conditional association could still reflect an omitted physical state or a time-varying relationship rather than a direct causal wind effect. Autocorrelation is substantial, but the comparison conditions on all other measured contemporaneous indices and tests genuinely future transitions held out by years. The nested full model adds just one coefficient, limiting overfit; this supports predictive direction in this observational record but does not eliminate hidden confounding.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current warm-water-volume anomaly predicts the subsequent nino34 tendency conditional on the other three observed indices (wwv -> nino34).",
+   "prediction": "Adding wwv to an otherwise identical conditional nino34-change model will improve held-out 2010-2015 MSE by more than 1% of nino34-change variance.",
+   "test_plan": "Fit nested OLS nino34-change regressions on transitions into years 1980-2009: full predictor set vs excluding wwv, while retaining nino34, wind850, and soi. Compare held-out 2010-2015 normalized MSE gain.",
+   "rival": "H1",
+   "statistic": "heldout normalized MSE improvement from adding wwv to nino34 change regression",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_wwv_edge.py",
+   "hypothesis_id": "H2",
+   "result": "wwv->nino34 heldout conditional MSE improvement=0.107605; full MSE=0.0509916; reduced MSE=0.0580441; target variance=0.0655416",
+   "value": 0.10760473009006201,
+   "alternatives": "As for other climate indices, both may respond to latent ocean heat content or regime changes, so this conditional forecast increment is not proof of a direct causal pathway. But wwv contributes after conditioning on the measured nino34, wind, and SOI values; the model adds one coefficient and is evaluated on later years, reducing in-sample overfit and measured-variable confounding. Nonstationarity and unobserved confounding remain.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use a compact contemporaneous linear tendency model as the submitted state-to-next-state approximation. The two tested cross-variable pathways into Ni\u00f1o34 (wind850 and WWV) are retained with relatively high graph confidence. Because individual tests were not run for every other coefficient, keep the remaining VAR links lower-confidence rather than treating their coefficients as established causal pathways. Do not use longer history in model.py: predict() receives only the current state, and the validation evidence available for the two supported couplings used that same four-state conditioning set.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Parsed the native annual/monthly files: nina34 and soi are year plus 12 monthly values; wwv is YYYYMM with anomaly in field 3 divided by 1e14; wpac850 was parsed only after its ANOMALY heading. The complete intersection is 432 continuous months, Jan 1980-Dec 2015, with no missing values, 360 train and 72 validation rows. Report gives ranges, units/order, lag-1 autocorrelations, same-month and t-to-t+1 correlation matrices. Strong persistence and substantial collinearity are evident.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The wind850 index has a direct predictive influence on next-month nino34 tendency, beyond nino34, wwv, and soi at month t.",
+   "prediction": "Adding wind850(t) to an OLS model of \u0394nino34(t+1) on all other current variables reduces validation squared error by more than 2% of validation \u0394nino34 variance.",
+   "test_plan": "Fit nested models on 1980-2009, freeze coefficients, compare validation 2010-2015 squared error for the nino34 tendency; statistic is normalized fractional MSE reduction from adding wind850. This is conditional on the other three measured states.",
+   "statistic": "validation normalized \u0394nino34 MSE reduction for wind850 addition",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_wind.py",
+   "hypothesis_id": "H3",
+   "result": "mse_base=0.0487323; mse_with_wind=0.0443877; validation_change_var=0.0655416; normalized_reduction=0.0662875",
+   "value": 0.06628748075476065,
+   "alternatives": "Contemporaneous hidden ocean-atmosphere states, autocorrelation and ENSO regime changes can create apparent conditional prediction. The test controls all other measured indices and is genuinely held out temporally, mitigating measured-variable confounding and over-fitting, but does not establish physical direct causation or rule out unmeasured confounders.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The wwv index has a direct predictive influence on next-month nino34 tendency, beyond nino34, wind850, and soi at month t.",
+   "prediction": "Adding wwv(t) to an OLS model of \u0394nino34(t+1) on all other current variables reduces validation squared error by more than 2% of validation \u0394nino34 variance.",
+   "test_plan": "Fit nested models on 1980-2009, freeze coefficients, and compare validation 2010-2015 nino34 tendency squared error; statistic is normalized fractional MSE reduction from adding wwv.",
+   "statistic": "validation normalized \u0394nino34 MSE reduction for wwv addition",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_wwv.py",
+   "hypothesis_id": "H4",
+   "result": "mse_base=0.0581806; mse_with_wwv=0.0443877; validation_change_var=0.0655416; normalized_reduction=0.210445",
+   "value": 0.21044479859129134,
+   "alternatives": "The held-out conditional addition controls nino34, wind850, and soi and avoids selecting coefficients on validation, but correlated latent ocean state, serial dependence and regime-specific effects remain plausible explanations. Predictive edge confidence should not be equated with proven intervention effect.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A linear current-state VAR(1) tendency model generalizes to validation with positive average one-step change R\u00b2 exceeding 0.05.",
+   "prediction": "OLS \u0394X(t+1) on intercept and X(t), fit on 1980-2009, yields mean per-variable validation change R\u00b2 above 0.05 for 2010-2015.",
+   "test_plan": "Fit four separate least-squares tendency equations using train transitions only; evaluate change R\u00b2 per variable on held-out 2010-2015 transitions and report their mean. R\u00b2 is computed relative to each validation variable's mean change.",
+   "statistic": "mean validation one-step change R2 across four outcomes",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_var.py",
+   "hypothesis_id": "H5",
+   "result": "r2_by_variable=0.32275534,0.26779549,-0.12649924,0.17831885; mean_r2=0.16059261",
+   "value": 0.16059260874275644,
+   "alternatives": "Temporal validation is a strong generalization check and fixed train coefficients avoid validation overfit; regime shifts and serially correlated residuals still weaken inference about stationary equations. wind850's negative R\u00b2 reveals poor fit in this outcome.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Allowing quadratic current-state terms improves held-out average change R\u00b2 over a linear VAR(1) by more than 0.01.",
+   "prediction": "A degree-2 multivariate polynomial tendency model fit on training transitions has mean validation change R\u00b2 at least 0.01 higher than the linear model.",
+   "test_plan": "Compare ordinary least squares on all monomials in four current variables of total degree 1-2 plus intercept, against intercept plus degree-1 features. Evaluate both on the same 2010-2015 validation transitions. Statistic is difference in mean per-variable change R\u00b2.",
+   "parent": "H5",
+   "statistic": "quadratic-model minus linear-model mean validation change R2",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_quad.py",
+   "hypothesis_id": "H6",
+   "result": "linear_mean=0.16059261; quadratic_by_variable=0.37529492,0.21499888,-0.16363208,0.12772009; quadratic_mean=0.13859545; improvement=-0.02199715",
+   "value": -0.02199715498365228,
+   "alternatives": "The same blocked held-out period is used for both models, so seasonal/regime changes affect the comparison similarly; quadratic OLS adds many parameters and the smaller training sample may produce overfit, which the poor held-out change R\u00b2 demonstrates. This does not rule out particular sparse nonlinear forms.",
+   "verdict": "refuted"
+  }
+ ],
+ "refusals": [],
+ "spent_usd": 0.05612,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 2 notes \u2014 ENSO indices\n\n- Correct parsing/alignment: `nina34.anom.data` and `soi.data` are annual rows with 12 monthly values; `wwv.dat` is YYYYMM and the third field is anomaly / 1e14; parse only the `ANOMALY` section in `wpac850.txt`. This gave a complete 432-month intersection (1980-01 through 2015-12), 360 months in train (1980-2009), 72 in validation (2010-2015). Column order is `[nino34, wwv, wind850, soi]`.\n- Strong persistence/collinearity: lag-one autocorrelation was ~.95 for nino34 and wwv, ~.70 for wind850 and soi. Do not infer causal direction from same-month correlations.\n- Conditional, frozen-train nested regression on \u0394nino34, evaluated over 2010-2015, supported wind850 -> nino34 (MSE improvement normalized by held-out change variance .0663) and wwv -> nino34 (.2104). These are predictive conditional edges, not proof against latent confounding.\n- A linear VAR(1) fitted to training tendency changes gave mean held-out change R\u00b2 .1606; by variable: nino34 .323, wwv .268, wind850 -.126, soi .178. It is a useful baseline and simple deployable model, but especially weak for wind850.\n- Full quadratic polynomial features hurt mean held-out R\u00b2 (-.022 relative to linear), consistent with overfit. Do not use a dense quadratic library without regularization, sparse selection, or nested blocked CV.\n- Artifacts generated: `report.py`, conditional edge scripts, `test_var.py`, `test_quad.py`, and `build.py`. The submitted baseline should be linear VAR tendency; graph confidence should be strongest on the two conditionally tested nino34 input edges, and conservative elsewhere.\n- Next: test plausible sparse nonlinear/SINDy terms and regularized VAR via blocked/rolling-origin evaluation; investigate lags in a proper stateful model (predict interface only sees current month); examine target-specific poor wind850 prediction. Consider seasonality/regime shifts and autocorrelation-aware uncertainty. Avoid calling conditional predictive edges intervention effects.\n"
+}

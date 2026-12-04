@@ -62,3 +62,42 @@ Ablate one part at a time, on a matched budget, and report the best setup found 
 | Does **what is searched** matter? | prompt only · prompt plus approved rules and tools | DGM (code) against GEPA (prompts) |
 
 The first comparison, selection, is planned as E011 with its budget. Each answer changes how the next generation is made, so they run in this order rather than all at once.
+
+## 5. Traversal: how to spend a budget on a tree
+
+Both loops grow trees: the agent's **hypothesis tree** within a study, and the meta-search's **tree of setups** across generations. Without a traversal policy, each grows by opening new combinations faster than it settles old ones, and cost grows with every branch.
+
+### What the trees show now ([hypothesis_trees.svg](../results/figures/hypothesis_trees.svg))
+
+| Pattern | Seen in | Cost of it |
+|---|---|---|
+| Many roots, few finished | EV: 9 hypotheses, 5 roots, **4 never tested** | turns spent proposing, not deciding |
+| One deep chain on the wrong question | biology: 4 nested prediction hypotheses, no edge ever tested | depth without information about the graph |
+| A few roots, each refined and tested | grid: 2 roots, refined into tested claims that were true | the efficient case |
+
+### The policy for the hypothesis tree (within a study)
+
+The value of expanding a node is the **information it adds about the question per turn spent**.
+
+1. **Finish before branching.** At most 2 hypotheses untested at any time: a new one waits until an open one is tested. This bounds the untested fringe. *Rule, needs code.*
+2. **Decide the most uncertain first.** The state brief's agenda orders work by what is undecided: pairs no hypothesis has addressed, then inconclusive tests, then supported claims tested only once. *Partly built (0.4 agenda); ordering needs code.*
+3. **Deepen only on surprise.** Refine a hypothesis (a child) when its test was inconclusive or contradicted another; a decisive verdict closes the branch.
+4. **A budget per branch:** at most 2 tests per hypothesis before it is closed as inconclusive.
+
+This is best-first search with an information heuristic. AutoDiscovery (arXiv:2507.00310, *unverified*) uses MCTS with Bayesian surprise for the same purpose.
+
+### The policy for the tree of setups (meta-search)
+
+1. **Successive halving** (Hyperband; Li et al. 2017, *recalled*). Propose more children but screen them cheaply: 1 replicate on the selection systems. Promote only the non-dominated half to full replicates. The cost difference:
+
+   | | Children | Studies | Children per study |
+   |---|---|---|---|
+   | flat, M002 | 2 | 2 × 2 systems × 3 replicates = 12 | 0.17 |
+   | successive halving | 4 | screen 4 × 2 × 1 = 8, then 2 × 2 × 2 more = 8: 16 | 0.25 |
+
+2. **Parents by improvement, not by score.** Expand the setups whose children improved, sampled with Thompson sampling. This is the Huxley-Gödel Machine's clade metaproductivity (*abstract only*). It avoids spending on setups that score well but do not lead anywhere.
+3. **Stop rules:** a generation that does not change the Pareto front beyond noise counts against the search; two in a row stop it. The budget for the whole search is known before it starts (`csd metasearch` prints it).
+
+### Order of work
+
+After M002: the branch limit (rule 1) and successive halving (setup-tree rule 1). Both are tested first with the scripted model and unit tests, for free, then compared in one paired run each.

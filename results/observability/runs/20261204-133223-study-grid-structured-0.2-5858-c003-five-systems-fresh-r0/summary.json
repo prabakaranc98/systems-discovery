@@ -1,0 +1,221 @@
+{
+ "run_id": "20261204-133223-study-grid-structured-0.2-5858-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04359,
+  "seconds": 139,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 3,
+  "status": {
+   "open": 1,
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings and 9 state variables in stated order; samples are 0.05 s apart. Initial rows show smooth phase evolution and noisier frequency evolution. Will estimate within-recording derivatives and test swing-equation structure rather than differencing across recording boundaries.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The phase-angle dynamics are kinematic: for each i=2..5, d(phi_i)/dt = w_i - w_1, with the relative bus-1 phase equal to zero.",
+   "prediction": "Across recordings, the finite difference (phi_i[t+1]-phi_i[t])/0.05 will closely match w_i[t]-w_1[t], with a slope near 1 and small residual; explicit Euler predicts next phase accurately.",
+   "test_plan": "Fit/evaluate the relation and compare validation next-phase squared errors against persistence and regression-based alternatives, keeping recording boundaries separate.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency dynamics have swing-equation form: each bus frequency is damped and driven by a sparse set of symmetric sine couplings between its phase and neighboring bus phases, plus a bus-specific constant/load term.",
+   "prediction": "A shared symmetric sine-edge regression with per-bus damping and intercept will produce a small set of stable, substantial coupling coefficients (each edge enters opposite endpoints with opposite sign) and will outperform persistence on held-out frequency changes.",
+   "test_plan": "Fit all candidate bus-pair sine edges under the swing symmetry constraints on train, inspect edge coefficients across recordings and evaluate one-step validation R\u00b2 against persistence and unrestricted linear VAR.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "constrained.py",
+   "hypothesis_id": "H2",
+   "result": "The symmetric swing fit found six repeatable strong edges: bus pairs (1,2),(1,5),(2,3),(2,4),(3,4),(4,5), with fitted couplings 1.91\u20132.03. The four remaining pair coefficients were 0.00\u20130.12 in pooled fit, and each recording independently recovered the same six strong edges. Damping estimates were 0.49\u20130.56. On validation, sparse swing dynamics plus trapezoidal phase update scored mean per-variable one-step change R\u00b2 0.5883 (frequency R\u00b2 0.201,0.351,0.248,0.319,0.211; phase R\u00b2 0.990\u20130.992).",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the sparse symmetric swing model with the six stable couplings, bus-specific fitted load offsets and damping, and trapezoidal phase integration. The remaining candidate couplings are omitted because they are tiny in pooled and per-recording fits. The held-out score of the corresponding model is 0.5883, matching the VAR benchmark while yielding an interpretable topology.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "validate_model.py",
+   "hypothesis_id": "H2",
+   "result": "Validation of the actual submitted model.py implementation, without differencing across recordings: per-variable one-step R\u00b2 [0.2012, 0.3511, 0.2477, 0.3188, 0.2102, 0.9924, 0.9904, 0.9910, 0.9908], mean 0.58816.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The workspace contains prior-episode analysis artifacts and a playbook describing a 5-bus swing-equation fit: relative phases appear kinematic (dphi_i=w_i-w_1), and sparse symmetric coupling edges were 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, 4\u20135. That model reportedly matched the VAR reference at 0.5882 validation R\u00b2. Data columns are the stated nine variables and samples are spaced by 0.05 s. I'll independently inspect/reproduce the fitted implementation before deciding whether refinement is worthwhile.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The underlying dynamics retain the swing-network structure: frequency derivatives combine bus-specific constant injection, linear damping, and antisymmetric sine phase coupling on a sparse symmetric topology; relative phases evolve from frequency differences.",
+   "prediction": "A pooled symmetric-edge regression will recover stable, positive nonzero edges and damping near 0.5, while phase finite differences track relative frequency; the baseline trapezoidal predictor will reproduce a strong one-step validation score.",
+   "test_plan": "Fit the constrained model using only within-recording training transitions, inspect edge estimates by recording, and score the actual predictor against persistence on validation.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "Program: constrained.py and validate_model.py. Constrained pooled fit gave bus injections [1.465,-0.467,-0.492,0.936,-1.497], damping [0.498,0.555,0.487,0.513,0.496], and candidate symmetric edge coefficients [1.926,0.005,0.115,1.971,2.025,1.900,0.002,1.887,0.076,1.978]. The six strong edges recur across all three recordings. Phase derivative fit R\u00b2 was 0.989\u20130.990; actual validation predictor mean R\u00b2=0.58816, per variable [0.201,0.351,0.248,0.319,0.210,0.992,0.990,0.991,0.991].",
+   "program": "constrained.py",
+   "hypothesis_id": "H3",
+   "result": "See result in text; actual model validated by validate_model.py.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Adding extra sine harmonics or relaxing the symmetric physics constraint will improve frequency prediction enough to raise the equally weighted validation score, rather than merely fitting noise.",
+   "prediction": "Expanded physical/nonlinear or unrestricted feature models should improve both leave-one-training-recording-out frequency R\u00b2 and full validation score compared with sparse swing equations.",
+   "test_plan": "Compare sparse physics, all-edge plus second-harmonic physics, unrestricted linear/sine, and widened models across leave-one-recording-out train folds and validation; retain only improvements that generalize.",
+   "parent": "H3",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "Program: explore.py. Leave-one-recording-out mean frequency R\u00b2 was 0.2553 for sparse physics, 0.2533 for expanded second harmonic, 0.2542\u20130.2552 for unrestricted linear feature ridge candidates, and 0.2518\u20130.2548 for widened nonlinear models. Validation mean scores were 0.5880, 0.5871, 0.5877\u20130.5881, and 0.5838\u20130.5878 respectively; none materially surpassed baseline sparse swing model (0.58816).",
+   "program": "explore.py",
+   "hypothesis_id": "H4",
+   "result": "Extra harmonics and expanded/unrestricted models did not improve fold-generalization or validation enough to justify added complexity; sparse physical fit remains preferable.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the sparse symmetric swing equations, the six reproducible edges, and trapezoidal phase update. The additional flexible/harmonic models failed leave-one-recording-out and validation comparisons; differences were noise-level and did not beat the existing score. Preserve the interpretable topology rather than overfit the noisy frequency residuals.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04359,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5882,
+   "error": "",
+   "hypothesis": "Five-bus swing dynamics with phase kinematics d(phi_i)/dt=w_i-w1. Frequency acceleration is a bus-specific load offset minus damping plus symmetric sine coupling along six edges: 1-2, 1-5, 2-3, 2-4, 3-4, and 4-5. The fitted dynamics are advanced one step with a trapezoidal phase update.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.014866666666666695
+    },
+    "heldout_r2": 0.5755905339618691,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5882,
+   "error": "",
+   "hypothesis": "A damped swing network with bus-specific constant injections has sparse symmetric sine coupling on buses (1,2), (1,5), (2,3), (2,4), (3,4), and (4,5). Relative phases obey dphi_i/dt=w_i-w_1; one-step phase prediction uses trapezoidal integration. The remaining possible bus-pair couplings are omitted as negligible.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.014866666666666695
+    },
+    "heldout_r2": 0.5755905339618691,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "Episode 2 learned:\n- Reproduced the sparse symmetric swing model and the same six supported edges as the previous analysis. Frequency estimates were stable across recordings; the phase kinematics and trapezoidal update remain highly predictive.\n- Final model scored 0.5882 validation one-step R\u00b2, matching the 0.5880 VAR reference. More flexible models (all edges, second harmonics, unrestricted linear/sine features with ridge) did not help generalization.\n\nWhat to try next if revisiting this system:\n- Do not spend effort expanding the nonlinear basis without new evidence; frequency-change noise limits achievable score.\n- If useful, assess uncertainty/robustness of individual edge parameters by bootstrap or fit-by-recording, while retaining the validation boundary discipline. Compare candidate update schemes only on training cross-validation before relying on validation.\n- Check whether a richer predictor is permissible if temporal history becomes available; current `predict(X)` receives only the current state, so it cannot exploit load-noise temporal structure beyond current variables.\n"
+}

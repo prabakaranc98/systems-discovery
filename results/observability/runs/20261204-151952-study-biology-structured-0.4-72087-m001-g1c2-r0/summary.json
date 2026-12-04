@@ -1,0 +1,310 @@
+{
+ "run_id": "20261204-151952-study-biology-structured-0.4-72087-m001-g1c2-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 0,
+  "spent_usd": 0.04885,
+  "seconds": 196,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 1,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 3 separate 21-point recordings (63 rows); validation has 1 recording (21 points). Every within-recording interval is 50 time units, matching the brief. Ten normalized-expression columns, no missing values. Training expression ranges vary by gene (G1 0.065\u20130.829; G2 0.00002\u20130.189; G3 0.194\u20130.571; G4 0.349\u20130.796; G5 0.091\u20130.735; G6 0.233\u20130.696; G7 0.079\u20130.679; G8 0.088\u20130.862; G9 0.548\u20130.841; G10 0.572\u20130.922). Lag-1 autocorrelation differs substantially by gene and recording; training summaries range about 0.09\u20130.77. Lagged correlations span strong positive and negative values, but are raw observational correlations confounded by co-response and recording effects, not edge evidence. Validation also has marked temporal correlations and a different response trajectory. Script prints full per-file range, lengths, autocorrelations and lagged correlation matrix.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of G7, G8, or G9 has a nonzero direct linear conditional effect on the next-step change in G3, after conditioning on current levels of the other genes (including G3), recording fixed effects, and linear/quadratic time trend.",
+   "prediction": "The joint three-coefficient Wald test on the three driver terms is significant at p < 0.05 in training; this is a group claim and does not identify which individual edge.",
+   "test_plan": "Fit nested OLS to within-recording transitions: \u0394G3 on all current genes, recording indicators and time/time\u00b2. Use a lag-2 Bartlett HAC covariance reset at recording boundaries and joint Wald test of G7,G8,G9. Interpret as direct conditional linear effects under model assumptions; it is not a test of indirect paths.",
+   "statistic": "HAC joint Wald chi-square p-value for G7,G8,G9 -> \u0394G3",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The intervention-withdrawal interval (t=500 to 550) has the largest mean absolute expression change across the 10 genes and 3 training recordings, compared with other observed intervals.",
+   "prediction": "The withdrawal-interval rank is 20 of 20; the registered rank statistic must be >19 to support this magnitude claim.",
+   "test_plan": "For each of the 20 adjacent-time intervals, calculate mean absolute change over all genes and training recordings. Rank the pre-specified first interval after the stated withdrawal (500\u2192550) among the 20 intervals. This checks a network-level temporal response only; it does not identify any driver-target edge. The exact rank accounts for scanning the 20 time intervals, but serial dependence means it is descriptive rather than a randomized intervention test.",
+   "statistic": "rank (1=smallest, 20=largest) of mean absolute change at interval 500->550",
+   "op": ">",
+   "threshold": 19,
+   "value": 0,
+   "alternatives": "Changes may reflect ordinary temporal dynamics or common recording-level trends; ranking all intervals addresses a generic high-variance interval but not the nonrandom timing or serial dependence.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G7 has a positive direct linear conditional effect on the next-step change in G3, controlling all ten current gene levels, recording intercepts and a quadratic time trend.",
+   "prediction": "The two-sided HAC Wald p-value for coefficient G7 in the G3-change regression, multiplied by 90 and capped at 1 to Bonferroni-control all ordered nonself edges, is below 0.05 and the estimated coefficient is positive.",
+   "test_plan": "Fit the same OLS/HAC model separately for each target change, with all current genes, recording fixed effects and time/time\u00b2. Use a lag-2 Bartlett HAC covariance reset within recordings. Compute two-sided normal-approximation p-values for all 90 nonself source-target coefficients, then Bonferroni adjust. This refines the H1 group result; individual p-values are not treated as uncorrected confirmation.",
+   "parent": "H1",
+   "statistic": "Bonferroni-adjusted two-sided HAC p-value for G7 -> \u0394G3 among 90 nonself pairs",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Unmodeled nonlinearities, measurement error, and lagged errors can bias/undermine conditional linear inference; HAC lag-2 addresses only short-range residual autocorrelation, not hidden confounding. The 90-edge Bonferroni correction addresses edge screening multiplicity.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G1 has a positive direct linear conditional effect on the next-step change in G4, controlling all ten current gene levels, recording intercepts and a quadratic time trend.",
+   "prediction": "The two-sided lag-2 HAC p-value for the G1 coefficient in the G4-change model, Bonferroni-adjusted across all 90 ordered nonself edges, is below 0.05 with positive coefficient.",
+   "test_plan": "Fit targetwise OLS of \u0394G on all current genes, recording fixed effects and time/time\u00b2. HAC lag 2 resets at recording boundaries. Calculate the selected coefficient's two-sided normal p-value and Bonferroni-adjust over 90 nonself pairs. This tests a distinct target/driver branch from H3.",
+   "statistic": "Bonferroni-adjusted two-sided HAC p-value for G1 -> \u0394G4 among 90 nonself pairs",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Other measured genes and smooth temporal trends are controlled linearly; hidden common causes, nonlinear response, model misspecification and serial error dependence beyond HAC lag 2 remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A ridge-linear state-to-change model using all ten current gene levels predicts held-out-recording changes better than persistence on training recordings.",
+   "prediction": "Mean leave-one-recording-out R\u00b2 of predicted changes across genes exceeds 0, relative to the persistence baseline R\u00b2 of 0.",
+   "test_plan": "Use each training recording as one outer test fold. Fit ridge regression on the other two recordings; standardize predictors using only the fitting fold and use fixed alpha=10 (not tuned against held-out data). Compute R\u00b2 of \u0394G predictions over held-out rows per gene and average equally over genes and folds; compare against zero-change persistence. This tests predictive generalization across the three observed recordings, not causal edges or validation performance.",
+   "statistic": "mean leave-one-recording-out change R\u00b2 across genes and folds",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "alternatives": "Three recordings provide only three outer folds; heterogeneous perturbations or noisy estimates can make this score unstable. Holding out whole recordings prevents adjacent-time leakage, but does not establish generalization to validation or causal dynamics.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G1 has a negative direct linear conditional effect on next-step \u0394G5, controlling all ten current gene levels, recording intercepts and quadratic time trend.",
+   "prediction": "The coefficient is negative and its two-sided lag-2 HAC p-value Bonferroni-adjusted across the 90 ordered nonself pairs is below 0.05.",
+   "test_plan": "Fit targetwise OLS with all current genes and recording/time controls and compute lag-2 Bartlett HAC standard errors. Test G1 coefficient for G5 change and correct the two-sided p-value across 90 nonself pairs. This targets a distinct branch with strong raw lag association; a corrected failure does not rule out an indirect path.",
+   "rival": "H4",
+   "statistic": "Bonferroni-adjusted HAC p-value for G1 -> \u0394G5 among 90 nonself pairs",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Time and all other observed states are controlled linearly; nonlinearities, measurement error, hidden common causes, short-sample asymptotics and residual autocorrelation beyond HAC lag 2 remain.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "G7 coefficient for \u0394G3 = 0.2964209815903178; lag-2 HAC SE = 0.06294700305793545; raw two-sided p=2.4886632428755443e-06; Bonferroni p over 90 ordered nonself edges = 0.000223979691858799; 90 pairs tested.",
+   "value": 0.000223979691858799,
+   "alternatives": "Recording/time fixed effects and all ten current gene states control some measured confounding; Bonferroni handles the 90 pairwise tests. The HAC lag-2 covariance addresses short-range serial dependence but may be inaccurate with only three recordings; hidden causes, measurement error, misspecification and longer dependence remain. This is statistical conditional-linear evidence on training, not independent-recording confirmation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 plan: preserve the carried ledger rather than reset. Distinguish training-only conditional-linear evidence (H3 G7\u2192G3) from untested confirmation, and carry forward H1/H2/H4/H5/H6 plus the 85 largely unexamined pairs. Before any model tuning, test the separate temporal/intervention-withdrawal driver class and at least one alternative nonlinear/lagged explanation; then formally test G1\u2192G5 and G1\u2192G4, and attempt recording-held-out confirmation for the prior G7\u2192G3 signal if budget permits. No nonsignificant result will be interpreted as absence. Afterward inspect/check model dynamics and rank all unresolved pairs provisionally in graph.json.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "withdrawal_mean_abs_change=0.10886332333333334; mean_all_intervals=0.06807438383333334; rank=20 of 20; intervals ordered within each recording, never across boundaries.",
+   "value": 20,
+   "alternatives": "This confirms a large withdrawal-interval network response relative to other sampled intervals, not a gene-to-gene direct effect or randomized causal effect. Recurrent temporal dynamics and only three recordings limit generalization; the rank comparison partially controls general time trend descriptively but has no inferential uncertainty model.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Wald_chi2=23.315183247069466, df=3, p=3.471250491784876e-05. The joint test concerns at least one nonzero direct linear coefficient among G7,G8,G9\u2192\u0394G3, not every edge.",
+   "value": 3.471250491784876e-05,
+   "alternatives": "Controls all ten current states, recording indicators and quadratic time; within-recording HAC lag 2. This addresses measured state/time confounding and short serial dependence approximately, and targets the prespecified group without selecting an individual from the same result. Three recordings leave asymptotic uncertainty; hidden common causes, measurement error and nonlinear effects remain.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "G1 coefficient for \u0394G4=0.16050773332926743; HAC SE=0.07065443254806089; raw p=0.02310287499438603; Bonferroni p over 90 nonself pairs=1.0.",
+   "value": 1.0,
+   "alternatives": "The all-state/recording/quadratic-time adjustment and HAC lag 2 address measured confounding, time and short serial dependence approximately; 90-pair Bonferroni controls multiplicity. The registered positive conditional-effect criterion is not met, but low power, hidden causes, measurement error and nonlinear effects mean this does not establish absence.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "G1 coefficient for \u0394G5=-0.46376597972425804; HAC SE=0.06824295605418865; raw p=1.0770765776647956e-11; Bonferroni p over 90 nonself pairs=9.69368919898316e-10.",
+   "value": 9.69368919898316e-10,
+   "alternatives": "All current states, recording indicators and quadratic time are controlled; HAC lag 2 approximates short autocorrelation and Bonferroni addresses the 90-edge family. The measured conditional linear effect is strongly negative in training, but hidden confounding, measurement error, model misspecification and only three recordings remain possible; this is not a randomized intervention or independent confirmation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "mean leave-one-recording-out change R\u00b2=-0.5410997181902951, compared with persistence R\u00b2=0; substantial per-gene/fold variation, including minimum -8.56885748753646.",
+   "value": -0.5410997181902951,
+   "alternatives": "Whole-recording holdout avoids adjacent-row leakage, but only three small folds and fixed ridge penalty make estimates noisy and possibly under-tuned. The registered prediction criterion is not met; this says nothing against individual causal edges.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A nonlinear G1^2 term has a nonzero direct conditional association with next-step \u0394G5 after controlling current levels, recording indicators and quadratic time, beyond the linear conditional effect already registered for G1\u2192G5.",
+   "prediction": "The two-sided Bartlett-HAC lag-2 p-value for G1^2 in the augmented all-state quadratic design, Bonferroni-adjusted over 90 squared-driver/target terms, is below 0.05.",
+   "test_plan": "Fit \u0394G5 with recording intercepts, quadratic time, all ten current linear states, and all ten squared states. Compute within-recording lag-2 HAC standard error for the G1^2 coefficient; apply Bonferroni over 90 nonself squared terms. This tests nonlinear conditional association, not overall equation adequacy.",
+   "parent": "H6",
+   "rival": "H6",
+   "statistic": "Bonferroni-adjusted HAC p-value for G1^2 -> \u0394G5 among 90 nonself squared terms",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04885,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1995190, Requested 14563. Please try again in 293ms. Visit",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 1 carry-forward ledger\n\n## Data/protocol\n- DREAM4-like series: train 3 recordings \u00d721 points, validation 1\u00d721; 50 time-unit steps, normalized expression, no missing values. Separate recordings must never be differenced across boundaries. `observe.py` produces the reported lengths/ranges/missingness/autocorrelation/lag-correlation data report.\n- Only formal tested hypothesis recorded in lab is H3/T1. No submission made this episode. Current files exist (`graph.json`, `equations.json`, `model.py`) but have not been run through `check`; revise and check before submission next episode.\n\n## Coverage ledger\n- G7\u2192G3: H1 group (G7/G8/G9\u2192G3) and H3 individual. H3 is recorded supported: coefficient +0.2964 for \u0394G3, HAC(2) SE 0.06295, normal two-sided p 2.49e-6, Bonferroni p=0.000224 over 90 nonself pairs; conditional on all current gene levels, recording intercepts, quadratic time. It is statistical direct conditional-linear evidence on training, not independent confirmation or proof free of hidden confounding. H1's executed but not notebook-recorded script output: group Wald \u03c7\u00b2=23.315, df=3, p=3.47e-5. In next episode re-run/record H1 if useful; group supports at least one, not all three.\n- G1\u2192G4: H4 hypothesis recorded, but its test result was not recorded before episode end. Executed script output coefficient +0.1605, HAC SE 0.07065, raw p=0.0231, Bonferroni p=1.0; this does NOT pass the pre-registered adjusted criterion and does NOT establish absence. Strong raw lag association is not enough for a direct edge.\n- G1\u2192G5: H6 registered, test result not notebook-recorded. Executed output coefficient \u22120.4638, HAC SE 0.06824, raw p=1.08e-11, Bonferroni p=9.69e-10. Re-run and record before relying on it; this was a prespecified conditional test controlling states/recording/time.\n- Intervention-withdrawal driver class: H2 registered, not formally recorded as a test. `test_h2.py` reports the mean |\u0394| across all genes/recordings at 500\u2192550 is 0.10886, rank 20/20 among intervals (overall mean 0.06807). It is a network-level timed magnitude response, not a gene-to-gene edge or a randomized causal test. Re-run/record if desired.\n- General prediction: H5 registered but its result not notebook-recorded. `test_h5.py` gives fixed-alpha ridge LOO-by-recording mean change R\u00b2 \u22120.541 (persistence is 0); very poor in one fold/gene. Re-run/record if needed; avoid assuming the broad linear model generalizes.\n- Other 86 ordered nonself edges remain untested as conditional direct effects. Rank provisionally via screening but do not state absences. Raw lag correlations are confounded by shared dynamics and recording/time structure.\n\n## Next episode priorities\n1. Carry forward and formally record/reconfirm H1, H2, H4, H5, H6 as useful, noting existing results are exploratory/unrecorded. First investigate the alternative driver branch G1\u2192G5 and distinguish it from raw correlation-only G1\u2192G4; do not overfocus on a single target.\n2. Seek independent or recording-held-out direction checks for G7\u2192G3/G1\u2192G5; sample size is tiny, and validation is one recording only. Be explicit about power and conditional model assumptions.\n3. Run `check` on current files. Current graph has only recorded-supported G7\u2192G3. Equations/model use an intentionally tiny G7 term, not a validated coefficient; reconcile the edge/equation magnitude with the direct regression, check stability/rollout, and compare persistence. Fix instability/poor rollout before submission where feasible.\n4. Then submit, cite only supported notebook hypotheses. Untested pairs should be present/ranked provisionally unless absence has actually been tested.\n"
+}

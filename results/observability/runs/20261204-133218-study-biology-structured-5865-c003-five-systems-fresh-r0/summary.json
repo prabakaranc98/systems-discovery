@@ -1,0 +1,235 @@
+{
+ "run_id": "20261204-133218-study-biology-structured-5865-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.038,
+  "seconds": 117,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings \u00d7 21 samples, validation 1 \u00d7 21; all t=0..1000 at 50-unit spacing, 10 normalized expression variables G1..G10, no missing values. Ranges and per-recording lag-1 autocorrelations and top lagged cross-correlations are printed by report.py. There are very strong cross-correlations within recordings, but only four independent perturbation trajectories, so raw correlation is not causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The transition increments share a state-dependent linear component across perturbation recordings, so current expression levels predict one-step changes better than persistence in an unseen recording.",
+   "prediction": "A ridge regression of \u0394G on all current G values, trained on two recordings, has positive pooled held-out R\u00b2 across leave-one-recording-out folds.",
+   "test_plan": "For each of the three training recordings in turn, fit an intercept-plus-standardized linear ridge mapping from current expression to next-minus-current on the other two recordings; pool out-of-fold predictions and compute R\u00b2 against \u0394 across all genes. Compare to zero-increment persistence.",
+   "statistic": "pooled leave-one-recording-out R2 of delta prediction",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "alpha=10; pooled delta R2=-0.6089593; model SSE=8.64763 vs persistence SSE=5.37467",
+   "value": -0.6089592550467757,
+   "alternatives": "Only three training recordings make leave-one-recording-out estimates high variance, and each held-out trajectory may have a different forced perturbation. The refutation is direct for this registered shared linear model; it does not rule out nonlinear, phase-dependent or gene-specific dynamics.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The shared full-state linear model catastrophically failed held-out recordings, consistent with small-sample overfit and recording-specific perturbation forcing. I will use more restrictive, falsifiable models next, beginning with per-gene self-dependence rather than infer edges from raw cross-correlation.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each gene's current expression has a repeatable self-dependent component in its next-step increment, even when cross-gene terms are omitted.",
+   "prediction": "A separately fitted affine \u0394Gi versus Gi model, trained on two recordings, achieves pooled leave-one-recording-out change R\u00b2 above 0.02.",
+   "test_plan": "For each held-out recording and gene, fit intercept and slope by least squares using only the other two recordings' current level for that same gene. Pool predictions and calculate uncentered change R\u00b2 relative to zero-change prediction.",
+   "parent": "H1",
+   "statistic": "pooled leave-one-recording-out delta R2, diagonal self-only model",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "pooled delta R2=-0.4125918; model SSE=7.59222 vs persistence SSE=5.37467",
+   "value": -0.41259177523294244,
+   "alternatives": "The diagonal regression has low dimensionality but still pools trajectories with distinct forcing and has few samples; this fails to support repeatable self-dependence, not all nonlinear or context-specific autoregulation.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A recording-invariant constant drift in the expression variables does not generalize; the zero-increment persistence forecast is safer than estimating per-gene mean drift.",
+   "prediction": "The pooled leave-one-recording-out delta R\u00b2 for per-gene constant-mean increment predictions is below zero.",
+   "test_plan": "For each training recording held out, estimate each gene's mean increment from the other recordings, predict that constant increment for every held-out transition, and compute uncentered pooled delta R\u00b2 against the persistence zero-increment baseline.",
+   "statistic": "pooled leave-one-recording-out delta R2 for per-gene mean increments",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "pooled delta R2=-0.00032658; mean-drift SSE=5.37643 vs persistence SSE=5.37467",
+   "value": -0.0003265816622328721,
+   "alternatives": "A near-zero negative score could reflect sampling noise from only three distinct interventions; the leave-one-recording-out design tests generalization across perturbations but has only three folds. It does not establish absence of real regulatory effects, only that a global mean increment is not useful here.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The persistence submission scored -0.0041 on validation, essentially at the zero-change reference and far better than the supplied VAR(1) reference. With no positive held-out evidence for state-dependent models and no intervention labels identifying direct edges, retain the conservative empty graph and persistence equations rather than spend the remaining submission on unvalidated complexity.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The supplied report shows 3 training recordings and 1 validation recording, each 21 samples from t=0 to 1000 at 50-unit spacing, with 10 normalized-expression variables and no missing values. Within-recording lag-1 autocorrelations vary greatly by gene and recording; several large lagged cross-correlations appear, but with only one transition series per recording they may reflect perturbation trajectories rather than direct regulation. report.py sorts by time and never joins recordings.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Strongly regularized self-state effects contain enough reproducible signal to improve one-step change prediction beyond persistence across perturbation recordings.",
+   "prediction": "A per-gene ridge model using only its current expression, with fixed alpha=1000 and an intercept, will yield positive pooled leave-one-recording-out uncentered delta R\u00b2 against zero-change prediction.",
+   "test_plan": "In each of three folds, train ten separate ridge slopes on the other two complete recordings' transitions and evaluate on the held-out recording. Pool squared error across all genes and steps; compute 1-SSE_model/SSE_persistence. No tuning on held-out folds.",
+   "statistic": "pooled leave-one-recording-out delta R2 for self-only ridge increment model alpha=1000",
+   "op": ">",
+   "threshold": 0,
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "alpha=1000; pooled LOO delta R2=-0.000141436058239; model SSE=5.37543361424 versus persistence SSE=5.37467344162.",
+   "value": -0.000141436058239,
+   "alternatives": "Holding out whole recordings avoids leakage of adjacent transitions and tests transfer across perturbations, but only three folds are available. This near-zero loss does not establish absence of regulatory effects; it only falsifies this fixed self-only ridge predictor as an improvement. The strong shrinkage also means the result is close to persistence.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the empty graph and zero-change model. The earlier recording-held-out constant-drift test and the current fixed self-only ridge test both fail to improve on persistence; in particular the new fixed-alpha model is essentially persistence and has negative cross-recording delta R\u00b2. This is a conservative predictive choice, not a claim that the DREAM4 network has no edges. With unknown perturbation identities and only three training trajectories, edge directions and kinetic equations are not identified reliably from these data.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.038,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "The data do not support a stable shared linear or self-only increment model across the three training perturbation recordings. A constant per-gene drift also failed to beat persistence in leave-one-recording-out evaluation, so the conservative prediction is no one-step change. The empty graph denotes insufficient evidence to assert any directed edge, not evidence that the biological network has no edges.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "The observed data do not support reliable state-dependent one-step change prediction across the distinct perturbation recordings. Use persistence (zero estimated derivative) and omit edges rather than infer a network from small, confounded trajectories; this is a conservative prediction choice, not a biological null-network conclusion.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "Episode 1 lessons and next steps:\n\n- This is a very small sample for causal or dynamical identification: only three training perturbation trajectories, each 21 points. Extreme lagged correlations are not sufficient evidence for an edge because common perturbation timing can drive them.\n- Leave-one-recording-out checks were useful and falsified two plausible models: full-state ridge regression of increments (R\u00b2 \u22120.609) and self-only affine increment models (R\u00b2 \u22120.413). A constant per-gene drift was essentially neutral but slightly worse than persistence (R\u00b2 \u22120.000327). The persistence submission scored \u22120.0041 on validation, versus the given VAR(1) score \u22121.8144.\n- In the next run, preserve recording boundaries, establish a persistence baseline, and evaluate every model by holding out whole recordings. Try only tightly regularized models with genuinely out-of-recording support. If perturbation identities or intervention labels are available, use them to compare responses and distinguish direct effects from indirect paths; otherwise leave uncertain edges out and state the limitation.\n- Keep `report.py`, `test_h1.py`, `test_h2.py`, and `test_h3.py` as templates for data reporting and transparent held-out tests. Avoid interpreting a null predictive result as evidence of a null causal network.\n"
+}

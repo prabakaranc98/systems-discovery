@@ -1,0 +1,198 @@
+{
+ "run_id": "20261204-132712-study-ev-structured-0.2-70754-c002-five-systems-r1",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05201,
+  "seconds": 251,
+  "observations": 2,
+  "hypotheses": 3,
+  "tests": 6,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 151,414 rows across 242 drives; validation 59,448 across 81. State scales are very different. Speed/current/voltage have appreciable one-step variability; SOC/OAT/heater/AC are highly persistent (zero-difference fractions about 0.970/0.987/0.993/0.982). Per-drive differencing is essential. Playbook reports targetwise ridge polynomial models improve group-CV mean change R\u00b2 to ~0.128 vs VAR(1) ~0.095, with gains concentrated in speed and voltage; weak auxiliary channels remain near zero.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Targetwise polynomial ridge models of the current state, using the playbook's per-target feature subsets/degrees/regularization, predict one-step changes better than a linear VAR(1) in recording-grouped held-out drives; most signal is for speed/current/voltage.",
+   "prediction": "Five-fold grouped CV mean R\u00b2 will exceed 0.095, and full-train validation mean R\u00b2 will be near 0.13.",
+   "test_plan": "Build lag-aligned same-record transitions only; fit monomial ridge models targetwise on four drive folds and score held-out change R\u00b2, then fit on all train and evaluate validation. Compare to linear VAR baseline; split by recording.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "experiment.py",
+   "hypothesis_id": "H1",
+   "result": "The exact playbook polynomial configuration scored validation per target [0.53785, 0.08740, 0.27453, 0.00490, 0.00180, 0.01026, 0.00443], mean 0.13159, versus linear VAR 0.09706. Across five recording-group folds, average of per-fold/per-target R\u00b2 was 0.07283; speed/current/voltage averages were 0.5500/0.0637/0.2458, but one heater fold was -1.71 due weak-change target variance. Full validation supports the >VAR prediction; CV summary is unstable for nearly static variables.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current directly affects terminal voltage on the next second (with higher signed current yielding higher terminal voltage), consistent with positive current_a -> voltage_v.",
+   "prediction": "Adding current_a to a model of \u0394voltage conditioned on the other contemporaneous measured state variables will improve held-out drive-group R\u00b2 materially and the partial current coefficient will be positive.",
+   "test_plan": "Compare linear regressions of \u0394voltage with all current-state covariates except current vs same covariates plus current, using held-out recording folds pooled across transitions. Also estimate full-train partial slope and inspect its consistency across folds.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "edge_test.py",
+   "hypothesis_id": "H2",
+   "result": "Five-fold drive-heldout pooled \u0394voltage R\u00b2 rose from 0.02713 (state excluding current) to 0.17943 including current, increment +0.15230. Current partial slope was positive in every fold (0.02188, 0.02744, 0.02365, 0.02665, 0.02725 V/A); full-data slope 0.02522 V/A.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the tested polynomial ridge predictor for one-step accuracy, but keep the causal graph deliberately sparse: the only direct edge asserted is current_a -> voltage_v, which has a large, stable conditional held-out effect. Do not convert predictive dependencies involving speed, SOC, thermal controls, or loads into causal claims; the playbook's prior incremental tests were weak/unresolved. Produce exact polynomial equations by expanding the fitted normalized features into permitted raw monomial terms, while retaining normalized inference in model.py for numerical stability.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "verify_artifacts.py",
+   "hypothesis_id": "H1",
+   "result": "Validation target R\u00b2 was [0.53785, 0.08740, 0.27453, 0.00490, 0.00180, 0.01026, 0.00443], mean 0.13159. The expanded equations.json agrees with model.py derivatives on 100 validation transitions to maximum absolute error 1.1e-10 (and \u22642e-11 for all other targets).",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 uses 151,414 training rows across 242 drives and 59,448 validation rows across 81; recordings must be differenced independently. The prior checked model remains in the workspace and its reported validation mean change-R\u00b2 was 0.13159 (speed 0.538, current 0.087, voltage 0.275; remaining four near zero). Score is on changes, so improvements likely require concentrating on speed/current/voltage. State scales and persistence are highly unequal.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The prior polynomial predictor's regularization/order for the high-skill speed, current, and voltage changes is not fully tuned; choosing degree and ridge strength by grouped out-of-drive prediction can improve on its score without sacrificing generalization.",
+   "prediction": "Across five held-out-recording folds, at least one replacement setting for speed/current/voltage will yield a higher pooled change-R\u00b2 than the prior settings, and replacing those targets will increase mean CV R\u00b2.",
+   "test_plan": "Script same-record transitions, make fixed five-fold recording splits, and evaluate degrees 2\u20134 and ridge alphas across a grid for each target using the playbook's feature subsets. Compare held-out fold predictions to the baseline model settings and record per-target pooled R\u00b2.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "tune.py",
+   "hypothesis_id": "H3",
+   "result": "Five-fold held-out-recording pooled R\u00b2 for baseline settings versus best grid settings: speed (degree 4, alpha 300) 0.55235 versus degree 3, alpha 300 at 0.55703; current (degree 3, alpha 1) 0.06625 versus degree 4, alpha 1000 at 0.09101; voltage (degree 3, alpha 1) 0.24023 versus degree 3, alpha 1000 at 0.24430. Thus out-of-drive CV identifies replacement settings with higher scores in each of the three signal-bearing targets.",
+   "verdict": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "verify_artifacts.py",
+   "hypothesis_id": "H3",
+   "result": "Models using the CV-selected speed/current/voltage settings (degree/alpha 3/300, 4/1000, 3/1000) achieved validation per-target R\u00b2 [0.53378, 0.08214, 0.26600, 0.00490, 0.00180, 0.01026, 0.00443], mean 0.12904. This is below the prior settings' validation mean 0.13159, with losses in each of the three signal-bearing targets.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Although grouped CV favored more flexible/less-regularized settings for the three predictive targets, that change reduced every one of their validation R\u00b2 values and lowered the mean from 0.13159 to 0.12904. Revert to the established settings rather than optimize away from the cross-drive validation distribution; retain the conservative graph with current_a -> voltage_v based on the earlier conditional test.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "program": "verify_artifacts.py",
+   "hypothesis_id": "H1",
+   "result": "Restored playbook settings reproduce validation target R\u00b2 [0.53785, 0.08740, 0.27453, 0.00490, 0.00180, 0.01026, 0.00443], mean 0.131595. equation expansions match model.py predictions on validation derivatives to maximum absolute error 1.1e-10.",
+   "verdict": "supported"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05201,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "One-step changes are modeled by targetwise ridge polynomial functions of the current observed state, fitted to within-recording transitions. The best evidenced causal relationship is current_a -> voltage_v; current significantly improves drive-heldout prediction of voltage change after conditioning on the other state variables, with a stable positive partial coefficient. Other edges remain unasserted because available tests do not establish them. Auxiliary variables are highly persistent, so their estimated transition skill is weak.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.1268716658844269,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "The one-step predictor uses the established targetwise polynomial-ridge \u0394-state fits, trained on within-recording transitions with the previously validated feature subsets and regularization; the graph conservatively asserts current_a -> voltage_v, supported by its positive conditional held-out effect. A CV-selected retuning for speed/current/voltage was rejected because its validation performance fell to 0.12904 from 0.13159.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.1268716658844269,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Notes\n\nEpisode 1 reproduced the prior polynomial ridge model (validation mean \u0394 R\u00b2 0.131595, vs linear VAR 0.09706) with per-drive transitions. One robust edge test: current_a -> voltage_v, conditioned grouped-fold \u0394voltage R\u00b2 .0271 to .1794, positive slope in each fold. Expanded equation JSON checked against inference to ~1e-10. Graph should remain conservative; weak auxiliary outputs near chance. See playbook addendum and experiment.py / edge_test.py.\nNext: reuse the checked polynomial specification as the accuracy benchmark; explore robust/additive spline or lower-complexity speed/current/voltage models with whole-recording CV. For causal edges, test one predictor increment at a time in grouped heldout folds, controlling the other measured state, and be cautious with tiny \u0394 targets; avoid inferring causality from raw correlations or predictive accuracy alone. Do not spend a submission on a model that only changes the graph without likely improving the one-step score.\n\nEpisode 2: Grid tuning by five-fold recording CV (degrees 2\u20134, ridge alphas) chose more flexible current and lower-degree speed settings, with pooled CV gains for speed/current/voltage. These choices failed on the separate validation drives: mean R\u00b2 .12904 vs baseline .13159, with all three signal targets worse. Reverted and resubmitted the baseline; score remained .1316. Do not trust hyperparameter selection on modest numbers of drives without nested/group-level validation or stability checks. Baseline graph edge current_a -> voltage_v remains the only asserted edge. `tune.py` is experiment trace; artifacts are the validated baseline.\n"
+}

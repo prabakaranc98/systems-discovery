@@ -1,0 +1,238 @@
+{
+ "run_id": "20261204-132442-study-ev-structured-0.2-70747-c002-five-systems-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05031,
+  "seconds": 262,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 4,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 151,414 rows across 242 separate drives; validation has 59,448 rows across 81. All seven state channels are present; sample values show long-hold/discrete update behavior in SOC and auxiliary loads, and telemetry should be differenced only within recordings. The carried playbook reports prior grouped-CV polynomial \u0394-state modeling improves on VAR (mean R\u00b2 0.128 vs 0.095), with most skill for speed and voltage; SOC/OAT/heater/AC prediction is weak. Its prior cautious evidence supports current_a\u2192voltage_v predictively but does not establish most other causal edges.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current is a direct driver of terminal voltage response at the next sample; conditioning on the other measured channels, adding current_a should improve prediction of \u0394voltage_v on unseen drives. Speed alone may be a weaker direct predictor of \u0394current_a.",
+   "prediction": "On recording-held-out folds, current_a yields a positive incremental \u0394voltage R\u00b2 of at least 0.01 after conditioning on other variables, while speed_kmh's incremental \u0394current R\u00b2 may be small (<0.01).",
+   "test_plan": "Use grouped cross-validation on training recordings; fit standardized linear ridge predictors of each target change with all contemporaneous state variables and compare against refits that omit the candidate variable. Report out-of-fold \u0394R\u00b2. This is a predictive screen, not proof of causal intervention.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_edges.py",
+   "hypothesis_id": "H1",
+   "result": "Grouped 5-fold out-of-drive linear ridge \u0394 prediction: current_a\u2192\u0394voltage_v full R\u00b2 0.179463 vs omit-current 0.027128 (increment +0.152334); speed_kmh\u2192\u0394current_a +0.000935; speed\u2192\u0394voltage \u22120.000835. Other screened increments to \u0394current: SOC +0.00718, heater +0.00144, AC +0.00029. Support is robust for predictive current-voltage coupling; small speed increment is below 0.01. These predictive conditional tests do not alone prove causal graph direction.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A regularized target-specific polynomial map from the current seven-channel state to one-second changes captures nonlinear short-horizon telemetry response better than linear VAR when evaluated on held-out recordings; response is strongest for speed and voltage, while auxiliary target dynamics should remain regularized.",
+   "prediction": "Using grouped five-fold validation with per-target feature subsets/degrees and ridge penalties from the carried playbook will yield average \u0394 R\u00b2 above 0.11, and better than a grouped linear VAR benchmark.",
+   "test_plan": "Build same-recording transitions, make 5 folds by recording, expand standardized input channels into all monomials through target-specific degree, standardize features foldwise, ridge-fit delta per target. Compare out-of-fold score across the seven channels against degree-1 model. No boundary transitions.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_poly.py",
+   "hypothesis_id": "H2",
+   "result": "Five-fold GroupKFold by recording. Target-specific polynomial model out-of-fold per-variable \u0394R\u00b2 [0.55235, 0.06625, 0.24023, 0.00285, \u22120.00442, \u22120.03221, \u22120.00252], mean 0.11750. Matching standardized linear grouped model: [0.40460, 0.05657, 0.17642, 0.00219, \u22120.00061, 0.00049, 0.00107], mean 0.09153. Polynomial improves average by 0.02597 and exceeds 0.11. Results reveal weak outputs; control causal claims remain restrained.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Carry forward a nonlinear predictive model but treat its fitted terms as forecasting relationships, not automatically causal edges. The grouped conditional increment is very strong for current_a\u2192voltage_v and near zero for speed_kmh\u2192current_a; graph will state only the supported non-self direction rather than infer speed/load/thermal causation. Use per-target feature subsets and ridge penalties tested in H2; weak auxiliary targets will be heavily regularized as in the preregistered plan.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The exported predictor and symbolic equations will encode the same fitted one-step polynomial changes, and the full-training fit will retain predictive skill on separate validation drives.",
+   "prediction": "Evaluating equations.json on validation rows will match model.py predicted changes numerically (max absolute discrepancy below 1e-6); validation mean \u0394 R\u00b2 will exceed 0.10.",
+   "test_plan": "Run verification script on validation transitions made only within each recording. Compute per-channel validation \u0394 R\u00b2 and compare polynomial equation evaluation to model.py outputs for every transition.",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "verify_model.py",
+   "hypothesis_id": "H3",
+   "result": "On validation drives, fitted model per-target \u0394R\u00b2 [0.537849, 0.087396, 0.274530, 0.004902, 0.001805, 0.010256, 0.004426], mean 0.131595. Symbolic polynomial equations and model.py changes matched with maximum absolute discrepancy 2.99e\u221210. Equations retain all non-negligible expanded terms (threshold 1e\u221220) to avoid loss of high-degree terms on raw-unit values.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Train contains 151,414 rows in 242 separate drives and validation 59,448 rows in 81 drives. Channels are highly persistent; telemetry has apparent quantization/hold segments. Carried model is targetwise polynomial ridge on adjacent within-drive \u0394-state, with validation \u0394R\u00b2 0.1316 (speed 0.538, current 0.087, voltage 0.275; others near zero). Prior grouped-drive CV found current\u2192voltage increment strong, while no other edge had reliable evidence; I will retain this restrained causal graph absent new evidence.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The carried polynomial settings are not necessarily optimal; tuning degree and ridge strength for the two informative targets (speed and voltage) can improve generalization across unseen drives.",
+   "prediction": "On held-out recording folds, at least one tested target-specific configuration will exceed the carried configuration's \u0394R\u00b2 without reducing the other target materially.",
+   "test_plan": "Create adjacent within-recording transitions, use fixed grouped 3-fold CV, and compare polynomial ridge degrees/alphas for speed and voltage against carried settings, reporting OOF \u0394R\u00b2 per target.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "tune.py",
+   "hypothesis_id": "H4",
+   "result": "Fixed 3-fold recording-held-out \u0394R\u00b2: speed carried degree-4/alpha-300 = 0.55167; degree-3/alpha-300 = 0.55910 (+0.00743), while degree-4/alpha-1000 = 0.55530. Voltage carried degree-3/alpha-1 = 0.26190; degree-3/alpha-10 = 0.26227 (negligible), degree-4/alpha-10 = 0.22981 and degree-2/alpha-1 = 0.24659.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Target-specific tuning gave a repeatable grouped-CV gain for speed from reducing polynomial degree, while voltage favors retaining the carried cubic model. I will keep the causal graph conservative and now check whether retuning noisy low-skill auxiliary channels yields any worthwhile CV gains before finalizing.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The low-skill non-speed channels may be harmed by overly flexible / weakly regularized polynomial predictors; stronger regularization or simpler degrees can improve held-out-drive \u0394 prediction.",
+   "prediction": "On grouped folds, one or more of current, SOC, OAT, heater, or AC will have higher R\u00b2 than its carried configuration when degree and ridge alpha are varied.",
+   "test_plan": "Use the same fixed recording-group folds and target-specific input subsets, comparing degrees 1\u20133 with a small grid of ridge strengths for current and auxiliary targets; retain changes only where OOF R\u00b2 improves meaningfully.",
+   "hypothesis_id": "H5",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "tune_aux.py",
+   "hypothesis_id": "H5",
+   "result": "3-fold recording-held-out \u0394R\u00b2 (carried \u2192 best tested): current 0.07951 (degree3, \u03b1=1) \u2192 0.08034 (degree3, \u03b1=100); SOC 0.00327 \u2192 0.00351 (degree2, \u03b1=10000); OAT \u22120.00207 \u2192 0.00001 (degree1, \u03b1=10000); heater \u22120.14521 \u2192 0.00235 (degree2, \u03b1=10000); AC \u22120.00247 \u2192 0.00376 (degree2, \u03b1=1000). Results indicate the original low-skill flexible HVAC fits overfit folds; simpler, more regularized fits are safer.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The grouped validation strongly exposes overfitting in the cubic heater and AC fits, with quadratic alternatives positive; OAT is best treated as nearly constant. I will update speed to cubic, use targetwise CV alternatives for weak channels, and leave voltage cubic/current-to-voltage graph unchanged. The modest gains for current and SOC will be evaluated conservatively.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The targetwise CV-tuned model will improve the complete seven-channel one-step \u0394R\u00b2 on the independent validation drives compared with the previously submitted model.",
+   "prediction": "The modified model's mean validation \u0394R\u00b2 will exceed the previous submitted score of 0.1316.",
+   "test_plan": "Use verify_model.py to score adjacent within-recording validation transitions for every target, and compare the mean with the recorded first submission; also confirm equation expansion matches model.py.",
+   "hypothesis_id": "H6",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "program": "verify_model.py",
+   "hypothesis_id": "H6",
+   "result": "Modified model validation per-variable \u0394R\u00b2 = [0.53378, 0.08690, 0.27453, 0.00454, 0.00026, 0.00604, 0.00314], mean 0.12988, below previous submitted mean 0.1316. Raw-monomial equations and model.py predictions agree to max absolute \u0394 3.1e\u221211. The changed model was not a held-out improvement despite grouped-CV tuning gains.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Although simpler weak-channel models improved one fixed grouped-CV split, the combined artifact scored 0.12988 on validation versus 0.1316 for the established model. Given the directly measured independent-drive result and only one submission opportunity remaining, I reject those changes and restore the previously validated configuration rather than risk a lower-scoring final artifact.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05031,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "One-second dynamics are forecastable with target-specific ridge-polynomial maps of the current telemetry state. Grouped drive-held-out tests show robust nonlinear predictive skill concentrated in speed/current/voltage, and validation mean \u0394R\u00b2 is 0.132. The only asserted non-self causal edge is battery current_a\u2192terminal voltage_v, supported by a large grouped conditional incremental \u0394voltage R\u00b2 (+0.152); speed_kmh\u2192current_a is not supported as a direct predictive edge in this screen. Other relationships remain unasserted because their observed predictive increments are weak or ambiguous. The fitted equations and model.py agree numerically.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.1268716658844269,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "The system shows a strong predictive dependence of next-step voltage change on current, while the remaining channels are weakly predictable from the measured instantaneous state. The submitted change model uses targetwise polynomial ridge fits, but this episode's grouped-CV retuning did not improve the full independent validation score, so the model configuration from the prior best submission is retained. The causal graph conservatively contains only current_a \u2192 voltage_v.",
+   "supported_by": [
+    "H1",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.1268716658844269,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Episode 1 learnings / next run\n\n- For EV telemetry, form adjacent transitions within each recording. A grouped five-fold evaluation (held out whole drives) is essential; random row splitting leaks drive-specific conditions.\n- Target-specific ridge polynomial features from the current measured state materially improve prediction: this run's full-training validation mean \u0394R\u00b2 = 0.131595 vs VAR reference ~0.097. Gains come mainly from speed and voltage, while SOC/OAT/heater/AC remain near zero. Reproduce exact target subsets/degrees/alphas from playbook.\n- Strong predictive conditional increment for current_a\u2192\u0394voltage_v: +0.152 R\u00b2 in grouped linear model. speed_kmh\u2192\u0394current_a increment ~0.00094. Treat graph conservatively: current\u2192voltage only; do not convert polynomial predictor inputs or lag correlations directly into causal edges.\n- Only numpy/scipy are available; sklearn imports fail. Implement grouped splits and ridge with numpy.\n- If exporting equations by converting standardized polynomial coefficients to raw monomials, keep tiny coefficients: threshold 1e\u221210 caused a large mismatch because small coefficients multiply large raw powers; retaining through 1e\u221220 matched model to <3e\u221210.\n\n## Try next\n1. See whether a restrained additive spline / piecewise-linear model for speed or voltage improves whole-drive held-out score without damaging validation robustness.\n2. Test physical load clues via increments conditioned on speed/current/voltage and drive context; investigate heater/ac settings changes as quasi-interventions. Keep graph edge criteria preregistered, and separate predictive evidence from causation.\n3. Keep auxiliary targets heavily regularized unless grouped validation confirms improvement; verify equation/model agreement before submission.\n\n## Episode 2 learnings\n- Grouped 3-fold CV showed the carried speed polynomial degree 4/alpha 300 had \u0394R\u00b2 0.5517, while degree 3/alpha 300 reached 0.5591; voltage cubic remained preferable to degree 2/4. CV-only retuning of weak channels suggested stronger regularization and degrees 1\u20132, especially for heater/AC.\n- Important caution: combining these CV changes reduced the independent validation score from 0.131595 to 0.129884. Per-channel validation also worsened slightly across every target. Refit the prior best settings for final submission; final #2 reproduced 0.1316. Do not assume a single grouped fold tuning gain transfers to the held-out drive distribution.\n- `fit_artifacts.py` and `verify_model.py` regenerate and verify the final equations/model; equation expansion agrees with `model.py` predictions to <3e-10. Keep the sole conservative graph edge current_a\u2192voltage_v, supported by the prior grouped conditional-increment test.\n"
+}

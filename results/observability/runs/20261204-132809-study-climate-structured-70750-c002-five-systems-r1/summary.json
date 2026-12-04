@@ -1,0 +1,305 @@
+{
+ "run_id": "20261204-132809-study-climate-structured-70750-c002-five-systems-r1",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06111,
+  "seconds": 133,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed NOAA source layouts and aligned monthly 1980\u20132015 records: all 432 months complete and contiguous, no missing values. Units: Ni\u00f1o3.4 \u00b0C; WWV anomaly column divided by 1e14 m\u00b3; west-Pacific 850-hPa wind ANOMALY m/s; SOI index points. Ranges (min,max): Ni\u00f1o (-2.08,2.61), WWV (-4.7369,3.1171), wind (-3.1,2.5), SOI (-6,4.8). Lag-1 autocorrelations are [0.9483,0.9441,0.7003,0.6808]. Same-time correlation matrix and cross-lag correlations through lags 1,3,6 are printed by the report script; strongly persistent and synchronous ocean-atmosphere associations make unconditional correlation poor evidence of direction.",
+   "op": ">",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A regularized quadratic state-only model predicts one-month changes materially better than a linear VAR(1) on the prescribed 2010\u20132015 validation period.",
+   "prediction": "Using 1980\u20132009 to fit standardized features and targets, a fixed ridge penalty of 100 on quadratic polynomial features will raise mean per-variable change-R\u00b2 on 2010\u20132015 by more than 0.02 versus an otherwise identical linear ridge model.",
+   "test_plan": "Parse and align the supplied source files, fit both models to transitions wholly within 1980\u20132009, predict 2010\u20132015 next-state changes, and compute the difference of average per-variable R\u00b2 (each variable weighted equally).",
+   "statistic": "quadratic mean change-R\u00b2 minus linear mean change-R\u00b2 on 2010\u20132015",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "linear per-variable change-R\u00b2 [0.264058, 0.337681, 0.046986, 0.185402]; quadratic [0.266414, 0.348374, 0.049109, 0.181026]; mean gain 0.002699 on 72 validation transitions.",
+   "value": 0.0026989979572282774,
+   "alternatives": "The fixed penalty and feature scaling determine relative shrinkage, and the validation years are one climate regime; however, this is a direct held-out comparison using the same data, targets, ridge penalty and scoring rule for both models. It does not establish the quadratic terms are useless universally, only that the preregistered >0.02 gain claim fails here.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Warm-water-volume anomaly has a direct predictive influence on subsequent Ni\u00f1o3.4 changes, beyond the current Ni\u00f1o3.4, wind and SOI values.",
+   "prediction": "Removing current WWV from a regularized linear one-step model will reduce Ni\u00f1o3.4 change-R\u00b2 by more than 0.005 on 2010\u20132015.",
+   "test_plan": "Fit the same standardized ridge regression to 1980\u20132009 transitions, once with all four contemporaneous variables and once omitting WWV, predict held-out 2010\u20132015 \u0394Ni\u00f1o, and compare target-specific heldout R\u00b2.",
+   "statistic": "full-model Ni\u00f1o3.4 validation change-R\u00b2 minus model-without-WWV Ni\u00f1o3.4 validation change-R\u00b2",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "full-model Ni\u00f1o3.4 validation change-R\u00b2 0.264058; omitting WWV gives 0.112635; ablation loss 0.151423.",
+   "value": 0.15142284190850097,
+   "alternatives": "WWV is highly persistent and may proxy omitted delayed ocean heat-content history or a shared ENSO state rather than represent an independently manipulable cause. The comparison controls contemporaneous Ni\u00f1o, wind and SOI, uses no validation fitting and tests held-out transitions, so simple univariate persistence and training overfit are less plausible, but correlated proxy confounding and common measurement are not excluded. Regard this as a robust predictive edge, not causal proof.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current Ni\u00f1o3.4 anomaly adds predictive information for the next west-Pacific 850-hPa wind-anomaly change beyond the other three current indices.",
+   "prediction": "The full linear one-step model will exceed the ablated model without Ni\u00f1o3.4 by more than 0.005 wind850 validation change-R\u00b2.",
+   "test_plan": "Compare training-only standardized ridge models with and without Ni\u00f1o3.4 as a feature; evaluate wind850 changes for held-out 2010\u20132015 transitions.",
+   "statistic": "full-model wind850 validation change-R\u00b2 minus model-without-Ni\u00f1o3.4 wind850 validation change-R\u00b2",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wind850",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "full wind850 validation change-R\u00b2 0.046986; omitting Ni\u00f1o3.4 gives 0.054747; gain -0.007761.",
+   "value": -0.007760628533797553,
+   "alternatives": "Wind850 and SOI are strongly correlated atmospheric indicators, and correlated predictors can make conditional coefficients unstable. The heldout ablation argues against useful conditional predictive contribution under this model and period, but the negative gain may reflect variance from ridge refitting, not proof that the physical SST-to-trade-wind relationship is absent; delayed effects or nonlinear response remain possible.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current Ni\u00f1o3.4 carries incremental predictive information for subsequent SOI changes after conditioning on WWV, wind850 and current SOI.",
+   "prediction": "The full standardized linear ridge model will have more than 0.005 higher heldout SOI change-R\u00b2 than the same model without Ni\u00f1o3.4.",
+   "test_plan": "Fit on 1980\u20132009 transitions, evaluate 2010\u20132015 SOI changes, compare nested feature sets with identical regularization and preprocessing.",
+   "statistic": "full-model SOI validation change-R\u00b2 minus model-without-Ni\u00f1o3.4 SOI validation change-R\u00b2",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "full SOI validation change-R\u00b2 0.185402; omitting Ni\u00f1o3.4 gives 0.138901; ablation loss 0.046502.",
+   "value": 0.046501360723754215,
+   "alternatives": "The common ENSO state and strong auto/cross-correlations could generate conditional predictive contribution without a direct instantaneous causal link; index construction/proxy overlap may also matter. However, the gain is conditional on WWV, wind and current SOI and is evaluated on 2010\u20132015 not fit data. It supports predictive dependency, while causal direction remains weaker than an intervention test.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Re-read the four native NOAA files and aligned 1980\u20132015: 432/432 complete contiguous months, zero missing cells. Units: Ni\u00f1o3.4 \u00b0C, WWV anomaly /1e14 m\u00b3, west Pacific 850-hPa ANOMALY m/s, SOI index points. Ranges: Ni\u00f1o [-2.08,2.61], WWV [-4.736913,3.117105], wind [-3.1,2.5], SOI [-6,4.8]. Lag-1 autocorrelations [0.9483,0.9441,0.7003,0.6808]. Cross-lag matrices through lags 1,3,6 and same-time correlations printed in report; particularly high persistence and large co-movement warn that correlations are not causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Within-period blocked validation supports stronger shrinkage than the previous quadratic ridge penalty \u03b1=100 for state-only monthly ENSO change prediction.",
+   "prediction": "Using only transitions through 2009 and two forward blocks (fit through 1999/test 2000\u20132004; fit through 2004/test 2005\u20132009), degree-2 standardized ridge at a single penalty selected from [10,30,100,300,1000] will improve average per-variable change-R\u00b2 by more than 0.01 over \u03b1=100 on the pooled held-out transitions.",
+   "test_plan": "Run the specified blocked folds on the aligned four-index series, select \u03b1 only by the same pooled blocked score, and report the best penalty and its score minus \u03b1=100. This is model-selection evidence for final fitting, not an estimate of 2010\u201315 performance.",
+   "statistic": "best blocked mean change-R\u00b2 minus \u03b1=100 blocked mean change-R\u00b2",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "Pooled blocked mean change-R\u00b2 was 0.264895 at \u03b1=10, 0.258628 at 30, 0.206835 at 100, 0.130732 at 300, and 0.059696 at 1000. Best \u03b1=10; improvement over \u03b1=100 = 0.058060.",
+   "value": 0.058059774886801335,
+   "alternatives": "Forward blocks reduce ordinary random-split leakage and the model is ridge-regularized, but ENSO autocorrelation means nearby transitions are dependent. Only two historical blocks are available; repeated selection over five penalties creates optimism, and 2000\u20132009 may not match the 2010\u20132015 regime. This supports investigating lower \u03b1, not asserting improved validation performance or causal dynamics.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "WWV\u2192Ni\u00f1o3.4 and Ni\u00f1o3.4\u2192SOI are conditional predictive links that persist across forward blocked periods, beyond correlations in the full state.",
+   "prediction": "In the 2000\u20132004 and 2005\u20132009 held-out blocks, using \u03b1=10 quadratic ridge, removing WWV will lower pooled change-R\u00b2 for Ni\u00f1o3.4 and removing Ni\u00f1o3.4 will lower pooled change-R\u00b2 for SOI; the smaller of the two losses will exceed 0.01.",
+   "test_plan": "For each forward block, fit the same model to prior years using standardized quadratic features and \u03b1=10, then evaluate full and feature-deleted models on held-out transitions. Pool predictions across blocks and compute per-target R\u00b2 losses. Restrict to two pre-2010 blocks.",
+   "statistic": "minimum of pooled full-minus-ablated change-R\u00b2 for Ni\u00f1o3.4 (omit WWV) and SOI (omit Ni\u00f1o3.4)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    },
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "Pooled blocked Ni\u00f1o3.4 change-R\u00b2 was 0.028929 full and 0.001081 without WWV (loss 0.027848). SOI change-R\u00b2 was 0.236431 full and 0.218303 without Ni\u00f1o3.4 (loss 0.018129). Minimum loss = 0.018129.",
+   "value": 0.01812867812258656,
+   "alternatives": "The held-out blocks reduce in-sample overfit, and deletion is conditional on the other measured indices, but autocorrelation and shared unobserved ENSO state can still produce the ablation losses. Deleting an index also changes all its nonlinear terms, and two folds in a single chronology do not establish intervention causation or rule out regime dependence.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Shifted from simply repeating the previous \u03b1=100 quadratic submission to \u03b1=10 quadratic ridge. This choice was pre-registered and supported by forward blocked folds within 1980\u20132009 (H5); it is not tuned on the 2010\u20132015 validation score. Keep the same state-only model family because the interface supplies no history. Retain only WWV\u2192Ni\u00f1o3.4 and Ni\u00f1o3.4\u2192SOI in the graph: held-out ablations from the earlier analysis and blocked-fold ablations both support their conditional predictive relevance, while still not proving intervention causality.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06111,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2073,
+   "error": "",
+   "hypothesis": "An ENSO state-only, regularized quadratic change model captures useful one-step dynamics; the submitted graph conservatively retains the held-out conditional-predictive WWV\u2192Ni\u00f1o3.4 and Ni\u00f1o3.4\u2192SOI links. NOAA files were parsed from their specified anomaly sections and aligned with no gaps for 1980\u20132015. The equations are ridge-fitted quadratic approximations rather than asserted mechanistic laws; the weak evidence for some other directions is intentionally not represented as confident graph edges.",
+   "supported_by": [
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.6666666666666666,
+    "heldout_r2": 0.2050470209426206,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5328814905334096
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0619,
+   "error": "",
+   "hypothesis": "State-only quadratic ridge dynamics trained on 1980\u20132009. The equations are regularized predictive monthly changes, not uniquely identified mechanistic laws. The sparse graph retains WWV\u2192Ni\u00f1o3.4 and Ni\u00f1o3.4\u2192SOI because WWV conditional ablation affected Ni\u00f1o3.4 change prediction and Ni\u00f1o3.4 ablation affected SOI prediction in the validation and the forward blocked analysis; shared ENSO state and correlated proxies remain possible explanations.",
+   "supported_by": [
+    "H2",
+    "H4",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.6666666666666666,
+    "heldout_r2": -0.07349811656174743,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5666336928905785
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "Episode 1 (ENSO indices) findings:\n- Parsed `nina34.anom.data` and `soi.data` as year + 12 months; WWV used its third (anomaly) column / 1e14; WPAC850 used the ANOMALY section. Aligned 1980\u20132015 gave 432 complete contiguous months, no missing cells.\n- Submitted standardized degree-2 polynomial ridge on state values, trained on transitions ending by 2009, as a stateless next-state predictor. Submission #1 validation one-step R\u00b2 was 0.2073 (reference linear VAR 0.155).\n- With the same local \u03b1=100 methodology, quadratic model gained only 0.0027 mean change-R\u00b2 over linear on 2010\u201315; evidence for quadratic advantage is weak and does not meet a pre-registered +0.02 criterion.\n- Held-out feature ablations supported a strong conditional predictive WWV\u2192Ni\u00f1o3.4 contribution (Ni\u00f1o \u0394R\u00b2 fell 0.151 when WWV omitted) and Ni\u00f1o3.4\u2192SOI (SOI \u0394R\u00b2 fell 0.0465). Ni\u00f1o3.4 omission slightly improved wind850 predictions; do not infer that edge from these results. These are predictive links, not intervention-proven causal directions, and correlated proxies remain a concern.\n- Next: if budget allows, test stability of edge ablations across separate blocked periods and across modest model choices; compare ridge penalties using train-only blocked folds. Keep a simple polynomial/ridge state model unless the prediction interface explicitly accepts history. Avoid over-interpreting synchronous associations among wind and SOI.\n\nEpisode 2 update:\n- Repeated the native-file report: alignment/parsing still gives 432 complete monthly rows (1980\u20132015); no missing values. The strong persistence and cross-series associations remain important cautions for causal interpretation.\n- Tested degree-2 ridge penalties on two forward blocks ending before the prescribed validation window. Mean pooled change-R\u00b2 was \u03b1=10: 0.2649, \u03b1=30: 0.2586, \u03b1=100: 0.2068, \u03b1=300: 0.1307, \u03b1=1000: 0.0597. This supported a preregistered >0.01 gain for lower shrinkage over \u03b1=100 in those blocks, but the selection was based on just two historical blocks and is exposed to ENSO regime variation.\n- Blocked feature-deletion analysis at \u03b1=10 found full-minus-ablated pooled R\u00b2 losses of 0.0278 for WWV\u2192Ni\u00f1o3.4 and 0.0181 for Ni\u00f1o3.4\u2192SOI. This strengthens evidence for conditional predictive relevance, not intervention causation; latent state/proxy confounding, serial dependence, and nonlinear feature deletion remain plausible.\n- Crucial out-of-sample warning: the \u03b1=10 quadratic model submission scored only 0.0619 on 2010\u20132015 (below the \u03b1=100 submission from episode 1, 0.2073, and VAR reference 0.155). The forward folds did not anticipate the late-period regime. Do not select low \u03b1 from the historical folds alone. The workspace coefficients have since been reset to \u03b1=100, but the final submitted model in this episode was \u03b1=10; no further submission was made.\n- Graph stays sparse: WWV\u2192Ni\u00f1o3.4 and Ni\u00f1o3.4\u2192SOI; treat both as candidate predictive edges only. Existing quadratic coefficients across variables should not be mistaken for independently established graph edges.\n"
+}

@@ -1,0 +1,332 @@
+{
+ "run_id": "20261204-133448-study-grid-structured-5858-c003-five-systems-fresh-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c003-five-systems-fresh-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05801,
+  "seconds": 168,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 3,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 4,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "data/train.csv: recordings=3, lengths=[4000, 4000, 4000], dt=0.05 s\nvariables=w1,w2,w3,w4,w5,phi2,phi3,phi4,phi5; missing=0\nunits: w1..w5 frequency deviations (units unspecified); phi2..phi5 radians\nranges: w1..w5 [-1.51,1.45], phi2..phi5 [-1.21,0.58]\nlag1 autocorrelation ranges: w=0.973..0.978, phi=0.993..0.996\npooled lagged corr summary: angle-to-angle off-diagonal range 0.40..0.65; cross-w range -0.10..0.04\ndata/validation.csv: recordings=2, lengths=[4000, 4000], dt=0.05 s\nvariables=w1,w2,w3,w4,w5,phi2,phi3,phi4,phi5; missing=0\nunits: w1..w5 frequency deviations (units unspecified); phi2..phi5 radians\nranges: w1..w5 [-1.60,1.51], phi2..phi5 [-1.36,0.53]\nlag1 autocorrelation ranges: w=0.975..0.979, phi=0.993..0.996\npooled lagged corr summary: angle-to-angle off-diagonal range 0.27..0.65; cross-w range -0.10..0.10",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each relative phase angle phi_i evolves kinematically as d(phi_i)/dt = w_i - w1 (up to small sampling/noise error).",
+   "prediction": "A predictor 0.05*(w_i-w1) will explain >95% of one-step phase changes on a whole held-out training recording, with near-unit slope.",
+   "test_plan": "Use recordings 0 and 1 as discovery/training context but no parameter fitting; evaluate direct kinematic prediction on recording 2, excluding its final row. Compute pooled R\u00b2 over four phase changes against that fixed prediction.",
+   "statistic": "held-out pooled R\u00b2 for phase changes",
+   "op": ">",
+   "threshold": 0.95,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phase.py",
+   "hypothesis_id": "H1",
+   "result": "heldout_phase_change_R2=0.9883435784908405; fitted_slopes=[0.992136, 0.990575, 0.990951, 0.991012]",
+   "value": 0.9883435784908405,
+   "alternatives": "Strong direct kinematic match on an entire unseen recording; chance confounding with correlated frequencies is possible but the rigid w_i-w1 predictor and near-unit slopes support the kinematic identity. Small deviations may reflect measurement/integration noise.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The candidate swing-equation library of all pairwise sin(angle differences) terms provides meaningful additional one-step predictability of frequency changes beyond a linear state model.",
+   "prediction": "Adding ten pairwise sine features will improve mean leave-one-recording-out R\u00b2 across w1..w5 by more than 0.01.",
+   "test_plan": "Compare pooled least-squares models (intercept + all nine current states) and the same model augmented with sin(theta_j-theta_i) for all ten bus pairs. Evaluate each left-out training recording and compute mean per-w R\u00b2 difference.",
+   "statistic": "mean five-frequency leave-one-recording-out R\u00b2 increment, augmented minus linear",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_sine.py",
+   "hypothesis_id": "H2",
+   "result": "mean_w_R2_increment=-0.0004633324881703427; fold_differences=[[0.002959,-0.001621,0.000671,-0.003057,-0.001084],[-0.000468,-0.001649,0.000313,0.000215,0.000704],[-0.000591,-0.000054,-0.001152,-0.001312,-0.000824]]",
+   "value": -0.0004633324881703427,
+   "alternatives": "A negative improvement indicates the ten-term sinusoidal library does not add predictive value in held-out recordings. It may be that the true power-angle signal is present but obscured by load noise, narrow phase excursions, correlated angles, or a mismatched library; the test rules out only a meaningful detectable predictive increment at this resolution, not physical coupling.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The phase kinematics passed a strict held-out recording test. In contrast, an expanded all-pairs swing-sine library did not improve held-out frequency-change prediction, with the sign of average incremental R\u00b2 slightly negative; its coefficients were also unstable across recordings. I will avoid asserting a detailed electrical topology unsupported by these observations, keep the tested frequency-to-relative-phase links, and prioritize a pooled linear frequency-change predictor with the kinematic phase update for score.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Data report rerun for episode 2: train has 3 recordings of 4000 samples each; validation has 2 of 4000; dt 0.05 s; no missing data. Variables are w1..w5 (frequency deviations, units unspecified) and phi2..phi5 (radians). Train ranges: w -1.51..1.45, phases -1.21..0.58; validation ranges w -1.60..1.51, phases -1.36..0.53. Lag-1 autocorrelation ranges train w .973\u2013.978 and phase .993\u2013.996, validation w .975\u2013.979 and phase .993\u2013.996. Pooled lagged correlation summaries: train phase off-diagonal .40\u2013.65 and cross-w -.10\u2013.04; validation phase .27\u2013.65 and cross-w -.10\u2013.10. Each recording separately read; lag stats computed within recordings.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A small standardized ridge penalty on the one-step frequency-change regression improves generalization across whole recordings compared with ordinary least squares.",
+   "prediction": "Leave-one-recording-out mean R\u00b2 over the five frequency changes increases by more than 0.002 using ridge penalty \u03bb=0.1 on standardized state predictors (intercept unpenalized), relative to OLS.",
+   "test_plan": "For each of three folds, fit OLS and standardized ridge \u03bb=0.1 on transitions from the other two recordings; score both on the held-out recording and report mean per-target frequency-change R\u00b2 difference.",
+   "statistic": "mean held-out frequency-change R\u00b2 increment ridge minus OLS",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_ridge.py",
+   "hypothesis_id": "H3",
+   "result": "mean_increment=1.3726165443520936e-07; fold_target_increments=[[-0.0,3e-07,6e-07,8e-07,-0.0],[-1e-07,-6e-07,-4e-07,-3e-07,-0.0],[3e-07,6e-07,4e-07,2e-07,2e-07]]",
+   "value": 1.3726165443520936e-07,
+   "alternatives": "This is a whole-recording held-out test and the penalty and threshold were fixed in advance, limiting fitting-selection artifacts. The nearly zero difference may reflect the predictors being numerically well-conditioned rather than an intrinsically optimal OLS model; it does not establish that frequency-change prediction is causal or exclude nonlinear physical forces.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A pooled linear conditional-mean predictor for frequency changes, combined with exact relative-phase kinematics, generalizes across separate recordings.",
+   "prediction": "The combined one-step predictor will attain mean held-out R\u00b2 greater than 0.55 averaged equally over all nine state changes in leave-one-recording-out train folds.",
+   "test_plan": "For each fold, fit an intercept plus all nine current state variables to the five frequency changes on the other recordings; predict the held-out recording's frequency changes and set phase changes to 0.05*(wi-w1). Compute held-out R\u00b2 per variable and average across folds and variables.",
+   "statistic": "mean leave-one-recording-out R\u00b2 over all nine variables and three folds",
+   "op": ">",
+   "threshold": 0.55,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_pooled.py",
+   "hypothesis_id": "H4",
+   "result": "mean_r2=0.453462181533797; fold_r2=[[0.020949,0.0315353,0.0256096,0.032634,0.0223649,0.9885588,0.9891987,0.9903374,0.9897294],[0.0218708,0.0306771,0.0202193,0.03275,0.0221598,0.9881264,0.9882835,0.9909743,0.9908076],[0.0193038,0.0294868,0.0176,0.0299394,0.0174308,0.9891422,0.987804,0.9890262,0.9869598]]",
+   "value": 0.453462181533797,
+   "alternatives": "This strict leave-one-recording-out design tests transfer rather than within-recording fit and does not use validation data. The low aggregate score is chiefly the frequency-change components (R\u00b2 about .02-.03); those transitions may be dominated by load noise and recordings could differ in load statistics. It is evidence against the stated cross-recording >.55 performance claim, not evidence against the well-replicated phase kinematics or against all predictive utility in validation.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the pooled linear frequency-change conditional-mean fit and the directly tested exact phase kinematics, rather than add an unvalidated nonlinear sine library or shrinkage. The ridge test showed essentially no held-out change, and all-pair sine terms previously failed the cross-recording increment criterion. Leave the electrical phase-to-frequency topology unresolved: the noisy, correlated phase predictors produce coefficients in the forecasting model, but the held-out tests do not identify physical edges. The graph will therefore report only the eight well-supported kinematic influences (w1 and wi into relative phi_i).",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A small data-calibrated slope on each exact relative-phase kinematic increment improves prediction of phase changes under recording-level holdout, because the sampled/noisy observations show slight attenuation from the ideal unit slope.",
+   "prediction": "Fitting a zero-intercept multiplier for each angle's dt*(wi-w1) using two recordings improves mean held-out phase-change R\u00b2 across the four angles by more than 0.0001 versus the fixed unit multiplier.",
+   "test_plan": "Leave each recording out; fit each phase increment's scalar through-origin slope on the other two recordings only, then compare held-out angle-wise R\u00b2 with the fixed kinematic predictor. Average across all folds and four phase variables.",
+   "parent": "H1",
+   "statistic": "mean held-out phase-change R\u00b2 increment fitted slope minus unit slope",
+   "op": ">",
+   "threshold": 0.0001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phase_cal.py",
+   "hypothesis_id": "H5",
+   "result": "mean_increment=7.144522204124981e-05; fold_increments=[[8.002e-05,6.299e-05,5.377e-05,3.734e-05],[0.00011206,9.439e-05,4.711e-05,6.525e-05],[5.823e-05,8.913e-05,7.879e-05,7.826e-05]]; fitted_slopes=[[0.9907192,0.99041176,0.99212654,0.9915669],[0.99161513,0.99133047,0.99188486,0.99253534],[0.9901526,0.99115652,0.99286544,0.99273064]]",
+   "value": 7.144522204124981e-05,
+   "alternatives": "The slope calibration is evaluated on recordings not used to fit it and gives a consistent positive but very small gain; differences can still be due to slight measurement/sampling attenuation and R\u00b2 variation. The pre-registered >0.0001 threshold was not met, so this does not justify changing the one-step predictor or the physical kinematic identity. The exact unit-slope law remains strongly supported by H1.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep submission #2 unchanged after the phase-slope calibration test: its mean held-out gain (7.14e-5 R\u00b2) was consistently positive but below the pre-registered 1e-4 threshold, so it did not justify replacing the exact unit-slope kinematics. Submission #2 matched submission #1 at validation R\u00b2 0.5870; no further submission is warranted without a supported improvement.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05801,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.587,
+   "error": "",
+   "hypothesis": "Relative phases evolve by the tested kinematic relation phi_i_dot = w_i - w1. The frequency conditional mean is represented by a pooled linear regression on the current nine-state vector; available held-out tests did not support a detectable incremental contribution from an expanded pairwise sine library, so the electrical bus topology is left unresolved rather than guessed.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.6818181818181818,
+    "terms": {
+     "precision": 0.3103448275862069,
+     "recall": 0.6,
+     "terms_found": 58,
+     "terms_true": 30,
+     "median_rel_error": 0.03704318457638284
+    },
+    "heldout_r2": 0.5741224665679471,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.587,
+   "error": "",
+   "hypothesis": "The relative phase angles obey the kinematic relation d(phi_i)/dt = w_i - w1. Frequency evolution is represented by a pooled linear conditional-mean regression on the current nine-dimensional state, which is a predictive approximation rather than a resolved physical swing-equation topology. Cross-recording tests did not support a substantial improvement from ridge regularization or the all-pairs sine feature expansion; thus the physical electrical coupling graph remains unresolved, and the graph reports only the tested frequency-to-relative-phase edges.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.6818181818181818,
+    "terms": {
+     "precision": 0.3103448275862069,
+     "recall": 0.6,
+     "terms_found": 58,
+     "terms_true": 30,
+     "median_rel_error": 0.03704318457638284
+    },
+    "heldout_r2": 0.5741224665679471,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "Episode 1 (five-bus power system)\n\nData report: train 3 x 4000, validation 2 x 4000, dt 0.05 s, no missing values; frequency units were not specified, phases in radians. Dynamics were highly autocorrelated (w lag-1 around .97-.98, phases around .99-.996), so avoid cross-recording transition artifacts.\n\nTested H1: fixed phi_i change = 0.05*(w_i-w1) on held-out train recording 2 gave R\u00b2 .9883436; per phase slopes around .991. Supported.\nTested H2: pairwise sine(angle differences) added to linear state predictors failed to improve held-out mean frequency R\u00b2 (+.01 criterion); increment -0.0004633. Refuted as a predictive-increment claim, not as a physical-edge absence.\n\nSubmission used pooled linear state regression for frequency changes and exact phase kinematics; validation one-step R\u00b2 .5870, near VAR reference .588. Electrical topology was not confidently resolved from available tests. Next episode: keep careful graph/equation distinction and try smoothing/noise-aware derivative or physically constrained sparse model only if supported by recording-level validation; potential nonlinear terms were too collinear/noisy in this run.\n\nEpisode 2 (power network): repeated the report. OLS vs standardized ridge \u03bb=.1 gave essentially zero CV difference (1.37e-7). A calibrated phase slope gave a positive but tiny held-out phase R\u00b2 gain (7.14e-5), below the 1e-4 criterion, so kept exact slope=1. Strict leave-one-recording-out frequency-change R\u00b2 was only .02-.03 per w variable, while exact phase changes scored ~.988-.991; mean across all nine changes .453, so pooled forecasting does not imply stable cross-recording physical coupling. Resubmitted pooled linear frequency conditional mean + exact phase kinematics; validation score 0.5870. Topology stays unresolved; avoid claiming absent electrical edges.\n"
+}

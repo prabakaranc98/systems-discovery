@@ -1,0 +1,548 @@
+{
+ "run_id": "20261204-152027-study-fhn2-structured-0.4-72098-m001-g1c1-r0",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06411,
+  "seconds": 220,
+  "observations": 1,
+  "hypotheses": 14,
+  "tests": 9,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 5,
+   "supported": 7,
+   "refuted": 1,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 3000 rows and validation 2 of 3000; all four dimensionless variables complete. Values span roughly a1/a2 [-2.06,2.0], b1/b2 [-0.49,1.61]. Lag-1 autocorrelations are ~0.9995, while cross-variable lagged correlations are large, especially a1\u2194a2 (~0.98) and b1\u2194b2 (~0.97); these raw correlations are compatible with shared oscillatory dynamics and do not identify direct edges. Time increments are 0.1.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a1 has a nonzero conditional instantaneous differential-response effect on b1, beyond b1 and the additive cubic terms of a2 and b2.",
+   "prediction": "The driver a1 block (linear, quadratic, cubic standardized state terms) has a nonzero HAC Wald effect in the b1 derivative regression, Holm-adjusted over all 12 directed inter-variable pairs at familywise .05.",
+   "test_plan": "Fit the predeclared additive cubic-in-each-state differential regression and use Newey-West covariance with lag 40 separately within each training recording; test the 3-df a1 block conditional on all other state blocks. Apply Holm correction across 12 pairs.",
+   "statistic": "Holm-adjusted p-value for a1 -> b1 conditional HAC Wald block test",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "b1 has a nonzero conditional instantaneous differential-response effect on a1, beyond the other three state variables' additive cubic terms.",
+   "prediction": "The b1 block has a nonzero HAC Wald effect in the a1 derivative regression, Holm-adjusted across 12 directed pairs at familywise .05.",
+   "test_plan": "Fit additive cubic-in-each-state differential regression, Newey-West covariance lag 40 within recordings, 3-df b1 block conditional on other state blocks; Holm across 12 directed pairs.",
+   "statistic": "Holm-adjusted p-value for b1 -> a1 conditional HAC Wald block test",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a2 has a nonzero conditional instantaneous differential-response effect on a1, beyond the other three state variables' additive cubic terms.",
+   "prediction": "The a2 block has a nonzero HAC Wald effect in the a1 derivative regression, Holm-adjusted across 12 directed pairs at familywise .05.",
+   "test_plan": "Fit additive cubic-in-each-state differential regression, Newey-West covariance lag 40 within recordings, 3-df a2 block conditional on other state blocks; Holm across 12 directed pairs.",
+   "statistic": "Holm-adjusted p-value for a2 -> a1 conditional HAC Wald block test",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a1 has a nonzero conditional instantaneous differential-response effect on a2, beyond the other three state variables' additive cubic terms.",
+   "prediction": "The a1 block has a nonzero HAC Wald effect in the a2 derivative regression, Holm-adjusted across 12 directed pairs at familywise .05.",
+   "test_plan": "Fit additive cubic-in-each-state differential regression, Newey-West covariance lag 40 within recordings, 3-df a1 block conditional on other state blocks; Holm across 12 directed pairs.",
+   "statistic": "Holm-adjusted p-value for a1 -> a2 conditional HAC Wald block test",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a2 has a nonzero conditional instantaneous differential-response effect on b2, beyond the other three state variables' additive cubic terms.",
+   "prediction": "The a2 block has a nonzero HAC Wald effect in the b2 derivative regression, Holm-adjusted across 12 directed pairs at familywise .05.",
+   "test_plan": "Fit additive cubic-in-each-state differential regression, Newey-West covariance lag 40 within recordings, 3-df a2 block conditional on other state blocks; Holm across 12 directed pairs.",
+   "statistic": "Holm-adjusted p-value for a2 -> b2 conditional HAC Wald block test",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "a2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "b2 has a nonzero conditional instantaneous differential-response effect on a2, beyond the other three state variables' additive cubic terms.",
+   "prediction": "The b2 block has a nonzero HAC Wald effect in the a2 derivative regression, Holm-adjusted across 12 directed pairs at familywise .05.",
+   "test_plan": "Fit additive cubic-in-each-state differential regression, Newey-West covariance lag 40 within recordings, 3-df b2 block conditional on other state blocks; Holm across 12 directed pairs.",
+   "statistic": "Holm-adjusted p-value for b2 -> a2 conditional HAC Wald block test",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "b2",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "edge_hac_val.py",
+   "hypothesis_id": "H1",
+   "result": "Validation independent recordings: a1->b1 block Wald W=88.382839 (3 df), Holm-adjusted p=3.4116575e-18 across 12 directed pairs. Training screening/test had Holm p=6.8943076e-19.",
+   "value": 3.4116575e-18,
+   "alternatives": "The conditional additive-cubic derivative association replicated on unused recordings, with HAC lag 40 and Holm familywise correction addressing serial dependence and 12-pair screening. HAC asymptotics may still understate uncertainty if longer-memory dependence remains; unmeasured common causes and misspecified conditioning functions mean this supports the specified conditional response association, not an assumption-free intervention effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "edge_hac_val.py",
+   "hypothesis_id": "H2",
+   "result": "Validation b1->a1 block Wald W=3232.8033 (3 df), Holm-adjusted p underflows to 0. Training Holm p=0.",
+   "value": 0,
+   "alternatives": "Replicated conditional additive-cubic association; HAC lag 40 and Holm correction address serial dependence and screening, but residual long-memory, unobserved common causes, and functional-form misspecification remain possible. This is an equation-response association, not independent proof of intervention causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "edge_hac_val.py",
+   "hypothesis_id": "H3",
+   "result": "Validation a2->a1 block Wald W=994.07738 (3 df), Holm-adjusted p=3.120106e-214. Training Holm p=0.",
+   "value": 3.120106e-214,
+   "alternatives": "Independent validation replication; Newey-West lag 40 and Holm correction address serial autocorrelation and pair screening. Persistent omitted common causes and additive-cubic misspecification can still produce conditional association.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "edge_hac_val.py",
+   "hypothesis_id": "H4",
+   "result": "Validation a1->a2 block Wald W=1423.8475 (3 df), Holm-adjusted p=1.9697478e-307. Training Holm p=0.",
+   "value": 1.9697478e-307,
+   "alternatives": "Independent validation replication; Newey-West lag 40 and Holm correction address autocorrelation and 12-pair testing. Common drivers and conditional-function misspecification are not eliminated.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "edge_hac_val.py",
+   "hypothesis_id": "H5",
+   "result": "Validation a2->b2 block Wald W=112.44343 (3 df), Holm-adjusted p=2.6153411e-23. Training Holm p=5.4147073e-28.",
+   "value": 2.6153411e-23,
+   "alternatives": "Strong independent validation replication under the registered additive-cubic conditional test and familywise adjustment. Serial dependence is HAC-adjusted, though long-memory, unobserved causes, and functional-form alternatives remain.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "edge_hac_val.py",
+   "hypothesis_id": "H6",
+   "result": "Validation b2->a2 block Wald W=3092.5885 (3 df), Holm-adjusted p=0. Training Holm p=0.",
+   "value": 0,
+   "alternatives": "Independent validation replication with HAC lag 40 and Holm correction addresses serial dependence and multiple tested pairs. Unmeasured causes, persistent dependence, and misspecified additive-cubic conditional form remain possible.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A symmetric shared cubic oscillator equation fitted on training recordings predicts unseen one-step changes better than persistence and VAR(1).",
+   "prediction": "The one-step change R\u00b2 on the two validation recordings exceeds 0.60 and the pooled train-fitted VAR(1) validation change R\u00b2.",
+   "test_plan": "Refit the shared equations only on train recordings; evaluate one-step change R\u00b2 on validation recordings; also fit pooled VAR(1) on train as a baseline. No validation tuning.",
+   "statistic": "validation one-step change R\u00b2 of shared cubic model",
+   "op": ">",
+   "threshold": 0.6,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.6,
+   "program": "fit_shared.py",
+   "hypothesis_id": "H7",
+   "result": "Shared cubic model validation change R\u00b2=0.7421243405194857; pooled train-fitted VAR(1) validation change R\u00b2=0.3361612723692703; persistence=0.",
+   "value": 0.7421243405194857,
+   "alternatives": "Training fit was evaluated on two independent held-out recordings, limiting ordinary overfit; validation was not used to tune parameters. Time-correlated one-step errors do not establish accurate rollouts, and model functional form could be wrong outside the observed attractor.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The coverage ledger is: six driver\u2013target links have familywise-corrected, validation-replicated conditional additive-cubic differential-response evidence (a1\u2192b1, b1\u2192a1, a2\u2192a1, a1\u2192a2, a2\u2192b2, b2\u2192a2). Six remaining intervariable pairs were included in the 12-pair screen but were not formally pre-registered as individual absences; their nonsignificant p-values do not decide nonexistence. No interaction-basis or lagged-driver rival has yet been tested; carry both forward. Use a symmetry-pooled oscillator model as a concise fitted description, not a complete causal proof. It predicts one-step validation changes better than VAR, but rollout/push checks are training-only and the equations' zero coefficients for unverified pairs are modeling choices, not established absences.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 carries forward the six individually supported conditional response links from H1\u2013H6, but their inference remains conditional on the additive-cubic model. The six unaddressed ordered pairs (a1\u2192b2, b1\u2192a2, b1\u2192b2, a2\u2192b1, b2\u2192a1, b2\u2192b1) remain unresolved, not absent; H7 is predictive evidence only. In line with the prior agenda, first test the unexamined nonlinear-interaction rival before tuning the one-step predictor. Then assess rollout/stability and provisionally rank undecided pairs by screened conditional evidence.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one contemporaneous cross-variable pairwise interaction contributes a nonzero conditional differential-response association to at least one state derivative, beyond the additive cubic state terms in the 4-equation system.",
+   "prediction": "A single omnibus HAC Wald test of the 24 interaction coefficients (six distinct state-pair products in each of four derivative equations), controlling additive cubic terms and clustering within the three independent training recordings, yields p < 0.01.",
+   "test_plan": "Use the training recordings only. Standardize current state variables, regress each forward finite-difference derivative on an intercept and additive powers 1\u20133 of all four states plus all six cross-products; form one joint 24-df Newey-West HAC Wald test, summing covariance contributions within recordings (lag 40). This is a group test for at least one interaction, not evidence for every term. It is a rival-model conditional association test, not an intervention claim.",
+   "statistic": "omnibus HAC Wald chi-square(24) p-value for the interaction block",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "interaction_test.py",
+   "hypothesis_id": "H8",
+   "result": "omnibus_W=32.810015862 df=24 p=0.108145994526; target-block p-values: a1 0.384179449, b1 0.091742253, a2 0.746012801, b2 0.060354227.",
+   "value": 0.108145994526,
+   "alternatives": "The omnibus HAC covariance accounts for serial dependence up to lag 40 and sums separately within recordings; there is only one pre-specified group test, so no across-target screening correction was needed. Three training recordings are few independent units, non-Gaussian model error or longer memory may invalidate asymptotic calibration, and failure to reject does not establish interaction absence. This is training-only conditional-association evidence, not a recording-held-out confirmation.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Adding one-step-lagged state values to an additive-cubic current-state model improves prediction of validation-recording derivatives by a practically meaningful amount.",
+   "prediction": "The train-fitted pooled model with lagged values will improve total validation change R\u00b2 over the otherwise identical current-state-only model by more than 0.01.",
+   "test_plan": "Fit nested linear-in-parameters models separately for each target derivative: intercept, additive powers 1\u20133 of all four current states, then optionally the four states at t\u22121. Pool training transitions without crossing recording boundaries; evaluate on the two unused validation recordings and report aggregate R\u00b2 difference for changes. This tests incremental prediction/memory, not direct causal effects; validation is held out from fitting.",
+   "statistic": "validation aggregate change R\u00b2 gain with one-step lagged states over current-state additive cubic model",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "lagged_prediction.py",
+   "hypothesis_id": "H9",
+   "result": "validation_current_only_change_R2=0.741888097208; validation_with_lag_change_R2=0.741789124724; validation_R2_gain=-9.89724835539e-05.",
+   "value": -9.89724835539e-05,
+   "alternatives": "Validation is recording-held-out and parameters were fit on training only, reducing overfit concerns for this fixed nested comparison. It rules out only a >0.01 aggregate predictive gain for this particular one-step-lag linear basis; nonlinear/history features, longer lags, limited test recordings, and measurement noise remain possible. This is prediction, not evidence that lagged causal effects are absent.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H10",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "a1 has a nonzero conditional instantaneous differential-response effect on b2 beyond additive cubic terms of all four current states.",
+   "prediction": "The individual directed-pair Wald test for a1\u2192b2 has Holm-adjusted p < 0.05 across the 12 directed pairs.",
+   "test_plan": "Use the all-12-pair additive-cubic conditional HAC regression on validation recordings, Newey-West lag 40 within recording; control familywise error with Holm. This pair was previously screened in episode 1, so this is an audit of the unresolved branch and not fresh independent confirmation; a nonsignificant result will not establish absence.",
+   "statistic": "Holm-adjusted p-value for conditional HAC Wald bloc a1 -> b2",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "H11",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "b1 has a nonzero conditional instantaneous differential-response effect on a2 beyond additive cubic terms of all four current states.",
+   "prediction": "The individual directed-pair Wald test for b1\u2192a2 has Holm-adjusted p < 0.05 across the 12 directed pairs.",
+   "test_plan": "Use the all-12-pair additive-cubic conditional HAC regression on validation recordings, Newey-West lag 40 within recording; control familywise error with Holm. This pair was previously screened in episode 1, so this is an audit of the unresolved branch and not fresh independent confirmation; a nonsignificant result will not establish absence.",
+   "statistic": "Holm-adjusted p-value for conditional HAC Wald bloc b1 -> a2",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "H12",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "b1 has a nonzero conditional instantaneous differential-response effect on b2 beyond additive cubic terms of all four current states.",
+   "prediction": "The individual directed-pair Wald test for b1\u2192b2 has Holm-adjusted p < 0.05 across the 12 directed pairs.",
+   "test_plan": "Use the all-12-pair additive-cubic conditional HAC regression on validation recordings, Newey-West lag 40 within recording; control familywise error with Holm. This pair was previously screened in episode 1, so this is an audit of the unresolved branch and not fresh independent confirmation; a nonsignificant result will not establish absence.",
+   "statistic": "Holm-adjusted p-value for conditional HAC Wald bloc b1 -> b2",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "b1",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "H13",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "a2 has a nonzero conditional instantaneous differential-response effect on b1 beyond additive cubic terms of all four current states.",
+   "prediction": "The individual directed-pair Wald test for a2\u2192b1 has Holm-adjusted p < 0.05 across the 12 directed pairs.",
+   "test_plan": "Use the all-12-pair additive-cubic conditional HAC regression on validation recordings, Newey-West lag 40 within recording; control familywise error with Holm. This pair was previously screened in episode 1, so this is an audit of the unresolved branch and not fresh independent confirmation; a nonsignificant result will not establish absence.",
+   "statistic": "Holm-adjusted p-value for conditional HAC Wald bloc a2 -> b1",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "a2",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  },
+  {
+   "id": "H14",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "b2 has a nonzero conditional instantaneous differential-response effect on a1 beyond additive cubic terms of all four current states.",
+   "prediction": "The individual directed-pair Wald test for b2\u2192a1 has Holm-adjusted p < 0.05 across the 12 directed pairs.",
+   "test_plan": "Use the all-12-pair additive-cubic conditional HAC regression on validation recordings, Newey-West lag 40 within recording; control familywise error with Holm. This pair was previously screened in episode 1, so this is an audit of the unresolved branch and not fresh independent confirmation; a nonsignificant result will not establish absence.",
+   "statistic": "Holm-adjusted p-value for conditional HAC Wald bloc b2 -> a1",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "b2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06411,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5633,
+   "error": "",
+   "hypothesis": "The trajectories are well described by two approximately symmetric coupled nonlinear oscillators: each a variable has a cubic self-limitation, is affected by its own b variable and by the other a variable; each b responds to its own a and b. Six conditional additive-cubic differential response links are supported after Holm correction in training and independently replicated on validation: a1\u2192b1, b1\u2192a1, a2\u2192a1, a1\u2192a2, a2\u2192b2, and b2\u2192a2. The equations are a symmetry-pooled fit and achieve validation change R\u00b2 0.742 versus 0.336 for pooled VAR(1); training-only rollout and push checks are credible but do not establish causal effects. The remaining six pairs are unresolved: low graph scores reflect weak screening results, not decided absences. Unverified interactions and delayed effects remain ",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.005874439999999981
+    },
+    "heldout_r2": 0.559348191814006,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5633,
+   "error": "",
+   "hypothesis": "The data are consistent with two coupled oscillator-like pairs. Six source-target pairs have supported, familywise-corrected conditional instantaneous differential-response evidence under the additive-cubic specification: a1\u2192b1, b1\u2192a1, a2\u2192a1, a1\u2192a2, a2\u2192b2, and b2\u2192a2. These are conditional response associations, not assumption-free intervention effects. A shared cubic model predicts held-out one-step changes well. The interaction omnibus test was inconclusive (p=0.108); adding a one-step lag gave no practically meaningful validation prediction gain. The remaining six ordered pairs are unresolved rather than established absent; the current graph ranks them provisionally. The equations are a compact predictive model, not a complete causal graph. Episode 2 had no remaining step for the request",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.005874439999999981
+    },
+    "heldout_r2": 0.559348191814006,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "# Episode 2 closeout / handoff\n\n## System-specific findings\n- Data report O1 is in `report.py`; recordings are independent and complete, sampled at 0.1. State levels are extremely autocorrelated. Preserve recording boundaries.\n- Supported conditional differential-response associations under additive cubic current-state controls, familywise corrected and validation-recording replicated: a1\u2192b1 (H1), b1\u2192a1 (H2), a2\u2192a1 (H3), a1\u2192a2 (H4), a2\u2192b2 (H5), b2\u2192a2 (H6). These support conditional response links, not assumption-free intervention causality.\n- H7 supported the registered predictive claim: shared cubic model validation change R\u00b2 0.7421 versus VAR 0.3362 and persistence 0 (internal evaluation). Actual submission feedback remained validation R\u00b2 0.5633, same as submission #1; don't conflate scoring definitions or claim submission improvement.\n- Episode 2 investigated interaction rival H8: omnibus 24-coefficient HAC test W=32.8100, df=24, p=0.10815 on training. Inconclusive; does not establish no interactions. Per-target block p: a1 .3842, b1 .0917, a2 .7460, b2 .0604.\n- H9 tested lag-memory predictive value. Train-fitted additive cubic plus previous state produced validation change R\u00b2 0.741789 versus .741888 current-only; gain \u22120.000099. Refutes only the registered >.01 predictive-gain claim for this particular lagged linear feature set, not lagged causal effects generally.\n- Six remaining directed intervariable pairs stay unresolved, not absent: a1\u2192b2, b1\u2192a2, b1\u2192b2, a2\u2192b1, b2\u2192a1, b2\u2192b1. `edge_hac_val.py` rerun for the prior all-12 screen reported Holm p-values respectively 1, .6533, 1, 1, 1, 1. These are the same validation recordings already screened in episode 1; no new independent evidence, and nonsignificance is not absence. H10\u2013H14 were registered late but no corresponding test records were completed; b2\u2192b1 had no separate registered hypothesis. Keep these pairs provisional.\n- Submitted model remains the symmetric shared cubic oscillator model in `model.py` / `equations.json`; graph ranks the six supported links highest, other pairs provisionally. Unverified zero terms are modeling choices, not evidence of absence.\n- No `check` call was possible before submission due to the episode step cap. Training rollout, 1/3 SD push stability, term count and coverage remain unverified this episode. Next episode, run check early, inspect deficiencies, revise and recheck before final submission.\n\n## Next actions\n1. Start by validating workspace and immediately run `check` on current model; examine long-horizon rollout and push behavior before spending steps elsewhere.\n2. Preserve all unresolved six-pair ledger entries. Do not call any absent based on nonsignificance.\n3. If more inferential work is permitted, improve confirmatory evidence for unresolved pairs with an error-controlled conditional test and genuinely unused recordings/data; if no fresh data, clearly label it exploratory/re-analysis. Consider equivalence bounds only with a meaningful predeclared effect margin.\n4. Test interaction hypotheses with better calibrated recording-level uncertainty or held-out recording confirmation; current HAC omnibus is inconclusive and only three train recordings informed it.\n5. Keep predictive association separate from direct conditional effect. Report harness submission score separately from bespoke validation change-R\u00b2.\n"
+}

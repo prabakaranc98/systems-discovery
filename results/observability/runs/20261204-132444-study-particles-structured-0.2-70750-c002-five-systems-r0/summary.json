@@ -1,0 +1,143 @@
+{
+ "run_id": "20261204-132444-study-particles-structured-0.2-70750-c002-five-systems-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.03836,
+  "seconds": 116,
+  "observations": 2,
+  "hypotheses": 2,
+  "tests": 3,
+  "decisions": 1,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 4,000-row recordings; validation has 2. State order is x1..x4,v1..v4 at dt=0.05. The playbook reports a shared damped onsite-cubic force plus nearest-neighbor coupling, with position driven by own velocity; prior whole-recording checks favored that compact physical model over unrestricted libraries. Initial rows show nontrivial motion and thermal variation.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dominant deterministic dynamics are shared across particles: acceleration is a constant plus linear damping in own velocity, onsite linear+cubic restoring force, and coupling to immediate spatial neighbors only. Position next-step change is nearly kinematic and uses own velocity, with an acceleration correction.",
+   "prediction": "A pooled model a_i=c0+gamma*v_i+alpha*x_i+beta*x_i^3+k*sum_{j adjacent}(x_j-x_i) will yield stable signs/magnitudes and positive leave-one-recording-out acceleration R\u00b2; adding the acceleration term to position forecast will outperform persistence for position changes.",
+   "test_plan": "Fit the specified pooled model on two recordings and assess on the held-out entire recording, rotating folds. Compare acceleration with a pooled linear baseline and fit a single kinematic correction c from training folds only; report coefficients and held-out one-step change R\u00b2 across variables.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "check.py",
+   "hypothesis_id": "H1",
+   "result": "Leave-one-recording-out shared coefficients: (c0,gamma,alpha,beta,k)=[-0.0331,-0.5500,3.9246,-3.9354,0.3042], [-0.0166,-0.5727,3.9649,-3.9465,0.3141], [-0.0211,-0.5521,3.8428,-3.8696,0.3052]. Held-out acceleration R\u00b2=0.268, 0.273, 0.277. Kinematic c estimates=0.4007, 0.4009, 0.4011. Position-change R\u00b2 about 0.988\u20130.992; velocity-change R\u00b2 about 0.231\u20130.309.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The three whole-recording holdouts consistently recover the same compact local force and kinematic correction, so retain pooled shared coefficients rather than fitting particle-specific or higher-order terms. Represent nearest-neighbor coupling explicitly in the graph and expand the shared force into per-target terms in equations.json. Use c\u22480.4 for the discrete position forecast while the physical derivative remains dx/dt=v.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "model.py",
+   "hypothesis_id": "H1",
+   "result": "Submitted predictor achieved validation mean one-step change R\u00b2=0.6225; reference VAR(1)=0.5231. This is consistent with the held-out-training evidence; validation was used only for final score, not model selection.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The workspace contains 3 independent training recordings (4,000 samples each) and 2 validation recordings. Prior episode notes report a compact shared force model with own-velocity damping, onsite linear/cubic restoring force, and nearest-neighbor displacement coupling; an estimated position update coefficient c\u22480.4 slightly outperformed c=0.5 in recording-level holdouts. Earlier unrestricted terms and residual autoregression did not help. The existing submission files encode that model; I will use only training recordings for new model selection and not tune on validation.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The current pooled physical model is close to optimal, but modest particle-specific coefficients or additional local nonlinear terms may capture reproducible heterogeneity and improve unseen-recording one-step forecasts.",
+   "prediction": "A candidate augmentation will improve leave-one-recording-out mean one-step change R\u00b2 beyond the shared baseline consistently across held-out recordings, without unstable or near-zero coefficients.",
+   "test_plan": "Using only the three training recordings, compare the existing shared force basis against particle-specific linear coefficients and a small set of plausible local terms (neighbor-displacement cubic, neighbor velocities, and quadratic onsite position) in rotating whole-recording holdouts. Use the same position update correction and score each variable's predicted change.",
+   "parent": "H1",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "Evaluation of H2 using training recordings only.",
+   "program": "explore.py",
+   "hypothesis_id": "H2",
+   "result": "Rotating whole-recording holdouts: shared physical-model mean one-step change R\u00b2 0.62865, 0.63195, 0.63274 (mean 0.63111). Adding onsite x\u00b2, relative neighbor velocity, or summed cubic neighbor displacement gave means 0.63106, 0.63110, and 0.63110; all extras 0.63102. `hetero.py` evaluated particle-specific coefficients: all coefficients private scored 0.62859, 0.63156, 0.63269 (mean 0.63095); particle-specific damping mean 0.63102. None consistently improved baseline; acceleration R\u00b2 of baseline was 0.268\u20130.277.",
+   "verdict": "refuted"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.03836,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6225,
+   "error": "",
+   "hypothesis": "Four particles form an open nearest-neighbor chain with shared damped nonlinear onsite restoring forces. Each position is driven by its own velocity; each acceleration depends on its own position (linear and cubic), own velocity, and immediate neighbors' displacement differences. A small constant force is included. The one-step predictor uses the fitted acceleration for velocity and a kinematic position update with c=0.4.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522539999999999
+    },
+    "heldout_r2": 0.6216812386704949,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Notes \u2014 Episode 2\n\n- Reconfirmed that the three training runs are independent; always form transitions within each recording and hold out entire recordings.\n- Tested modest extra force terms (onsite x\u00b2, relative-neighbor velocity, summed cubic neighbor displacement, combined extras) in rotating recording holdouts. None improved the shared five-term force model: mean one-step change R\u00b2 was 0.63111 baseline vs 0.63106, 0.63110, 0.63110 and 0.63102 respectively.\n- Tested particle-specific force coefficients and particle-specific damping. Their mean held-out scores (0.63095 and 0.63102) were marginally below the shared model, with no consistent fold gain. Retain shared coefficients.\n- Prior evidence remains best: a_i = c0 + gamma*v_i + alpha*x_i + beta*x_i^3 + k*sum_adjacent(x_j-x_i), with c0\u2248-0.024, gamma\u2248-0.558, alpha\u22483.91, beta\u2248-3.917, k\u22480.308; x_next\u2248x+dt*v+0.4*dt\u00b2*a, v_next\u2248v+dt*a.\n- Do not use validation to tune. Prior submitted validation score was 0.6225; the newer training-only recording holdout score of about 0.631 is consistent with the model generalizing.\n- Next steps only if additional independent recordings are available: test changes with preregistered whole-recording holdouts. Possible careful extension is alternative finite-time integration/position correction; no evidence supports broadening the local force basis or making coefficients particle-specific.\n"
+}

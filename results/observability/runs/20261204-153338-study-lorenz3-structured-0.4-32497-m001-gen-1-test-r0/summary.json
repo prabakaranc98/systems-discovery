@@ -1,0 +1,421 @@
+{
+ "run_id": "20261204-153338-study-lorenz3-structured-0.4-32497-m001-gen-1-test-r0",
+ "kind": "study",
+ "system": "lorenz3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-gen-1-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.0656,
+  "seconds": 194,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 0,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Three train and two validation recordings, each 2500 samples spanning t=0..49.98 at dt=0.02; z1,z2,z3 dimensionless, no missing values. Training ranges roughly z1[-18.21,18.20], z2[-24.29,24.46], z3[5.75,45.49]; validation similar with z3 down to 3.10. Lag-1 autocorrelations are very high (~.994,.989,.983). Lagged linear associations show z1\u2192z2 correlation ~.82 and z2\u2192z1 ~.92 while z3 cross-correlations are near zero; these are screening-only, not causal decisions. Lag-zero z1-z2 correlation ~.879. Separate recordings were summarized without differencing across boundaries.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "z2 has a positive direct conditional effect on the instantaneous change in z1, controlling z1 (linear local effect), in the observed state range.",
+   "prediction": "The z2 coefficient in a centered-difference regression dz1/dt ~ z1 + z2 will have a positive familywise-adjusted block-bootstrap lower confidence bound in each of the three train recordings.",
+   "test_plan": "Use centered 5-sample (0.10 time-unit) finite-difference derivatives, fit separately per recording; bootstrap contiguous 250-sample blocks within each run (1000 replicates). Test one-sided lower bounds at 1-0.05/6 to allow screening/inference across six directed cross-variable pairs. Statistic is the minimum lower bound across recordings; positive supports this conditional direct-effect claim. This tests a local linear effect, not arbitrary nonlinearity.",
+   "statistic": "minimum recording-wise 99.17% block-bootstrap lower bound for coefficient of z2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Recording coefficients 9.6205, 9.6303, 9.6446; respective 99.17% block-bootstrap lower bounds 9.5917, 9.5837, 9.6083. Registered minimum lower bound = 9.583714980687253.",
+   "value": 9.583714980687253,
+   "alternatives": "Contiguous-block bootstrap preserves local serial dependence and recording-wise replication guards against one-run artifacts; adjust level for six possible directed pairs. This does not eliminate shared deterministic trajectory structure, measurement error, or unobserved common causes, and a local linear conditional association is not by itself an intervention-based direct causal effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At z2=0, z1 has a negative local direct conditional effect on dz3/dt, controlling z2, z3 and the interaction z1*z2; the effect is the coefficient of z1 in this specified bilinear model.",
+   "prediction": "The z1 coefficient is negative in both independent validation recordings and its recording-wise 99.17% block-bootstrap upper bounds are below zero.",
+   "test_plan": "Confirmation-only on the two validation recordings, using centered 0.08-time-unit derivatives and separate OLS regressions dz3/dt ~ 1 + z1 + z2 + z3 + z1*z2. Bootstrap contiguous 250-sample blocks, 1200 replicates; one-sided adjusted 99.17% bounds (six pairwise edges). Statistic is the maximum upper bound across the two validation recordings; <0 supports the conditional effect at z2=0.",
+   "statistic": "maximum recording-wise 99.17% block-bootstrap upper bound for z1 coefficient in dz3",
+   "op": "<",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "z3 has a negative conditional effect on dz2/dt when z1=1, through the specified z1*z3 interaction; controls are z1, z2, and z1*z3's other model terms.",
+   "prediction": "The coefficient of z1*z3 in dz2/dt is negative, with a 99.17% block-bootstrap upper confidence bound below zero in both validation recordings.",
+   "test_plan": "Confirm on both validation recordings, fitting centered-difference dz2/dt ~ 1 + z1 + z2 + z3 + z1*z3 separately; bootstrap contiguous 250-sample blocks (1200 replicates). Use one-sided 99.17% bounds for six directed pairs. Statistic is the maximum recording-wise upper bound of the interaction coefficient; <0 supports this local conditional effect, evaluated at z1=1.",
+   "statistic": "maximum 99.17% block-bootstrap upper bound for z1*z3 coefficient in dz2",
+   "op": "<",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z3",
+     "target": "z2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Validation recording coefficients -0.90249 and -0.90311; 99.17% upper bounds -0.89907 and -0.89582; maximum = -0.8958221289506136.",
+   "value": -0.8958221289506136,
+   "alternatives": "Validation recordings were not used for this coefficient screen, and block bootstrap plus per-recording replication addresses serial correlation and run idiosyncrasy. The inferred interaction form could still be misspecified, and hidden shared causes/trajectory structure remain possible; confirms conditional association, not intervention proof.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At z3=15 (within observed support), z1 has a positive direct conditional effect on dz2/dt in the bilinear local model, controlling z2 and z3; the effect is \u03b2_z1 + 15\u00b7\u03b2_(z1*z3).",
+   "prediction": "This conditional-effect contrast is positive with a 99.17% block-bootstrap lower bound above zero in both validation recordings.",
+   "test_plan": "On validation only, fit centered-difference dz2/dt ~ 1 + z1 + z2 + z3 + z1*z3 per recording; bootstrap contiguous blocks of 250 samples (1200 replicates), calculate \u03b2_z1+15\u03b2_z1z3 per replicate. Use six-pair adjusted one-sided lower bounds. Statistic is the minimum recording-wise bound; >0 supports the chosen-state direct effect.",
+   "statistic": "minimum validation recording 99.17% block-bootstrap lower bound for \u03b2_z1+15\u03b2_z1z3",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Validation recording conditional effects at z3=15 were 10.8352 and 10.8801; 99.17% lower bounds 10.7139 and 10.6783; minimum = 10.678297289667602.",
+   "value": 10.678297289667602,
+   "alternatives": "Independent validation runs confirm a coefficient selected/parameterized from train pattern, while blocks preserve serial dependence and six-edge correction is applied. Inference is conditional on the chosen bilinear functional form; observational confounding and local derivative noise are not eliminated, and effect only directly established at z3=15.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At z1=1, z2 has a positive direct conditional effect on dz3/dt in a bilinear model, controlling z1 and z3; effect is \u03b2_z2 + \u03b2_(z1*z2).",
+   "prediction": "The contrast is positive with adjusted 99.17% block-bootstrap lower bounds above zero in both validation runs.",
+   "test_plan": "On validation recordings, estimate centered finite-difference dz3/dt using regressors 1,z1,z2,z3,z1*z2; resample contiguous 250-sample blocks within runs (1200 draws). Contrast \u03b2_z2+\u03b2_z1z2 corresponds to derivative w.r.t. z2 at z1=1, a state in the observed range. Statistic is minimum 99.17% lower bound over runs; >0 supports this state-conditional edge.",
+   "statistic": "minimum validation recording 99.17% block-bootstrap lower bound for \u03b2_z2+\u03b2_z1z2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 begins by preserving the existing evidence rather than resetting it. Data report O1 already exists and was reproduced in episode 1. Carry H2 (z1\u2192z3 effect only at z2=0, open), H5 (z2\u2192z3 at z1=1, open), and untested z3\u2192z1 explicitly. The training-only check shows good 10-step rollout R\u00b2=.959 and modest bounded pushes (max 1.26x and 1.91x range at 1SD/3SD) but this is not causal evidence. Before any parameter tuning, investigate the unaddressed z3\u2192z1 branch and run the two open contrasts on held-out validation recordings. Maintain distinction between local conditional effects and global graph claims; use a conservative 99.17% block-bootstrap endpoint (Bonferroni-style protection for six screened ordered pairs).",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At z1=0, z3 has a negative additive local conditional effect on dz1/dt, controlling z1 and z2, as estimated by a centered finite-difference linear regression with intercept, z1, z2, and z3, on the observed support.",
+   "prediction": "In each of the two unused validation recordings, the 99.17% block-bootstrap upper bound for the z3 coefficient is below zero.",
+   "test_plan": "Use the two validation recordings separately, estimate centered four-step derivative (x[t+2]-x[t-2])/.08, regress dz1 on 1,z1,z2,z3, resample 250-sample contiguous blocks 1200 times, and take per-recording upper 99.17% endpoint. This tests an additive conditional contrast at z1=0, not arbitrary nonlinear z3 effects. Claim existence only if maximum upper endpoint <0. Six-edge correction motivates the endpoint; validation was not used for this pair's prior screening.",
+   "statistic": "maximum validation-recording 99.17% block-bootstrap upper bound for coefficient of z3 in dz1 model",
+   "op": "<",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z3",
+     "target": "z1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Validation recording 0 coefficient 0.0227476, 99.17% upper 0.111964; recording 1 coefficient 0.0433899, upper 0.101449. Maximum upper endpoint = 0.111964.",
+   "value": 0.11196437986191761,
+   "alternatives": "Contiguous 250-sample block resampling addresses short-range serial dependence and recordings are evaluated separately; validation was unused for the initial train-based claim. The null-compatible interval means this narrow negative-at-z2=0 contrast is unresolved, not refuted. Functional-form misspecification, shared trends, and confounding remain possible; this does not assess the z1*z2 interaction or effects at other z2 states.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "Validation recording 0 z3 coefficient estimate 0.0029593, 99.17% upper 0.0163728; recording 1 estimate 0.00311295, upper 0.0223134. Maximum upper endpoint = 0.0223134.",
+   "value": 0.02231339526002209,
+   "alternatives": "Block resampling within separate recordings handles much short-lag dependence; held-out recordings avoid relying solely on training screening. Endpoint includes zero, so no sign or absence decision. The additive linear contrast at z1=0 cannot rule out nonlinear z3 effects; unmeasured common causes and low effective sample size under autocorrelation remain.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "Validation recording 0 z2 contrast at z1=1 = 0.933843, 99.17% lower 0.864537; recording 1 contrast = 0.917815, lower 0.863541. Minimum lower endpoint = 0.863541.",
+   "value": 0.8635405309991216,
+   "alternatives": "The estimate is evaluated on two validation runs independent of train-based functional-form screening, with contiguous block bootstrap within each run and conservative 99.17% endpoints. It supports only the specified bilinear conditional effect at z1=1, not the entire z2\u2192z3 relation at all states. Shared time trends and model misspecification remain possible; the test is observational, not an intervention.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "In both validation recordings, z2 has a positive additive conditional effect on dz1/dt controlling z1 (the same local linear contrast as H1), independently confirming the observational effect on unused recordings.",
+   "prediction": "The minimum of the two recording-specific 99.17% block-bootstrap lower bounds for the z2 coefficient is >0.",
+   "test_plan": "Estimate the centered four-step dz1/dt on validation runs with regressors 1,z1,z2. For each run, bootstrap contiguous 250-sample blocks 1200 times and compute the 0.833% lower endpoint. This is recording-held-out confirmation of H1's specified additive conditional effect; it does not establish intervention causality or generalize beyond the fitted local linear contrast.",
+   "parent": "H1",
+   "statistic": "minimum validation-recording 99.17% block-bootstrap lower bound for z2 coefficient",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "Validation recording 0 coefficient 9.65469, 99.17% lower endpoint 9.61830; recording 1 coefficient 9.62095, lower endpoint 9.60031. Minimum lower endpoint = 9.600312.",
+   "value": 9.600312136411562,
+   "alternatives": "Held-out recording confirmation plus within-run block bootstrap addresses train-specific selection and much autocorrelation. This does not eliminate shared confounding or derivative/model misspecification and confirms only the additive conditional contrast; it is not an intervention.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At z2=15, z1 has a positive local conditional effect on dz3/dt in a bilinear model, controlling z1,z2,z3 and z1*z2; this is a state-specific refinement of the unresolved zero-z2 contrast H2.",
+   "prediction": "Both validation recordings have a positive 99.17% block-bootstrap lower bound for beta_z1 + 15*beta_(z1*z2).",
+   "test_plan": "In each validation recording regress centered four-step dz3/dt on 1,z1,z2,z3,z1*z2. Bootstrap 250-sample contiguous blocks 1200 times; compute contrast beta_z1 + 15*beta_(z1*z2), the derivative w.r.t. z1 at z2=15, and the 0.833% lower endpoint. z2=15 is within the observed support. This is a conditional observational contrast, with six-pair multiplicity motivating the conservative endpoint.",
+   "parent": "H2",
+   "rival": "H5",
+   "statistic": "minimum validation-recording 99.17% block-bootstrap lower bound for beta_z1 + 15 beta_z1z2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h8.py",
+   "hypothesis_id": "H8",
+   "result": "At z2=15, validation recording 0 conditional z1 effect = 14.3093, 99.17% lower endpoint 14.1999; recording 1 = 14.3169, lower endpoint 14.2418. Minimum lower endpoint = 14.199929.",
+   "value": 14.199929356764224,
+   "alternatives": "Separate unused validation runs and contiguous block resampling support robust local contrast beyond train-based screening; this differs from H2 in the state being tested, so no conflict: H2's z2=0 contrast remains inconclusive while this z2=15 contrast is strongly positive. The bilinear model assumption and observational confounding remain, and this cannot establish an effect for all states.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Resolve the apparent H2/H8 tension narrowly: H2's coefficient/contrast at z2=0 remains inconclusive (upper endpoint 0.112 > 0), while its prespecified refinement H8 found a strongly positive conditional z1 effect at z2=15 (lower endpoint 14.20 in both validation runs). These are different state-conditional effects, not contradictory decisions. H5 independently supports z2\u2192z3 at z1=1. H6's additive z3\u2192z1 contrast includes zero, so it remains provisional rather than a decided absence. H7 independently confirms H1 on validation recordings. Retain the current 13-term bilinear model because it already has strong one-step and 10-step training checks; do not tune coefficients on validation outcomes. Update graph ranking to reflect supported state-specific edges while leaving all unresolved pairs present at lower provisional scores. The model equations are predictive mechanistic candidates, not a claim that every term has been causally identified.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0656,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.977,
+   "error": "",
+   "hypothesis": "The data are consistent with a Lorenz-like three-variable flow: z1 changes with z2 and itself; z2 has a z1 effect modulated by z3; z3 has a z1*z2 dependence and self-decay. Supported conditional effects are z2\u2192z1 (H1), z3\u2192z2 at z1=1 (H3), and z1\u2192z2 at z3=15 (H4). z1\u2192z3 at z2=0 was inconclusive (H2); the remaining graph pairs are provisional, ranked using fitted interaction structure and screening only. Equations are pooled centered-difference fits, and the discrete predictor uses Euler dt=0.02; nonlinear rollout/stability have not been checked in this episode.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.5384615384615384,
+     "recall": 1.0,
+     "terms_found": 13,
+     "terms_true": 7,
+     "median_rel_error": 0.07578871811802601
+    },
+    "heldout_r2": 0.9774650523946947,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.977,
+   "error": "",
+   "hypothesis": "A bilinear Lorenz-like discrete-time update fitted from centered finite-difference derivatives predicts one-step changes well and rolls out credibly for ten training steps. The tested conditional observational edges are z2\u2192z1, z1\u2192z2 and z3\u2192z2 at their specified tested states, plus z2\u2192z3 at z1=1 and z1\u2192z3 at z2=15. These are not claims of intervention causality or uniform effects at all states. z3\u2192z1 remains a low-ranked provisional pair: its tested additive contrast was inconclusive, not evidence of absence. The model is predictive rather than proof that every retained coefficient is causal.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4",
+    "H5",
+    "H7",
+    "H8"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.5384615384615384,
+     "recall": 1.0,
+     "terms_found": 13,
+     "terms_true": 7,
+     "median_rel_error": 0.07578871811802601
+    },
+    "heldout_r2": 0.9774650523946947,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.4848700123088281
+ },
+ "notes": "ia z1*z3. Confirmed in both validation runs; maximum adjusted bootstrap upper bound -0.896.\n- H4/T3 supported: z1\u2192z2 positive conditional effect at z3=15. Confirmed in both validation runs; minimum adjusted lower bound 10.678.\n- H2 inconclusive: z1\u2192z3 effect at z2=0; validation intervals included zero. This does not test/refute a z1*z2 interaction or an effect at other z2 states.\n- H5 hypothesized but not tested: z2\u2192z3 positive conditional effect at z1=1. Do not cite as evidence.\n- z3\u2192z1 remains untested. Do not report absence for any untested pair.\n\n## Submitted model / limitations\nPooled centered-difference derivative regressions produced a bilinear Lorenz-like model; equations and Euler model are in submitted files. The episode-1 graph ranked z2\u2192z1, z1\u2192z2, z3\u2192z2 highest; z2\u2192z3 and z1\u2192z3 provisionally from interaction structure; z3\u2192z1 low but not tested absent. Submission #1 validation one-step R\u00b2 was 0.9770 (VAR reference .4849). Episode 2 later ran the required training-only check: 10-step rollout R\u00b2=.959, push maxima 1.26x/1.91x range at 1/3 SD, 13 equation terms, and six of six graph pairs listed. High fit does not verify every causal edge or unrestricted long-run behavior.\n\n## Episode 2 agenda\n1. Inspect returned study state, then run `check` early; diagnose multistep drift and push stability. Compare with persistence/VAR and simplify or revise if needed.\n2. Carry unresolved H5 and H2 forward explicitly; test the unexamined z1*z2\u2192z3 interaction on unused recordings and/or assess z2\u2192z3 at z1=1 with blockwise, recording-held-out confirmation. Distinguish H2's zero-state contrast from a broad edge claim.\n3. Investigate the z3\u2192z1 branch using an adequately powered conditional test; if claiming absence, use equivalence bounds rather than nonsignificance. Record hypotheses before tests and adjust for all six screened pairs.\n4. Seek a second method or intervention-style push checks for causal direction. Treat finite-difference OLS as conditional association unless direct-effect assumptions are justified.\n5. Revise model if warranted, run `check`, record deficiencies, and submit with only supported hypotheses cited. Use a second submission only after a meaningful fix.\n\n## Episode 2 final ledger and submission decision\n- H2 was tested on held-out validation runs with the original contrast at z2=0. Estimate coefficients were .0227 and .0434; maximum 99.17% upper endpoint=.112. Inconclusive; this is not evidence of absence.\n- H5 supported on both validation runs: at z1=1, z2's conditional effect on dz3/dt was .934 and .918; minimum 99.17% lower endpoint=.864.\n- H6 investigated previously untested z3\u2192z1. Additive coefficient at z1=0 was .0030 and .0031; maximum upper endpoint=.0223. Inconclusive; do not claim absence or an effect.\n- H7 replicated H1 on independent validation recordings: z2 effect on dz1/dt given z1 was ~9.65, 9.62; minimum adjusted lower endpoint 9.600. Supports same narrow conditional observational effect.\n- H8 refined H2 at z2=15: z1 effect on dz3/dt in bilinear model was ~14.31 in both validation recordings; minimum adjusted lower endpoint=14.200. Supported only at that state. This is not in tension with H2, which was the contrast at z2=0.\n- Previous supported results retained: H1, H3, H4. H3/H4 are state-specific conditional effects in dz2/dt; they are not broad intervention proofs.\n- Training-only `check`: 1-step change R\u00b2=.976, 10-step rollout R\u00b2=.959; 1-SD and 3-SD push max displacement 1.26x and 1.91x data range over 10 steps; 13 terms; graph coverage 6/6. Existing episode-1 submission gave validation one-step R\u00b2=.977, well above persistence 0 and VAR .485. No validation-based coefficient tuning was performed in episode 2.\n- Final graph ranks H1/H3/H4/H5/H7/H8-supported pairs high. z3\u2192z1 remains a low-ranked unresolved candidate (H6 inconclusive), not omitted. Equations retain the fitted bilinear predictive structure but individual terms beyond tested contrasts are not all separately established as causal.\n"
+}

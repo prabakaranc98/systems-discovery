@@ -1,0 +1,402 @@
+{
+ "run_id": "20261204-152027-study-fhn2-structured-0.4-72100-m001-g1c2-r1",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06197,
+  "seconds": 256,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 3,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "data/train.csv rows 9000 lengths {0: 3000, 1: 3000, 2: 3000} missing 0 units dimensionless; dt=0.1\na1 min/max/mean/sd -2.05014 1.94815 -0.33009 1.35745\nb1 min/max/mean/sd -0.48825 1.61162 0.45671 0.57916\na2 min/max/mean/sd -2.05762 1.99304 -0.33164 1.35592\nb2 min/max/mean/sd -0.47356 1.60376 0.45174 0.58744\nlag 1 autocorr [0.9996,0.9995,0.9996,0.9995] cross rows source cols target [[1.0,0.331,0.981,0.352],[0.297,0.999,0.292,0.972],[0.982,0.325,1.0,0.326],[0.319,0.973,0.292,0.999]]\nlag 10 autocorr [0.9655,0.9811,0.9661,0.9806] cross rows source cols target [[0.966,0.472,0.946,0.49],[0.142,0.981,0.139,0.955],[0.956,0.464,0.966,0.468],[0.165,0.96,0.136,0.981]]\ndata/validation.csv rows 6000 lengths {0: 3000, 1: 3000} missing 0 units dimensionless; dt=0.1\na1 min/max/mean/sd -2.02118 1.97748 -0.34137 1.33522\nb1 min/max/mean/sd -0.49376 1.52264 0.42971 0.583\na2 min/max/mean/sd -2.0147 2.0172 -0.36465 1.32745\nb2 min/max/mean/sd -0.45171 1.593 0.42235 0.58422\nlag 1 autocorr [0.9996,0.9995,0.9996,0.9995] cross rows source cols target [[1.0,0.341,0.979,0.361],[0.308,1.0,0.307,0.971],[0.98,0.339,1.0,0.338],[0.331,0.971,0.306,0.999]]\nlag 10 autocorr [0.9655,0.9824,0.9668,0.9824] cross rows sour",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On validation recordings, a2 has a positive direct conditional linear effect on the one-step increment of a1, conditional on a1, a1^3, b1, and b2 at the current time.",
+   "prediction": "The block-bootstrap 97.5% one-sided lower bound for the pooled regression coefficient of a2 is > 0.",
+   "test_plan": "Fit \u0394a1 on intercept, a1, a1^3, b1, a2 and b2 separately within each validation recording; pool coefficient with equal recording weights. Circular moving-block bootstrap (block length 100) within each recording; use 97.5% lower bound to account for two directional a-a edge tests. This is independent recording confirmation of a train-screened candidate.",
+   "statistic": "97.5% one-sided moving-block-bootstrap lower bound for coefficient of a2 in \u0394a1 regression",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Conditioning on the target's nonlinear state and both b variables addresses own-state dynamics and measured shared drivers; recording-held-out confirmation addresses selection on the training screen. Block resampling addresses serial dependence approximately. Unmeasured common causes or near-collinearity of synchronized a variables can still mimic a direct effect; this is conditional predictive evidence, not an intervention.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On validation recordings, a1 has a positive direct conditional linear effect on the one-step increment of a2, conditional on a2, a2^3, b2, and b1 at the current time.",
+   "prediction": "The block-bootstrap 97.5% one-sided lower bound for the pooled regression coefficient of a1 is > 0.",
+   "test_plan": "Fit \u0394a2 on intercept, a2, a2^3, b2, a1 and b1 separately within each validation recording; pool coefficient with equal recording weights. Circular moving-block bootstrap (block length 100) within each recording; use 97.5% lower bound to account for two directional a-a edge tests. This is independent recording confirmation of a train-screened candidate.",
+   "statistic": "97.5% one-sided moving-block-bootstrap lower bound for coefficient of a1 in \u0394a2 regression",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Conditioning on the target's nonlinear state and both b variables addresses own-state dynamics and measured shared drivers; recording-held-out confirmation addresses selection on the training screen. Block resampling addresses serial dependence approximately. Unmeasured common causes or near-collinearity of synchronized a variables can still mimic a direct effect; this is conditional predictive evidence, not an intervention.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_a_edges.py",
+   "hypothesis_id": "H1",
+   "result": "a1 <- a2 recording coefficients 0.0294769, 0.0297414; pooled 0.0296092; 97.5% lower 0.0276696, upper 0.0315931.",
+   "value": 0.0276696,
+   "alternatives": "Target's a1 and a1^3, its own b1, and b2 are controlled. Validation recordings were not used in training-screen selection; circular moving blocks address within-recording serial dependence, approximately. The two-edge family uses the 97.5% one-sided bound per test. Residual unmeasured common influences and synchronized a variables could explain conditional association; the test does not intervene.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_a_edges.py",
+   "hypothesis_id": "H2",
+   "result": "a2 <- a1 recording coefficients 0.0302440, 0.0307048; pooled 0.0304744; 97.5% lower 0.0288902, upper 0.0324904.",
+   "value": 0.0288902,
+   "alternatives": "Target's a2 and a2^3, its own b2, and b1 are controlled. Validation recordings were not used in training-screen selection; circular moving blocks address within-recording serial dependence, approximately. The two-edge family uses the 97.5% one-sided bound per test. Residual unmeasured common influences and synchronized a variables could explain conditional association; the test does not intervene.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "For both recovery-variable equations, the four cross-oscillator conditional linear effects of the other oscillator's a and b states on the next increment have magnitude below 0.005 per sample (all four effects; this is a practical-equivalence claim, not exact structural absence).",
+   "prediction": "For each of the four coefficients, a recording-stratified circular moving-block bootstrap simultaneous 95% familywise confidence interval lies wholly within [-0.005,0.005]; the maximum absolute endpoint is <0.005.",
+   "test_plan": "Use unused validation recordings. Regress \u0394b1 on intercept, own a1,b1 and cross a2,b2; regress \u0394b2 on intercept, own a2,b2 and cross a1,b1. Fit within each recording and equally pool coefficient. Block bootstrap length 100, two recordings; Bonferroni simultaneous intervals for 4 effects, tail quantiles .00625 and .99375. Test a distinct recovery-variable driver class and whether shared oscillator dynamics create cross effects.",
+   "statistic": "maximum absolute endpoint among 4 simultaneous bootstrap CIs for cross-oscillator coefficients in \u0394b regressions",
+   "op": "<",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "a2",
+     "target": "b1",
+     "present": false
+    },
+    {
+     "source": "b2",
+     "target": "b1",
+     "present": false
+    },
+    {
+     "source": "a1",
+     "target": "b2",
+     "present": false
+    },
+    {
+     "source": "b1",
+     "target": "b2",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "alternatives": "Conditioning on each target's own a and b states addresses its direct within-oscillator recovery dynamics; separate recording fits and long-block resampling address recording heterogeneity and serial dependence approximately. The practical threshold is explicit and does not claim exact zero. Unmeasured coupling or misspecified nonlinear cross effects are not excluded.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.005,
+   "program": "test_b_cross.py",
+   "hypothesis_id": "H3",
+   "result": "Simultaneous CIs: a2->b1 [-0.0034359,0.0015758] (maxabs 0.0034359); b2->b1 [-0.0047380,0.0037165] (0.0047380); a1->b2 [-0.0038950,0.0013171] (0.0038950); b1->b2 [-0.0030991,0.0072415] (0.0072415). The last interval exceeds the pre-registered practical-equivalence bound .005, so the all-four claim is inconclusive.",
+   "value": 0.0072415,
+   "alternatives": "Own states and opposite oscillator states are controlled; long-block resampling addresses serial dependence approximately. A simultaneous interval crossing the equivalence boundary is insufficient evidence either for a small effect or for a meaningful effect. Misspecified nonlinear cross effects and residual latent common causes remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage ledger: (1) reciprocal a1\u2194a2 direct conditional increments supported by independent validation-recording block-bootstrap tests H1/H2; likely diffusive coupling. (2) cross-oscillator b-variable effects on the b increments were tested jointly for practical equivalence; H3 inconclusive because b1\u2192b2 interval was too wide. (3) Opposite-oscillator b\u2192a links, within-oscillator a\u2194b links, and nonlinear conditional effects remain untested as causal edges; training regression is only screening/equation evidence. Do not call unresolved links absent. The state-increment fits are highly consistent across train recordings with FHN-like cubic a dynamics, linear recovery variables, and coupling only through a states. Fit a compact Euler-equivalent model to these observed increments; mark all non-tested graph rankings provisional. Then check rollout/stability before submission.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 carry-forward ledger: H1/H2 are supported conditional reciprocal a-state effects but need independent-method/recording replication; H3 is inconclusive for the four cross-oscillator influences on recovery increments, with b1\u2192b2 especially unresolved. Six ordered pairs were unexamined: a1\u2192b1, b1\u2192a1, b1\u2192a2, a2\u2192b2, b2\u2192a1, b2\u2192a2; within-oscillator a\u2192b is a distinct driver class and is prioritized before predictor tuning. I will test a\u2192b recovery effects simultaneously on the untouched validation recordings, controlling both own-oscillator states and all opposite-oscillator states. No edge will be called absent from a low prediction gain.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "For each recovery equation, own oscillator's a state has a positive direct conditional linear effect on the next one-step increment: a1\u2192\u0394b1 and a2\u2192\u0394b2, conditional on own b and both states of the other oscillator, on the two validation recordings.",
+   "prediction": "The two bootstrapped coefficients are positive, and the simultaneous 97.5% familywise one-sided lower confidence bound for each is above zero.",
+   "test_plan": "Fit on each validation recording \u0394b_i = intercept + own a_i + own b_i + opposite a_j + opposite b_j. Use 2,000 circular moving-block bootstrap replicates with block length 100, resampling separately within each of the two recordings and averaging the two fitted coefficients per edge. Bonferroni 0.0125 lower percentile for each edge; registered statistic is the minimum of the two lower bounds. This is held-out validation confirmation, not a randomized intervention.",
+   "statistic": "minimum over a1\u2192b1 and a2\u2192b2 of their 1.25th percentile block-bootstrap coefficient, increment units per sample per unit a",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_a_to_b.py",
+   "hypothesis_id": "H4",
+   "result": "a1->b1 recording_coefficients 0.01007773 0.00802877 mean 0.00905325 simultaneous_one_sided_lower 0.00630073 upper_98.75 0.01109293; a2->b2 recording_coefficients 0.00959481 0.00849887 mean 0.00904684 simultaneous_one_sided_lower 0.00708556 upper_98.75 0.01144894; registered_min_lower_bound 0.00630073",
+   "value": 0.00630073,
+   "alternatives": "Own and opposite oscillator state controls condition on observed contemporaneous state, and validation recordings were not used for the original training fit. Block resampling addresses serial dependence approximately and Bonferroni protects the two registered links. Unmeasured common drivers, contemporaneous feedback, nonlinear misspecification, and only two validation recordings remain; this is an observational conditional effect, not randomized intervention evidence.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Both recovery states have negative direct conditional linear effects on the next increment of their own a state: b1\u2192\u0394a1 and b2\u2192\u0394a2, conditional on target a, target a cubed, opposite oscillator a and b, on the two validation recordings.",
+   "prediction": "The simultaneous 97.5% familywise one-sided upper confidence bounds for both conditional coefficients are below zero.",
+   "test_plan": "On validation recordings fit \u0394a_i = intercept + own a + own a^3 + own b + opposite a + opposite b. Bootstrap separately within each recording using 2,000 circular moving blocks of length 100; average recording-specific coefficients. Use Bonferroni 0.0125 upper quantiles for the two coefficients. Statistic is the maximum of the two upper bounds; test only the two within-oscillator b\u2192a effects, not cross-oscillator b\u2192a.",
+   "statistic": "maximum over b1\u2192a1 and b2\u2192a2 of the 98.75th percentile block-bootstrap coefficient, increment units per sample per unit b",
+   "op": "<",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_b_to_own_a.py",
+   "hypothesis_id": "H5",
+   "result": "b1->a1 recording_coefficients -0.09803275 -0.09655815 mean -0.09729545 lower_1.25 -0.10149063 simultaneous_upper -0.09350312; b2->a2 recording_coefficients -0.09903901 -0.09854176 mean -0.09879039 lower_1.25 -0.10268696 simultaneous_upper -0.09409745; registered_max_upper_bound -0.09350312",
+   "value": -0.09350312,
+   "alternatives": "Conditional state regressions include own a and its cubic term plus both opposite-oscillator states; validation recordings were held out of model fitting. Block bootstrap approximates serial uncertainty, with familywise correction for the two own-b links. Hidden common causes or instantaneous feedback and functional misspecification can still explain observational conditional coefficients; no randomized interventions were available.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The two cross-oscillator recovery-state conditional linear effects on a increments, b1\u2192\u0394a2 and b2\u2192\u0394a1, are each practically negligible in magnitude (absolute coefficient <0.005 per sample per unit b), conditional on target a and a^3, own b, opposite a, on validation recordings.",
+   "prediction": "Both familywise 95% simultaneous block-bootstrap confidence intervals lie entirely within [-0.005, 0.005].",
+   "test_plan": "Fit \u0394a_i using intercept, target a, target a^3, target's own b, opposite a, and opposite b. Use 2,000 circular length-100 block-bootstrap replicates separately in each validation recording; average the two coefficients per edge. Bonferroni two-sided 95% familywise percentile intervals use quantiles .0125 and .9875. Statistic is maximum absolute endpoint among both intervals; this tests practical magnitude, not exact absence.",
+   "statistic": "maximum absolute endpoint across 95% familywise intervals for b1\u2192a2 and b2\u2192a1 conditional coefficients",
+   "op": "<",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a2",
+     "present": false
+    },
+    {
+     "source": "b2",
+     "target": "a1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.005,
+   "program": "test_cross_b_to_a.py",
+   "hypothesis_id": "H6",
+   "result": "b1->a2 recording_coefficients -0.08928915 -0.09111971 mean -0.09020443 simultaneous_CI [-0.09447859,-0.08448477]; b2->a1 recording_coefficients -0.09435955 -0.09405674 mean -0.09420815 simultaneous_CI [-0.09870771,-0.08803227]; registered_max_absolute_endpoint 0.09870771",
+   "value": 0.09870771,
+   "alternatives": "Controls include target nonlinear a dynamics, its own b, and opposite a; block bootstrap and familywise intervals address serial dependence and the two registered effects. The large conditional associations are not themselves proof of direct cross-b causation: latent shared oscillator phase, collinearity, nonlinear model misspecification, and contemporaneous coupling are plausible explanations. The result refutes the registered negligible-magnitude claim only; it does not decide causal existence.",
+   "verdict": "refuted",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 results add support for within-oscillator positive a\u2192recovery-increment effects (H4) and negative own recovery b\u2192a-increment effects (H5), with simultaneous validation block-bootstrap bounds for both links in each family. H6 refutes only practical negligibility of cross-oscillator b\u2192a conditional regression coefficients; it does not establish direct causality, so retain these links as low-confidence provisional rather than promote them. H3 remains inconclusive about the cross-oscillator terms in recovery equations. The existing Euler-equivalent cubic/linear equations include the supported within-oscillator effects and reciprocal a effects, but omit unverified cross-b coefficients. Truth-free check gave 1-step training rollout R\u00b2 .600, 10-step .908; pushes move at most .37 data-range for 1SD and 1.50 ranges for 3SD in 10 steps, 16 terms, and all 12 graph pairs listed. This indicates credible finite rollout and no immediate explosive push in the checked window, although strong-push response magnitude is not validated against interventions. Keep equations unless another check disproves them; update graph ranks and explicitly preserve undecided links.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running observe.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running observe.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06197,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5632,
+   "error": "",
+   "hypothesis": "The best-supported direct links are reciprocal conditional effects a1\u2192a2 and a2\u2192a1: each a-state predicts the other\u2019s increment after controlling for target self-state, own cubic nonlinearity, and both recovery variables, with independently held-out validation-recording bootstrap bounds above zero (H1,H2). Training increments support a compact FHN-like Euler map with within-pair a,b dynamics and diffusive a coupling, but those within-pair links and equation form are provisional rather than separately tested causal claims. The four cross-oscillator influences on b increments remain unresolved in practical equivalence testing (H3 inconclusive); other untested pairs are ranked provisionally, not asserted absent. Rollout and push checks were not run because the episode step budget required sub",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.010599999999999936
+    },
+    "heldout_r2": 0.5593112954138055,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5632,
+   "error": "",
+   "hypothesis": "The observations support reciprocal positive conditional a-state effects on each other's a increments (H1,H2), positive own a-to-recovery increment effects (H4), and negative own recovery b-to-a increment effects (H5), all conditional on the listed state controls and supported by validation-recording block-bootstrap tests. These are observational conditional effects, not intervention-identified causal facts. H3 remains inconclusive on practical negligibility of opposite-oscillator recovery effects; H6 refutes negligibility of cross-recovery conditional coefficients but does not prove direct causality. The Euler-equivalent cubic-a/linear-b equations retain reciprocal a coupling and own a/b terms; cross-b associations are not encoded as causal terms. Unresolved pairs remain included and prov",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.010599999999999936
+    },
+    "heldout_r2": 0.5593112954138055,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "ence report; within-recording autocorrelation is very high (lag-1 near .9995\u2013.9996), so individual samples are not independent.\n- H1 supported: a2 has a positive conditional linear effect on \u0394a1, controlling a1, a1^3, b1 and b2; validation-recording block-bootstrap lower bound 0.0276696.\n- H2 supported: a1 has a positive conditional linear effect on \u0394a2, controlling a2, a2^3, b2 and b1; lower bound 0.0288902.\n- H4 supported: both own-oscillator a states have positive conditional linear effects on their own recovery increments, after conditioning on all current states. Simultaneous familywise lower bounds are 0.00630073 for a1\u2192\u0394b1 and 0.00708556 for a2\u2192\u0394b2.\n- H5 supported: both own recovery states have negative conditional linear effects on their own a increments, controlling target a and a^3 plus the opposite-oscillator states. Simultaneous familywise upper bounds are -0.09350312 for b1\u2192\u0394a1 and -0.09409745 for b2\u2192\u0394a2.\n- These are observational conditional effects. They do not rule out latent common causes, contemporaneous feedback, synchrony, or functional misspecification; no interventions were available.\n- H3 inconclusive: tested practical equivalence (absolute coefficient <0.005 per sample per unit) of four cross-oscillator current-state terms in recovery increments. One simultaneous interval for b1\u2192\u0394b2 reached 0.0072415, so the all-four claim was not established. Some individual reported intervals were inside the margin, but the group result must not be generalized to every link.\n- H6 refuted only the practical-negligibility claim for cross-recovery predictors on a increments: b1\u2192\u0394a2 coefficient CI [-0.09447859,-0.08448477], b2\u2192\u0394a1 CI [-0.09870771,-0.08803227]. Large conditional predictive coefficients do not establish direct causal edges; phase/state collinearity and omitted nonlinear structure remain plausible.\n- Graph includes all 12 ordered pairs. Supported links are scored highest; unresolved and magnitude-only links remain provisional. No exact causal absence was established.\n\n## Model, predictive evidence, and checks\n- Current `equations.json`/`model.py` use Euler-equivalent cubic a dynamics, linear recovery dynamics, reciprocal a coupling, and own-oscillator a/b terms. Cross-b regression terms from H6 were not inserted as causal equation terms because H6 did not establish direct effects.\n- Submission #1 and final submission #2 both achieved validation one-step R\u00b2 0.5632, above the supplied VAR(1) reference 0.314. This supports one-step predictive usefulness, not every graph edge or the correctness of intervention responses.\n- Truth-free training `check`: rollout change R\u00b2 was 0.600 at one step and 0.908 at 10 steps. Largest displacement at 10 steps was 0.37 data ranges for 1-SD pushes and 1.50 ranges for 3-SD pushes; 16 equation terms; all 12 graph pairs listed. Rollout is credible over this horizon, but strong-push behavior has not been validated against interventions or truth.\n\n## What to try next if another episode/run is available\n1. Replicate the supported effects with a second conditional method and/or recording-wise analysis, preferably confirmation not selected on the same recordings; distinguish contemporaneous conditional effects from lagged effects.\n2. Investigate H3's unresolved b1\u2192b2 recovery term specifically, with a pre-registered conditional test and adequate familywise uncertainty. Treat a low coefficient as magnitude evidence, not exact absence.\n3. Re-examine the cross-b\u2192a conditional associations with nonlinear/state-phase controls or a model-based intervention test. Do not automatically add them to the causal equations based on their regression magnitude.\n4. Compare equations and simple baselines on held-out recordings; examine residual autocorrelation, rollout horizons, and 1/3-SD push responses. Any repair to the dynamics should be rechecked before submission.\n5. Preserve all untested pairs in the graph and rank them provisionally; omit a pair only after a defensible absence/equivalence test.\n"
+}

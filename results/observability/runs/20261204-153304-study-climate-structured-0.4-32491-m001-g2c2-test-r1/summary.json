@@ -1,0 +1,400 @@
+{
+ "run_id": "20261204-153304-study-climate-structured-0.4-32491-m001-g2c2-test-r1",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-test-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 3,
+  "spent_usd": 0.0687,
+  "seconds": 215,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed the native NOAA files and intersected all four indices monthly from Jan 1980 through Dec 2015 (432 rows, complete). nino34 and SOI annual Jan\u2013Dec tables; WWV YYYYMM column 3 is anomaly and divided by 1e14; wpac850 has ORIGINAL and ANOMALY blocks, and the ANOMALY section was used. Ranges (nino34, wwv, wind850, soi): [-2.08,2.61], [-4.737,3.117], [-3.1,2.5], [-6,4.8]. Lag-1 autocorrelations are .948, .944, .700, .681. Substantial lagged associations include wind850->nino34 -.652, soi->nino34 -.733, and nino34->soi -.720; these are observational screening signals, not causal conclusions.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The four-index monthly system has at least one cross-variable one-month predictive influence after conditioning on the complete current state (not merely self-persistence).",
+   "prediction": "A joint nested linear regression of next-month changes, full-state predictors vs own-state-only predictors, has significant incremental fit at familywise alpha 0.05.",
+   "test_plan": "On 1980-2009, regress each target change on the four current levels; compare to own-lag-only regression, jointly testing the 3 cross predictors for all targets (12 restrictions), with conventional nested-model F test.",
+   "statistic": "joint partial F-test p-value for 12 cross-lag coefficients",
+   "op": "<",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "WWV anomaly at month t has a direct one-month predictive effect on Ni\u00f1o 3.4 change, conditional on current Ni\u00f1o 3.4, wind850 and SOI.",
+   "prediction": "The coefficient of current WWV in the Ni\u00f1o 3.4 change regression is nonzero after conditioning on all other current indices.",
+   "test_plan": "Nested OLS coefficient partial-F (one restriction) on 1980-2009; test p-value at Bonferroni .05/12 across screened cross-links.",
+   "parent": "H1",
+   "statistic": "partial F p-value for wwv_t coefficient in delta nino34",
+   "op": "<",
+   "threshold": 0.0041666667,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Wind850 at month t has a direct one-month predictive effect on Ni\u00f1o 3.4 change, conditional on the other three current indices.",
+   "prediction": "The coefficient of current wind850 in the Ni\u00f1o 3.4 change regression is nonzero after conditioning on all other indices.",
+   "test_plan": "Nested OLS coefficient partial-F on training 1980-2009; p-value cutoff Bonferroni .05/12.",
+   "parent": "H1",
+   "statistic": "partial F p-value for wind850_t coefficient in delta nino34",
+   "op": "<",
+   "threshold": 0.0041666667,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ni\u00f1o 3.4 at month t has a direct one-month predictive effect on wind850 change, conditional on current wind850, WWV and SOI.",
+   "prediction": "The coefficient of current nino34 in the wind850 change regression is nonzero conditional on all other indices.",
+   "test_plan": "Nested OLS coefficient partial-F on training 1980-2009; p-value cutoff Bonferroni .05/12.",
+   "parent": "H1",
+   "statistic": "partial F p-value for nino34_t coefficient in delta wind850",
+   "op": "<",
+   "threshold": 0.0041666667,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wind850",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ni\u00f1o 3.4 at month t has a direct one-month predictive effect on SOI change, conditional on current SOI, WWV and wind850.",
+   "prediction": "The coefficient of current nino34 in the SOI change regression is nonzero after conditioning on the other indices.",
+   "test_plan": "Nested OLS coefficient partial-F on training 1980-2009; p-value cutoff Bonferroni .05/12.",
+   "parent": "H1",
+   "statistic": "partial F p-value for nino34_t coefficient in delta soi",
+   "op": "<",
+   "threshold": 0.0041666667,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H1",
+   "result": "global_F=32.10949, df=(12,1416), p=6.8884e-66",
+   "value": 6.888399323754914e-66,
+   "alternatives": "The apparent cross-effects could reflect serially correlated errors, regime shifts, or common external climate forcing rather than direct causal links. Conditioning on all current indices removes simple shared-state/persistence explanations, and the joint test is exceptionally strong; however conventional OLS inference does not fully address residual autocorrelation or unmeasured drivers, so this supports predictive coupling more securely than causal identification.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H2",
+   "result": "wwv->nino34 F=68.487356, p=2.6344507e-15, beta=0.078402",
+   "value": 2.6344507e-15,
+   "alternatives": "WWV may be a proxy for the broader ocean heat-content state or share unmeasured forcing with SST. The test controls the other three measured indices and strong local persistence via a conditional change regression, but cannot exclude unobserved confounding; monthly serial dependence also makes textbook p-values optimistic.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H3",
+   "result": "wind850->nino34 F=8.311398, p=0.004180376, beta=-0.054418",
+   "value": 0.004180376,
+   "alternatives": "The conditional estimate is just above the predeclared Bonferroni cutoff .0041667, so it does not meet the criterion. Wind and SST may still interact nonlinearly or at other lags; correlation could be confounded by unobserved atmospheric forcing. Inference assumes conventional OLS errors.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H4",
+   "result": "nino34->wind850 F=29.956411, p=8.3814569e-08, beta=-0.353431",
+   "value": 8.3814569e-08,
+   "alternatives": "SOI and wind are related measures of atmospheric circulation, and an omitted common atmospheric state may induce apparent transfer from SST. Conditioning on SOI plus the other measured state reduces this issue, but observational regressions cannot rule it out; residual autocorrelation may distort nominal significance.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H5",
+   "result": "nino34->soi F=85.893284, p=1.8968576e-18, beta=-0.932120",
+   "value": 1.8968576e-18,
+   "alternatives": "SOI is a pressure index that is tightly coupled to ENSO, but shared external forcing or overlap in climate response may explain predictive precedence without direct causation. Conditional adjustment includes the other available indices, not all atmospheric/oceanic drivers; errors may be serially dependent.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The screening indicates strong conditional predictive links from WWV to Ni\u00f1o 3.4 and from Ni\u00f1o 3.4 to wind850 and SOI, while the tested wind850\u2192Ni\u00f1o link narrowly misses a stringent multiplicity-adjusted threshold. Because conventional tests may overstate certainty under serial dependence, I will treat all other links as unresolved and prioritize predictive model comparison on the prescribed temporal holdout; the supplied validation interval also provides a useful fixed test of candidate equation complexity.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Adding quadratic interactions to the one-month linear state equation improves out-of-sample prediction of changes over the linear VAR form.",
+   "prediction": "Across expanding-window temporal folds within 1980-2009, the best ridge-regularized quadratic basis increases mean per-variable change R\u00b2 by more than 0.02 over OLS linear VAR(1).",
+   "test_plan": "Construct one-step training transitions from annual-parsed series. Use expanding windows: train through 1999, evaluate 2000-2002; through 2002 evaluate 2003-2005; through 2005 evaluate 2006-2009. Compare linear OLS against degree-2 polynomial features with ridge penalty selected using only each fold's training block's prior-year validation (or fixed small grid) and measure pooled equal-weight variable R\u00b2 difference.",
+   "statistic": "quadratic-minus-linear mean change R2 over expanding folds",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "model_cv.py",
+   "hypothesis_id": "H6",
+   "result": "linear_mean=0.23808558, quadratic_mean=0.23618940, difference=-0.00189618; inner ridge choices: 10, 10, 1",
+   "value": -0.0018961789832781795,
+   "alternatives": "Fold variability and short contiguous test segments can make the mean difference noisy, and a different nonlinearity or lag structure could help. The quadratic model used inner temporal validation to select ridge penalty; no benefit emerged across the three expanding folds, which argues against adding these terms but does not disprove all nonlinear dynamics.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A mildly regularized linear state-change model predicts held-out training-period ENSO changes better than the unregularized VAR(1).",
+   "prediction": "Across expanding temporal folds, ridge VAR with standardized current states and penalty alpha=1 improves pooled per-variable change R\u00b2 by more than 0.02 over OLS.",
+   "test_plan": "Use monthly transitions wholly within 1980\u20132009 and expanding folds (train target years <2000, <2003, <2006; test 2000\u201302, 2003\u201305, 2006\u201309). Standardize predictors within training fold, leave intercept unpenalized, fit four change equations. Compare pooled equal-variable R\u00b2 across all fold test transitions for ridge alpha=1 versus OLS.",
+   "statistic": "ridge-minus-OLS pooled expanding-fold mean change R2",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "ridge_cv.py",
+   "hypothesis_id": "H7",
+   "result": "OLS pooled mean R2=0.267047349; ridge alpha=1 pooled mean R2=0.267301395; difference=0.000254046.",
+   "value": 0.000254046,
+   "alternatives": "Fold variability and the short monthly climate record could hide regime-specific gains; alpha=1 is a single mild penalty and doesn't test nonlinearities. Still, the predefined 0.02 practical-gain threshold is far from met, and use of temporally held-out blocks limits simple training overfit.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Recency-weighting training transitions with a five-year exponential half-life improves one-step change prediction across temporal holdouts relative to uniform OLS.",
+   "prediction": "Five-year half-life weighted linear VAR increases pooled equal-variable R\u00b2 by more than 0.02 across the predefined expanding folds.",
+   "test_plan": "Use the same three 2000\u201302, 2003\u201305, 2006\u201309 test blocks. Fit OLS change equations on all prior transitions; compare uniform weights with exp(-ln(2)*age/60 months) weights separately on each training fold. Score concatenated held-out predictions by equal-variable R\u00b2.",
+   "statistic": "weighted-minus-unweighted pooled expanding-fold mean change R2",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "recency_cv.py",
+   "hypothesis_id": "H8",
+   "result": "Uniform OLS pooled mean R2=0.267047349; 60-month half-life weighted OLS=0.302993150; difference=0.035945801.",
+   "value": 0.035945801,
+   "alternatives": "A short set of three contiguous folds may favor a particular ENSO regime, and temporal autocorrelation reduces effective sample size. The weighting rule was set in advance and each test block follows its training block; consistent improvement across pooled held-out blocks supports recency weighting, but not guaranteed validation performance or causal claims.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The first submission's ordinary VAR scored below the supplied reference, and the training-only blocked comparison found a material benefit from predeclared five-year recency weighting. I will fit the same full-state linear change equations with this weighting, keep the previously refuted quadratic model out, and use the weighted model for the next submission; graph scores will retain every screened pair and separate established conditional evidence from weaker results.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0687,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0921,
+   "error": "",
+   "hypothesis": "A stable, one-step linear VAR(1) on monthly changes is a parsimonious predictive model for these four ENSO indices. Conditional predictive evidence supports WWV\u2192Ni\u00f1o 3.4, Ni\u00f1o 3.4\u2192wind850, and Ni\u00f1o 3.4\u2192SOI. The system is strongly cross-coupled overall; the reported directionality is observational and should not be mistaken for intervention-identified causality. Other cross-links are ranked as screening evidence only, including a near-threshold but unsupported wind850\u2192Ni\u00f1o 3.4 edge. The current-state linear equations are provisional dynamics fitted on 1980\u20132009; quadratic terms did not improve expanding-window training folds.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.9444444444444444,
+    "heldout_r2": 0.0536601257547947,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5395879080544428
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0947,
+   "error": "",
+   "hypothesis": "A four-state monthly linear change model captures a strongly coupled ENSO system: conditional training regressions support WWV\u2192Ni\u00f1o 3.4, Ni\u00f1o 3.4\u2192wind850, and Ni\u00f1o 3.4\u2192SOI predictive links (H2, H4, H5), while training-only temporal validation favors a five-year recency-weighted VAR over uniform OLS (H8). Interpret these as predictive relationships rather than identified physical causal effects; other graph ranks are provisional screening evidence.",
+   "supported_by": [
+    "H2",
+    "H4",
+    "H5",
+    "H8"
+   ],
+   "truth": {
+    "graph_auroc": 0.9444444444444444,
+    "heldout_r2": 0.010535114283661329,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5362883133571708
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.0286,
+   "error": "",
+   "hypothesis": "The system has predictive coupling among the measured indices, with conditional support for WWV\u2192Ni\u00f1o 3.4, Ni\u00f1o 3.4\u2192wind850, and Ni\u00f1o 3.4\u2192SOI (H2, H4, H5). A recency-weighted full-state linear change model is preferred based on blocked training-period comparisons (H8), but the fitted dynamics and weaker graph links remain provisional; observational precedence does not identify mechanistic causality.",
+   "supported_by": [
+    "H2",
+    "H4",
+    "H5",
+    "H8"
+   ],
+   "truth": {
+    "graph_auroc": 0.9444444444444444,
+    "heldout_r2": -0.07764651772888373,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5335337384904252
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# ENSO system notes (episode 2 complete)\n\n## Data and setup\n- Native NOAA files were parsed by `report.py`; use the intersection only, Jan 1980\u2013Dec 2015 (432 complete monthly records). Predictor/target column order: nino34, wwv, wind850, soi. WWV is its anomaly column divided by 1e14; wind is from the ANOMALY block. Train years are 1980\u20132009; validation years are 2010\u20132015.\n- Series are highly persistent (lag-one autocorrelations reported around .95 for nino34 and WWV, .70 for wind850, .68 for SOI). Do not treat consecutive monthly rows as independent.\n\n## Episode-2 conclusions and tests\n- Conditional one-step change regressions found cross-variable predictive coupling: global joint cross-lag test H1 p=6.89e-66. Bonferroni-screened links supported: WWV\u2192nino34 (H2 p=2.63e-15), nino34\u2192wind850 (H4 p=8.38e-8), nino34\u2192SOI (H5 p=1.90e-18). They are predictive conditional associations, not identified physical causal effects; shared climate forcing, index overlap, and serial dependence remain concerns.\n- Wind850\u2192nino34 narrowly failed the pre-set Bonferroni criterion (H3 p=.004180 vs .004167). The conditional screening script also found very strong nino34\u2192WWV and wind850\u2192WWV signals; WWV\u2192wind850 was weaker but nominally significant. Evidence for the remaining off-diagonal edges was weak. Graph scores retain every ordered cross-pair and are rankings, not proof of edge presence/absence.\n- Quadratic terms did not beat a linear VAR in the episode-1 blocked comparison (H6 difference -0.00190). Mild ridge (alpha=1, standardized predictors) provided essentially no blocked-CV improvement over OLS (H7 +0.00025).\n- Pre-registered five-year exponential recency weighting improved pooled blocked-fold training R\u00b2 from .26705 to .30299 (H8, +.03595), across test blocks 2000\u201302, 2003\u201305, 2006\u201309. However this did NOT translate to validation: episode-2 submission with a 60-month-half-life weighted VAR scored only .0947 versus the provided VAR(1) reference .155.\n- A training-CV grid selected 36-month half-life with pooled fold R\u00b2=.30631 (24 months .30288, 60 months .30299, 120 months .29123, uniform .26705). This modest within-training improvement was misleading: the 36-month model's training-only one-step check was negative (-.043), and its validation submission scored .0286. Do not optimize a few temporally correlated folds and trust them as representative of a different ENSO regime.\n- Earlier episode-1 unweighted VAR submission scored .0921. Thus neither recency weighting nor finer half-life tuning improved validation meaningfully; 36 months greatly degraded it. The discrepancy from the stated .155 reference is unresolved and may reflect validation regime sensitivity or protocol/model differences.\n\n## Files and final state\n- `report.py` reproduces parsing and observation report; `edge_tests.py` runs joint and 12 conditional screens; `model_cv.py`, `ridge_cv.py`, `recency_cv.py`, `tune_half_life.py` contain model comparisons. Current `model.py` and `equations.json` are the 36-month weighted model, but the best observed validation among this study's submissions was the earlier 60-month weighted version (.0947); the episode-1 uniform VAR got .0921.\n- The current graph ranks all 12 cross-pairs; most edges without direct supported hypotheses remain provisional. Current equation estimates are a linear first-order approximation only, with no established nonlinear or mechanistic interpretation.\n"
+}

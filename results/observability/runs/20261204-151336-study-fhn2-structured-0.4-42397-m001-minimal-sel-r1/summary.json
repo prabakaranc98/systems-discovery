@@ -1,0 +1,158 @@
+{
+ "run_id": "20261204-151336-study-fhn2-structured-0.4-42397-m001-minimal-sel-r1",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-minimal-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_minimal_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 0,
+  "spent_usd": 0.03146,
+  "seconds": 104,
+  "observations": 1,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 0,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 separate recordings of 3000 points each; validation has 2 \u00d7 3000, uniformly sampled at 0.1 time units. All a1,b1,a2,b2 and t are complete with no missing values; state variables dimensionless. Ranges/train means and lag correlations are in report output. State autocorrelation at lag 1 is ~0.999\u20131.000 and the corresponding cross-correlations show a1\u2248a2 and b1\u2248b2 strongly, with cross-pair coupling patterns.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a1 has a direct predictive effect on the instantaneous change in a2 beyond a2's own state (a2,b2), consistent with a cross-pair edge a1\u2192a2.",
+   "prediction": "Adding a1 to a held-out-recording model for \u0394a2/dt, conditional on a2 and b2, reduces prediction MSE by more than 2.5 block-bootstrap standard errors.",
+   "test_plan": "Fit linear derivative regressions on recordings 0 and 1, compare baseline [1,a2,b2] against [1,a2,b2,a1], measure MSE reduction on recording 2. Estimate uncertainty by resampling non-overlapping 50-step blocks of the held-out residual/prediction rows; compute \u0394MSE / bootstrap SE. This is a screening test; autocorrelation is accounted for by block resampling.",
+   "statistic": "held-out \u0394a2/dt MSE reduction divided by 50-step block-bootstrap SE",
+   "op": ">",
+   "threshold": 2.5,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "delta_mse=0.00018777858427699345; block_se=0.00046107525759845236; t_stat=0.4072623312191015; baseline_mse=0.09720347721925858; full_mse=0.09701569863498158; nblocks=59",
+   "value": 0.4072623312191015,
+   "alternatives": "The paired block bootstrap reduces the impact of serial autocorrelation, but this one held-out run is still only a screening test and linear conditioning may miss nonlinear effects. A weak result may reflect the strong synchronization and limited independent state variation. It does not establish absence of the edge.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The one-step dynamics are substantially nonlinear: a cubic polynomial state model predicts changes better than a linear VAR on an unseen recording.",
+   "prediction": "A full cubic polynomial regression reduces the average held-out transition squared error versus the linear model by at least 20%.",
+   "test_plan": "For each of the 3 recording-level folds, fit degree-1 and degree-3 polynomial regressions to the other two recordings, regularizing standardized features with alpha=1. Compare combined held-out squared error across all folds and compute relative reduction. Recording folds avoid leaking adjacent times; this tests predictive usefulness rather than causal identification.",
+   "statistic": "relative reduction in pooled out-of-recording squared error (linear minus cubic)/linear",
+   "op": ">",
+   "threshold": 0.2,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "linear_sse=22.233045783543623; cubic_sse=8.613578543052988; relative_reduction=0.6125776635863109; linear_r2_changes=-1.0079203405741044; cubic_r2_changes=0.22208681032221034",
+   "value": 0.6125776635863109,
+   "alternatives": "Independent recording folds reduce near-duplicate leakage. Improvements could still be driven by smoothing of the oscillatory trajectory or strong state collinearity; the test establishes that cubic prediction helps, not that every fitted term is a causal mechanism. The weak b-target fit remains a limitation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "After accounting for the nonlinear self-dynamics of a2, a1 still has a direct predictive effect on \u0394a2/dt, supporting a1\u2192a2.",
+   "prediction": "Adding a1 to the conditional cubic local model [1,a2,b2,a2\u00b3] significantly lowers held-out MSE by at least 2.5 block-bootstrap standard errors.",
+   "test_plan": "On recording 2, fit restricted/full models using recordings 0\u20131. Restricted terms are 1,a2,b2,a2^3; full adds a1. Compare paired squared errors across held-out rows and estimate uncertainty with 50-step contiguous blocks. This addresses the omitted-self-nonlinearity alternative to H1.",
+   "parent": "H1",
+   "statistic": "held-out MSE reduction divided by 50-step block-bootstrap SE",
+   "op": ">",
+   "threshold": 2.5,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "delta_mse=0.005988347642037991; block_se=0.0019514833110108468; t_stat=3.0686132995603703; baseline_mse=0.02917013345560388; full_mse=0.02318178581356588; nblocks=59",
+   "value": 3.0686132995603703,
+   "alternatives": "The conditional a1 increment could reflect correlated omitted drivers or recording-specific phase differences, and there is only one held-out training recording. Restricting baseline to target self terms is nonlinear but omits potential b1/a2 interactions; blocked uncertainty addresses serial dependence approximately, not causal confounding. Thus this supports a predictive conditional increment, not certainty of a physical direct edge.",
+   "verdict": "supported",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.03146,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1996242, Requested 9078. Please try again in 160ms. Visit ",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "Episode 1 summary\n- Data report: report.py; train 3 recordings \u00d7 3000, validation 2 \u00d7 3000; dt=.1, no missing values, variables dimensionless. Extremely high lag-1 autocorrelation (~.999), and a1/a2 and b1/b2 are strongly correlated.\n- H1 (linear a1\u2192a2 conditional on a2,b2): refuted as a predictive screening effect on held-out recording 2; \u0394MSE=0.000188, block-SE=.000461, t=.407. This does not establish absence.\n- H2 (cubic polynomial improves held-out transition prediction): supported over 3 recording folds, relative SSE reduction .613 (linear SSE 22.233; cubic 8.614), standardized ridge alpha=1.\n- A follow-up H3 tested a local cubic baseline for \u0394a2, then added a1. Its script produced \u0394MSE=.00599, block-SE=.00195, t=3.07 (50-step blocks), suggesting nonlinear conditioning reveals a1 signal missed by H1. H3 could not be recorded before the episode ended; rerun/record it before relying on it.\n- build.py fitted 35 polynomial terms (degree \u22643) on train and created model.py, equations.json, graph.json. Check construction/correctness; submit/check had not been run. Model is a global ridge cubic transition model, equations are derivative terms (10\u00d7 the fitted transition coefficients). Graph scores are rough based on cross-linear coefficients, not adequately tested. Validation has not been used for fitting.\n- Next: record/test H3 if possible, investigate nonlinear conditional effects and direct vs synchronization confounding; perform check() for rollout/stability; refine equations and graph ranking; retain recording-level holdout and block uncertainty. Do not treat correlations as causal.\n"
+}

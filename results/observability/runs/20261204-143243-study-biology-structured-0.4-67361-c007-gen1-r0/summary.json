@@ -1,0 +1,362 @@
+{
+ "run_id": "20261204-143243-study-biology-structured-0.4-67361-c007-gen1-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c007-gen1-r0",
+ "playbook_mode": "none",
+ "generation": 1,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06427,
+  "seconds": 164,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 2,
+  "refusals": 3,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Initial report: three training recordings and one validation recording, each 21 points from t=0 to 1000 at 50-unit intervals; normalized gene expression; no missing values. The script also reports expression ranges, lag-1 autocorrelations, and top pooled lagged correlations. See exact output in result. Lag correlations are descriptive only and can reflect shared trends/perturbations.",
+   "op": "<",
+   "threshold": 0,
+   "program": "data_report.py",
+   "result": "data/train.csv lengths/t [('0',21,0,1000),('1',21,0,1000),('2',21,0,1000)]; units normalized expression; time units, 50 per sample; missing total 0; ranges [('G1',0.065301,0.829031),('G2',2.2e-05,0.189097),('G3',0.193598,0.571289),('G4',0.34946,0.796433),('G5',0.0912,0.73547),('G6',0.233323,0.696229),('G7',0.078681,0.679113),('G8',0.087584,0.861968),('G9',0.547874,0.840538),('G10',0.571694,0.921533)]; autocorrelation [0.865,0.591,0.343,0.768,0.894,0.735,0.753,0.857,0.144,0.091]; lagged correlations top 10 [('G1','G5',-0.934),('G5','G5',0.894),('G1','G1',0.865),('G8','G8',0.857),('G8','G6',-0.791),('G4','G4',0.768),('G7','G7',0.753),('G6','G6',0.735),('G2','G8',0.73),('G5','G1',-0.69)]. data/validation.csv lengths/t [('0',21,0,1000)]; units normalized expression; time units, 50 per sample; missing total 0; ranges [('G1',0.51093,0.896715),('G2',0.066247,0.31822),('G3',0.169639,0.539322),('G4',0.289556,0.802818),('G5',0.09478,0.150098),('G6',0.243284,0.576035),('G7',0.001971,0.695047),('G8',0.174672,0.784972),('G9',0.27894,0.797094),('G10',0.571471,0.815656)]; autocorrelation [0.305,0.867,0.767,0.48,-0.012,0.577,0.825,0.808,0.758,0.13]; lagged correlations top 10 [('G7','G3',0.911),('",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G1 at time t provides useful out-of-recording predictive information for the next change in G5 beyond G5's current level and elapsed time/perturbation-phase controls.",
+   "prediction": "Leave-one-training-recording-out squared error for \u0394G5 is reduced by adding G1, with mean fractional reduction >0.01.",
+   "test_plan": "For each held-out recording, fit ridge regressions using the other two recordings: baseline predictors [intercept,G5(t), normalized time, time squared, indicator t>=500]; augmented baseline plus G1(t). Evaluate held-out squared error over transitions, pool three held-out-recording errors. This tests prediction, not direct causation; recording holdout guards some overfit, but only three recordings.",
+   "statistic": "fractional reduction in pooled held-out \u0394G5 squared error from adding G1",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_H1.py",
+   "hypothesis_id": "H1",
+   "result": "baseline_sse 0.623995967889519; augmented_sse 0.40863900080899046; fractional_reduction 0.3451255747836153",
+   "value": 0.3451255747836153,
+   "alternatives": "Holding out whole recordings and controlling target level plus time and post-removal indicator address leakage across adjacent samples and some shared trend. But only three recordings; unmodeled recording-specific perturbations, nonlinear time dependence, and chance fit on two training trajectories can generate the predictive gain. This does not establish a direct causal G1->G5 effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G7 at time t adds held-out-recording predictive information for the next change in G3 beyond G3's current level and elapsed time/perturbation phase.",
+   "prediction": "Leave-one-recording-out pooled \u0394G3 squared error is reduced >1% by adding G7 to controls.",
+   "test_plan": "Same controlled leave-one-recording-out comparison as H1, targeting G3 and candidate G7; fit on two complete recordings and score transitions from the held-out recording. This is a predictive association test, not an existence test for a direct edge.",
+   "rival": "H1",
+   "statistic": "fractional reduction in pooled held-out \u0394G3 SSE on adding G7",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_H2.py",
+   "hypothesis_id": "H2",
+   "result": "baseline_sse 0.5827608560563481; augmented_sse 0.31152649871182425; fractional_reduction 0.46542995214197735",
+   "value": 0.46542995214197735,
+   "alternatives": "Recording-held-out evaluation and target/time controls reduce adjacent-sample leakage and shared time effects, but three recordings provide weak protection against unmodeled perturbation-specific effects/nonlinear trends. Supports prediction only, not direct conditional causation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G2 adds held-out-recording predictive information for next-step G8 change after controlling G8, elapsed time and perturbation phase.",
+   "prediction": "The fractional reduction in pooled leave-one-recording-out \u0394G8 SSE upon adding G2 exceeds 0.01.",
+   "test_plan": "Apply the controlled split-by-recording OLS comparison used for H1/H2 to G8 as the target and G2 as an additional predictor. Predictive association only; no claim of a direct regulatory effect.",
+   "rival": "H2",
+   "statistic": "fractional reduction in pooled held-out \u0394G8 SSE from adding G2",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "G2",
+     "target": "G8",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_H3.py",
+   "hypothesis_id": "H3",
+   "result": "baseline_sse 2.882469345878198; augmented_sse 3.151979026286191; fractional_reduction -0.09349958249976868",
+   "value": -0.09349958249976868,
+   "alternatives": "Whole-recording holdout and target/time controls reduce autocorrelation leakage and shared timing effects, but with just three tracks model misspecification or track-specific perturbations remain. The test refutes the registered useful-prediction threshold only; it does not refute a G2->G8 causal edge.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage plan: carry forward H1/H2 as predictive-only with direct effects unresolved, and H3 as refuted only for its useful-prediction threshold; all other directed pairs remain untested. The time series show abrupt suppression/recovery patterns suggestive of perturbations, but perturbation identities are not encoded and only three training recordings exist, so event-aligned differences cannot isolate a gene-specific intervention path. Before further tuning, investigate a distinct unexamined branch (G4\u2192G6) with whole-recording-held-out prediction conditional on target, elapsed time and phase. This remains association evidence, not an existence/absence test. If budget allows, independently check H1/H2 on the validation recording, recognizing single-recording confirmation is fragile.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "G4 at time t provides useful out-of-recording predictive information for next-step \u0394G6 beyond G6's current expression, elapsed time, and perturbation phase.",
+   "prediction": "The fractional reduction in pooled leave-one-recording-out held-out \u0394G6 SSE from adding G4 exceeds 0.01.",
+   "test_plan": "For each of the three training recordings, fit OLS on the other two, comparing predictors [intercept,G6,t,t\u00b2,I(t\u2265500)] against that set plus G4. Pool held-out squared errors and calculate fractional reduction. This tests predictive association only, not direct regulation; all-pair screening and three recordings limit inferential generalization.",
+   "statistic": "pooled LORO fractional reduction in \u0394G6 SSE from adding G4",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "G4",
+     "target": "G6",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_H4.py",
+   "hypothesis_id": "H4",
+   "result": "baseline_sse 0.826308780255304; augmented_sse 0.8272372380645279; fractional_reduction -0.0011236208925881664",
+   "value": -0.0011236208925881664,
+   "alternatives": "Whole-recording holdout and controls for target level, elapsed time and phase reduce adjacent-point leakage and simple shared temporal trends. Only three tracks are available; nonlinear dynamics, track-specific perturbations, and selection from a large untested edge set remain. This refutes only the registered 1% predictive-gain criterion, not the existence of G4\u2192G6.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The H1 G1-to-G5 predictive association replicates on the unused validation recording: a model fit only on the three training recordings, controlling for G5, elapsed time and perturbation phase, predicts validation \u0394G5 better when G1 is added.",
+   "prediction": "Fractional reduction in validation-recording \u0394G5 SSE exceeds 0.01.",
+   "test_plan": "Fit the same baseline/augmented OLS feature sets as H1 on all training transitions and evaluate once on the sole validation recording. Treat as an independent-recording replication of predictive utility, not as a direct causal-effect test; do not tune after viewing this validation result.",
+   "parent": "H1",
+   "statistic": "validation-recording fractional reduction in \u0394G5 SSE adding G1",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H5",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_H5.py",
+   "hypothesis_id": "H5",
+   "result": "baseline_sse 0.08887367708547013; augmented_sse 0.03042408823194269; fractional_reduction 0.6576704235756585",
+   "value": 0.6576704235756585,
+   "alternatives": "The validation recording was unused for fitting H1/H5 and model coefficients were fit solely on training data, so this is recording-held-out confirmation rather than a training rescore. But one 20-transition track is not a robust population replication; shared nonlinear trajectories and perturbation-specific structure may still explain this predictive increment. It supports prediction only, not a direct G1\u2192G5 edge.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The H2 G7-to-G3 predictive association replicates on the unused validation recording: a model fit only on training recordings, controlling for G3, elapsed time and phase, predicts validation \u0394G3 better when G7 is added.",
+   "prediction": "Fractional reduction in validation-recording \u0394G3 SSE exceeds 0.01.",
+   "test_plan": "Fit same baseline and augmented feature models as H2 to all training transitions; evaluate on the one validation track. This is out-of-recording prediction confirmation, not a causal direct-effect test.",
+   "parent": "H2",
+   "statistic": "validation-recording fractional reduction in \u0394G3 SSE adding G7",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H6",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_H6.py",
+   "hypothesis_id": "H6",
+   "result": "baseline_sse 0.12141602320350235; augmented_sse 0.03363644869342006; fractional_reduction 0.7229653236373683",
+   "value": 0.7229653236373683,
+   "alternatives": "Training-only fitting and a wholly held-out recording avoid reusing selected training points, but a single validation trajectory provides weak replication and its perturbation may generate a track-specific association. Time, phase and target controls address simple shared trends only. This supports predictive utility, not direct G7\u2192G3 causation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "H5 and H6 replicated the H1/H2 one-step predictive increments on the lone held-out validation trajectory, strengthening out-of-recording prediction but not identifying direct regulation. H4 did not meet its small predictive-gain threshold, which says nothing about existence. No controlled direct-effect or randomized intervention test was available: intervention identities are not provided, and all trajectories are short. For handoff I will not put predictive associations into equations as causal mechanisms. I will rank all 90 non-self pairs provisionally using a uniform train-only recording-held-out incremental-prediction screen; H1/H2 candidates receive additional recognition from the separate validation confirmation. Unsupported equations/model will use persistence rather than unstable, weakly justified dynamics; investigate check diagnostics before submission.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running data_report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running data_report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running data_report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06427,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.0324,
+   "error": "",
+   "hypothesis": "Three training trajectories give useful recording-held-out predictive associations for G1->next-step G5 and G7->next-step G3, conditional on target state and time controls. These tests do not establish direct causal regulatory edges. G2->G8 failed its pre-registered useful-prediction threshold, which is not evidence of no causal edge. The submitted graph ranks H1/H2 associations above untested pairs, and the compact equations/model are predictive approximations, not a verified regulatory mechanism. Multi-step stability and push responses were not independently checked due the episode step limit.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5724444444444444,
+    "heldout_r2": -0.398093817908761,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "The data support out-of-recording predictive associations G1(t)\u2192\u0394G5 and G7(t)\u2192\u0394G3 conditional on target level, elapsed time and phase: H1/H2 passed training leave-one-recording-out prediction comparisons, and H5/H6 independently passed a single held-out validation recording. These are associations, not established direct causal regulatory edges. H3 and H4 failed their respective 1% useful-prediction criteria; neither result establishes edge absence. Direct conditional causal effects remain unresolved for all pairs, and all untested pairs are ranked provisionally using the training-only pair screen. The submitted equations/model are persistence because no mechanistic dynamics were verified; this is stable but does not reproduce multi-step dynamics.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.5822222222222222,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 2 handoff\n\n## Findings from this episode\n- H4 tested G4(t)'s incremental prediction of \u0394G6 beyond G6, time, and phase with leave-one-training-recording-out fits. Held-out SSE changed 0.82631 \u2192 0.82724 (fractional reduction \u22120.00112), below the registered 1% prediction threshold. This refutes only useful prediction at that threshold, not G4\u2192G6 existence.\n- H5 independently evaluated H1 on the single validation recording, with coefficients fitted on the three training recordings: \u0394G5 SSE changed 0.08887 \u2192 0.03042, reduction 0.65767. This supports replication of predictive utility on one held-out recording, not a direct causal edge.\n- H6 similarly evaluated H2 on validation: \u0394G3 SSE 0.12142 \u2192 0.03364, reduction 0.72297. Again, predictive evidence only; one validation trajectory is a weak population replication.\n- Episode 1 H1/H2 remain prediction-supported on leave-one-training-recording-out fits (fractional reductions 0.3451 and 0.4654); H3's useful-prediction criterion is refuted (\u22120.0935). None is a conditional causal-effect test.\n- Submitted graph lists all 90 ordered non-self pairs and ranks all pairs provisionally. The all-pair screen (screen_pairs.py) is a prediction screen; it does not establish causal edges. H1/H2 candidates rank highest, with H3/H4 very low. Do not read any score as a verified direct effect or absence.\n- Submitted equations.json has no equations, and model.py is persistence. `check` reported change R\u00b2 \u22120.001 at one step, \u22120.250 at 10 steps; pushes of 1 and 3 SD produced 0.00\u00d7 data-range movement; 0 terms over 0 equations; graph coverage 90/90. Stability is trivial due to persistence, not evidence of correct dynamics.\n- Submission #2 validation one-step change R\u00b2 = \u22120.0041, slightly below persistence (0) but far above the supplied VAR(1) reference (\u22121.8144). Submission #1 had scored \u22120.0324. The state-only task's changing trajectories/hidden perturbation timing make useful prediction difficult. No graph or equation claim is validated by the submission score.\n\n## What to try next\n1. Obtain or infer perturbation identities / wildtype reference trajectories if available. Current abrupt suppression and recovery events hint at interventions, but labels are absent and contrasts across three tracks do not isolate gene-specific causal paths.\n2. Test direct conditional effects with explicit controls for target history, other genes, time/phase and recording; use error-controlled inference and report the very low independent-recording power. Do not infer absence from failed prediction.\n3. Try a richer but regularized state-only model with shared/phase-aware behavior, and compare against persistence on held-out whole recordings. Avoid fitting time/recording IDs if prediction input lacks them.\n4. Preserve all pairs as provisional unless a direct-effect or intervention test decides them; don't promote predictive associations to causal graph edges.\n"
+}

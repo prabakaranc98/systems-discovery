@@ -1,0 +1,286 @@
+{
+ "run_id": "20261204-151318-study-grid-structured-0.4-42363-m001-minimal-sel-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-minimal-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_minimal_0.4.md",
+ "progress": {
+  "episodes_run": 1,
+  "submissions": 0,
+  "spent_usd": 0.03174,
+  "seconds": 112,
+  "observations": 1,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 0,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training data report: 3 recordings \u00d7 4000 rows (12,000 total), 9 variables, no missing values. w variables ranges about [-1.51,1.45], phi variables about [-1.21,0.58], units as brief (frequency units unstated, radians); dt 0.05 s. Within-series lag-1 autocorrelation is high (w .975-.976, phi .993-.996). Lagged raw-state correlations with next-step increments show each phi increment strongly aligned to corresponding bus frequency but also w1 (reference frequency), and w_i increment correlations mostly self. Program report.py.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The relative phase kinematics are well approximated by phi_i(t+dt)-phi_i(t)=dt*(w_i-w1).",
+   "prediction": "The exact kinematic increment model achieves a worst-recording R\u00b2 above 0.95 for phi2..phi5 increments.",
+   "test_plan": "For each recording calculate each relative-phase increment R\u00b2 compared to its mean-centered increment variance, then report the minimum over four phase variables and three recordings.",
+   "statistic": "minimum per-recording and per-phase increment R\u00b2 for dt*(w_i-w1)",
+   "op": ">",
+   "threshold": 0.95,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_kin.py",
+   "hypothesis_id": "H1",
+   "result": "min_r2=0.9869598144279007; mean_r2=0.9890790264611229",
+   "value": 0.9869598144279007,
+   "alternatives": "Noise and autocorrelation could inflate apparent fit, but the constrained equation is evaluated across each recording independently and on increments; R\u00b2 is near 0.99 throughout. This supports the kinematic mapping, although it does not prove absence of tiny cross-bus terms.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The power network has direct swing-equation coupling on bus-pair lines (1,2), (1,5), (2,3), (2,4), (3,4), (4,5); the other four bus pairs have no direct line coupling.",
+   "prediction": "A physically constrained shared-susceptance fit to smoothed frequency accelerations will yield positive K near 2 on all six lines and near zero on non-lines, consistently in all three recordings.",
+   "test_plan": "For each recording independently, regress 20-step average frequency derivatives jointly on per-bus intercept and own frequency plus shared undirected susceptance terms: line (i,j) contributes +sin(theta_j-theta_i) to bus i and the negative to bus j, with theta_1=0. Compute the minimum across recordings of (minimum K among six asserted lines minus maximum absolute K among four absent lines).",
+   "statistic": "worst-recording gap: min(active K) - max(abs(inactive K))",
+   "op": ">",
+   "threshold": 1.0,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w1",
+     "present": false
+    },
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": false
+    },
+    {
+     "source": "phi2",
+     "target": "w5",
+     "present": false
+    },
+    {
+     "source": "phi5",
+     "target": "w2",
+     "present": false
+    },
+    {
+     "source": "phi3",
+     "target": "w5",
+     "present": false
+    },
+    {
+     "source": "phi5",
+     "target": "w3",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_topology.py",
+   "hypothesis_id": "H2",
+   "result": "recording gaps=[1.4136346285919341,1.6050564950688126,1.256599956111488]; worst_gap=1.256599956111488",
+   "value": 1.256599956111488,
+   "alternatives": "Shared load trends or model misspecification could create apparent angle coupling; a joint model imposes equal-and-opposite effects at the two endpoints, and the active/inactive separation repeats in three separate recordings. Overlapping 20-step windows induce autocorrelation, so this is a strong structural replication but not an independent-window p-value. The specific edge pattern should still be treated as a physical-model-supported magnitude finding, not certainty.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency acceleration follows swing dynamics: a bus-specific constant power term, local linear damping, and equal-and-opposite sinusoidal coupling only along the six identified lines.",
+   "prediction": "This constrained physical model fitted on two training recordings predicts positive one-step frequency-increment variance in the third, with held-recording R\u00b2 >0.20 for the five w variables collectively.",
+   "test_plan": "Leave one recording out in turn. Fit the five offsets, five own-frequency coefficients, and six shared line susceptances using the 1-step derivative targets; compute R\u00b2 for all five frequency increments pooled within the held recording; statistic is the worst of the three held-recording R\u00b2 values.",
+   "parent": "H2",
+   "statistic": "minimum held-recording pooled frequency-increment R\u00b2",
+   "op": ">",
+   "threshold": 0.2,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_swing_cv.py",
+   "hypothesis_id": "H3",
+   "result": "held-recording pooled R\u00b2=[0.27486151498945166,0.2700391306195312,0.23404698931242185]; worst_r2=0.23404698931242185",
+   "value": 0.23404698931242185,
+   "alternatives": "Shared time trends and temporal autocorrelation might inflate fit, but each score is for an entire independent held-out recording, with only 16 physically constrained parameters fit to the other recordings. Random load innovations explain much remaining noise; this validates predictive structure, not a claim that every instantaneous increment is deterministic.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.03174,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1985678, Requested 25744. Please try again in 343ms. Visit",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Notes\n"
+}

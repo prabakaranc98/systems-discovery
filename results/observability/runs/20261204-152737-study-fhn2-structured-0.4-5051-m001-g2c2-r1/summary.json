@@ -1,0 +1,321 @@
+{
+ "run_id": "20261204-152737-study-fhn2-structured-0.4-5051-m001-g2c2-r1",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04726,
+  "seconds": 240,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Three independent 3000-row train recordings, sampled exactly every 0.1; four dimensionless variables, no missing values. Values occupy similar ranges: a1/a2 about [-2.05,1.95], b1/b2 about [-0.49,1.61]. Lag-1 autocorrelations are ~0.9995-0.9996. Strong lagged associations include a1\u2194a2 (~0.98), b1\u2194b2 (~0.97), and within-pair cross-variable correlations around 0.29-0.35; high autocorrelation makes raw lag correlations noncausal.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A FHN-like cubic intrinsic response is needed for the activator variables: adding own-state cubic terms to a linear derivative model improves held-out derivative prediction substantially.",
+   "prediction": "Across leave-one-recording-out tests, the mean across variables of R\u00b2 improvement (cubic model minus linear model) is greater than 0.15.",
+   "test_plan": "Fit OLS derivative regressions on two complete recordings and evaluate on the third. Compare a VAR derivative basis (constant plus all state variables) to that basis plus each variable's cube. Report the mean held-out R\u00b2 difference across three folds; recordings are held out whole to reduce time-series leakage.",
+   "statistic": "mean leave-one-recording-out \u0394R\u00b2, cubic minus linear",
+   "op": ">",
+   "threshold": 0.15,
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.15,
+   "program": "test_cubic.py",
+   "hypothesis_id": "H1",
+   "result": "Mean \u0394R\u00b2 = 0.241524; leave-out folds 0,1,2 gave 0.242558, 0.237553, 0.244461. Mean linear R\u00b2 0.3360; cubic R\u00b2 0.5775.",
+   "value": 0.24152409135744976,
+   "alternatives": "Whole-recording holdout limits leakage between adjacent samples, and consistency over all three runs argues against one-run peculiarities. Derivative estimates amplify measurement noise, and cubic terms could be proxies for omitted nonlinearities; this supports predictive nonlinearity, not by itself the exact FHN mechanism.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The two activator states have direct predictive coupling in their derivatives: a2 contributes beyond a1 and b1 to a1', and a1 contributes beyond a2 and b2 to a2'.",
+   "prediction": "For both directions, the 97.5% block-bootstrap lower confidence bound on the held-out R\u00b2 gain from including the other activator is above zero.",
+   "test_plan": "Fit restricted and full cubic FHN-style regressions on two recordings and predict the third, rotate held-out recording. For each held-out sample calculate paired reduction in squared error from including the other activator. Bootstrap contiguous blocks of length 100 separately within held-out recordings (5000 replicates) and use the 2.5th percentile for each of the two direction-specific pooled normalized gains, with Bonferroni correction. Statistic is the smaller lower bound across directions.",
+   "statistic": "min direction-wise Bonferroni 97.5% block-bootstrap lower bound on \u0394R\u00b2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_coupling.py",
+   "hypothesis_id": "H2",
+   "result": "a2\u2192a1 mean \u0394R\u00b2 0.03869, Bonferroni lower 97.5% block-bootstrap bound 0.02311; a1\u2192a2 mean \u0394R\u00b2 0.03298, bound 0.01895. Statistic min lower bound 0.01895.",
+   "value": 0.018948510912375358,
+   "alternatives": "The sample is strongly autocorrelated, so pointwise tests would exaggerate precision; contiguous 100-sample block resampling and whole-recording cross-fitting reduce that risk. Block length/finite three-run training variability can still understate uncertainty. The result establishes robust conditional predictive contribution, but correlated latent/common coupling could explain it without literal direct causal edges.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each FHN pair has reciprocal local activation-recovery dependence: b1 contributes to a1', a1 contributes to b1', b2 contributes to a2', and a2 contributes to b2'.",
+   "prediction": "Each edge yields a positive conditional held-out derivative-prediction gain with a Bonferroni-adjusted block-bootstrap lower confidence bound above zero.",
+   "test_plan": "Leave one recording out. For a1'/a2', compare full base regressors (own activator, its cube, partner activator) with the base omitting own recovery. For b1'/b2', compare regressors (own recovery, own activator) with one omitting own activator. For each edge bootstrap paired squared-error reductions in contiguous blocks of length 100 across held-out runs; compute 0.0125 quantile per direction (Bonferroni for four tests). Statistic is minimum lower bound.",
+   "statistic": "minimum of four direction-wise Bonferroni 98.75% block-bootstrap lower bounds on \u0394R\u00b2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_recovery.py",
+   "hypothesis_id": "H3",
+   "result": "b1\u2192a1 gain \u0394R\u00b2 0.8481, lower 98.75% bound 0.6681; b2\u2192a2 0.8510, 0.6545; a1\u2192b1 0.3020, 0.2578; a2\u2192b2 0.3060, 0.2616. Minimum lower bound 0.25776.",
+   "value": 0.2577628965035541,
+   "alternatives": "Whole-recording cross-fitting and block bootstrap account partly for serial dependence; 100-sample blocks and only three recordings leave uncertainty in inference. This is conditional predictive evidence rather than proof of direct causation; unmeasured common dynamics could induce some of the dependence. The paired asymmetry is consistent with the FHN activation-recovery roles.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 will extend the prior supported FHN-like model rather than redo the data report. I will screen the six unresolved directed pairs by adding each source to the target's structured derivative equation in leave-one-recording-out prediction, with block-bootstrap uncertainty; then retain the already successful runnable submission unless the screen gives robust contrary evidence.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "None of the six unresolved cross-pair inputs (a1\u2192b2, b1\u2192a2, b1\u2192b2, a2\u2192b1, b2\u2192a1, b2\u2192b1) materially improves held-out derivative prediction once the established local FHN terms and activator-to-activator coupling are included.",
+   "prediction": "For every screened edge, the simultaneous Bonferroni 99.17% block-bootstrap upper confidence bound on its leave-one-recording-out incremental R\u00b2 will be below 0.01.",
+   "test_plan": "Use each recording as held-out once. For each target, fit the established equation basis to the other recordings; compare held-out squared errors with and without one unresolved source term. Use contiguous blocks of length 100 and paired bootstrap of normalized loss gains; compute each of the six 99.17% upper quantiles. The pre-registered statistic is the maximum upper bound; alternative shared dynamics/autocorrelation are partly controlled by conditional bases and block resampling, though only three runs limit inference.",
+   "statistic": "maximum of six Bonferroni 99.17% block-bootstrap upper bounds on incremental held-out R\u00b2",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b2",
+     "present": false
+    },
+    {
+     "source": "b1",
+     "target": "a2",
+     "present": false
+    },
+    {
+     "source": "b1",
+     "target": "b2",
+     "present": false
+    },
+    {
+     "source": "a2",
+     "target": "b1",
+     "present": false
+    },
+    {
+     "source": "b2",
+     "target": "a1",
+     "present": false
+    },
+    {
+     "source": "b2",
+     "target": "b1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_cross_screen.py",
+   "hypothesis_id": "H4",
+   "result": "Incremental held-out \u0394R\u00b2 and Bonferroni 99.17% upper bounds: a1\u2192b2 \u22120.000029 / 0.000091; b1\u2192a2 \u22120.000051 / 0.000015; b1\u2192b2 0.000006 / 0.000092; a2\u2192b1 \u22120.001076 / \u22120.000256; b2\u2192a1 \u22120.000004 / 0.000042; b2\u2192b1 \u22120.000275 / 0.000329. Maximum upper bound 0.00032861822893900185.",
+   "value": 0.00032861822893900185,
+   "alternatives": "Structured conditional equations and leave-one-recording-out testing reduce confounding by the already supported local terms and a1\u2194a2 coupling; contiguous-block resampling addresses some serial dependence. With only three recordings, a weak effect, a source effect obscured by collinearity, or coupling visible only in a different regime could remain. This supports practical exclusion at the pre-registered 0.01 incremental-R\u00b2 scale, not proof of exact zero causal effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Adopt pooled structured least-squares coefficients instead of the rounded first-submission coefficients. The equations preserve the tested sparse FHN structure; the training-only truth-free check showed stable rollouts (10-step change R\u00b2 0.908), and submission #2 improved validation one-step change R\u00b2 from 0.5503 to 0.5632. Keep untested effects provisional rather than adding interaction terms.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04726,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5503,
+   "error": "",
+   "hypothesis": "The system is consistent with two reciprocally coupled FitzHugh\u2013Nagumo-like oscillators: a_i has cubic activation, is inhibited by its own b_i recovery variable, and receives coupling from the other activator; each b_i responds approximately linearly to its paired a_i and b_i. The graph's local activation/recovery links and bidirectional a1\u2194a2 coupling are supported by held-out predictive tests. Numerical coefficient choices and absence of the remaining cross-links are provisional; the small training set does not establish causal absence for untested pairs.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.038428571428571326
+    },
+    "heldout_r2": 0.5452877350851706,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5632,
+   "error": "",
+   "hypothesis": "The system is well described by two locally FHN-like activator-recovery pairs: each activator has a cubic self-response and is driven by its own recovery variable; each recovery variable depends on its local activator and recovery; the activators couple reciprocally. The six other cross-pair inputs showed no incremental held-out predictive gain at the pre-registered 0.01 R\u00b2 scale. Coefficients are pooled training estimates; small effects remain provisional.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.012359230099999952
+    },
+    "heldout_r2": 0.5592986020048196,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "## Learned\n\nThe best submission was the sparse FHN-like vector field with pooled training OLS coefficients; validation one-step change R\u00b2 was 0.5632, versus 0.5503 for the earlier coefficient set and 0.3142 for the linear VAR(1) reference. The training-only check showed a 10-step rollout change R\u00b2 of 0.908. H1\u2013H3 support cubic activator dynamics, reciprocal activator prediction, and local activation-recovery dependence. H4 found no material gain from the six remaining cross-pair inputs (largest corrected bootstrap upper bound \u0394R\u00b2 = 0.000329); interpret this only as practical exclusion at the 0.01 scale, not proof of no causal effect.\n\n## Try next\n\nReplicate the coupling screen with an independent method or more independent recordings. Test coefficient robustness by fitting each run separately and comparing pooled estimates. Consider modest measurement-noise-aware or continuous-time integration models only if they improve recording-held-out prediction; avoid broad interactions without such evidence. Preserve recording boundaries, block-bootstrap serial data, and use `check` before any new submission.\n"
+}

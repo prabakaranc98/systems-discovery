@@ -1,0 +1,298 @@
+{
+ "run_id": "20261204-143247-study-ev-structured-0.4-67360-c007-gen1-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c007-gen1-r0",
+ "playbook_mode": "none",
+ "generation": 1,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05106,
+  "seconds": 153,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 1,
+  "refusals": 4,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "data/train.csv rows 151414 recordings 242 lengths [181.0, 525.0, 4116.0]; missing [0, 0, 0, 0, 0, 0, 0]; ranges [(0.0, 132.08), (-250.5, 113.5), (345.5, 395.5), (9.63415, 100.0), (-15.5, 36.0), (0.0, 4250.0), (0.0, 3100.0)]; level diagonal [0.996, 0.914, 0.988, 1.0, 1.0, 1.0, 0.999], level voltage->SOC 0.819 ambient->heater -0.58 current->voltage 0.329; delta diagonal [0.743, 0.314, 0.178, 0.141, 0.217, 0.161, 0.176], delta voltage->SOC 0.002 ambient->heater 0.004 current->voltage 0.213. data/validation.csv rows 59448 recordings 81 lengths [186.0, 529.0, 2452.0]; missing [0, 0, 0, 0, 0, 0, 0]; ranges [(0.0, 123.38), (-249.5, 113.0), (349.5, 395.5), (18.6585, 100.0), (-10.0, 31.5), (0.0, 3500.0), (0.0, 2300.0)]; level diagonal [0.996, 0.911, 0.982, 1.0, 1.0, 0.999, 0.998], level voltage->SOC 0.753 ambient->heater -0.602 current->voltage 0.366; delta diagonal [0.731, 0.306, 0.161, 0.109, 0.255, 0.227, 0.184], delta voltage->SOC 0.002 ambient->heater 0.041 current->voltage 0.223. Columns in listed variable order; lag correlation is at t to t+1, computed separately within recordings. Voltage/SOC and ambient/heater level association may reflect shared state/regimes; do not infer direct ",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "There is a nonzero lag-conditional association from current_a(t) to voltage_v(t+1) changes, conditional on all seven measured state levels at t and voltage's prior one-second change; this is observational direct-effect evidence only, not proof against unmeasured common causes.",
+   "prediction": "In an OLS residualized conditional model, the current_a coefficient for voltage change is nonzero and has |cluster-robust t| > 3.5 on held-out validation recordings.",
+   "test_plan": "Fit the same linear conditional model separately on train and validation, never joining recordings; cluster standard errors by recording. Outcome is \u0394voltage(t+1), controls include all X(t) levels and \u0394voltage(t), with current coefficient evaluated in validation as confirmation. This targets conditional lag prediction, with held-out recordings addressing overfitting; no claim that hidden drivers are ruled out.",
+   "statistic": "absolute validation recording-clustered t statistic for current_a coefficient",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H1",
+   "result": "train coef_std=0.6146526371, cluster_t=25.17444756 (242 recordings); validation coef_std=0.6303612368, cluster_t=15.57496122 (81 recordings); registered statistic abs validation t=15.57496122.",
+   "value": 15.574961222791623,
+   "alternatives": "Recording-clustered errors address within-drive dependence, and independent validation confirms the coefficient association. The analysis controls all measured state levels plus voltage's prior change, but cannot rule out omitted loads, driving regime, or simultaneous measurement structure; linear functional form also limits the conditional claim. It is association evidence, not intervention identification.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ambient temperature has a nonzero conditional lag association with subsequent heater-power changes after controlling all measured state levels and the heater's immediately preceding change.",
+   "prediction": "The standardized ambient-temperature coefficient for next heater change has absolute recording-clustered t > 3.5 on validation recordings.",
+   "test_plan": "OLS of \u0394heater(t+1) on all seven levels at t plus \u0394heater(t), clustered by recording; fit train and independently confirm in validation. Treat as conditional association, not proof of physical causal effect; examine this climate/load driver class separately from drivetrain.",
+   "statistic": "absolute validation recording-clustered t statistic for oat_c coefficient",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "oat_c",
+     "target": "heater_w",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_ambient_heater.py",
+   "hypothesis_id": "H2",
+   "result": "train standardized coefficient=0.0246080, cluster_t=0.285674 (242 recordings); validation coefficient=-0.279476, cluster_t=-1.675290 (81 recordings); registered abs validation t=1.675290.",
+   "value": 1.6752899815602504,
+   "alternatives": "Recording clustering and validation reduce pseudoreplication and overfit concerns. The nonconfirmation does not establish no ambient effect: a nonlinear thermostat/setpoint, season/recording-level heterogeneity, lags longer than one second, low within-recording ambient variation, or limited power could hide it. Simultaneous HVAC decisions and omitted states remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of heater_w(t) and ac_w(t) has a nonzero conditional lag association with \u0394current_a(t+1), controlling all seven state levels and \u0394current_a(t). This is a two-driver group claim; it does not assert both edges individually.",
+   "prediction": "Bonferroni-adjusted validation p-value for the joint two-coefficient family is < 0.01.",
+   "test_plan": "Fit joint OLS of next current change on all state levels and current's prior change; recording-clustered covariance; calculate two-sided t-test p-values with 80 cluster degrees of freedom, then Bonferroni adjust across the two load coefficients. Train is descriptive and validation is independent confirmation. The group test does not establish which individual edge is present.",
+   "statistic": "min(1, 2*min(two validation coefficient p-values))",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "heater_w",
+     "target": "current_a",
+     "present": true
+    },
+    {
+     "source": "ac_w",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_loads_current.py",
+   "hypothesis_id": "H3",
+   "result": "Validation Bonferroni-adjusted p=0.044601; heater standardized coefficient/t/p=-0.12475/-1.59274/0.11516, AC=-0.17351/-2.33048/0.02230 (81 recordings). Train adjusted p=0.09041 (242 recordings).",
+   "value": 0.044601194133450046,
+   "alternatives": "The registered group threshold is .01, so this does not establish at least one conditional lag effect and is inconclusive, not evidence of absence. Validation recording clustering reduces within-drive pseudoreplication; confirmation remains observational, potentially confounded by speed, route/driver demand, thermal controls, and within-recording dependence; the one-second linear specification can miss nonlinear or delayed effects. Bonferroni handles the two named load coefficients, not arbitrary prior screening.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Speed_kmh(t) has a nonzero one-step conditional lag association with \u0394current_a(t+1), conditional on all seven measured state levels at t and \u0394current_a(t); this is observational conditional association, not an intervention-identified causal effect.",
+   "prediction": "Two-sided recording-clustered validation p-value for standardized speed coefficient < 0.01.",
+   "test_plan": "Fit OLS of next current change on all seven levels and current's preceding change separately within each dataset (never cross recordings); recording-clustered sandwich covariance and t reference with G\u22121 degrees of freedom. Validation is confirmatory for this prespecified speed\u2192current branch; train is descriptive. This tests a linear lag coefficient, not all possible nonlinear/delayed effects.",
+   "statistic": "two-sided validation cluster-robust p-value for speed_kmh coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_speed_current.py",
+   "hypothesis_id": "H4",
+   "result": "Train standardized speed coefficient=0.11503, cluster t=1.89661, p=0.05908 (242 recordings); validation coefficient=0.05079, cluster t=0.55887, p=0.57781 (81 recordings). Registered validation p=0.5778146063.",
+   "value": 0.5778146063355896,
+   "alternatives": "Does not meet the registered p<.01 criterion and does not establish absence; the estimate is compatible with little linear one-step conditional association but may miss nonlinear/longer-lag effects. Clustered inference addresses within-recording pseudoreplication, and validation avoids same-sample fitting; unmeasured driver demand, route, SOC, and control policies can confound observational association.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Current_a(t) has a nonzero one-step conditional lag association with \u0394soc_pct(t+1), conditional on all seven measured levels and \u0394soc_pct(t). It is an observational lag association, not identified as a direct causal effect.",
+   "prediction": "Two-sided recording-clustered validation p-value for the standardized current coefficient < 0.01.",
+   "test_plan": "Within each drive, regress next SOC change on the seven state levels at t plus prior SOC change; use recording-clustered sandwich SE and G\u22121 degrees of freedom. Validation is confirmatory and train descriptive. This directly examines a different battery-state branch, beyond drivetrain/load effects.",
+   "statistic": "two-sided validation cluster-robust p-value for current_a coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_current_soc.py",
+   "hypothesis_id": "H5",
+   "result": "Train standardized current coefficient=-0.00143124, cluster t=-4.06635, p=0.0000647 (242 recordings); validation coefficient=-0.00191599, cluster t=-3.19749, p=0.00198636 (81 recordings).",
+   "value": 0.00198636249971007,
+   "alternatives": "Meets the prespecified p<.01 criterion in validation after conditioning on the measured state levels and previous SOC change. Recording clustering and held-out drives reduce pseudoreplication and overfit. However this is a predictive conditional association, not a direct causal effect: sensor/reporting quantization, hidden battery state and temperature, temporal autocorrelation, and shared estimation of current and SOC may contribute; linear one-step control may not capture those mechanisms.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage advanced the previously untested load\u2192current family (H3; inconclusive under planned Bonferroni .01 criterion), a separate speed\u2192current branch (H4; inconclusive, not absence), and current\u2192SOC battery-state branch (H5 supported as conditional lag association). Carry forward unresolved ambient\u2192heater and all untested pairs. Retained the existing regularized linear change-on-levels model; added H5's confirmed conditional association to graph ranking. The graph lists all 42 ordered non-self pairs so none is implicitly claimed absent; nonverified scores are provisional lagged-change screens only. Truth-free check reports training mean change R\u00b2 .100 at one step and .124 at ten, pushes move at most .63 data ranges over ten steps, 56 equation terms, 42/42 pairs. This is a predictive baseline, not causal identification; no external push-response evidence and the linear model omits possible hybrid thermal/control behavior.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05106,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0971,
+   "error": "",
+   "hypothesis": "Telemetry supports conditional one-step lag associations current_a\u2192voltage_v (H1) and current_a\u2192soc_pct (H5) after measured-state controls, with held-out recording-clustered evidence; these are not intervention-identified direct causal effects. H3 load\u2192current and H4 speed\u2192current were inconclusive, and oat_c\u2192heater_w remains inconclusive, not absent. All other ordered pairs are provisional screens, not decided edges. Equations are a regularized linear one-step change model; rollout/push checks are training-only and do not validate causal responses.",
+   "supported_by": [
+    "H1",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.75,
+    "heldout_r2": 0.09333042439266825,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "ted ledger\n- H1 current_a -> voltage_v: supported as a conditional lag association (not intervention-identified). OLS \u0394voltage(t+1) on all X(t) levels plus \u0394voltage(t), recording-clustered. Train coefficient/t 0.615/25.17 (242 recordings); held-out validation 0.630/15.57 (81 recordings), registered |t|>3.5. Script `test_current_voltage.py`; validation confirms but hidden/common causes and linearity remain.\n- H2 oat_c -> heater_w: inconclusive, not a tested absence. Same controls; train coef/t .025/.286 and validation -.279/-1.675. `test_ambient_heater.py`. Potential nonlinear, slower, regime-specific thermostat response.\n- H3 heater_w/ac_w -> current_a group hypothesis was preregistered but not tested. An exploratory unrecorded run suggested weak effects; do not cite it as evidence. Complete this branch first next episode, with a proper multiplicity-controlled test (family adjusted p=.01 planned), and report individual edges without promoting a group result.\n\n## Next episode priorities\n1. Re-run/confirm report and carry this ledger forward, do not restart. Test H3 with standalone script and record result; test speed_kmh -> current_a (driving regime/drivetrain) and current_a -> SOC change / voltage -> SOC rival, preferably controls and cluster inference with validation confirmation. Distinguish lag prediction from causal identification.\n2. Investigate another driver class/rival before tuning a predictor: AC and heater loads may respond jointly with battery current; speed/current confounding by driver demand; voltage-SOC shared battery state. Non-significance is inconclusive unless an adequately powered equivalence design was planned.\n3. Check model rollout/stability before final submit. Current candidate is a regularized linear change model using present levels only, with graph scores for untested pairs based on lag-change correlations; those scores are screens, not verified edges. `build.py` regenerates submission files. Fix model/graph as justified, run `check`, inspect and report deficiencies, then submit with supported hypothesis IDs only.\n\n## Episode 2 (final)\n- Reused O1/report.py; no re-report needed. New branch checks use within-drive differences and recording-clustered inference.\n- H3 heater/ac\u2192current group existence test: validation Bonferroni-adjusted p=.04460 versus preregistered .01; inconclusive (neither group presence nor absence established). Individual conditional coefficients were heater \u2212.1247 (p=.1152), AC \u2212.1735 (p=.0223); don't elevate AC alone absent a registered individual claim and selection adjustment.\n- H4 speed\u2192current: validation standardized coefficient .0508, clustered t=.559, p=.5778; inconclusive, not an edge absence. Script test_speed_current.py.\n- H5 current\u2192SOC: validation standardized coefficient \u2212.001916, clustered t=\u22123.197, p=.001986; supported as a nonzero measured-state-conditional lag association. Train coefficient \u2212.001431, p=.0000647. Script test_current_soc.py. Not intervention-identified; current/SOC measurement and hidden battery states may confound.\n- H1 current\u2192voltage remains supported by prior validation evidence; H2 ambient\u2192heater stays inconclusive. No other pair received an existence test. Coverage ledger: supported conditional associations {current\u2192voltage (H1), current\u2192SOC (H5)}; tested inconclusive {heater\u2192current / AC\u2192current group (H3), speed\u2192current (H4), ambient\u2192heater (H2)}; all remaining 36 ordered pairs untested. Rank untested provisionally, do not claim absences.\n- Model files use a ridge linear change-on-levels predictor. Training-only check after final graph: one-step change R\u00b2=.100, ten-step=.124; 1-SD and 3-SD pushes over 10 steps max .41 and .63 data ranges; 56 terms; graph lists all 42 ordered non-self pairs. Validation submit score .0971, equal to VAR(1) reference. Strong predictive baseline only; stability/push tests are not causal evidence. No second submission planned; avoid treating coefficients/equation terms or screen ranks as verified causal edges.\n"
+}

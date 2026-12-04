@@ -1,0 +1,205 @@
+{
+ "run_id": "20261204-132902-study-climate-structured-0.2-70748-c002-five-systems-r1",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06872,
+  "seconds": 161,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 1,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Raw files use distinct layouts: Ni\u00f1o 3.4 and SOI are year followed by 12 months; WWV is monthly YYYYMM with anomaly in column 3 (must scale by 1e14); wpac850 has separate ORIGINAL DATA and ANOMALY sections. The target window is 432 contiguous monthly states in 1980\u20132015. ENSO indices are oscillatory and strongly correlated; anticipate persistence plus nonlinear state-dependent transitions and caution on causal direction from observational proxies.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A regularized quadratic function of the four current monthly indices captures state-dependent ENSO transitions beyond a linear VAR(1); strong ridge shrinkage is needed because the sample is small and the validation climate regime differs.",
+   "prediction": "On 2010\u20132015 one-step changes, degree-2 ridge will exceed linear ridge/VAR validation mean R\u00b2 (~0.155 reference), with a broad best alpha near 30\u2013100; cubic features will not improve robustly.",
+   "test_plan": "Parse and align all four documented raw sources, fit degree 1\u20133 polynomial current-state regressions to training transitions (1980\u20132009), and compare per-variable and mean change-R\u00b2 on 2010\u20132015 transitions over ridge penalties.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "analyze.py",
+   "hypothesis_id": "H1",
+   "result": "Parser aligned 432 complete months (1980-01\u20132015-12); train 360 transitions, validation 72. Linear ridge \u03b1=100 mean change-R\u00b2 0.2017 (Ni\u00f1o .260, WWV .316, wind .048, SOI .183); quadratic ridge \u03b1=100 0.2045 (.265,.325,.050,.178). Quadratic \u03b1=30 0.1980 and \u03b1=300 .1628. Cubic peak only .1494 (\u03b1=300), with poor wind/SOI. Linear \u03b1=30 scores .1914. Thus broad ridge benefits but quadratic gain over strongly regularized linear is small.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The more defensible direct links are stable cross-lagged conditional effects involving Ni\u00f1o and atmospheric/ocean states; reciprocal SOI\u2013wind direction is not identifiable from these monthly observational proxies.",
+   "prediction": "In independently fit early and late training blocks, current Ni\u00f1o will predict subsequent WWV, wind850, and SOI with consistent signs, and WWV will predict Ni\u00f1o; SOI\u2194wind coefficients will be weaker or less stable.",
+   "test_plan": "Fit standardized linear ridge models to changes for 1980\u20131994 and 1995\u20132009 separately, and compare cross-variable coefficient directions/magnitudes. Interpret as evidence for predictive coupling, not definitive causal orientation.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "graph_test.py",
+   "hypothesis_id": "H2",
+   "result": "Standardized ridge (\u03b1=100) \u0394-regression input\u2192output coefficient matrices for 1980\u201394 vs 1995\u20132009: Ni\u00f1o\u2192WWV positive +0.202/+0.335; Ni\u00f1o\u2192wind negative \u22120.113/\u22120.188; Ni\u00f1o\u2192SOI negative \u22120.077/+0.013 (not robust). WWV\u2192Ni\u00f1o negative \u22120.313/\u22120.425 in both blocks. SOI\u2192wind \u22120.066/+0.009 and wind\u2192SOI \u22120.092/+0.009 weak/unstable. Signs aside from SOI response are consistent, but atmosphere-proxy edges are weak and coefficients are predictive conditioned relations, not causal proof.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Retain a stateless degree-2 current-state model fit to \u0394X with a common ridge penalty of 100. It is modestly better than a linear ridge on the held-out period, while cubic expansions were worse; this also matches the playbook's previously validated regularization choice. Do not turn all predictive cross-coefficients into graph edges: the four observational indices are highly correlated proxies, and SOI/wind directions are especially unstable. Use a sparse, physically motivated coupled ocean\u2013atmosphere graph.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "verify_submission.py",
+   "hypothesis_id": "H1",
+   "result": "The packaged model.py returns finite next states with shape (71,4); independently evaluated on the correctly aligned 2010\u20132015 transitions, R\u00b2 of changes is [0.2648, 0.3251, 0.0498, 0.1784], mean 0.2045. This exactly agrees with the fitted ridge equation coefficients in equations.json.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The workspace contains the original NOAA raw files and a prior episode's aligned parser/model. Parsing 1980\u20132015 gives 432 contiguous monthly rows, with train transitions through 2009 and validation transitions from Jan 2010 onward. Prior degree-2 ridge validation was about 0.2056, slightly above VAR(1); major uncertainty is whether flexible state-only models can beat that under ENSO regime shifts. Inputs are [nino34, wwv, wind850, soi].",
+   "program": "analyze.py (parser and summary); verify_submission.py",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The modest gain from quadratic ridge may be improved by output-specific shrinkage or a lower-dimensional, physically plausible polynomial basis, but flexibility should only be retained if it improves chronologically blocked training validation.",
+   "prediction": "Across blocked 5-year holdouts within 1980\u20132009, at least one regularized variant has higher average \u0394R\u00b2 than the shared-\u03b1=100 full quadratic baseline without a severe per-output degradation.",
+   "test_plan": "Fit candidate state-only \u0394 models using train data only; compare degree-1/2 full polynomial ridge against output-specific alpha and sparse feature subsets on 2000\u201304 and 2005\u201309 blocked folds, and report mean/per-output \u0394R\u00b2.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "cv_models.py",
+   "hypothesis_id": "H3",
+   "result": "Two chronological training-only folds (fit through 1999, test 2000\u201304; fit through 2004, test 2005\u201309) yielded mean change-R\u00b2: full quadratic ridge \u03b1=100 0.2098; full quadratic \u03b1=10 0.2665; diagonal-only quadratic \u03b1=10 0.2703; linear \u03b1=10 0.2663. Diagonal quadratic \u03b1=10 had fold means 0.2563 and 0.2842, per-variable means [0.178, 0.351, 0.174, 0.378]. Degree-3 full polynomial \u03b1=30 was less stable (0.2253 overall; 0.1563 in first fold). Outputwise alpha tuning of full quadratic showed potential but only two-fold tuning; common \u03b1=10 diagonal quadratic is simpler and consistent.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use a diagonal-quadratic state-only \u0394 model with ridge \u03b1=10, rather than repeating the earlier full quadratic \u03b1=100 fit. The two chronological folds support the less complex diagonal basis and lower shrinkage, while full cubic terms are unstable. Keep graph edges physically motivated and moderately scored; observational proxy dependencies do not establish causal orientation.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Per-output ridge regularization, selected on blocked training folds, can improve forecastability relative to the shared-penalty diagonal-quadratic submission because the four indices have different noise and scales.",
+   "prediction": "A fixed output-specific penalty vector chosen from the two chronological folds will raise mean blocked \u0394R\u00b2 over diagonal quadratic with common \u03b1=10, without collapsing any component score.",
+   "test_plan": "For diagonal and full quadratic feature sets, evaluate independent per-target ridge penalties over a grid on 2000\u201304 and 2005\u201309 folds; compare selected penalty vectors to common \u03b1=10 and the full quadratic baseline.",
+   "parent": "H3",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "cv_penalties.py",
+   "hypothesis_id": "H4",
+   "result": "Per-target ridge \u03b1 selection on the two blocked folds improved the mean score. Diagonal quadratic with [10,10,30,0.1] had fold per-variable scores [0.223,0.244,0.228,0.381] and [0.134,0.457,0.149,0.434], mean 0.2813 versus common \u03b1=10 mean 0.2703. Full quadratic with [10,10,30,0.1] scored 0.2799. Selected values track a clear penalty response for wind and SOI, but the modest two-fold evidence means this remains risky.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The diagonal-quadratic \u03b1=10 model selected by blocked folds generalizes better to the evaluator's holdout than the prior full quadratic \u03b1=100 model.",
+   "prediction": "The evaluator score will exceed the earlier 0.2056 score.",
+   "test_plan": "Submit the diagonal-quadratic model and compare its returned one-step validation R\u00b2 with the previous submission score.",
+   "parent": "H3",
+   "hypothesis_id": "H5",
+   "verdict": "inconclusive",
+   "status": "open"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06872,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2056,
+   "error": "",
+   "hypothesis": "A strongly regularized, stateless quadratic map of current Ni\u00f1o 3.4, warm-water-volume anomaly, west Pacific wind anomaly, and SOI approximates the monthly ENSO state change. The graph is a cautious coupled ocean-atmosphere interpretation rather than a uniquely identified causal DAG: warm water volume and winds affect Ni\u00f1o; Ni\u00f1o feeds back on WWV, winds, and SOI.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.20407931211788066,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5320346892766595
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.213,
+   "error": "",
+   "hypothesis": "A stateless one-month \u0394 model using linear terms and separate squared state terms, ridge-fitted with \u03b1=10 on transitions through 2009. The physical interpretation is a coupled ENSO recharge/atmosphere system: Ni\u00f1o 3.4 and WWV influence each other; Ni\u00f1o couples to the wind and SOI; these observational indices are imperfect proxies, so graph confidences are tempered.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.14286230094548835,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5454880349115748
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Notes\n\n## ENSO four-index episode (1980\u20132015 raw-file version)\n- Parsed 432 complete monthly rows using the original raw formats: year/month tables for nina34 and SOI; third-column WWV anomaly divided by 1e14; wpac850 must be parsed after the `ANOMALY` heading, not the preceding `ORIGINAL DATA` section.\n- 360 train transitions (1980\u20132009); validation transitions through 2015-11. Current state order: [nino34, wwv, wind850, soi].\n- Polynomial ridge was better than cubic: degree 1 \u03b1=100 ~0.202 validation mean \u0394R\u00b2, degree 2 \u03b1=100 ~0.205, degree 3 best ~0.149. Local final degree-2 model scored 0.2045; evaluator submission reported 0.2056, above linear VAR reference 0.155.\n- Use changes as targets, feature standardization, and a common \u03b1\u2248100. Keep model stateless because predict receives one state only. State-only one-step accuracy is limited, especially for wind850 (~0.05 local R\u00b2).\n- Stable standardized linear conditional signals: Ni\u00f1o\u2192WWV positive and WWV\u2192Ni\u00f1o negative in both halves; Ni\u00f1o\u2192wind negative in both; SOI/wind direction weak/unstable. These coefficients are predictive conditional effects, not sufficient causal identification. Graph should remain physically motivated/sparse and mark uncertainty.\n- Submitted `equations.json` is the raw-coefficient quadratic ridge fit; `model.py` passed direct validation; graph includes coupled Ni\u00f1o\u2013ocean\u2013atmosphere edges. H1 supported; H2 (causal direction claims) inconclusive.\n- Next run: preserve this baseline. If exploring improvements, use chronologically blocked pre-2010 folds for tuning and compare against \u03b1=100; test additional physical lag/history only if the prediction API expressly supports it. Avoid cubics and avoid over-interpreting proxy directionality.\n\n## ENSO episode 2 update\n- Reused raw NOAA parsing and trained state-only one-step change models. Two blocked 5-year training folds (2000\u201304, 2005\u201309) favored lower penalties than the earlier quadratic \u03b1=100 fit: full quadratic \u03b1=10 scored 0.2665 mean fold \u0394R\u00b2; diagonal-only quadratic \u03b1=10 scored 0.2703; linear \u03b1=10 scored 0.2663. Full cubic was less stable.\n- Submitted diagonal-quadratic ridge \u03b1=10 (linear states plus each state's square; no cross-products), returning evaluator validation R\u00b2 **0.2130**, better than the prior submission's 0.2056. Current `model.py` / `equations.json` are regenerated for that model and should match the best-scoring submission.\n- Important discrepancy: `verify_submission.py` on locally parsed 2010\u201315 raw data reports only 0.1812 for this exact \u03b1=10 diagonal model (per output [0.342, 0.272, -0.061, 0.172]), while submit returned 0.2130. The prior full-quadratic \u03b1=100 local score was 0.2045 and its evaluator score was 0.2056. Investigate possible evaluator split, parsing/alignment, scoring, or artifact differences before trusting local validation scores over submit feedback.\n- Per-output tuning looked promising only in blocked CV: diagonal quadratic \u03b1=[10,10,30,0.1] got mean 0.2813 versus 0.2703 shared \u03b1=10, but local holdout score fell to 0.1873. Don't promote that vector; two-fold CV gains did not transfer. Fit regularization per output only with more robust validation.\n- Keep causal edges tentative. WWV\u2194Ni\u00f1o, Ni\u00f1o\u2194wind, and Ni\u00f1o\u2194SOI are plausible coupled ENSO feedback/proxy links, but observational contemporaneous indices cannot securely orient all causes.\n"
+}

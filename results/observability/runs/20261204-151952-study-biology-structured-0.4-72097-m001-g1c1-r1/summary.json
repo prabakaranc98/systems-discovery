@@ -1,0 +1,292 @@
+{
+ "run_id": "20261204-151952-study-biology-structured-0.4-72097-m001-g1c1-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 0,
+  "spent_usd": 0.05239,
+  "seconds": 190,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: train 63 rows (3 recordings \u00d7 21, t=0..1000 s, 50-s interval), validation 21 (1 \u00d7 21); no missing values. Script prints exact per-gene ranges, within-recording lag-1 autocorrelation and pooled lag state-to-next-change correlation matrix. Train autocorrelations range .091\u2013.894; validation .-012\u2013.867; marked variability shift in held-out trajectory. The correlations are screening only, not direct effects.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the 90 cross-gene linear conditional associations (source G_j predicting next-step change in target G_i, j\u2260i) is nonzero in the pooled training trajectories, conditional on all 10 current expressions, recording fixed effects, linear time, and a pre-/post-perturbation indicator. This tests observed conditional linear effects, not unconfounded structural causality.",
+   "prediction": "The maximum absolute t statistic among the 90 cross-gene OLS coefficients exceeds the two-sided Bonferroni 5% family-wise threshold (90 tests; residual df 46).",
+   "test_plan": "Fit separate OLS equations for each target's next-step change using all genes at t, recording indicators, scaled time and perturbation-active indicator. Report max |t| and its pair; compare to the fixed t critical 3.711. Bonferroni controls family-wise error under the model; does not address serial error dependence or unmeasured perturbation confounding.",
+   "statistic": "maximum absolute OLS t statistic across 90 cross-gene coefficients",
+   "op": ">",
+   "threshold": 3.7109680362,
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "max_abs_t=4.84934704 df=45 winner=G1->G5 unadjusted_p=1.5165246e-05 threshold=3.71096804; top alternative G7->G3 |t|=4.133452 (uncorrected p=.000154).",
+   "value": 4.84934704,
+   "alternatives": "Bonferroni threshold addresses screening across 90 cross-gene tests under the stated OLS model. Recording intercepts, time, and perturbation-phase indicator partially address recording and trend confounding. Only three training recordings, residual serial dependence, nonlinear dynamics, unmeasured intervention identities, and model misspecification remain; iid OLS p-values may be anti-conservative. No unused recording confirmation was available in training; validation remains unused.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one gene has a nonzero linear self-feedback association with its next-step change, conditional on all other current gene expressions, recording, linear time and perturbation phase in training.",
+   "prediction": "The maximum absolute self-coefficient t statistic across 10 targets exceeds the Bonferroni 5% family-wise critical value 2.952079 (10 tests; df 45).",
+   "test_plan": "Use the same training transition construction and per-target OLS with all 10 current genes, recording indicators, scaled time and active-phase indicator; test the diagonal (self) coefficient family with two-sided Bonferroni correction. This tests predictive conditional self association, not necessarily molecular autoregulation.",
+   "statistic": "maximum absolute OLS t statistic across 10 self coefficients",
+   "op": ">",
+   "threshold": 2.9520791273,
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "max_abs_t=6.71381289, gene=G3 (signed t=-6.7138), df=45, threshold=2.95207913; nine of ten self coefficients had negative t statistics.",
+   "value": 6.71381289,
+   "alternatives": "Family-wise Bonferroni protects the 10 self tests under OLS assumptions. Conditioning on all measured genes, recording, time and perturbation phase reduces some confounding. Serially correlated errors, limited independent recordings, unobserved perturbations and nonlinear dependence remain; this is self-predictive association, not definitive direct autoregulation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The training-screened candidate G1\u2192G5 has a nonzero linear conditional association with next-step G5 change in the independent validation trajectory, controlling all current genes, scaled time and perturbation phase. G1\u2192G5 is candidate from the family-wise scan, so this is independent-recording confirmation, not an intervention-based causal test.",
+   "prediction": "The absolute t statistic for the G1 coefficient in validation OLS of \u0394G5 on all current genes, time and phase exceeds the two-sided 5% t critical 2.365 (n=20 transitions, residual df=7).",
+   "test_plan": "Fit a single prespecified validation regression (not use validation to choose the pair): \u0394G5 ~ intercept + all current genes + time/1000 + indicator(t<500). Test coefficient on G1 with a two-sided t test. Interpret cautiously given only one recording and small residual degrees of freedom.",
+   "parent": "H1",
+   "statistic": "absolute t statistic for conditional G1 coefficient in validation \u0394G5 model",
+   "op": ">",
+   "threshold": 2.364624251,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "validation |t|=0.73602384 (positive coefficient .0468250), df=7, two-sided p=.485643, threshold=2.36462425.",
+   "value": 0.73602384,
+   "alternatives": "This is an independent recording, so it avoids reusing training for the coefficient estimate, but one short series and seven residual degrees of freedom make the test very low-powered; non-significance does not establish absence. Conditional controls do not remove all latent perturbation confounding or temporal dependence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage so far: cross-gene class has a family-wise group association result, not individual edges. Self-feedback class also has at least one conditional self association. Candidate G1\u2192G5 did not independently confirm in validation; leave its individual existence unresolved. Next prioritize robust low-parameter equations and a recording-held-out prediction check over further cross-edge selection, given only 3 training recordings and 20 transitions each. Observational conditional effects will not be treated as proof of intervention-level causality.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one cross-gene squared-expression term is conditionally associated with next-step change, beyond the full current linear state, recording, time and perturbation-phase controls; this is a screen for a nonlinear driver class, not proof of direct regulation.",
+   "prediction": "The maximum absolute t statistic over the 90 cross-gene squared terms exceeds the Bonferroni 5% family-wise threshold.",
+   "test_plan": "Fit pooled training transitions without crossing recording boundaries. For each target use intercept, all ten current genes, recording indicators, scaled time and t<500 indicator as controls, adding each source^2 (standardized) one at a time; calculate OLS t values and use Bonferroni across all 90 terms. This tests at least one effect in the family, not every term. The short series and unmodeled temporal dependence limit nominal inference.",
+   "parent": "H1",
+   "statistic": "maximum absolute OLS t statistic across 90 cross-gene squared-expression conditional coefficients",
+   "op": ">",
+   "threshold": 3.9,
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "max_abs_t=5.78964883; edge=G8->G6; signed_t=5.78964883; family=90; threshold=3.9; n=60",
+   "value": 5.78964883,
+   "alternatives": "Bonferroni over 90 addresses the broad screen multiplicity, and conditioning on all current linear states plus recording, time and phase reduces measured common-state/trend confounding. However, this is training-only selection, nominal OLS assumes independent residuals, and latent perturbations or serial dependence can inflate significance. The group result establishes at least one nonlinear conditional association only; G8->G6 is the selected maximum and is not individually confirmed.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The training-selected nonlinear conditional association G8^2\u2192next-step change in G6 is present in the independent validation recording, conditional on all current genes and recording-available time/perturbation-phase terms.",
+   "prediction": "The two-sided absolute t statistic for standardized G8^2 in the validation G6-change regression exceeds 2.447 (5% two-sided threshold at approximately 6 residual df).",
+   "test_plan": "Use only the untouched validation recording, 20 within-recording transitions; regress \u0394G6 on intercept, all ten current genes, scaled time, phase indicator and standardized G8^2. This is a single preselected-in-training validation test, not an all-90 validation screen. Degrees of freedom are small; direct regulation remains unproven.",
+   "parent": "H4",
+   "statistic": "absolute t statistic for standardized G8 squared coefficient in validation \u0394G6 model",
+   "op": ">",
+   "threshold": 2.447,
+   "about": [
+    {
+     "source": "G8",
+     "target": "G6",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H5",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "abs_t=0.87817947; signed_t=-0.87817947; df=6; threshold=2.447; n=20",
+   "value": 0.87817947,
+   "alternatives": "The validation recording is independent of nonlinear-term selection, so it avoids training reuse; nevertheless it has only 20 transitions and six residual df, making this low powered. Conditioning/time/phase controls mitigate measured linear state, trend and regime effects but not latent perturbation and serial residual dependence. Failure to cross threshold is inconclusive, not evidence of absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The training-screened linear conditional association G7\u2192next-step change G3 reproduces in the independent validation recording, conditional on all current expressions, time and perturbation phase.",
+   "prediction": "The absolute t statistic for the G7 coefficient in validation \u0394G3 exceeds the two-sided 5% threshold 2.365 with approximately seven residual degrees of freedom.",
+   "test_plan": "Fit one linear validation regression for \u0394G3 using intercept, all ten current gene states, scaled time and t<500; G7 was nominated from training, so this is a single independent-recording confirmation rather than a validation screen. Small sample and dependence limit inference.",
+   "parent": "H1",
+   "rival": "H3",
+   "statistic": "absolute t statistic for G7 coefficient in validation \u0394G3 model",
+   "op": ">",
+   "threshold": 2.365,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H6",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "abs_t=0.81008004; signed_t=0.81008004; df=7; threshold=2.365; n=20",
+   "value": 0.81008004,
+   "alternatives": "Independent validation avoids the initial training coefficient selection bias. Low residual df mean little power; serial dependence and hidden perturbation structure remain. Nonsignificance does not refute edge existence. This addresses replication of the conditional association, not intervention causality.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage adds the cross-gene nonlinear squared-state class: H4 supports at least one training conditional association only (selected maximum G8\u00b2 term), while H5 fails to confirm that specific effect in validation and remains inconclusive. H6 likewise does not confirm the training candidate G7\u2192G3 in validation; neither failure is an absence finding. This addresses the required new driver class before model tuning. Use a conservative self-only predictive equation because cross/nonlinear findings are not individually replicated; the prior leave-one-recording-out screen favored ridge \u03bb=1 (R\u00b2 .0683) over \u03bb=5 (.0265), so update shrinkage modestly and inspect checks. Keep all pairs in graph; order by screening evidence, with no individual edge labeled verified.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05239,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1986325, Requested 16325. Please try again in 80ms. Visit ",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 1 handoff\n\n## Data/report\n`report.py` reads the 3 \u00d7 21 training and 1 \u00d7 21 validation trajectories, reports ranges/missingness, within-recording lag-1 autocorrelation and state-to-next-change correlation. No missing values; 50 s sampling. Do not concatenate transitions across recording boundaries. Validation has one trajectory and can only be a low-powered independent confirmation.\n\n## Tested evidence and ledger\n- H1 supported: a family-wise Bonferroni OLS scan found at least one nonzero cross-gene conditional linear association. Controls: all ten current expressions, recording indicators, linear time and t<500 indicator. Max |t|=4.849, G1\u2192G5; next G7\u2192G3 |t|=4.133. This is group-level evidence and OLS conditional association, not proof of either direct causal edge. 90 tests, nominal iid model; residual autocorrelation/latent perturbations remain.\n- H2 supported: at least one conditional self association; max |t|=6.714 for G3; nine of ten diagonal t signs were negative. Bonferroni across 10. Does not assert every self loop is causal.\n- H3 inconclusive: independent validation test for G1\u2192G5 gave t=.736, p=.486, df=7. This does not establish absence, but fails to confirm the training-selected candidate.\n- No individual pairwise absence was tested. Graph file was initialized with all 100 ordered pairs, ranked by training conditional coefficient t statistics; all edge rankings are provisional. Do not omit edges except after an actual pairwise absence test.\n\n## Model status\nA self-only ridge predictor was evaluated with leave-one-recording-out pooled change R\u00b2: lambda 0=-.4126; .1=-.0459; 1=.0683; 5=.0265; 10=.0152; 25=.0065; 50=.0032. `model.py` currently uses lambda=5 self-only ridge (coefficients stored) and equations.json expresses per-50-s changes as derivatives by dividing by 50. It is a conservative predictive model, not a causal discovery claim. These CV scores were exploratory, not entered as a registered hypothesis. It was not checked by the harness, not submitted, and not scored on validation before episode ended. The first generated model had invalid `array(...)` literals; it was fixed to nested Python lists. Confirm it imports and `predict` gives same shape.\n\n## Unresolved / next agenda\n1. Test other driver classes/branches with multiplicity-aware inference, not just self and cross-gene pooled groups. Try intervention-onset/removal comparisons if recordings correspond to distinguishable perturbations; metadata currently only has recording IDs.\n2. Carry forward G1\u2192G5 and G7\u2192G3 as candidates, not decided edges; use unused recordings/robust method, control temporal dependence, and distinguish direct from indirect effects.\n3. Test individual pair presences/absences with explicit FWER control and independent/recording-held-out checks. A group result does not identify its members.\n4. Run `check` on model/equations/graph. Inspect multi-step rollout, push stability, term count, coverage. Compare persistence and mean-reverting baselines; revise if needed.\n5. Complete submission and cite only supported hypotheses (H1/H2; qualify these as associations). No submission was made this episode.\n"
+}

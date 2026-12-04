@@ -1,0 +1,379 @@
+{
+ "run_id": "20261204-150037-study-grid-structured-0.4-87374-c009-gen3-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r0",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06969,
+  "seconds": 213,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "CSV data report: three train recordings and two validation recordings, each 4000 samples from t=0 through 199.95 s at median 0.05 s; no missing observations. w variables are Hz deviations and phi variables radians. Ranges: train w1 (-1.1188,1.2083), w2 (-1.2393,1.3231), w3 (-1.2513,1.4477), w4 (-1.5077,1.1236), w5 (-1.4745,1.0706); phi2 (-0.9929,0.4889), phi3 (-1.1460,0.4447), phi4 (-1.1149,0.5841), phi5 (-1.2118,0.2661). Lag-1 autocorrelation is high: w roughly .973-.978, phi .993-.996. Top train lagged correlations are among phi2, phi3, phi4, not direction-identifying. Full report output follows.\n\n data/train.csv columns= ['w1', 'w2', 'w3', 'w4', 'w5', 'phi2', 'phi3', 'phi4', 'phi5'] rows= 12000\nCleaning: read CSV as supplied; no native files; no dropping/imputation; all stats pair within each recording, no boundary-crossing lags.\nrecording sizes/time start,end,median dt= [('0', 4000, 0.0, 199.95, 0.04999999999999716), ('1', 4000, 0.0, 199.95, 0.04999999999999716), ('2', 4000, 0.0, 199.95, 0.04999999999999716)]\nw1 unit=Hz deviation range=(-1.1188,1.2083) missing= 0 acf1_by_recording= 0.9773,0.9770,0.9750\nw2 unit=Hz deviation range=(-1.2393,1.3231) missing= 0 acf1_by_recording= 0.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one pairwise network phase-difference term improves held-out prediction of frequency increments beyond own-frequency controls in the screening recording.",
+   "prediction": "Adding all 10 pairwise sine phase terms to regressions for \u0394w/\u0394t will improve blocked held-out R\u00b2 by more than 0.01 on training recording 0.",
+   "test_plan": "Use only train recording 0 for screen/selection. Construct forward finite-difference frequency derivatives within this recording; regress each bus derivative on its own current frequency, then compare against same linear controls plus all candidate sin(\u03b8_a\u2212\u03b8_b) terms (\u03b81=0, \u03b82..5=phi2..phi5). Assess on contiguous 10% blocks by deterministic 5-fold CV; no split crosses recording boundary. This is a group prediction screen, not individual edges. It controls own-frequency persistence but not all temporal dependence or possible nonlinear misspecification.",
+   "statistic": "blocked-CV incremental R\u00b2 over own-frequency-only baseline for the 5 frequency-derivative targets, averaged by target",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H1",
+   "result": "Mean held-out MSE fell from 2.46194599 to 1.82135483 after adding the ten pairwise sine terms; incremental R\u00b2=0.26019708. Five frequency targets and five contiguous folds, purged 20 observations around each held-out block.",
+   "value": 0.26019707886388577,
+   "alternatives": "This establishes only improved prediction within the screen recording, not a causal edge or its identity. Very strong autocorrelation, shared network modes, derivative measurement noise, temporal nonstationarity, use of many phase features, and one-recording screening can inflate apparent gain; blocked folds and a 20-sample purge mitigate local leakage but not common drivers or nonlinear misspecification. Candidate selection must be confirmed on unused training recordings.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The preselected phase coupling between buses 2 and 3 has conditional predictive contributions to both endpoint frequency derivatives (w2 and w3), beyond own-frequency and other incident phase-coupling controls.",
+   "prediction": "On each unused training recording (1 and 2), adding the bus-2/3 sine term will improve blocked out-of-fold derivative R\u00b2 by more than 0.01 for both endpoint targets; all four target-by-recording gains should exceed the threshold.",
+   "test_plan": "Pair 2-3 selected from screening coefficients in train recording 0 before examining confirmation recordings. On recordings 1 and 2 separately, regress forward \u0394w/dt on own w and incident sine phase differences for each frequency target; compare blocked 5-fold CV with 20-sample purge for each endpoint with and without the selected pair feature. For w2 use sin(phi3-phi2); for w3 use sin(phi2-phi3). Other incident pair terms remain controls. Claim is conditional prediction, not identified intervention causality. A single prespecified pair avoids a post-confirmation multiple-edge search; two endpoint outcomes and two recordings are reported individually.",
+   "parent": "H1",
+   "statistic": "minimum of the four blocked-CV incremental R\u00b2 values (w2 and w3 in each of train recordings 1 and 2)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "confirm_pair.py",
+   "hypothesis_id": "H2",
+   "result": "Blocked-CV incremental R\u00b2 for the bus-2/3 phase term: recording 1 w2 0.0663130, w3 0.0486025; recording 2 w2 0.0517145, w3 0.0487040. Corresponding baseline/with-term MSEs were (1.89168,1.76623), (1.87971,1.78835), (1.94263,1.84217), (1.89536,1.80305). Minimum gain 0.0486025.",
+   "value": 0.048602508650401166,
+   "alternatives": "Block holdout and 20-sample purging reduce local temporal leakage, and all four confirmation gains agree across two separate recordings. Nonetheless, the claim is predictive conditional association, not an intervention effect: omitted shared modes, correlated forcing, high autocorrelation, finite-difference noise, and use of a sine-only model remain possible. Candidate was selected on train recording 0, so selection-induced optimism is possible despite unused recording confirmations; controls are only the other incident sine terms and own w.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The preselected phase coupling between buses 1 and 2 has conditional predictive contributions to both endpoint frequency derivatives beyond own-frequency and other incident phase controls.",
+   "prediction": "On each unused training recording (1 and 2), adding the bus-1/2 sine term improves blocked out-of-fold derivative R\u00b2 by more than 0.01 for w1 and w2.",
+   "test_plan": "Selected from recording 0 screen coefficients. On recordings 1 and 2 independently use forward \u0394w/dt, own w and incident sine differences, compare blocked five-fold CV with a 20-sample purge, with versus without the selected bus-1/2 term for both endpoint targets. For bus1 the reference phase is zero. Report all four gains. This is a conditional prediction test, not an intervention-identification design. This is a targeted confirmation, not a search over all edges.",
+   "parent": "H1",
+   "rival": "H2",
+   "statistic": "minimum blocked-CV incremental R\u00b2 across w1 and w2 in train recordings 1 and 2",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "confirm_12.py",
+   "hypothesis_id": "H3",
+   "result": "Bus-1/2 term incremental R\u00b2: recording 1 w1 0.0409348, w2 0.0781807; recording 2 w1 0.0370096, w2 0.0467767. Baseline/with-term MSEs (1.81537,1.74106), (1.91603,1.76623), (1.83044,1.76269), (1.93257,1.84217); minimum 0.0370096.",
+   "value": 0.03700961514886836,
+   "alternatives": "This is held-out conditional predictive evidence only. Autocorrelation is addressed partly by blocked folds and a 20-sample purge, while omitted shared modes, temporal structure, sine misspecification, and candidate selection in recording 0 remain concerns. No intervention was applied. The bus-1/2 coupling claim is not a claim about the kinematic edge w1->phi2; that edge is not part of the phase coupling test.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Built a sparse swing-equation candidate using finite-difference training derivatives and pooled fits. The strongest reciprocal candidate phase couplings are bus pairs 1-2, 1-5, 2-3, 2-4, 3-4, and 4-5; H2 and H3 only confirm predictive association for pairs 2-3 and 1-2 on held-out training recordings, not causal interventions. Rank unconfirmed edges provisionally rather than declaring absence. For episode 2 prioritize confirming the unresolved 2-4 interaction individually, then examine other untested edge class. Model uses a physically structured subset of pooled terms; if diagnostics reveal failure, record it as unresolved rather than causal truth.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The preselected bus-2/4 phase-difference term contributes conditional held-out prediction to both endpoint frequency derivatives beyond own-frequency and other incident phase-term controls.",
+   "prediction": "Minimum incremental blocked-CV R\u00b2 across w2 and w4 on training recordings 1 and 2 exceeds 0.01.",
+   "test_plan": "This is an individual candidate selected from recording-0 pooled physical sine screen before this episode. In each unused training recording, predict within-recording finite-difference frequency derivatives in five contiguous folds with a 20-sample purge. Compare an OLS baseline (intercept, own w, all other pairwise sine phase terms incident to that endpoint) against that design plus sin(phi4-phi2); evaluate each held-out fold; require both endpoints in both recordings pass threshold via the registered minimum. This is a conditional prediction test, not an intervention. One preselected pair, no multiple edge testing in this test. Controls address competing modeled incident links; not omitted shared modes.",
+   "rival": "H1",
+   "statistic": "minimum of four blocked-CV incremental R\u00b2 values (w2,w4 by recordings 1,2)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "program": "confirm_24.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "confirm_24.py",
+   "hypothesis_id": "H4",
+   "result": "Recording 1: w2 incremental R\u00b2 0.0502264 (baseline/with-edge MSE 1.8344953/1.7423552); w4 0.0457547 (1.8922804/1.8056996). Recording 2: w2 0.0427472 (1.8926226/1.8117183); w4 0.0380742 (1.7960471/1.7276640). Minimum 0.0380742.",
+   "value": 0.03807422971336494,
+   "alternatives": "The blocked folds and purge partially address autocorrelation; out-of-recording confirmation reduces selection optimism because pair was chosen using recording 0. Other modeled incident phases are controlled. Shared latent modes, unmodeled temporal effects, derivative noise, and sine-model misspecification can still explain conditional association; observational data do not identify an intervention effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The phase-angle increments for all four relative angles are predicted by the kinematic relation \u0394phi_i = 2\u03c0\u00b7dt\u00b7(w_i-w1), over training recordings 1 and 2, better than persistence.",
+   "prediction": "For every phi2..phi5, fixed-formula MSE reduction relative to zero-change baseline exceeds 0.5 in both unused recordings.",
+   "test_plan": "Test a physics-based kinematic prediction on recordings 1 and 2, which were not used for fitting this identity. Within each recording, form adjacent increments only; compare fixed prediction 2*pi*0.05*(w_i-w1) against zero increment for each angle. Require every endpoint/recording's fractional MSE reduction >0.5. This evaluates prediction of changes, not causal intervention. No model fitting or validation data.",
+   "rival": "H4",
+   "statistic": "minimum fractional MSE reduction across four angles and two recordings",
+   "op": ">",
+   "threshold": 0.5,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "program": "kinematic_test.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.5,
+   "program": "kinematic_test.py",
+   "hypothesis_id": "H5",
+   "result": "Recording 1 fractional MSE reduction: phi2 -27.317238, phi3 -27.248215, phi4 -27.132577, phi5 -27.204358. Recording 2: phi2 -27.144650, phi3 -27.213946, phi4 -27.221862, phi5 -27.160991. Min -27.317238. Fixed 2\u03c0 scaling yields much larger errors than persistence.",
+   "value": -27.317238116632012,
+   "alternatives": "This directly tests a fixed-unit kinematic prediction on separate training recordings and so rejects its usefulness at the stated Hz-to-radian conversion. The large mismatch could reflect unit convention, phase unwrapping/measurement, timing convention, or state dynamics; it is not evidence that frequencies have no relation to phase. This is a prediction test, not a causal absence test. No autocorrelation correction needed for pointwise deterministic MSE comparison, though errors are serially dependent.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The 2-4 incident phase term passed the individually preselected held-out conditional prediction threshold, extending the conditional predictive support beyond pairs 1-2 and 2-3, but none of these results identifies a causal intervention effect. A new physics-based kinematic check with 2\u03c0 scaling failed dramatically, so do not encode that conversion as verified. Existing candidate check has reasonable training rollout (R\u00b2 0.363 at 1 step, 0.621 at 10) and pushes (0.69/0.86 range), but its episode-1 validation one-step score 0.375 is below the stated VAR(1) reference 0.588. Prioritize a training-only predictive model revision toward VAR(1), retaining provisional graph rankings and documenting any limitation; do not use validation to choose claim evidence.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Replaced the submitted swing-form candidate with pooled training-only VAR(1), because the prior candidate's validation score (0.375) was below the reference and its training rollout diagnostic was less favorable. VAR fit/check: training one-step change R\u00b2 0.580, 10-step 0.860; push 1 SD moves 0.69 data ranges and 3 SD 1.04 ranges; 90 linear terms. This is a predictive model, not a causal equation set. Revised graph keeps all pairs (no absence claims), ranks only conditional-prediction phase-to-frequency components confirmed by H2-H4 highest, retains screen-only phase-frequency links provisionally, and demotes unsupported w-to-phi terms because the tested 2\u03c0 kinematic formula failed. The 3 SD push and dense linear equations remain consequential limitations.",
+   "statistic": ">",
+   "op": ">",
+   "threshold": 0,
+   "program": "fit_var.py; check",
+   "value": 0.58,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06969,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.375,
+   "error": "",
+   "hypothesis": "Candidate sparse swing dynamics with phase coupling terms. H2 and H3 support out-of-sample conditional predictive contributions of the bus-2/3 and bus-1/2 phase differences to the corresponding frequency derivatives across held-out training recordings, but these observational results do not identify intervention effects or topology conclusively. Other retained model couplings come from pooled equation screening and remain provisional. The kinematic phase-rate approximation is dphi_i/dt\u2248w_i. Training-only diagnostics showed positive multistep rollout scores and stable 1- and 3-SD push responses; these are model checks, not causal evidence.",
+   "supported_by": [
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.8863636363636364,
+    "terms": {
+     "precision": 1.0,
+     "recall": 0.8666666666666667,
+     "terms_found": 26,
+     "terms_true": 30,
+     "median_rel_error": 0.0254308325
+    },
+    "heldout_r2": 0.3601996708140253,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.588,
+   "error": "",
+   "hypothesis": "Observationally, pairwise phase-difference terms provide conditional held-out predictive contributions to frequency derivatives for the individually tested bus pairs 1-2, 2-3, and 2-4, beyond own-frequency and other incident phase-term controls. These results are predictive associations only; they do not establish intervention-level causal edges or the full network topology. Other edges remain provisional screens, and no absent edges are asserted. The final VAR(1) is a training-fitted predictor, not a verified dynamical law.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.8181818181818182,
+    "terms": {
+     "precision": 0.2,
+     "recall": 0.6,
+     "terms_found": 90,
+     "terms_true": 30,
+     "median_rel_error": 0.03704318457638317
+    },
+    "heldout_r2": 0.5750464629298834,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "the two endpoints and recordings separately.\n2. Also examine the remaining fitted pairs (1-5, 3-4, 4-5) with preregistered individual confirmations; avoid treating the old group screen or fitted terms as causal evidence. Consider negative/equivalence tests only with a meaningful precision bound.\n3. Diagnose why validation one-step R\u00b2 is only 0.375 versus VAR(1) 0.588. Compare sparse swing model, persistence, and regularized VAR on training-only blocked/recording-heldout splits. Do not tune on validation feedback as causal evidence.\n4. Revisit graph labels: H2/H3 are predictive conditional associations, not intervention-identified topology. Keep unsupported edges provisional and avoid absence claims. Correct any graph edge claims to match tested variables.\n\n# Episode 2 carry-forward / final audit\n\n## New registered evidence\n| Claim | Test | Status | Interpretation / limitation |\n|---|---|---|---|\n| Bus pair 2-4, endpoint phase-term contributions to w2 and w4 | H4 / `confirm_24.py` | Supported conditional prediction | Recordings 1 and 2 minimum incremental blocked-CV R\u00b2 = 0.03807; all four endpoint-by-recording values exceed 0.01, controlling own w and other incident sine terms. Preselected from recording 0. Not an intervention or identified causal edge. |\n| Fixed kinematic conversion \u0394phi=2\u03c0 dt(w_i-w1) | H5 / `kinematic_test.py` | Refuted as a useful prediction | Every angle had a large negative relative MSE gain; minimum -27.317. Could reflect units/timing convention. Do not infer frequency-angle independence. |\n\n## Final model and diagnostics\n- Replaced the earlier swing model after its validation score 0.375 (under the VAR reference 0.588) with a pooled OLS VAR(1) trained only on training transitions. Submission #2 validation one-step change R\u00b2 = 0.5880, equal to the stated reference.\n- `check` on the VAR: training rollout R\u00b2 0.580 (1 step), 0.860 (10 steps); 1 SD / 3 SD push movement 0.69 / 1.04 data ranges; 90 terms in 9 equations; all 72 directed pairs retained in graph.\n- The dense VAR is a predictive approximation, not a causal equation model. The 3 SD diagnostic slightly exceeds one data range. The much poorer old validation score is a key revision motivation.\n- Final graph ranks the phase-variable components associated with H2-H4 highest. They are conditional predictive evidence only. Other sine-screen candidates are provisional; every ordered pair is included, so no pair is represented as a tested absence.\n\n## Still unresolved\nNo intervention data or adequate design identifies causal directions. Bus pairs 1-5, 3-4, 4-5 and other screened links lack individual confirmation. Exact phase-frequency unit convention remains unresolved after the 2\u03c0 test failed. All H2-H4 evidence is based on one modeling approach, with shared latent dynamics and misspecification still plausible.\n\n## Next-run agenda\n1. Clarify the phase/frequency unit and sampling convention without presuming the failed 2\u03c0 formula is the only alternative; preregister a calibrated prediction test on reserved training recordings, and distinguish prediction from causal interpretation.\n2. Replicate H2-H4 with a second method or recording-level robustness analysis, while retaining the caveat that all current evidence is conditional prediction.\n3. Individually confirm the strongest remaining screened phase-coupling candidates (particularly 1-5, 3-4, 4-5) on unused training material, with preselection and multiple-testing control; do not promote pooled-fit coefficients directly to topology.\n4. Improve the candidate dynamical model only with training-based selection: consider a sparse/shrinkage VAR or structured nonlinear residual model versus the current VAR baseline. Recheck long rollout and pushed stability after every revision. Do not use validation to establish any edge or causal claim.\n5. Keep the 3-SD push excess (1.04 data ranges), unresolved unit convention, limited individual pair coverage, and absence of intervention evidence visible in the final report.\n"
+}

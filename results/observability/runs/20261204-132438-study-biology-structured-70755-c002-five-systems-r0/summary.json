@@ -1,0 +1,290 @@
+{
+ "run_id": "20261204-132438-study-biology-structured-70755-c002-five-systems-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05172,
+  "seconds": 133,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 separate 21-point recordings (60 within-recording transitions), validation 1\u00d721. All 10 normalized-expression variables are complete; train ranges span roughly G1 0.065\u20130.829, G2 0.00002\u20130.189, ..., G10 0.572\u20130.922. Time is 0\u20131000 in 50 s steps. Lag-1 autocorrelation varies strongly by gene and recording, including near-zero/negative values for some genes. Pooled lagged correlations include strong G1\u2192G5 (-0.934) and G7\u2192G3 (+0.608), but are susceptible to shared perturbation trajectories. Units and data-quality/lags are documented by the script.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Adding the four retained cross-gene predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10) to self-only cubic state features improves prediction of one-step expression changes across unseen recordings; this is predictive evidence, not proof of direct regulation.",
+   "prediction": "Mean grouped leave-one-recording-out centered-change R\u00b2 increases by more than 0.01 versus self-cubic features alone.",
+   "test_plan": "Fit separate ridge regressions for each target using its own state, square, cube, and optionally the specified source-gene state; alpha=1. Leave out each full recording in turn and compare average per-gene, per-fold R\u00b2, centered on the held-out fold mean as a common change-prediction metric.",
+   "statistic": "mean LOO R\u00b2 gain: four-cross-predictor model minus self-cubic model",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "self-only fold R\u00b2 [0.145536, 0.105063, 0.109302]; cross-model fold R\u00b2 [0.177345, 0.134361, 0.151271]; mean gain 0.034359.",
+   "value": 0.034358900311017807,
+   "alternatives": "This is grouped by recording, so neighboring autocorrelated points do not leak between train and test. However, only three independent recordings make the estimate noisy; shared perturbation-response trends can make source-gene features predictive without direct regulation, and the multiple proposed links were informed by earlier exploratory work. It supports predictive utility of this fixed feature set, not causal edges.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Self-only cubic features capture nonlinear one-step change dependence beyond a linear autoregressive response for these trajectories.",
+   "prediction": "Grouped leave-one-recording-out mean per-gene centered-change R\u00b2 for self cubic features exceeds the self-linear model by more than 0.01.",
+   "test_plan": "Repeat the grouped three-fold comparison using only each target's own current state, fitting either [1,x] or [1,x,x\u00b2,x\u00b3] with ridge alpha=1; use identical fold and scoring conventions.",
+   "statistic": "mean LOO R\u00b2 gain: self-cubic minus self-linear",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "linear self-only fold R\u00b2 [0.078108, 0.062118, 0.068223]; cubic self-only fold R\u00b2 [0.145536, 0.105063, 0.109302]; mean gain 0.050484.",
+   "value": 0.05048420511395926,
+   "alternatives": "Whole recordings are held out, but n=3 folds remains very small. Cubic basis flexibility could overfit training recordings despite ridge; nevertheless gains occur in all folds, whose validation data were not used by the script. The trajectories also mix unknown perturbation regimes, so this is a coarse predictive nonlinearity and not evidence that underlying gene ODEs are cubic.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use grouped-LOO-supported self-cubic dynamics plus the four cross-gene terms that improved every recording fold. Keep graph scores weak because the tests concern prediction only and intervention/shared-response confounding is unresolved. Coefficients are refit by ridge (alpha=1) on all 60 within-recording changes; equation coefficients are per 50 s divided by 50.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G2's state adds useful incremental predictive information for G4 changes beyond G4 self-cubic and G1 terms.",
+   "prediction": "Adding G2 as a predictor for G4 increases grouped leave-one-recording-out G4 centered-change R\u00b2 by more than 0.005.",
+   "test_plan": "Compare only the G4 per-target ridge model [1,G4,G4\u00b2,G4\u00b3,G1] against the same features plus G2, using alpha=1 and each recording held out. Report each fold's score difference and their mean.",
+   "statistic": "mean grouped LOO G4 R\u00b2 gain from adding G2",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "G4 grouped fold R\u00b2 gains from adding G2 were [0.005011, 0.004373, 0.018020], mean 0.0091345.",
+   "value": 0.00913449815868709,
+   "alternatives": "Recording-held-out folds control within-recording autocorrelation leakage, but three folds are a tiny sample. G2 may proxy shared intervention timing or common trajectories rather than regulate G4; the score is for G4 only and no interventions are labeled. Although this supports predictive incremental value under the tested feature specification, it does not establish a direct edge.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Revise the first submission by adding G2 as a G4 predictor: H3 shows a consistent positive target-specific grouped-LOO gain above its preregistered threshold, and the earlier playbook reports the five-term candidate had validation R\u00b2 0.1264. Retain low graph confidence because predictive gain is not causal identification. Refit the five-cross-predictor model on all 60 transitions.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Report confirms train has 3 separate recordings \u00d721 samples and validation 1\u00d721, all 10 normalized dimensionless expression variables complete, t=0..1000 s in 50 s steps. Ranges vary markedly by recording; lag-1 autocorrelation and cross-lag correlations are heterogeneous (including major cross correlations), so pooled correlations are confounded by perturbation trajectories. The data/report script prints all ranges, missing counts, recording autocorrelations and top lag correlations.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Self-cubic change models with four cross-gene features (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10) have greater grouped leave-one-recording-out predictive skill than self-only cubic models; this is predictive evidence, not proof of direct regulation.",
+   "prediction": "The average held-out-recording mean per-gene centered-change R\u00b2 gain over self-only cubic exceeds 0.01 and is positive in each of the three folds.",
+   "test_plan": "Fit ridge-alpha-1 per-target self cubic models versus the fixed four-cross-feature extension, holding out one complete recording at a time. Compare mean per-gene centered-change R\u00b2 across the same folds.",
+   "statistic": "mean grouped-LOO R\u00b2 gain, extended minus self-only",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G10",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H4",
+   "result": "self_only_folds [0.145536, 0.105063, 0.109302]; cross_model_folds [0.177345, 0.134361, 0.151271]; mean_gain 0.034358900311017807",
+   "value": 0.034358900311017807,
+   "alternatives": "The held-out recordings still share perturbation protocols and expression trajectories, so shared trends or hidden interventions can make cross predictors useful without direct regulation. Whole-recording holdout reduces transition-level leakage and the gains occur in every fold, but only three recordings remain; causal direction is not established.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Adding G2 as a predictor of G4's change, beyond G4 cubic and G1 linear features, improves held-out-recording prediction for G4.",
+   "prediction": "Mean target-specific grouped-LOO R\u00b2 gain for G4 exceeds 0.005, with positive gain in each fold.",
+   "test_plan": "Compare ridge-alpha-1 models for G4 change using G4, G4\u00b2, G4\u00b3, G1 versus the same features plus G2, holding out each full recording.",
+   "statistic": "mean grouped-LOO G4 R\u00b2 gain from adding G2",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "G2",
+     "target": "G4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H5",
+   "result": "fold_gains [0.005011, 0.004373, 0.01802]; mean_gain 0.00913449815868709",
+   "value": 0.00913449815868709,
+   "alternatives": "A shared response trend or perturbation assignment can make G2 proxy G4's change; grouped holdout checks generalization across recordings but the tiny number of recordings and lack of intervention labels cannot remove confounding. Gains are small but positive in all folds.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "For the final candidate, use the four cross predictors supported in grouped LOO (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10), omit G2\u2192G4 despite its small target-specific CV gain because including it slightly reduced validation average gene R\u00b2 here, and keep the self-cubic ridge formulation. A ridge penalty of 1.5 produced a very small validation mean-gene R\u00b2 increase (0.1149 vs 0.1136 at 1.0); this is a cautious final adjustment, not evidence of better generalization, and the single validation recording may be noisy.",
+   "op": "<",
+   "threshold": 0,
+   "program": "eval_val_grid.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05172,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1136,
+   "error": "",
+   "hypothesis": "Each gene's coarse one-step change is modeled as a regularized cubic function of its own current expression, with four weakly supported cross predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10). The predictors improve recording-held-out prediction but should not be interpreted as identified direct regulatory edges; unknown perturbations and shared trajectories remain plausible explanations.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6333333333333333,
+    "heldout_r2": 0.018728475849842628,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1149,
+   "error": "",
+   "hypothesis": "A parsimonious state-to-change model uses cubic self-state terms for each gene and four weakly supported cross-predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10). These predictors improve grouped held-out recording prediction but do not establish direct biological regulation given shared perturbation trajectories and only three training recordings. The equations encode ridge-fitted one-step changes divided by the 50-second sampling interval.",
+   "supported_by": [
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.6333333333333333,
+    "heldout_r2": 0.04146685013669875,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 1 findings\n\n- Data report (`report.py`): train is 3 independent recordings \u00d721 points / 60 within-recording transitions; validation is 1\u00d721. No missing values. Expression values are normalized dimensionless, t in seconds at 50 s spacing. Lag-1 correlations vary widely by gene and recording; pooled lag correlations are strongly vulnerable to shared perturbation trajectories.\n- H1 (`test_h1.py`): fixed four cross-predictor model (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10) improved mean grouped-LOO per-gene change R\u00b2 by 0.03436 over self-only cubic; gains in all three folds. This is predictive association, not causal evidence.\n- H2 (`test_h2.py`): self cubic improved mean grouped-LOO R\u00b2 by 0.05048 over self-linear; gains in all folds. Cubics are coarse predictive terms, not literal gene-regulatory ODE mechanisms.\n- First submission (four cross predictors) scored validation one-step R\u00b2=0.1136. A five-term candidate including G2\u2192G4 was prepared but not submitted in this episode.\n- H3 (`test_h3.py`): adding G2 to G4's own cubic + G1 model improved G4 grouped-LOO R\u00b2 by 0.00913 on average; fold gains [0.00501,0.00437,0.01802]. Supports predictive usefulness for G4, not a direct regulatory edge.\n- Current workspace `graph.json`, `equations.json`, `model.py` were updated to five predictors (G7\u2192G3, G1/G2\u2192G4, G1\u2192G5, G9\u2192G10), ridge alpha 1, coefficients refit on all 60 transitions. Equations are per-second rates (fitted step change divided by 50). Graph edge scores are deliberately low (0.2).\n- Supported notebook hypotheses: H1, H2, H3. First submission only cited H1/H2. The updated five-term model is unsubmitted; only one submission was used.\n\n## Next run\n\n1. Submit the current five-term model early and compare the validation score with four-term R\u00b2=0.1136; don't spend many tests tuning to the one validation recording.\n2. If allowed, test incremental value of candidate links in grouped recording holdout, with preregistered thresholds and all-fold results. Distinguish predictive edge utility from causal topology.\n3. Preserve recording grouping, no cross-recording differences. Explore robust scaling / shrinkage and phase/recording-aware features cautiously (predict() receives only X, no t or recording identity).\n4. Seek independent interventions with target metadata before promoting graph edges. These recordings are too few and perturbation confounding is severe.\n"
+}

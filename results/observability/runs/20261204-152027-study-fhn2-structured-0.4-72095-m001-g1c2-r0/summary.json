@@ -1,0 +1,351 @@
+{
+ "run_id": "20261204-152027-study-fhn2-structured-0.4-72095-m001-g1c2-r0",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04232,
+  "seconds": 162,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Report: train has 3 independent recordings \u00d7 3000 samples, validation 2 \u00d7 3000; each t runs 0..299.9 at dt=0.1. All columns present, no missing values. Variables dimensionless. Across recordings ranges roughly a1,a2 [-2.06,2.00], b1,b2 [-0.49,1.61]. Lag-1 autocorrelations are ~0.9995; contemporaneous/lagged cross-correlations are large, especially a1-a2 (~0.98) and b1-b2 (~0.97), so raw level associations are confounded by strong persistence/shared dynamics. Script output gives per-recording details and is reproducible.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The current value of a2 has a positive direct conditional effect on the next-step change of a1, beyond a1, b1, b2 and nonlinear self/partner terms.",
+   "prediction": "In validation recordings, the coefficient of a2 in a regression for \u0394a1/0.1 conditional on a1,b1,b2 and their squares/cubes is positive and exceeds a multiplicity-conscious HAC t threshold of 3.5; corresponding training estimates should replicate in sign.",
+   "test_plan": "Fit the pre-specified nested linear-in-features regression separately in each recording; use recording-wise Newey\u2013West covariance (lag 100) and combine score/information across validation recordings. Threshold 3.5 is conservative for screening many possible directed links; also print coefficient and per-recording signs. Uses validation recordings as confirmation, although the candidate was motivated by training screening.",
+   "statistic": "validation HAC t statistic for coefficient of a2 in \u0394a1/0.1 conditional model",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "validation pooled cubic-state conditional coefficient for a2 was 0.28036 with Newey\u2013West HAC SE 0.01529 and t=18.3316; recording-wise coefficients were 0.27985 and 0.27843, both positive.",
+   "value": 18.33158206286328,
+   "alternatives": "HAC with lag 100 addresses much short/medium-range autocorrelation, and separate validation recordings replicate the sign; controls include all observed state variables and cubic terms, reducing shared-state confounding. Unmodeled nonlinear conditional effects, very long memory beyond lag 100, and validation selection/limited independent recordings remain possible; this is conditional observational evidence, not an intervention.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a1 has a positive direct conditional effect on \u0394b1/0.1, after controlling for the current states and nonlinear terms of all four observed variables.",
+   "prediction": "The conditional a1 coefficient will be positive and the validation Newey\u2013West HAC t statistic will exceed 3.5.",
+   "test_plan": "As a distinct within-unit recovery-driver class, regress the b1 time derivative on an intercept and linear/quadratic/cubic terms for all four current states, pooled only within valid recording transitions; compute Newey\u2013West HAC covariance with lag 100 on the two validation recordings. This candidate was suggested by train dynamics, validation is confirmation. Threshold is conservative over screened pair candidates.",
+   "statistic": "validation HAC t statistic for a1 coefficient in \u0394b1/0.1 full cubic-state conditional regression",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "validation coefficient a1=0.10331, HAC SE=0.01376, t=7.5078; recording-wise coefficients 0.13330 and 0.07460, both positive.",
+   "value": 7.507822835004828,
+   "alternatives": "Controls all observed current variables and cubic curvature; lag-100 HAC handles substantial temporal dependence and positive estimates replicate across validation recordings. Remaining concerns include model misspecification, dependence longer than HAC window and only two independent validation runs. Conditional observational support is not proof of manipulational causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a1 has a positive direct conditional effect on \u0394a2/0.1, beyond the observed state of a2,b2 and other variables and cubic-state controls.",
+   "prediction": "The a1 coefficient in the full cubic-state conditional regression is positive with validation HAC t>3.5.",
+   "test_plan": "Test the reciprocal cross-oscillator branch, which differs from the already-confirmed a2\u2192a1 direction. Fit the all-state polynomial controls and Newey\u2013West HAC lag 100 using validation recordings, with recording-specific coefficient replication. Pre-registered threshold accounts conservatively for screened links.",
+   "statistic": "validation HAC t statistic for a1 coefficient in \u0394a2/0.1 conditional regression",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "validation conditional a1 coefficient=0.31615, HAC SE=0.01357, t=23.2931; separate recording coefficients 0.31239 and 0.32491.",
+   "value": 23.293071352434897,
+   "alternatives": "The full observed-state polynomial controls and lag-100 HAC address shared measured state and much serial dependence; replication across two held-out recordings supports a conditional association. Remaining risk is misspecification/unobserved common causes and finite independent runs. It does not test interventions.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Carry forward the nine unresolved directed pairs and the three supported validation conditional effects from episode 1. Following the prior screening agenda, test b1\u2192a1 (an untested driver in the a1 branch and competitor to a2\u2192a1) and b2\u2192a2 before any predictor tuning. Use current-state conditional derivative regressions with all four variables' linear, squared, and cubed terms and HAC lag 100 on unused validation recordings; screen-derived candidates were selected from training, so validation is confirmation but remains only two recordings. Apply a conservative |t|>3.5 criterion to each of these two prechosen tests. These observational direct conditional effects are not intervention effects. Preserve remaining unresolved links unless separately tested.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The current value of b1 has a positive direct conditional effect on the next-step change of a1, beyond all four observed state variables' linear, squared, and cubed terms.",
+   "prediction": "In validation recordings, the b1 coefficient in \u0394a1/0.1 is positive with pooled HAC t > 3.5 after controlling for the full cubic state basis.",
+   "test_plan": "Fit a pooled OLS derivative regression on validation transitions, with all four variables to powers 1\u20133 and intercept; compute Newey\u2013West HAC covariance with lag 100 separately within each of the two recordings, aggregate score matrices, and report each recording's coefficient. This candidate was screened on training, so validation is held-out confirmation; threshold |selection-aware two-candidate| t > 3.5 is conservative. Conditional observational evidence, not intervention identification.",
+   "rival": "H1",
+   "statistic": "pooled validation HAC t statistic for b1 coefficient in \u0394a1/0.1",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The current value of b2 has a positive direct conditional effect on the next-step change of a2, beyond all four observed state variables' linear, squared, and cubed terms.",
+   "prediction": "In validation recordings, the b2 coefficient in \u0394a2/0.1 is positive with pooled HAC t > 3.5 after controlling for the full cubic state basis.",
+   "test_plan": "Fit a pooled OLS derivative regression on validation transitions, with all four variables to powers 1\u20133 and intercept; compute Newey\u2013West HAC covariance with lag 100 separately within each of the two recordings, aggregate score matrices, and report each recording's coefficient. Candidate was screened on training; validation is held-out confirmation. The two-candidate t threshold 3.5 is conservative. This tests conditional observational association, not intervention causality.",
+   "rival": "H3",
+   "statistic": "pooled validation HAC t statistic for b2 coefficient in \u0394a2/0.1",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "b2",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "beta_b1=-1.0039064; HAC SE=0.0216220; signed HAC t=-46.4298; recording coefficients [-0.99631, -1.02550]. Registered positive-direction criterion t>3.5 failed; this refutes the positive-effect claim, not edge existence.",
+   "value": -46.4298199002838,
+   "alternatives": "The all-state cubic controls address measured-state nonlinear confounding, and HAC lag 100 addresses serial correlation; both validation recordings have a negative coefficient. Validation is independent of training screening but only two recordings, and unmeasured confounding or misspecified nonlinearities remain plausible. The signed-direction result does not establish absence of a b1\u2192a1 effect.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "beta_b2=-0.9926859; HAC SE=0.0212899; signed HAC t=-46.6271; recording coefficients [-1.00272, -0.98270]. Registered positive-direction criterion t>3.5 failed; this refutes the positive-effect claim, not edge existence.",
+   "value": -46.62709012916021,
+   "alternatives": "The all-state cubic controls address measured-state nonlinear confounding, and HAC lag 100 addresses serial correlation; the two validation recording coefficients are negative. Validation is independent of training screening but only two recordings, and unmeasured confounding or misspecified nonlinearities remain plausible. This directional result is not evidence of absence of the edge.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The current b2 value has a nonzero direct conditional effect on the next-step change of b1, conditional on the linear, squared, and cubed terms of all four observed state variables.",
+   "prediction": "The magnitude of the b2 coefficient in the validation cubic-state regression for \u0394b1/0.1 will exceed 3.5 HAC standard errors.",
+   "test_plan": "Use validation only, pooled across recordings, with all four states entered through cubic powers and intercept. Compute Newey\u2013West HAC covariance with lag 100 within recordings and report recording-specific coefficients. The pair was an untested, modestly screened candidate from training; validation is confirmation. Two-sided criterion |t|>3.5 accounts conservatively for the limited preselected candidate testing. This is conditional observational evidence only.",
+   "rival": "H2",
+   "statistic": "absolute pooled validation HAC t statistic for b2 coefficient in \u0394b1/0.1",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "b2",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "beta_b2=-0.0119099; HAC SE=0.0235886; HAC t=-0.504900; |t|=0.504900; recording coefficients [-0.02056, 0.00564]. The registered |t|>3.5 criterion was not met.",
+   "value": 0.5049001596253394,
+   "alternatives": "The cubic controls and HAC lag address measured nonlinear state dependence and serial correlation. The test does not establish absence; the near-zero estimate in two held-out recordings argues against a large linear conditional coefficient in this basis, but an effect could be nonlinear in a way not represented or obscured by confounding/measurement noise. Pair selection came from training, and validation was not used for this pair's screening.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The current a2 value has a nonzero direct conditional effect on the next-step change of b2, conditional on linear, squared, and cubed terms for all four observed states.",
+   "prediction": "The magnitude of the a2 coefficient in the validation cubic-state regression for \u0394b2/0.1 will exceed 3.5 HAC standard errors.",
+   "test_plan": "Fit on validation transitions, pooled with per-recording Newey\u2013West score aggregation (lag 100), including intercept and all four state variables at powers 1\u20133. Report recording-specific coefficients. This pair was provisionally screened using training; validation is held-out confirmation. |t|>3.5 is a conservative two-sided criterion for this preselected pair. This concerns observational conditional dependence, not intervention causality.",
+   "rival": "H2",
+   "statistic": "absolute pooled validation HAC t statistic for a2 coefficient in \u0394b2/0.1",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "a2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "beta_a2=0.105884; HAC SE=0.0113652; HAC t=9.31647; |t|=9.31647; validation recording coefficients [0.11170, 0.08877]. Registered |t|>3.5 criterion met.",
+   "value": 9.316467118484361,
+   "alternatives": "All four observed current states and their nonlinear powers are controlled, and HAC lag 100 addresses serial dependence; the positive coefficient replicates in both validation recordings. The pair was screened on training, so validation is held-out confirmation, though two recordings provide limited independent replication; unmeasured confounding and misspecification remain, and this is not an intervention effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04232,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1992378, Requested 15626. Please try again in 241ms. Visit",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5631,
+   "error": "",
+   "hypothesis": "Evidence supports conditional observational effects a2\u2192a1, a1\u2192a2, and a1\u2192b1 (H1\u2013H3) in time-derivative regressions controlling for all observed cubic state features, with HAC inference and recording replication. The provisional dynamical model is a fitted cubic-state Euler system; it has strong training multi-step rollout performance, while 3-SD push behavior is less tightly constrained. Other graph pairs are included only as ranked provisional candidates, not decided presences/absences. The tested conditional effects do not by themselves establish intervention-level causation.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.4444444444444444,
+     "recall": 1.0,
+     "terms_found": 36,
+     "terms_true": 16,
+     "median_rel_error": 0.030709833333333297
+    },
+    "heldout_r2": 0.5590652840527164,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "Episode 1 ledger / carry-forward (all states are dimensionless, dt=0.1):\n- Supported conditional observational existence evidence on validation, controlled for all four current states, their squares and cubes, HAC lag 100, recordings replicated: H1 a2\u2192a1 (positive coefficient ~0.280, t=18.33); H3 a1\u2192a2 (~0.316, t=23.29); H2 a1\u2192b1 (~0.103, t=7.51). Do not overstate these as intervention effects.\n- Other directed non-self pairs remain untested / unresolved: b1\u2192a1, b2\u2192a1, b1\u2192a2, b2\u2192a2, a2\u2192b1, b2\u2192b1, a1\u2192b2, b1\u2192b2, a2\u2192b2. Strong screening estimates suggest especially b1\u2192a1 and b2\u2192a2, but no registered evidence. Weak fitted terms do NOT establish absences.\n- Graph lists all 12 non-self pairs; scores are provisional for untested pairs. Next episode should test an unexamined branch, prioritizing b1\u2192a1 and b2\u2192a2 (likely intra-pair feedback), with validation/independent recording inference and error control. Also test targeted absences only if useful; don't confuse small prediction gain with no edge.\n- Model is cubic polynomial derivative regression + explicit Euler. Training check: 1-step change R\u00b2 .600; 10-step rollout .908; push moves 0.37 data range at 1 SD and 1.44 at 3 SD. Validation one-step R\u00b2 .5631 (VAR ref .3142). These validate prediction only, not graph claims. Revisit push robustness and simplify/regularize small unsupported coefficients next episode.\n- Reproduce first observation with report.py. Test scripts: test_h1.py, test_h2.py, test_h3.py. Fit exploration scripts are exploratory only.\n\nReminder: playbook.md now has a generic Strategy section for later runs and Findings about this system. In episode 2 first carry these unresolved links forward and test b1\u2192a1 or b2\u2192a2 before tuning the predictor; consider confirming with another method/recording-aware inference.\n"
+}

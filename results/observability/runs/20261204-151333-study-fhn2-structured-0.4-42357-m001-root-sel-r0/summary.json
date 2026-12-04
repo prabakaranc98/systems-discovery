@@ -1,0 +1,370 @@
+{
+ "run_id": "20261204-151333-study-fhn2-structured-0.4-42357-m001-root-sel-r0",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-root-sel-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.049,
+  "seconds": 166,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 0,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 3000 rows each; validation 2 x 3000, dt=0.1, all four dimensionless states complete. State ranges roughly a1/a2 [-2.06,1.99], b1/b2 [-0.49,1.61]. Each state is extremely autocorrelated (~0.9995); lagged correlations especially strong a1-a2 (~0.98), b1-b2 (~0.97), and self (~0.9995). The report groups temporal shifts within recordings; high correlation is not itself causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The activator variables are reciprocally coupled: a1 directly drives da2 and a2 directly drives da1, beyond each unit's own activator/recovery state and cubic self-nonlinearity.",
+   "prediction": "In regressions of finite-difference derivatives on state and cubic terms, both cross-activator linear coefficients are positive with HAC-robust p<0.01.",
+   "test_plan": "Fit a common full polynomial-linear model separately for da1 and da2 using within-record transitions; compute Newey-West/HAC coefficient tests (lag 20) for a2 -> da1 and a1 -> da2. This adjusts for measured states and serial dependence, though common latent/trend confounding is still possible.",
+   "statistic": "maximum of the two two-sided HAC p-values for cross-activator coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_coupling.py",
+   "hypothesis_id": "H1",
+   "result": "a2->da1 coef=0.32422, HAC t=30.11, p=3.53e-199; a1->da2 coef=0.29122, HAC t=30.10, p=4.87e-199; max p=4.87e-199",
+   "value": 4.869340053414043e-199,
+   "alternatives": "The two activators co-move strongly and could reflect a shared trend or omitted common driver, which conditional regression and HAC address only partially. Measurement noise/finite differences and model misspecification could affect inference; the same positive near-equal coefficients appear by recording in the exploratory fits, but there are only three independent runs. A held-out-recording comparison should additionally check predictive utility.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A compact coupled FitzHugh\u2013Nagumo-like equation family (cubic self-limitation in each activator, its own recovery variable, cross-activator coupling, and linear recovery dynamics) predicts held-out recording changes better than a linear VAR.",
+   "prediction": "Across leave-one-recording-out training folds, restricted mechanistic regressions achieve mean held-out derivative R\u00b2 at least 0.01 greater than a linear VAR(1).",
+   "test_plan": "For each held-out training recording, fit both models on the other two recordings and score pooled one-step changes on the omitted run. The restricted equation bases are da_i ~ 1+a_i+a_i^3+b_i+a_j and db_i ~ 1+a_i+b_i. Compare per-state out-of-sample R\u00b2, averaged equally.",
+   "statistic": "mean held-out R\u00b2(restricted) minus mean held-out R\u00b2(linear VAR)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_models.py",
+   "hypothesis_id": "H2",
+   "result": "LOO mean R\u00b2 restricted=0.57847 vs linear VAR=0.33602, delta=0.24245. Fold restricted means: 0.58208, 0.58472, 0.56861; linear: 0.33909, 0.34590, 0.32306.",
+   "value": 0.24244803177638335,
+   "alternatives": "The model comparison holds out whole recordings, reducing trajectory leakage and overfit concerns, but there are only three folds from the same generative setup. The strong gain is isolated to activator derivatives (per-state R\u00b2 ~0.85 versus ~0.36); recovery equations remain near linear VAR performance. Noise in finite differences affects both candidates similarly.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each unit has a local activator-recovery interaction: a_i positively drives db_i and b_i negatively drives da_i, for i=1,2, beyond the other measured states and cubic terms.",
+   "prediction": "All four specified linear coefficients have the predicted signs and their HAC two-sided p-values are below 0.01 in full state/cubic regressions.",
+   "test_plan": "Fit each derivative on an intercept, all four current states and their cubes. Compute Newey-West coefficient standard errors with lag 20 separately within each recording for a_i -> db_i and b_i -> da_i, and test the four coefficient p-values.",
+   "statistic": "maximum HAC p-value among the four local interaction coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_local.py",
+   "hypothesis_id": "H3",
+   "result": "b1->da1=-0.97825 (p underflow 0); a1->db1=0.08644 (p=4.31e-16); b2->da2=-1.00102 (p underflow 0); a2->db2=0.08456 (p=2.71e-15); maximum p=2.71e-15",
+   "value": 2.7133743504332114e-15,
+   "alternatives": "State dependence is strongly controlled by all measured states and cubes, and HAC corrects some serial dependence. A shared unmeasured process or model misspecification can still confound edges; coefficients are consistent in each of the three runs. The estimated local coefficients also match the expected signs and plausible FHN structure.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each state has a nonzero direct self-dynamic effect in its own derivative (a_i -> da_i and b_i -> db_i), beyond the other measured states and cubic terms.",
+   "prediction": "The four own-state linear coefficients are nonzero with HAC two-sided p<0.01 in the full polynomial regression.",
+   "test_plan": "Reuse the full regression and within-recording Newey-West covariance (lag 20) to test coefficient indices for a1 in da1, b1 in db1, a2 in da2, and b2 in db2.",
+   "statistic": "maximum HAC p-value for the four own-state coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "b1",
+     "target": "b1",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "b2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_self.py",
+   "hypothesis_id": "H4",
+   "result": "a1->da1=0.66475 (p underflow 0); b1->db1=-0.09949 (p=1.18e-7); a2->da2=0.70197 (p underflow 0); b2->db2=-0.05543 (p=0.00337); maximum p=0.00337",
+   "value": 0.0033687418426030834,
+   "alternatives": "This is conditional on measured states and includes cubic terms with HAC serial correction; common latent influences and derivative-noise artifacts remain possible. Own-state coefficients are stable in signs, though b2 is least precise. All meet the preselected <0.01 criterion.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one noncanonical cross-unit state directly influences a derivative, beyond the supported FHN-like core (local activator/recovery terms, own cubic, and reciprocal activator coupling).",
+   "prediction": "In output-wise derivative regressions containing the core terms and all four linear state inputs, at least one of the six untested cross-unit coefficients has a two-sided Newey\u2013West p-value below the Bonferroni threshold 0.01/6.",
+   "test_plan": "Fit each derivative on its supported core plus any remaining linear states; compute recording-reset Newey\u2013West HAC standard errors (lag 20) for the six noncanonical cross-unit coefficients. Use the minimum p-value with Bonferroni familywise cutoff 0.01/6. This screens edges conditionally but cannot eliminate hidden common causes or model misspecification.",
+   "statistic": "minimum HAC p-value among six noncanonical cross-unit coefficients",
+   "op": "<",
+   "threshold": 0.0016666666666666668,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b2",
+     "present": true
+    },
+    {
+     "source": "b1",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "b1",
+     "target": "b2",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "b1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0016666666666666668,
+   "program": "test_extra.py",
+   "hypothesis_id": "H5",
+   "result": "a1->db2 p=0.7009769; b1->da2 p=0.857269; b1->db2 p=0.63412088; a2->db1 p=0.93488672; b2->da1 p=0.73815513; b2->db1 p=0.23639235; min_p=0.236392347386, cutoff=0.00166666666667",
+   "value": 0.236392347386,
+   "alternatives": "The result does not establish absence: derivative noise, strong collinearity among states, and only three independent training recordings can hide weak links. Conditioning on measured states and own cubic terms plus HAC autocorrelation correction reduces simple correlation and serial-dependence artifacts but cannot rule out shared latent dynamics or misspecified nonlinear cross terms. This is a screen with no significant evidence, so causal status of all six remains unresolved.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Integrating the fitted continuous-time FHN-like equations with fourth-order Runge\u2013Kutta (rather than one Euler step) improves one-step change prediction on held-out training recordings.",
+   "prediction": "Across leave-one-recording-out folds, RK4 has a larger pooled mean per-variable R\u00b2 of state changes than Euler by more than 0.001.",
+   "test_plan": "For each held-out training recording, fit the same compact equation family on the other two recordings, then score Euler and RK4 one-step predictions on the holdout states. Compute mean R\u00b2 over variables and recordings and their difference. This is a direct within-training held-out comparison; the small number of independent runs limits generalization.",
+   "parent": "H2",
+   "statistic": "mean held-out recording/variable R\u00b2(RK4) minus R\u00b2(Euler)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_integrator.py",
+   "hypothesis_id": "H6",
+   "result": "Euler_mean=0.578468805303; RK4_mean=0.579013802456; delta=0.000544997153793",
+   "value": 0.000544997153793,
+   "alternatives": "The per-fold differences are uniformly small and positive, but all use only three independent runs; finite-sample noise and correlated states can explain this small gain. The comparison uses identical fitted equations in each fold, reducing overfit from an expanded parameterization, but cannot establish a general integrator advantage. The pre-registered practical improvement threshold was not reached.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.049,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5632,
+   "error": "",
+   "hypothesis": "A two-unit FitzHugh\u2013Nagumo-like system: each activator has positive offset and self-linear growth, cubic saturation, negative local recovery feedback, and positive coupling from the other activator; each recovery variable is driven positively by its local activator and damped by itself. No noncanonical cross-unit edges were detected in a HAC screen, but that screen was inconclusive, so those edges remain listed at lower confidence rather than omitted. Equations are fit to training finite-difference derivatives and graph confidence is anchored by the supported direct-effect tests H1, H3, H4 and held-out-recording model-comparison H2.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.012359229999999943
+    },
+    "heldout_r2": 0.5592986016307017,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5637,
+   "error": "",
+   "hypothesis": "The state dynamics are compact FHN-like ODEs with local activator-to-recovery drive, recovery-to-activator inhibition, cubic activator saturation, and reciprocal positive activator coupling. These fitted equations and edges rest on H1\u2013H4; a training-only leave-one-recording comparison found RK4's one-step gain over Euler too small to meet its pre-registered 0.001 threshold (H6), so the RK4 version is an alternative numerical integration of the same equations, not a separately established causal claim. The six remaining cross-unit edges were not significant in the conditional HAC screen (H5), but their absence remains unresolved, and they are retained with lower scores.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.012359229999999943
+    },
+    "heldout_r2": 0.5600884006927307,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "Episode 2 completed. The useful workflow was to start from the prior episode's vetted report and hypotheses rather than repeat it. The restricted FHN-like derivative model generalized better than a linear VAR in leave-one-recording-out training validation (mean R\u00b2 0.5785 vs 0.3360); the best validation submission used RK4 with the same fitted equations and scored 0.5637 versus Euler's 0.5632. Run `check` after model changes: both versions were stable over 10-step rollouts and 3-SD pushes, and RK4 was marginally more stable. The held-out RK4 improvement over Euler was just 0.000545, below the preregistered 0.001 practical threshold; don't overstate it. A HAC screen (lag 20, six simultaneous coefficients, Bonferroni cutoff 0.00167) found no significant extra cross-unit links, but with only three independent training runs this is not evidence of absence. For next work, inspect the validation-average score only cautiously; if another episode were available, test richer recovery dynamics with leave-one-recording-out CV and/or replicate edge-screening across recordings, without using validation data to fit. Current output files were checked and submitted twice; final is RK4 model.py, equations.json, graph.json.\n"
+}

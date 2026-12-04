@@ -1,0 +1,231 @@
+{
+ "run_id": "20261204-133218-study-biology-structured-0.2-5859-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.07023,
+  "seconds": 188,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 6,
+  "decisions": 3,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings (21 points each) and validation 1; each series has abrupt, large initial changes and noisy moderate changes thereafter. Across recordings starting states are similar but trajectories differ. Large first-step changes include G1/G7/G8 etc.; perturbation likely creates persistent regime changes before t=500, with post-500 transitions mixed in. Data are too small for an unrestricted 10-variable VAR.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "One-step changes have a repeatable state-dependent component that can be estimated with a strongly regularized low-complexity mapping; high-dimensional unrestricted VAR overfits.",
+   "prediction": "Leave-one-recording-out delta R\u00b2 improves over persistence for ridge regression on current expression levels, and polynomial features help only if consistent.",
+   "test_plan": "Compare persistence and ridge regression of next-minus-current on standardized current state, with/without quadratic terms, holding out each full recording; report aggregate and per-recording delta R\u00b2.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_fit.py",
+   "hypothesis_id": "H1",
+   "result": "Leave-one-recording-out aggregate delta R\u00b2: persistence 0; full-regime linear ridge alpha=1: 0.08; post-500-only linear ridge alpha=.1: 0.312 (per held-out recording .35,.25,.33). Quadratic/cubic gave essentially no improvement. Early transitions alone were poorly predictable (best -0.06).",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The perturbation regime is a major confounder: dynamics learned from post-removal transitions transfer better when applied only to states near the post-removal training manifold; distant states should default toward persistence.",
+   "prediction": "A nearest-neighbor support gate around post-removal states, followed by a low-amplitude ridge prediction, will outperform un-gated prediction on held-out recordings across all transitions and preserve positive skill on post-removal transitions.",
+   "test_plan": "Leave one recording out, fit ridge delta mapping on t>=500 for the other two, and evaluate score across all held-out transitions for several support radii and output shrinkages; compare with zero prediction.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_shrink.py",
+   "hypothesis_id": "H2",
+   "result": "Post-only linear ridge with alpha .05 and distance-gating achieved best all-transition leave-one-recording-out R\u00b2\u22480.072 at radius 1.2, shrink .3; radius .6 with shrink .75 scored 0.071 and retained near validation post states while rejecting most early states. Ungated/radius>=2 models scored negatively overall; post-only R\u00b2 under this all-transition denominator was low, about .07\u2013.12. Validation state distances to post-removal training states are 0.35\u20130.58 from t=550 onward and 1.13\u20131.66 during much of the perturbed interval (except t=0).",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The post-removal dynamics contain strong self-relaxation terms, but only a small subset of cross-gene dependencies is stable across recording subsets; graph claims should be restricted to sign-consistent coefficients.",
+   "prediction": "Leave-one-recording-out post-removal fits will show negative diagonal coefficients for nearly all targets and a narrower set of reproducible cross terms (same sign and magnitude >0.1).",
+   "test_plan": "Fit regularized linear delta maps on each pair of post-500 recordings, inspect coefficient signs and magnitudes across three fits per target, and report stable self and cross terms.",
+   "parent": "H2",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_edges.py",
+   "hypothesis_id": "H3",
+   "result": "All 10 self coefficients were negative across all three held-out fits (ranges by gene roughly -0.16 to -0.76). Stable cross effects (same sign, |coef|>0.1 in all fits) were G3\u2192G1 (-), G4\u2192G1 (+), G6\u2192G1 (+), G9\u2192G3 (+), G10\u2192G4 (+), G3\u2192G6 (+), G3\u2192G7 (-), G4\u2192G9 (-), G6\u2192G9 (-), G8\u2192G10 (-). Most other cross terms were weak or unstable.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use a conservative post-removal ridge model rather than a global VAR or polynomial fit: held-out recordings show useful signal only after t=500, while early intervention dynamics are poorly predictable. Gate predictions by proximity to the post-removal expression manifold to avoid extrapolating into intervention states. Report only cross edges stable in all three held-out fits; include negative self-relaxation terms in the dynamics.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "program": "tune_avg.py",
+   "hypothesis_id": "H2",
+   "result": "A broader leave-one-recording-out sweep optimizing mean per-gene R\u00b2 favored ridge alpha=0.01, prediction shrink=0.2 and support radius=3.0 (mean per-gene R\u00b2 0.0825). The submitted configuration alpha=.05, shrink=.3, radius=1.2 scored 0.0717 on the same objective; the difference is modest and reflects the small sample. Un-gated-with-small-shrink also performed similarly in aggregate, so gating is uncertain rather than essential.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Three training recordings and one validation recording, each 21 states at 50-unit intervals. Train transitions are dominated by early changes; the known perturbation ends at t=500. Prior playbook reports post-removal fitting improves CV, but the submitted prior predictor scored only 0.0869 on validation. Need reassess post-removal trajectories and avoid optimizing on validation.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A phase-aware predictor with per-gene mean changes by transition time or phase may generalize better than the prior gated post-removal ridge, because trajectories show shared time-aligned drift and the perturbation-removal transition has a distinct large response.",
+   "prediction": "Leave-one-recording-out average per-gene change R\u00b2 over all transitions will exceed zero and the gated linear predictor's reported CV score for one or more simple time/phase models.",
+   "test_plan": "Compare persistence, global/phase-specific average change, time-indexed average change, and phase-stratified ridge predictors on held-out recordings; report all-transition and post-removal CV R\u00b2. Do not inspect validation targets for selection.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "For this small dataset, the best transferable predictor is a conservatively shrunk post-removal ridge delta model, gated by proximity to the training post-removal state manifold; early off-manifold states should receive zero predicted change.",
+   "prediction": "Leave-one-recording-out mean per-gene R\u00b2 will peak for modest shrinkage and/or a moderate support radius, while predictions on distant early states do not add useful skill.",
+   "test_plan": "Sweep ridge penalty, global prediction shrink, and nearest-post-state support radius using full-recording holdouts. Score mean per-gene R\u00b2 and separately post-removal / early phases, compared with persistence.",
+   "parent": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "test_phase.py",
+   "hypothesis_id": "H4",
+   "result": "The claimed improvement was not supported: phase/time means gave only +0.0256 (phase) and +0.0406 (local time) LOO R\u00b2, and time-indexed means and ridge models on all data performed poorly; distinct-regime ridge had \u22120.3356 overall. Post-removal ridge benefits do not transfer to the early perturbation phase.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "program": "cv_gate2.py",
+   "hypothesis_id": "H5",
+   "result": "LOO mean per-gene change R\u00b2 peaked at 0.0825 (alpha=.01, shrink=.2, radius=3 or ungated), with post-removal score 0.1197 and early score \u22120.0883. Prior settings alpha=.05/shrink=.3/radius=1.2 scored 0.0717 overall, post .1028 and early \u2212.0961. This supports only a small, noisy gain from stronger shrinkage and less restrictive gating; early predictions remain harmful.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use the best modest LOO-CV model from this episode (post-removal ridge, alpha=.01, shrink=.2, radius=3) rather than the earlier more restrictive setting. Keep the validated-by-fold sign-stable coefficient graph from the earlier episode, but interpret cross-gene links cautiously because few recordings cannot distinguish direct regulation from correlated effects. Persist on states outside the fitted support rather than extrapolate.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The alpha=.01/shrink=.2/radius=3 variant achieved validation R\u00b2 0.0843, slightly below the known prior model's 0.0869 despite a small LOO-CV advantage. With one submission left, revert to the previously tested alpha=.05/shrink=.3/radius=1.2 configuration rather than overreacting to the modest score difference. Preserve the same evidence-based, tentative graph.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "refuted",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.07023,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0869,
+   "error": "",
+   "hypothesis": "After the perturbation is removed, a conservative approximately linear expression-to-change map is moderately repeatable; a distance gate avoids applying it to poorly modeled intervention states. Strong negative self-relaxation and a small set of stable cross terms are supported, while most cross-edge claims remain unresolved.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.5142222222222222,
+    "heldout_r2": 0.041433329947539246,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0843,
+   "error": "",
+   "hypothesis": "The post-removal changes contain a weak but transferable, regularized state-dependent component. Use ridge regression of changes on centered expression, strongly shrink predicted changes, and suppress unsupported extrapolation. The graph is restricted to self-relaxation and cross-gene coefficient signs stable across recording holdouts; cross edges remain statistical candidates rather than established direct regulation.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.5142222222222222,
+    "heldout_r2": 0.06802162595884796,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 2 notes\n\n- The data remain severely limited (3 train recordings, 1 validation recording, 21 states each); never difference across recording boundaries. Treat t>=500 as post-removal for fitting post-perturbation dynamics.\n- Leave-one-recording-out tests in this episode confirm a phase mismatch: phase/time mean predictors and full-regime ridge were poor overall. Post-only ridge helped, while predicting early transitions remained harmful (CV early change R\u00b2 about -0.09 even for the best gated-shrink model).\n- A post-only ridge sweep found a modest CV gain from alpha=.01, shrink=.2, radius=3 (mean per-gene R\u00b2=.0825) versus alpha=.05, shrink=.3, radius=1.2 (.0717); these are small-sample differences. The alpha=.01 variant scored .0843 on validation, below the earlier .0869 model, so the last model artifact was restored to the known alpha=.05/shrink=.3/radius=1.2 baseline. Do not overread either validation score.\n- Self-relaxation coefficients were negative in all three LOO folds. A handful of cross-gene terms had sign-stable effects, but data cannot distinguish direct regulation from correlated or indirect effects. Graph candidates should remain tentative.\n- Next episode: evaluate only small, prespecified CV sweeps; separately score early vs post-removal transitions and per-gene R\u00b2. Avoid picking configurations on one validation recording; keep explicit persistence for unsupported states. If possible use perturbation identity/intervention context, which is absent from the supplied model inputs.\n"
+}

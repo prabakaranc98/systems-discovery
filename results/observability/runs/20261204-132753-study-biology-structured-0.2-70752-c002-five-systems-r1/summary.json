@@ -1,0 +1,241 @@
+{
+ "run_id": "20261204-132753-study-biology-structured-0.2-70752-c002-five-systems-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 3,
+  "spent_usd": 0.04478,
+  "seconds": 100,
+  "observations": 4,
+  "hypotheses": 5,
+  "tests": 4,
+  "decisions": 3,
+  "refusals": 2,
+  "status": {
+   "open": 1,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "The supplied data have 3 training recordings of 21 points each (60 within-recording transitions) and one 21-point validation recording. State variables are bounded expression levels in [approximately 0,1], trajectories vary substantially and include coordinated/nonstationary changes. Prior playbook reports persistence is baseline, dense VAR overfits, and a sparse self-cubic increment model with a few cross terms achieved validation R\u00b2 0.1264; the identified cross terms are predictive candidates, not reliable causal evidence.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A low-complexity self-only cubic expression response, augmented only by the four supported cross-gene interaction candidates (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10), predicts one-step changes better across unseen recordings than a dense VAR. These cross terms are predictive candidates rather than established direct causal edges.",
+   "prediction": "Grouped leave-one-recording-out centered-change R\u00b2 will be positive for the sparse candidate and exceed a self-only cubic baseline on average; fitting the four-term version will not be materially worse than the five-term version in which G2\u2192G4 was also included.",
+   "test_plan": "Construct within-recording increments and compare self-only, five-candidate, and four-candidate sparse cubic polynomial regressions using grouped leave-one-recording-out. Report per-fold and mean R\u00b2 for centered changes, never difference across recordings. Select the lower-complexity candidate if results remain similar.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_raw.py",
+   "hypothesis_id": "H1",
+   "result": "Grouped LOO centered-change R\u00b2 (folds holding recordings 0,1,2 out): self-only cubic = [0.13267, 0.10053, 0.10774], mean 0.11365; five raw cross-predictors = [0.16513, 0.12670, 0.14945], mean 0.14709; four after dropping G2\u2192G4 = [0.16453, 0.12621, 0.14772], mean 0.14615. Thus candidate cross predictors improve all folds over self-only; removing G2\u2192G4 changes mean by only -0.00094. The script differences only within recording and fits target-wise ridge (alpha=1) with intercept and own x,x\u00b2,x\u00b3 terms.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the four-cross-predictor specification (omit G2\u2192G4). Its grouped LOO performance is effectively unchanged from the five-term model while it removes the weakest/negligible candidate; retain the remaining cross-links only as low-confidence predictive hypotheses. Fit the selected target-wise ridge model on all 60 training transitions. Treat fitted self-polynomials and the 50-unit sampling interval as a coarse-grained one-step dynamics model, not mechanistic biochemical equations.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "The submitted four-cross-predictor cubic model achieved validation one-step R\u00b2=0.1280, modestly above persistence (0) and close to the playbook's prior five-predictor score (0.1264). This supports some predictive signal but is not evidence that the candidate cross-links are direct regulation.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The four-predictor model's grouped predictive performance is not an artifact of the exact ridge penalty; alpha near 1 is likely a robust choice among penalties, while much weaker regularization may overfit.",
+   "prediction": "Grouped leave-one-recording-out mean centered-change R\u00b2 over alpha={0,0.01,0.1,1,10,100} will peak near alpha 1 or show a broad plateau, with poorer performance at extreme penalties.",
+   "test_plan": "Refit the same per-target own-cubic plus four raw-source feature library for each alpha, holding out each full recording in turn. Compare all folds and the mean using centered-change R\u00b2 averaged across genes; do not use validation.",
+   "parent": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_alpha.py",
+   "hypothesis_id": "H2",
+   "result": "Grouped LOO mean R\u00b2 by alpha: 0 -> -4.4574 (folds 0.3221,-5.7229,-7.9713), 0.01 -> 0.0256 (0.2955,0.0323,-0.2510), 0.1 -> 0.1471 (0.2728,0.1043,0.0640), 1 -> 0.1462 (0.1645,0.1262,0.1477), 10 -> 0.0323 (0.0370,0.0295,0.0303), 100 -> 0.0030. Alpha 0.1 and 1 have essentially equal means, but alpha=1 is much more consistent across held-out recordings; extreme penalties are poor.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Keep alpha=1 and the four-predictor model from submission #1. The alpha=0.1 grouped-LOO mean is only 0.0009 higher and is less consistent across folds; changing regularization based on that tiny difference is not justified, especially since the submitted model already reached validation R\u00b2=0.1280. Do not spend the second submission on an unsupported marginal tweak. Preserve the four candidate edges at low graph confidence and avoid mechanistic causal claims.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The submitted model.py and equations.json encode the same fitted increment coefficients, with equations scaled to derivatives per time unit and model.py applying one 50-unit increment.",
+   "prediction": "Evaluating model.py produces finite arrays of identical shape to input; coefficients in equations.json are the model's increment coefficients divided by 50.",
+   "test_plan": "Run a smoke test on random 5\u00d710 inputs and programmatically verify the serialized equation terms against the hard-coded model coefficients after accounting for the 50-unit interval.",
+   "parent": "H1",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 workspace retains the previous sparse cubic increment model: target-specific intercept and self-expression powers 1\u20133, plus four raw-source predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10). It predicts the discrete 50-unit increment in model.py; equations.json divides fitted increments by 50. Prior single validation R\u00b2 was 0.128. There are only 60 training transitions across three separate 21-state recordings, making topology uncertain.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The four sparse raw-source cubic predictor remains a preferable predictive model to its self-only baseline, while modest ridge-penalty changes or removal of unnecessary self-cubic terms may improve robustness across held-out recordings.",
+   "prediction": "Grouped leave-one-recording-out centered-change R\u00b2 for alpha values 0.3\u20133 and the self-degree variants will identify a candidate that is consistently competitive across all three held-out recordings, without relying on a single fold.",
+   "test_plan": "Run a prespecified grouped LOO comparison of the existing four-source target-specific basis at ridge alpha 0.3, 1, and 3, plus quadratic/linear self bases at alpha 1; compare per-fold averaged gene R\u00b2 to the existing alpha-1 cubic fit. Keep train/held recordings separate.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "program": "compare_models.py",
+   "hypothesis_id": "H4",
+   "result": "Grouped LOO fold mean centered-change R\u00b2: four-source cubic alpha=.3: [0.23838, 0.14181, 0.17387] (mean 0.18469); alpha=1: [0.16453, 0.12621, 0.14772] (mean 0.14615); alpha=3: [0.09064, 0.07283, 0.08032] (mean 0.08126). With alpha=1, quadratic mean 0.12218, linear mean 0.08014. Alpha=.3 outperformed alpha=1 in all three recording folds; cubic remained better than lower-degree self terms.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Grouped validation-by-recording favors the existing four-source cubic model with ridge alpha=0.3 over alpha=1 in every fold, while cubic terms outperform linear/quadratic variants. Choose alpha=0.3 for the next full-data fit; retain the same four candidate cross-predictors and low-confidence graph because fold prediction does not establish direct causality.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Submission of the alpha=0.3 full-data four-source cubic fit returned validation one-step R\u00b2=0.0804, below the prior alpha=1 fit's recorded validation R\u00b2=0.1280 despite alpha=0.3's better grouped LOO scores. This conflict shows the small grouped folds do not predict the single validation recording reliably.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The known alpha=1 four-source cubic model is the safer final candidate than alpha=0.3 for the validation regime, despite the latter's higher grouped LOO mean.",
+   "prediction": "The full-data alpha=1 model will reproduce the previously recorded validation score near 0.128 and exceed the alpha=0.3 submission's 0.0804.",
+   "test_plan": "Refit alpha=1 using build.py, verify generated model and equations consistency, then submit the candidate and record the returned validation score. Do not reinterpret score differences as causal evidence.",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "test_consistency.py",
+   "hypothesis_id": "H5",
+   "result": "After build.py refit at alpha=1, equations.json coefficients equal model.py increment coefficients divided by 50; test_consistency.py confirms finite prediction with expected shape. Validation comparison remains pending submission.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H5",
+   "verdict": "inconclusive",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04478,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.128,
+   "error": "",
+   "hypothesis": "The system is represented predictively by a target-wise cubic self-response model with four sparse cross-gene predictors: G7\u2192G3, G1\u2192G4, G1\u2192G5, and G9\u2192G10. Dynamics are fitted as ridge-regularized increments per 50-unit sample and converted to derivatives in equations.json. Grouped LOO supports improved prediction from these cross predictors, but three recordings are insufficient to infer direct biochemical causation; graph scores are intentionally weak.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.6333333333333333,
+    "heldout_r2": 0.07978415856517276,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0804,
+   "error": "",
+   "hypothesis": "A per-target self-cubic expression response with four sparse raw-state cross predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10), fitted to within-recording changes with ridge penalty 0.3, is a modest predictive one-step model. These cross-predictors are predictive associations only; the short perturbed recordings do not identify direct causal edges.",
+   "supported_by": [
+    "H1",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.6333333333333333,
+    "heldout_r2": 0.014486455024567657,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.128,
+   "error": "",
+   "hypothesis": "A per-target self-cubic expression response with four sparse raw-state cross predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10), fitted to within-recording changes with ridge penalty 1, is modestly predictive. The cross-predictors are low-confidence predictive associations, not verified causal edges; the recordings are too few and interventions confound topology.",
+   "supported_by": [
+    "H1",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.6333333333333333,
+    "heldout_r2": 0.07978415856517276,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "Episode 1 yielded validation R\u00b2=0.1280 from 4 sparse raw cross-predictors plus per-gene self cubic response, ridge alpha=1. Grouped LOO supports predictive utility but not causation. Alpha=0.1 had a tiny mean improvement but worse fold consistency. See appended playbook notes and lab.jsonl scripts/results. Keep candidate cross-links weak.\n\nWhat worked: target-specific ridge fits trained on within-recording increments, with an intercept and own x/x\u00b2/x\u00b3 plus four sparse raw source-expression features. Grouped leave-one-recording-out testing showed gains on each held-out recording; alpha=1 generalized more consistently than alpha=0.1. The tested model/equation files are consistent; model predicts one sampled step and equation coefficients are rates (increments / 50).\n\nCautions/next run: validation R\u00b2 is only 0.128, and three training recordings make true causal topology unidentifiable. Do not promote these four predictors to high-confidence direct regulation. Try a very small predeclared alpha grid around 0.3\u20133 and compare grouped folds, or test stable low-order self-only baselines; avoid broad feature searches. If intervention phase/identity can be inferred from recording trajectories, consider phase-aware modeling only with strict grouped validation. Consider using the second submission on an alternative only if grouped CV shows a clear, consistent gain over the four-feature alpha=1 model.\n"
+}

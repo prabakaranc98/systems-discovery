@@ -1,0 +1,79 @@
+{
+ "run_id": "20261204-124113-study-ev",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E005",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.1",
+ "spent_usd": 0.06172,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1407,
+   "error": "",
+   "hypothesis": "The telemetry reflects two coupled subsystems: vehicle motion/traction and the battery/electrical loads. Speed and battery current co-vary with propulsion demand; motor/battery current drives speed changes, terminal voltage responds to current (and battery state), and SOC changes primarily with current. Heater and AC loads contribute to battery demand, while ambient temperature modulates HVAC operation. Most variables are persistent at one-second resolution, and driver demand/HVAC control introduce substantial unobserved variation. I fit one-step delta predictors directly, using a regularized nonlinear boosted-tree ensemble plus a linear component where it validated better; equations.json gives a linear local approximation and graph.json the hypothesized causal links.",
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.1412171264025849,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 1,
+   "val_r2": 0.1422,
+   "error": "",
+   "hypothesis": "The signals form a coupled traction and battery-load system: speed/current reflect propulsion demand, battery current affects acceleration and SOC, and terminal voltage responds strongly to current. Heater and AC loads draw battery current; ambient temperature influences HVAC use. The controls and route/driver demand are only partly observed, so exact changes have substantial residual variability. I use a one-step nonlinear delta model learned from within-recording transitions, with persistence-dominated predictions and a linear term for terminal voltage. The accompanying graph and local derivative equations encode the hypothesized causal links and approximate state dependence.",
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.1416270474350851,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": null,
+   "error": "name not allowed: globals",
+   "hypothesis": "The dominant observable dynamics are nonlinear one-step conditional relationships in speed, battery current and terminal voltage. Traction state (speed/current) and electrical load influence one another; current and voltage reflect terminal battery behavior, while current drains SOC. HVAC loads affect current and ambient temperature affects heater/AC controls. The tree ensembles approximate nonlinear regime-dependent derivatives, with explicit interaction features for speed/current and electrical state; rare SOC, ambient and HVAC changes are weakly predictable from the instantaneous state alone.",
+   "truth": {}
+  },
+  {
+   "id": 4,
+   "episode": 2,
+   "val_r2": null,
+   "error": "name not allowed: globals",
+   "hypothesis": "The most predictable changes are nonlinear, regime-dependent speed, current and voltage dynamics. I use boosted tree conditional-mean models, enhanced with power/interaction features for those targets. Physically, traction state and battery current/load are coupled, current affects terminal voltage and SOC, heater/AC electrical loads feed into current, and ambient conditions influence HVAC. The quieter variables change rarely and are weakly determined by an instantaneous observation, so their modest baseline dynamics are retained.",
+   "truth": {}
+  },
+  {
+   "id": 5,
+   "episode": 3,
+   "val_r2": null,
+   "error": "name not allowed: globals",
+   "hypothesis": "The state-only one-step model uses separately fitted nonlinear ensembles for changes because 1 Hz vehicle telemetry is sparse, quantized, and strongly regime-dependent; direct linear dynamics underfit traction and terminal-voltage response. The main physical pathways are traction demand/speed and battery current (with unobserved driver/control inputs making their observed association bidirectional), battery current to terminal voltage through internal resistance and to SOC through charge balance, and heater/AC loads to battery current. Ambient temperature influences HVAC demand. Voltage and current are contemporaneously coupled in measured telemetry, but voltage's effect on current is weaker/less identifiable than current's effect on voltage. HVAC states and ambient temperature are mostly ",
+   "truth": {}
+  },
+  {
+   "id": 6,
+   "episode": 3,
+   "val_r2": 0.144,
+   "error": "",
+   "hypothesis": "A state-only nonlinear one-step predictor is appropriate: observed changes are sparse/quantized and regime-dependent, especially traction and terminal voltage, so model.py uses fitted tree ensembles for change prediction rather than a single linear VAR. Physically, traction demand couples speed and current, current drives SOC depletion and terminal voltage sag, heater/AC electrical load contributes to battery current, and ambient temperature conditions HVAC demand. The apparent reverse associations between speed/current and voltage/current partly reflect hidden driver and power-management controls and contemporaneous measurements, so causal confidence is lower for those reverse arrows. Most OAT and HVAC observations persist, with externally switched loads.",
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.14417720205386447,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 6,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "**changes** (`next_state - state`), and one-step predictions return `X + predicted_change`.\n- Dynamics are very sparse at 1 Hz: validation changes equal zero around 28% speed, 6.5% current, 76% voltage, 97% SOC, 98.8% OAT, 99.4% heater, 98.3% AC. Persistence gives 0 by the task's R\u00b2 definition; linear VAR roughly 0.097.\n- Gradient-boosted shallow regression trees fit directly to state\u2192delta improved the fit; an OLS linear delta predictor was also useful, especially for voltage in a tree/linear blend. Recordings were grouped separately for transitions.\n- Best final submission in this episode: validation score 0.1422. Per-target local validation R\u00b2 approximately speed 0.572, current 0.119, voltage 0.268, SOC 0.019, OAT 0.003, heater 0.009, AC 0.015. Most explainable gain is speed/current/voltage; HVAC, OAT, SOC changes are largely unobserved/rare.\n- Current workspace has `model.py`, `graph.json`, `equations.json`, plus `finalfit.py`, `finalfit2.py`, `boost.py`, `tune.py`, and `a.py` experiments. Final model is a pure-numpy ensemble and got about 0.1436 on my direct transition evaluation; the official submission reported 0.1422.\n- Useful configuration: quantile-binned state inputs (128 bins), depth 6, min leaf 150, 100 rounds, learning rate .07 for speed/current; depth 5 / 100 rounds / .1 for voltage; voltage blend 75% tree + 25% linear. SOC/OAT/heater/AC use shallower tree ensembles; model code includes fitted constants.\n- Main system hypothesis: traction demand links speed and battery current; current drives SOC and influences terminal voltage; heater/AC load draws current; ambient temperature modulates HVAC. Many changes are externally controlled/noisy so causal direction is not fully identifiable from current state alone.\n- Next episode: inspect available variable names and recording patterns carefully; test state feature engineering and dynamic regime splits. Here one-step model only sees current state, so it cannot use lag history/recording identity. Consider targeted tuning for each target, especially exploiting quantization/regime boundaries for voltage and current, and compare validation R\u00b2 before using a second submission. Keep validation transitions recording-local.\n\n# Episode 3 notes \u2014 EV telemetry (final)\n\n- The initial model submission did not run because the sandbox rejects `globals()` in `model.py`. Replace dynamic global lookup with explicit `if j == 0/1/else` assignments for each constant array. The corrected pure-NumPy model submitted successfully.\n- Corrected submission #2 scored validation one-step R\u00b2 = **0.1440** (official; VAR reference 0.0971). Direct local evaluation of `model.py` gave about 0.1453; small difference is due to evaluator details.\n- `model.py` is the inherited quantile-binned boosted tree ensemble plus enhanced interactions (`speed*current`, `current*voltage`, `speed^2`, `speed*voltage`, and load/current interactions) for speed/current/voltage. It returns next states (`X + predicted delta`). Both graph/equations artifacts were already in workspace and submitted.\n- Strongest relationships remain speed/current/voltage; SOC and HVAC/OAT one-step changes are mostly unobservable/persistent. Keep transitions grouped per recording; never difference across recording boundaries.\n- Graph hypothesis: current -> terminal voltage and SOC; heater and AC loads -> current; ambient temperature -> HVAC loads. Speed/current have shared latent driver/control dependence, with bidirectional predictive associations; be cautious treating those as literal direct causal arrows. Voltage/current measured feedback is similarly hard to orient.\n- Next time, immediately run `grep` for disallowed sandbox names (notably `globals`) before the first submit. Compare local and official score; preserve simple explicit NumPy-only prediction code. Further gains likely require improved state feature engineering or regime/temporal features, but model input for this task is one state only so hidden driver history cannot be recovered.\n"
+}

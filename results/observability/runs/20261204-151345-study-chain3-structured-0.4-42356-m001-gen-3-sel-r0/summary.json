@@ -1,0 +1,311 @@
+{
+ "run_id": "20261204-151345-study-chain3-structured-0.4-42356-m001-gen-3-sel-r0",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-gen-3-sel-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.0487,
+  "seconds": 140,
+  "observations": 1,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 5,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Ran `python report.py`; output follows verbatim.\n\nFILE data/train.csv\ncolumns ['recording', 't', 's1', 's2', 's3']\nrecording 0 length 2500 t_range (np.float64(0.0), np.float64(249.9)) dt_unique [0.1]\nunits: dimensionless per brief; time units; sampling 0.1 per brief\nmissing 0 variable_missing {'s1': 0, 's2': 0, 's3': 0}\nranges {'s1': (1.40469, 3.52944), 's2': (0.331877, 1.76529), 's3': (0.958018, 2.58649)}\nlag1_autocorrelation {'s1': 0.987968378478132, 's2': 0.9778220410760868, 's3': 0.986275927357968}\nlagged_correlations_x_t_to_y_t+1 {'s1->s1': 0.987968378478132, 's1->s2': -0.43933073129114125, 's1->s3': 0.09737889068183303, 's2->s1': -0.5645474058934514, 's2->s2': 0.9778220410760868, 's2->s3': -0.20340824390327342, 's3->s1': 0.13517270088733582, 's3->s2': -0.2891948808436831, 's3->s3': 0.986275927357968\nrecording 1 length 2500 t_range (np.float64(0.0), np.float64(249.9)) dt_unique [0.1]\nunits: dimensionless per brief; time units; sampling 0.1 per brief\nmissing 0 variable_missing {'s1': 0, 's2': 0, 's3': 0}\nranges {'s1': (1.26537, 3.758), 's2': (0.187319, 2.00546), 's3': (0.702854, 2.60305)}\nlag1_autocorrelation {'s1': 0.9904846289513705, 's2': 0.9839147014471795, 's3': 0.98852926",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the six cross-variable pair additions improves one-step change prediction on a new training recording, conditional on a quadratic model of the other two current variables; this is predictive, not causal.",
+   "prediction": "For some ordered pair i\u2192j, adding all degree-\u22642 monomials containing source i yields a positive loss reduction on reserved recording 2 beyond the simultaneous block-bootstrap uncertainty across six pairs.",
+   "test_plan": "Fit each reduced/full polynomial model on recordings 0 and 1 only; evaluate paired squared-error reductions on recording 2. Use deterministic moving-block bootstrap (length 50, 2000 replicates) of held-out paired errors and a max-deviation simultaneous one-sided 95% lower bound across six pairs. Statistic is maximum simultaneous lower bound in mean squared change error; threshold 0. Screen result does not identify causality.",
+   "statistic": "max over six pairs of simultaneous one-sided 95% block-bootstrap lower bound on mean squared-error reduction",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "alternatives": "The fixed train/confirmation recording split avoids reusing the confirmation data for feature selection; block resampling addresses within-record autocorrelation and max-statistic adjustment addresses six-pair selection. Shared trends, confounding, model misspecification, recording-specific regime differences and limited independent recordings remain; observational prediction does not establish intervention causality.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H1",
+   "result": "`python screen.py` (final run) printed the fixed polynomial degree-2, recordings 0/1 fit and recording 2 confirmation results. s2\u2192s1 mean squared-change-error reduction 0.000870307554925; its simultaneous lower bound 0.000618257391582. Other reductions/lower bounds: s3\u2192s1 -4.45836683858e-07/-0.000252496000027; s1\u2192s2 0.000402793501588/0.000150743338245; s3\u2192s2 0.000190668741334/-6.13814220092e-05; s1\u2192s3 1.71408585341e-06/-0.000250336077489; s2\u2192s3 0.000160554568867/-9.1495594476e-05. Critical max deviation 0.0002520501633426859; maximum simultaneous lower bound 0.0006182573915820308.",
+   "value": 0.0006182573915820308,
+   "alternatives": "Multiplicity is addressed with the max-bootstrap bound; contiguous block bootstrap helps account for serial dependence but assumes blocks capture dependence and the held-out record is representative. No causal interpretation: hidden confounding, contemporaneous dynamics, common trajectories or misspecified polynomial response remain possible.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current s2 provides positive incremental one-step prediction of \u0394s1 beyond quadratic controls for current s1 and s3 in the held-out training recording; this is not an identified intervention effect.",
+   "prediction": "The simultaneous one-sided 95% block-bootstrap lower bound for the s2\u2192s1 squared-error reduction is greater than zero.",
+   "test_plan": "Use fixed degree-2 polynomial reduced/full models trained only on recordings 0 and 1, confirm on recording 2. The family-wise simultaneous bound over all six ordered cross-pairs is the predeclared error control, so this selected direction is covered. Statistic is the pair-specific simultaneous lower bound; threshold 0.",
+   "parent": "H1",
+   "statistic": "simultaneous one-sided 95% block-bootstrap lower bound on s2\u2192s1 mean squared-change-error reduction",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "alternatives": "The max-statistic bound accounts for the six screened pairs and blocks address autocorrelation approximately. Association can reflect common dynamics or omitted causes; between-recording generalization is based on only one confirmation trajectory, and quadratic misspecification is possible. This is predictive, not causal.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H2",
+   "result": "Final rerun: s2\u2192s1 squared-error reduction 0.000870307554925; simultaneous lower bound 0.000618257391582 (max-deviation critical value 0.0002520501633426859).",
+   "value": 0.000618257391582,
+   "alternatives": "Six-way multiplicity handled by the max-statistic block bootstrap. Blocks address serial correlation imperfectly; only one held-out recording, time-varying hidden causes, contemporaneous effects and polynomial misspecification remain. Predictive contribution is not intervention causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Strategy: use the registered held-out result to support only a predictive s2\u2192s1 claim, not a causal edge. Keep all other cross-pairs provisional rather than declaring absences. Build a quadratic continuous-time candidate from within-recording finite differences and diagnose its dynamical consequences; equations are candidate descriptions, not causal proof.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The diagnostic check of files generated by `fit_model.py` gave 1-step/10-step change R\u00b2 0.200/0.633; pushed movement 0.41/0.65 data-range units under 1/3 SD pushes; 30 terms and full 6/6 graph coverage. The consequential limitation is a dense 30-term fit despite credible rollout and stable pushes. I will sparsify coefficients at 0.05 and recheck; this is model repair, not causal confirmation.",
+   "op": "<",
+   "threshold": 0,
+   "program": "fit_model.py (candidate files assessed by check)",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Sparsification at |coefficient|<0.05 backfired: check dropped from 0.200 to approximately 0.000 one-step change R\u00b2 and from 0.633 to -0.231 at 10 steps; push movement remained bounded (0.47/0.76 ranges) and terms fell 30\u219218. I will revert to the dense quadratic model because rollout is the priority; the thresholded candidate did not reproduce training dynamics and is not suitable to submit.",
+   "op": "<",
+   "threshold": 0,
+   "program": "fit_model.py (sparsified candidate, assessed by check)",
+   "value": -0.231,
+   "alternatives": "The check is training-only and diagnostic; its poor rollout might reflect overfitting or a misspecified sparse library, and does not prove a true dynamic law. Conversely, the dense model's better rollout does not validate individual terms causally.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 starts by revisiting the unresolved s1\u2192s2 predictive contribution, not treating the episode-1 simultaneous screen as evidence for that individual pair. All training recordings were already used at some stage (recordings 0/1 selected the model and 2 confirmed the screen), so no genuinely untouched training recording remains. I will make a preregistered robustness test on later temporal blocks of recording 2, clearly secondary and not independent confirmation; then focus on consequence checks and retain all unsupported pairs as provisional rather than asserting absences. Predictive effects remain distinct from intervention causality.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "On the final third of training recording 2, adding current s1 to a degree-2 polynomial model for \u0394s2 conditional on current s2 and s3 yields positive incremental one-step prediction (not an intervention effect). This is a robustness check reusing previously inspected recording 2, not independent confirmation.",
+   "prediction": "The simultaneous one-sided 95% block-bootstrap lower bound for MSE reduction of s1\u2192s2 will exceed 0.",
+   "test_plan": "Fit the source-omitting baseline and full quadratic model on recordings 0 and 1 only. Evaluate the final third of recording 2 (indices 1666 onward) for all six ordered cross-variable additions; use circular moving blocks of length 50 and 2000 seeded replicates, and max-deviation simultaneous one-sided 95% lower bounds across six candidates to account for the screened pair. Criterion is lower bound >0. No validation data. Since recording 2 was previously used for the screen, interpret as segment robustness only; observational predictive controls do not identify causal effects.",
+   "parent": "H1",
+   "rival": "H2",
+   "statistic": "max-adjusted block-bootstrap lower bound on MSE reduction for s1\u2192s2 in final third of recording 2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Final third recording 2 n=833; s1\u2192s2 MSE reduction=0.000413768438934, simultaneous lower bound=0.000117248918766; familywise max-deviation critical value implied by bounds. Other candidate simultaneous lower bounds: s2\u2192s1 0.000563106701456; s3\u2192s1 -0.000287711646729; s3\u2192s2 -0.000093346862844; s1\u2192s3 -0.000293534634644; s2\u2192s3 -0.000176131812963. H3 statistic=0.000117248918766.",
+   "value": 0.000117248918766,
+   "alternatives": "Circular block resampling addresses short-range temporal dependence approximately but assumes blocks represent dependence adequately; small number of independent recordings, common latent trajectory, observational confounding and quadratic model misspecification remain. Candidate s1\u2192s2 was selected from earlier screening and this recording's earlier data/results were already seen, so this is not an independent confirmation; max-statistic accounts for six contemporaneous pair comparisons but not arbitrary historical selection. It establishes conditional predictive usefulness only, not an intervention effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D5",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The episode-2 robustness result supports an additional individual conditional predictive association, s1\u2192s2, beyond quadratic controls; it does not establish a directed intervention effect. I will retain all six ordered pairs in the ranked graph: s2\u2192s1 and s1\u2192s2 have the strongest tested predictive evidence, while all remaining directions are provisional rather than verified or absent. Retain the existing dense degree-2 candidate: check again gave 1-/10-step change R\u00b2 0.200/0.633, pushes of 0.41/0.65 data ranges, 30 equation terms, and 6/6 graph coverage. The main consequential limitation is the dense fit; prior threshold pruning badly degraded rollout, so do not repeat it without a targeted alternative and complete recheck. These dynamical checks diagnose predictions, not causal truth.",
+   "op": "<",
+   "threshold": 0,
+   "program": "check (candidate files currently in workspace)",
+   "value": 0.633,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.0487,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2457,
+   "error": "",
+   "hypothesis": "Candidate polynomial discrete-time approximation of the three observed quantities, with cross-variable predictive association only: the held-out block-bootstrap test supports incremental prediction from s2 to s1 conditional on quadratic controls, but does not identify causal effects. Other directed pairs remain provisional screens rather than verified effects or absences. Dense quadratic equations are retained because the sparsified model failed rollout diagnostics; equations and push behavior are descriptive model checks only.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.14323254836760857
+    },
+    "heldout_r2": 0.16878329242775403,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2457,
+   "error": "",
+   "hypothesis": "The observational data support conditional one-step predictive contributions s2\u2192s1 (H2) and s1\u2192s2 (H3) in the specified quadratic-control settings. These are predictive associations, not identified intervention effects. H1 provides additional group-level at-least-one evidence but does not individually decide any edge. The other four graph directions remain unverified provisional rankings, not tested presences or absences. Equations and model are descriptive forecasting candidates; their good training rollout and bounded tested pushes do not establish a causal mechanism.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.14323254836760857
+    },
+    "heldout_r2": 0.16878329242775403,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": "cross-lag correlations. CSV loaded directly; recordings sorted separately; no boundary differencing. The initial report transcription in lab.jsonl omitted a few printed entries; rerun `python report.py` for exact numbers if needed.\n- Candidate files are `graph.json`, `equations.json`, `model.py`; `fit_model.py` regenerates them. The graph lists all six ordered cross-pairs with s2\u2192s1 ranked highest; remaining rankings are provisional, not verified edges/absences. Equations are dense degree-2 fitted derivatives (30 terms), descriptive only.\n- Dense candidate `check`: 1-step/10-step change R\u00b2 0.200/0.633; largest 10-step move 0.41/0.65 data ranges for 1/3 SD pushes; 30 terms; graph coverage 6/6. Thresholding coefficients below 0.05 reduced terms to 18 but harmed check to ~0.000/-0.231 R\u00b2, with push moves 0.47/0.76 ranges; reverted to dense model.\n- Submission #1 validation one-step R\u00b2 0.2457 (VAR reference 0.1639). This is forecast performance only and was not used to confirm any edge claim. One submission remains this episode, but episode 2 is the priority.\n\n## Next episode priorities\n- First revisit untested rival/classes: individual pair confirmation on genuinely unused training data, especially s1\u2192s2 (also screened positive); test a distinct nonlinear/control specification or a carefully defined absence/equivalence claim only if adequately powered. Keep the data split and multiple-testing adjustment pre-registered; don't reuse record 2 as fresh confirmation.\n- We have only one unused train recording (record 2 has already been confirmation data for H1/H2). If a truly independent confirmation is not possible, explicitly state that and use within-record blocks cautiously; don't claim independent-record evidence. Consider sensitivity checks with all recordings only for model development, not confirmation.\n- Keep a working candidate model early. Dense model had credible rollout but sparse thresholding failed; diagnose any equation simplification by rerunning `check`. The check is not intervention truth. Preserve every ordered pair in graph unless a precise, adequately powered absence test is obtained.\n\n## Episode 2 findings and final handoff\n- Revisited the unresolved individually screened s1\u2192s2 pair first. No truly untouched train recording was available. H3 is explicitly a robustness test, not independent replication: models trained on recordings 0/1; the final third (indices 1666\u20132498) of recording 2 assessed; full-vs-source-omitting degree-2 models; six-pair max-deviation block bootstrap, L=50, B=2000, seed 2802. Script `test_h3.py` gave s1\u2192s2 MSE reduction 0.000413768438934, simultaneous one-sided 95% lower bound 0.000117248918766 (>0), hence supported conditional predictive usefulness in this segment. Other adjusted bounds: s2\u2192s1 0.000563106701456; s3\u2192s1 -0.000287711646729; s3\u2192s2 -0.000093346862844; s1\u2192s3 -0.000293534634644; s2\u2192s3 -0.000176131812963. Those negative bounds are not evidence of absence. This is predictive association, not intervention causality; historical selection and previous inspection of recording 2 remain limitations.\n- Tested evidence table: H1 at-least-one of six predictive additions supported (group only); H2 s2\u2192s1 conditional prediction supported; H3 s1\u2192s2 conditional prediction supported. No individual absence claim supported. Remaining four pairs are provisional.\n- Re-ran `check`: 1-step/10-step change R\u00b2 0.200/0.633; 1/3 SD pushes moved max 0.41/0.65 data ranges in 10 steps; 30 terms; graph coverage 6/6. Retained dense degree-2 candidate: previous sparsification to 18 terms damaged rollout (about 0.000/-0.231), so no unsupported pruning.\n- Submission #2 used H1/H2/H3; validation one-step R\u00b2 0.2457, compared to VAR reference 0.1639. Validation score is forecasting only and was not used to confirm edges. Final graph lists every pair; supported predictive directions rank highest, while remaining pairs are not claimed absent. Dense equations/model are descriptive predictors, not causal identification.\n"
+}

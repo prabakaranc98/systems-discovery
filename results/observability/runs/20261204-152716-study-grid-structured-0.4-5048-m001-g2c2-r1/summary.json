@@ -1,0 +1,374 @@
+{
+ "run_id": "20261204-152716-study-grid-structured-0.4-5048-m001-g2c2-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06335,
+  "seconds": 238,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings \u00d7 4000 samples; validation 2 \u00d7 4000. All 9 variables complete, sampled uniformly at 0.05 s. Frequencies are rad/s deviations, phases radians. Ranges are roughly -1.5..1.45 for w and -1.21..0.58 for phase; w lag-1 autocorrelations ~0.975 and phases ~0.994. The lagged state-to-next-change correlation matrix strongly links each phase's change to corresponding frequency minus w1, while frequency changes correlate with sine-like phase contrasts.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Network phase contrasts drive bus frequency accelerations, beyond each bus's own frequency damping/inertia.",
+   "prediction": "A model with candidate sin(theta_j-theta_i) terms will improve leave-one-recording-out R\u00b2 for frequency changes over an intercept-plus-own-frequency baseline by more than 0.10 averaged across buses.",
+   "test_plan": "For each held-out training recording, fit OLS on other recordings to finite-difference dw/dt. Compare per-equation R\u00b2 for intercept+own w versus intercept+own w+all pairwise sine phase contrasts; average the held-out improvements across folds and frequency buses.",
+   "statistic": "leave-one-recording-out mean R\u00b2 gain for dw/dt",
+   "op": ">",
+   "threshold": 0.1,
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_phase.py",
+   "hypothesis_id": "H1",
+   "result": "mean_gain=0.24455964473407496, median_gain=0.22465950312490923, per_bus=[0.2027, 0.30136, 0.20373, 0.31311, 0.2019]",
+   "value": 0.24455964473407496,
+   "alternatives": "The large sample and autocorrelation could make weak nuisance terms appear predictive, and the all-pairs feature set is overcomplete. However, prediction is assessed on entirely held-out recordings, so sample-level overfit does not explain the substantial repeatable R\u00b2 gain. This establishes phase-contrast predictiveness, not exact edges.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The phase-coupling topology contains reciprocal links 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135; each remaining bus pair is absent.",
+   "prediction": "When each sine interaction is removed individually from a full frequency-acceleration model, the minimum leave-one-recording-out R\u00b2 loss among the 12 directions corresponding to those six links exceeds 0.02, while other directions have near-zero contribution.",
+   "test_plan": "Using three recording-held-out folds, compare per-target prediction from all candidate pairwise sine features to the same model dropping one directed feature. Calculate the mean R\u00b2 loss per direction, then use the minimum across the 12 proposed directions as a joint conservative statistic. Also inspect non-proposed direction losses descriptively, without asserting their absence based solely on one statistic.",
+   "parent": "H1",
+   "statistic": "minimum mean LO-recording R\u00b2 gain across proposed directed terms",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_cv.py",
+   "hypothesis_id": "H2",
+   "result": "minimum proposed directional mean gain=0.032982443503604984; all 12 proposed directional terms individually had positive mean LO gain, range 0.03298\u20130.05182. Other 8 candidate directions had gains near zero (range approximately -0.00019 to 0.00051).",
+   "value": 0.032982443503604984,
+   "alternatives": "Unmodeled shared dynamics, noisy finite differences, or collinearity among phase contrasts could mimic edges. The conditional drop-one-term comparison holds the other candidate phase terms and all five frequencies in the model, and estimates generalization across entirely held-out recordings. All proposed directional effects repeat across folds; the tiny unproposed effects support a sparse topology but are not a multiplicity-controlled proof of every absence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The phase angles are kinematic integrals of bus-frequency differences: d(phi_i)/dt = w_i - w1 for i=2..5.",
+   "prediction": "On a held-out recording, the discrete prediction phi_i(t+dt)-phi_i(t)=dt*(w_i-w1) will explain over 95% of phase increments' variance, outperforming persistence by over 0.95 R\u00b2.",
+   "test_plan": "For each training recording held out in turn, compare exact phase-rate-difference predictions with zero-change predictions for each phase variable; calculate mean held-out R\u00b2 across phases.",
+   "statistic": "mean LO-recording R\u00b2 of phase increments predicted by dt*(w_i-w1)",
+   "op": ">",
+   "threshold": 0.95,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_kinematic.py",
+   "hypothesis_id": "H3",
+   "result": "mean held-out R\u00b2=0.9890790264611229; per_phi=[0.98860914, 0.98842875, 0.99011261, 0.9891656]",
+   "value": 0.9890790264611229,
+   "alternatives": "A common drift or strongly correlated frequencies can make phase increments co-move with frequency difference. The fixed signed identity w_i-w1 predicts phase changes across distinct recordings and is much more specific than correlation, though the residual ~1% permits measurement/load noise and discretization effects.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency accelerations follow sparse damped swing equations: a constant load offset, linear local damping, and sine of angle differences only across the screened bus links.",
+   "prediction": "The selected sparse sine-coupling model will achieve mean leave-one-recording-out R\u00b2 above 0.35 for frequency increments' rates.",
+   "test_plan": "Fit each frequency equation on two recordings with intercept, own w, and only phase-difference sine terms for the six tested bus links; evaluate predicted dw/dt on the held-out recording. Use mean R\u00b2 across 5 buses and 3 folds.",
+   "parent": "H2",
+   "statistic": "mean LO-recording R\u00b2 for selected sparse acceleration model",
+   "op": ">",
+   "threshold": 0.35,
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.35,
+   "program": "fit_swing.py",
+   "hypothesis_id": "H4",
+   "result": "mean_cv_r2 0.2556868998519292; per_bus [0.212429, 0.312421, 0.216002, 0.325027, 0.212555]",
+   "value": 0.2556868998519292,
+   "alternatives": "This is held-out-recording prediction, so generalization to distinct noise realizations is addressed, but it still can be limited by recording-specific load offsets, unmodeled linear cross-frequency effects, or approximating the full discretized system with finite differences; the sub-threshold score refutes this specified sparse selected-link equation as a sufficiently predictive acceleration model, not phase coupling itself.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A pooled linear state-transition model is a strong and recording-generalizable predictor of one-step changes, despite the mechanistic swing model's low frequency-acceleration R\u00b2.",
+   "prediction": "Leave-one-recording-out mean R\u00b2 averaged equally over all nine state changes exceeds 0.55 when each output is regressed on all nine current variables with an intercept.",
+   "test_plan": "Fit pooled multi-output ordinary least squares on two complete training recordings and score the held-out recording separately, using only within-recording adjacent pairs; average R\u00b2 over outputs and folds.",
+   "rival": "H4",
+   "statistic": "mean LO-recording macro R\u00b2 for linear next-state changes",
+   "op": ">",
+   "threshold": 0.55,
+   "hypothesis_id": "H5",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.55,
+   "program": "test_linear_cv.py",
+   "hypothesis_id": "H5",
+   "result": "mean_macro_lo_recording_r2=0.582049367560625; folds=[0.59112266, 0.58742438, 0.56760107]",
+   "value": 0.582049367560625,
+   "alternatives": "Holding out entire recordings mitigates temporal leakage and recording-specific fit; autocorrelation remains within a fold, and the result establishes useful prediction rather than a causal equation. The small separation between linear VAR and selected nonlinear sine features in related screening is not compelling evidence that nonlinearity helps.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The selected sparse swing equations passed edge screening but their leave-one-recording frequency-acceleration score is only 0.256, so they are not the best forecasting equations. I will retain the qualified graph/phase-kinematic findings, and use pooled linear transitions for frequency prediction, whose held-out-recording one-step change R\u00b2 is 0.582. This is predictive rather than causal evidence; the linear coefficients may include proxy and collinearity effects.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06335,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "The five frequency variables follow damped swing-like dynamics with approximately -0.5 local damping and sine phase-difference coupling on the six supported bus links 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135. The phase variables approximately integrate w_i-w1. Constants and coefficients are pooled OLS estimates; untested graph pairs are assigned intermediate confidence and screened near-zero phase links low confidence.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.015879842499999963
+    },
+    "heldout_r2": 0.5748220313417338,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.587,
+   "error": "",
+   "hypothesis": "The system has kinematic phase dynamics consistent with d(phi_i)/dt = w_i-w1 (H3) and a supported screen of reciprocal phase-coupling links 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135 (H2), while phase contrasts predict frequency accelerations beyond self-damping (H1). The sparse selected-link swing equation is not sufficiently predictive (H4 refuted), so the submitted one-step frequency model uses pooled linear regression on all current state variables; this choice has recording-held-out macro R\u00b2 0.582 (H5). Its linear coefficients are intended as a predictive approximation, not proof that every nonzero coefficient is a causal edge.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.3103448275862069,
+     "recall": 0.6,
+     "terms_found": 58,
+     "terms_true": 30,
+     "median_rel_error": 17.22813641594346
+    },
+    "heldout_r2": 0.5741224665679471,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 2 notes\n\n## What was learned\n\n- The carried-forward H4 sparse selected-link swing model was tested as registered and refuted as a sufficiently predictive frequency-acceleration model: leave-one-recording-out mean R\u00b2 = 0.2557 (threshold > 0.35). This does not negate phase coupling; it only says that this restricted equation was an inadequate acceleration predictor.\n- A pooled linear next-state-change regression on all nine current states generalized across recordings: mean macro LO-recording R\u00b2 = 0.58205 (folds 0.59112, 0.58742, 0.56760), supporting H5. This is predictive evidence, not causal identification.\n- Kept the already supported phase-kinematic rule and screened phase-link findings (H3, H2), and phase contrasts predicting frequency acceleration (H1). The final model uses fitted linear frequency changes and exact kinematic phase changes. The final equations list full fitted linear frequency terms, which can be predictive proxies and should not be read as identified causal edges.\n- Submission #2 validation one-step change R\u00b2 = 0.5870, essentially equal to the VAR(1) reference 0.588. The submitted model therefore did not materially improve on the linear baseline. `check` was not run because the episode step budget was exhausted; stability and multi-step rollout remain unchecked.\n\n## Next episode\n\n- If revisiting, test stabilizing/regularizing the linear frequency transition using training-only recording-held-out splits, with average-per-variable score as the metric. Compare carefully against the simple VAR(1) baseline and do not tune on validation.\n- Check stability/multi-step rollout before submission, and reserve enough steps for check plus submission. Keep the physical graph separate from a dense predictive VAR coefficient matrix.\n- Do not repeat the data report: `observe.py` and O1 already document the files and sampling.\n"
+}

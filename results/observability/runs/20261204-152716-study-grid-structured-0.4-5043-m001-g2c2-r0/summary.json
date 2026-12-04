@@ -1,0 +1,739 @@
+{
+ "run_id": "20261204-152716-study-grid-structured-0.4-5043-m001-g2c2-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06256,
+  "seconds": 220,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 7,
+  "decisions": 3,
+  "refusals": 1,
+  "status": {
+   "open": 1,
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 separate recordings of 4,000 samples each (12,000 total); validation has 2 recordings of 4,000 (8,000). No missing values. dt=0.05 s; w units are unspecified frequency-deviation units and phi units radians. Train ranges: w1 [-1.1188,1.2083], w2 [-1.2393,1.3231], w3 [-1.2513,1.4477], w4 [-1.5077,1.1236], w5 [-1.4745,1.0706]; phi2 [-0.9929,0.4889], phi3 [-1.1460,0.4447], phi4 [-1.1149,0.5841], phi5 [-1.2118,0.2661]. Lag-1 autocorrelations are high and stable: w approximately 0.973-0.978; phi approximately 0.993-0.996. Lagged cross-correlations show strong inter-angle associations (approximately 0.27-0.65 among phi variables), while direct w-to-w and w-to-phi associations mostly small (absolute values below ~0.1). Report was computed within recordings, never crossing recording boundaries; the same broad pattern holds in validation.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each relative angle phi_i evolves kinematically as d(phi_i)/dt = w_i - w1 (consistent with both w values being bus frequencies and phi being relative to bus 1).",
+   "prediction": "Across all training transitions, regressing each phi increment per second on w_i-w1 with a single shared slope and intercept gives R\u00b2 > 0.98 and slope near 1.",
+   "test_plan": "Use only within-recording adjacent transitions, compute OLS pooled across phi2..phi5 for rate=(phi[t+1]-phi[t])/0.05 against w_i[t]-w1[t], and print R\u00b2 and slope.",
+   "statistic": "pooled R\u00b2 of relative-angle-rate against w_i-w1",
+   "op": ">",
+   "threshold": 0.98,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phi.py",
+   "hypothesis_id": "H1",
+   "result": "pooled R\u00b2=0.9893004808, slope=0.9916441909, intercept=-0.0001986298, RMSE=0.0519638175",
+   "value": 0.989300480795475,
+   "alternatives": "Measurement noise in phase increments and the use of a shared slope could affect this fit; however, the very high pooled R\u00b2 and near-unit slope/intercept are directly consistent with relative-frequency kinematics. This is an in-sample fit rather than an independent intervention, so it validates the equation more strongly than causal assignment.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The relative-angle kinematics are strongly supported, so I will model frequency accelerations separately using swing-equation predictors: local/neighbor frequency terms and sinusoidal angle differences. Because samples are autocorrelated, I will prioritize recording-level out-of-sample prediction and repeatability over naive row-wise significance.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency accelerations are driven by pairwise sinusoidal coupling on the candidate undirected topology {(1,2),(1,5),(2,3),(2,4),(3,4),(4,5)}, in addition to local damping and a constant load term.",
+   "prediction": "In leave-one-recording-out prediction, removing any one of these six edges will increase pooled frequency-acceleration squared error by more than 0.1% of target variance relative to the model retaining all six edges.",
+   "test_plan": "Fit per-bus OLS acceleration equations using intercept, local w_i and sin(theta_j-theta_i) only for the six candidate edges. Hold out each recording in turn. Compare pooled held-out SSE for full topology against each model with one edge removed; statistic is minimum over edges of relative SSE increase, pooled over folds and targets.",
+   "statistic": "minimum across six candidate edges of (SSE_without_edge-SSE_full)/SST in leave-one-recording-out CV",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_topology.py",
+   "hypothesis_id": "H2",
+   "result": "Relative held-out SSE increase on removing edges 1-2: 0.023451; 1-5: 0.022269; 2-3: 0.020871; 2-4: 0.017405; 3-4: 0.018847; 4-5: 0.024883. Full-model SSE=106304.05; minimum relative loss increase=0.0174046.",
+   "value": 0.01740463058765091,
+   "alternatives": "A topology chosen after inspecting pooled coefficients could be overfit, and shared load noise or other omitted edges could mimic edge contributions. Leave-one-recording-out fitting limits same-recording overfit; all six gains are positive and substantial, but no competing topology was compared and the six pairs were selected exploratorily. This supports those edges provisionally, not absence of other edges.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The other four undirected pairs, (1,3), (1,4), (2,5), and (3,5), have no material sinusoidal contribution to frequency dynamics beyond the six-edge candidate network.",
+   "prediction": "Adding any one of those four candidate edges to the six-edge leave-one-recording-out model improves pooled frequency-acceleration prediction by less than 0.1% of target variance.",
+   "test_plan": "Use the same per-bus OLS and leave-one-recording-out protocol as H2. For each unselected pair, add its sine feature to both endpoint equations and measure decrease in held-out SSE divided by held-out target SST. Statistic is the maximum improvement over the four pairs.",
+   "parent": "H2",
+   "statistic": "maximum over four candidate pairs of (SSE_base-SSE_plus_edge)/SST in leave-one-recording-out CV",
+   "op": "<",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w3",
+     "present": false
+    },
+    {
+     "source": "w3",
+     "target": "w1",
+     "present": false
+    },
+    {
+     "source": "w1",
+     "target": "w4",
+     "present": false
+    },
+    {
+     "source": "w4",
+     "target": "w1",
+     "present": false
+    },
+    {
+     "source": "w2",
+     "target": "w5",
+     "present": false
+    },
+    {
+     "source": "w5",
+     "target": "w2",
+     "present": false
+    },
+    {
+     "source": "w3",
+     "target": "w5",
+     "present": false
+    },
+    {
+     "source": "w5",
+     "target": "w3",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_non_edges.py",
+   "hypothesis_id": "H3",
+   "result": "Held-out CV improvement from adding edge 1-3=0.00000377; 1-4=0.00007552; 2-5=-0.00000086; 3-5=0.00003953 of target SST. Maximum=0.00007552.",
+   "value": 7.551745991193796e-05,
+   "alternatives": "Small gains in only three recording folds may reflect limited power, and a linear sinusoidal model cannot rule out nonlinear or indirect effects. The criterion is an equivalence-style predictive threshold, not proof of physical disconnection; nevertheless all four pairs are far below the registered 0.1% prediction threshold.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The supported bus topology acts through sinusoidal phase-difference terms in frequency dynamics: bus pairs (1,2), (1,5), (2,3), (2,4), (3,4), and (4,5) drive the frequency equations at their endpoints.",
+   "prediction": "Removing any one pair's phase-difference term increases leave-one-recording-out pooled frequency-acceleration error by more than 0.1% of target variance.",
+   "test_plan": "Reuse the preregistered recording-level leave-one-recording-out comparison in test_topology.py; translate each physical pair to the corresponding phase-variable inputs into endpoint w equations, with bus 1 angle fixed at zero.",
+   "parent": "H2",
+   "statistic": "minimum relative increase in held-out SSE over six candidate phase-coupling pairs",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_topology.py",
+   "hypothesis_id": "H4",
+   "result": "Held-out SSE increases upon removing pair terms: 1-2=0.023451; 1-5=0.022269; 2-3=0.020871; 2-4=0.017405; 3-4=0.018847; 4-5=0.024883 of SST. Minimum=0.0174046.",
+   "value": 0.01740463058765091,
+   "alternatives": "Each term improved prediction on held-out recordings, though finite autocorrelated recordings and unmodeled shared forcing can still confound causal interpretation. The phase-difference mechanistic form and reciprocal endpoint pattern make direct coupling plausible; these are predictive connections, not randomized interventions.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "I will submit a sparse swing-style model: exact relative-frequency kinematics for phase rates and pooled OLS accelerations with local damping, constant load offsets, and the six supported sine-coupled bus pairs. The four additional candidate pairs showed negligible held-out gain, so I omit those phase couplings. Other causal links not screened are represented as low-confidence provisional graph entries rather than asserted absent.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Relative-angle kinematics replicate separately in all three training recordings: each phi_i rate is predicted by w_i-w1 with pooled-per-recording R\u00b2 above 0.98.",
+   "prediction": "The minimum R\u00b2 over the four angles and three recordings exceeds 0.98.",
+   "test_plan": "For each recording, finite-difference each angle within that recording and calculate R\u00b2 for the fixed predictor w_i-w1; report the minimum over 12 combinations.",
+   "parent": "H1",
+   "statistic": "minimum recording-by-angle R\u00b2",
+   "op": ">",
+   "threshold": 0.98,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "open"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Relative-angle kinematics replicate separately in all three training recordings: each phi_i rate is predicted by w_i-w1 with pooled-per-recording R\u00b2 above 0.98.",
+   "prediction": "The minimum R\u00b2 over the four angles and three recordings exceeds 0.98.",
+   "test_plan": "For each recording, finite-difference each angle within that recording and calculate R\u00b2 for the fixed predictor w_i-w1; report the minimum over 12 combinations.",
+   "parent": "H1",
+   "statistic": "minimum recording-by-angle R\u00b2",
+   "op": ">",
+   "threshold": 0.98,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "replicate.py",
+   "hypothesis_id": "H6",
+   "result": "Per-recording angle-rate R\u00b2 (phi2..phi5): rec0 0.988558774,0.989198702,0.990337361,0.989729420; rec1 0.988126417,0.988283532,0.990974314,0.990807579; rec2 0.989142224,0.987804021,0.989026158,0.986959814. Minimum=0.986959814.",
+   "value": 0.9869598144279007,
+   "alternatives": "Differencing noise and serial autocorrelation could inflate descriptive fit, but the fixed physical predictor is evaluated within each independent recording; the minimum across all 12 estimates addresses between-recording replication. It remains observational evidence, not an intervention.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The phase coupling strengths are approximately reciprocal and shared across the two endpoint frequency equations, as expected for symmetric power transfer.",
+   "prediction": "After expressing each supported edge's sine regressor with a consistent orientation, maximum difference between endpoint coupling coefficients is less than 0.30.",
+   "test_plan": "Fit pooled training frequency-acceleration equations with bus-local intercept and damping and six supported edge sine terms; compare the endpoint coefficients after orienting both to sin(theta_other-theta_bus).",
+   "parent": "H2",
+   "statistic": "maximum endpoint coupling-coefficient discrepancy across six pairs",
+   "op": "<",
+   "threshold": 0.3,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.3,
+   "program": "reciprocity.py",
+   "hypothesis_id": "H7",
+   "result": "Endpoint coefficients (bus endpoints 1-based): 1-2 2.015498/1.824233 (difference 0.191265); 1-5 1.840542/2.017604 (0.177061); 2-3 2.037593/2.233350 (0.195757); 2-4 1.936606/1.792445 (0.144161); 3-4 1.633016/2.043479 (0.410463); 4-5 2.068212/1.968985 (0.099227). Maximum discrepancy=0.410463.",
+   "value": 0.41046340656364055,
+   "alternatives": "Derivative noise and correlation among phase regressors can make endpoint OLS estimates disagree even with truly reciprocal physical coupling; pooled data reduce but do not remove that issue. Thus this rejects the specified tight coefficient-equality criterion, not the already supported edge existence or the possibility of underlying symmetry.",
+   "verdict": "refuted",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the six-edge sine-coupled acceleration model and exact relative-frequency angle kinematics. Per-recording checks replicated angle kinematics (H6); a tight reciprocity constraint was not borne out by endpoint OLS estimates (H7), so keep endpoint coefficients independent rather than imposing symmetry. Coefficients/graph remain predictive observational claims, not intervention proof. Validate current runnable model with the prescribed stability check, then submit.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Constraining each sinusoidal coupling coefficient to be shared across the two endpoint buses improves recording-held-out frequency-acceleration prediction relative to independent endpoint coefficients.",
+   "prediction": "Mean across leave-one-recording-out folds of (unconstrained held-out SSE minus shared-coefficient held-out SSE)/held-out frequency-target SST is positive.",
+   "test_plan": "For each held-out training recording, fit (a) bus-specific intercept/damping and separate coefficients for incident edge sine terms, and (b) bus-specific intercept/damping with one common coefficient per undirected edge. Evaluate both on the held-out recording and aggregate SSE difference divided by target SST.",
+   "parent": "H7",
+   "statistic": "LOSO shared-minus-independent predictive gain as fraction of frequency-acceleration SST",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "compare_shared.py",
+   "hypothesis_id": "H8",
+   "result": "LOSO gains (SSE independent minus shared)/SST: heldout rec0=0.000179949, rec1=0.000088946, rec2=0.000157973; mean=0.000142290.",
+   "value": 0.0001422897209138924,
+   "alternatives": "The positive gain is tiny, and three recording folds with serial autocorrelation provide limited precision. A lower-dimensional shared model can reduce variance even if physical coefficients are not exactly symmetric; held-out recording scoring addresses in-sample overfit but does not establish a causal law.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "about: unknown variable in {'source': 'phi1', 'target': 'w2', 'present': True}; use the variable names ['w1', 'w2', 'w3', 'w4', 'w5', 'phi2', 'phi3', 'phi4', 'phi5']."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06256,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "The system is well described by relative-angle kinematics dphi_i/dt = w_i-w1 and bus frequency dynamics with local damping, bus-specific load offsets, and sparse sinusoidal coupling on edges (1,2), (1,5), (2,3), (2,4), (3,4), and (4,5). The edge set and kinematics have predictive support (not intervention-level causal proof); endpoint coupling coefficients are fit independently because a tight reciprocity constraint was not supported. H3's four screened nonedges are omitted; other untested links are kept low-confidence. Equations and Euler-step model are in the runnable submission files.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.015879844342307825
+    },
+    "heldout_r2": 0.5748220313439768,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5874,
+   "error": "",
+   "hypothesis": "Relative-angle kinematics are replicated and the sparse six-edge sinusoidal frequency-coupling structure has predictive support. Final equations use bus-specific offsets and damping with one shared coefficient per undirected coupling, a slight complexity reduction supported by positive but very small leave-one-recording-out gain (H8). This is a predictive simplification, not proof of exact physical reciprocity; all other coefficients remain observational.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H6",
+    "H8"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.01572769316803365
+    },
+    "heldout_r2": 0.5748240061311943,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 2 notes\n\n## What was learned\n- Existing Episode 1 report and tests were retained; the recorded data report describes three clean 4,000-sample training recordings and two 4,000-sample validation recordings at 0.05 s. No differentiation crossed recording boundaries.\n- Replicated relative-angle kinematics by recording (H6): minimum fixed-predictor R\u00b2 over the 12 recording/angle combinations was 0.98696 (all exceeded the preregistered 0.98 threshold).\n- The original six candidate coupling edges and four candidate nonedges remain supported as predictive topology claims (H2-H4). The earlier screening was based on recording-held-out predictive SSE gains. This is observational predictive evidence, not intervention-level causality.\n- A tight shared endpoint coefficient criterion was not met (H7): max discrepancy between pooled endpoint OLS coefficients was 0.4105, above the 0.30 limit, driven by pair 3-4. This does not refute edge presence or possible physical symmetry under correlated/noisy regressors.\n- A shared-per-edge coefficient model did have a small positive leave-one-recording-out SSE gain versus independent endpoint fits (H8): mean 0.000142 of frequency-acceleration SST. This gain is tiny and only three folds were available.\n- Truth-free checks: independent model 1-step change R\u00b2 0.580 / 10-step 0.859; shared model 0.579 / 0.859. Both stable under 1/3 SD pushes (largest move 0.61 / 0.77 of data range); 30 equation terms. Graph lists 66/72 pairs, excluding only the six screened absent ordered links.\n- Submission #1 (independent endpoint coefficients) validation one-step change R\u00b2=0.5873. Submission #2 (shared edge coefficients) scored 0.5874; the small improvement does not establish a substantial difference. Both are approximately tied with VAR(1) reference 0.588.\n- Current submitted files are the shared-coefficient variant. Independent variants saved as `equations_independent.json` and `model_independent.py`; `build_shared.py` regenerates the constrained variant. `replicate.py`, `reciprocity.py`, and `compare_shared.py` reproduce tests.\n\n## What to try next\n- With another episode, avoid spending validation submissions on tiny changes absent strong recording-held-out improvements; the score difference here is only 0.0001.\n- If worthwhile, compare a carefully preregistered small extension to the nonlinear model (e.g. discrete-time/direct increment fit, or modest additional frequency terms) via recording-blocked validation, then check stability and parameter variation. Avoid broad term searches with three training recordings.\n- Preserve the distinction between predictive edge evidence and causal claims. A small LOSO effect should be reported with magnitude and limitations; tight physical parameter constraints should be checked rather than assumed.\n"
+}

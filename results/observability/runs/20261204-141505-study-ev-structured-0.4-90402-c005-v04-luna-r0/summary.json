@@ -1,0 +1,326 @@
+{
+ "run_id": "20261204-141505-study-ev-structured-0.4-90402-c005-v04-luna-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E008",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c005-v04-luna-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05228,
+  "seconds": 181,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 151,414 rows in 242 separate drives (length 181\u20134116, median 525 s); validation 59,448 rows, 81 drives (186\u20132452 s). No missing state values. Training ranges: speed 0\u2013132.08 km/h, current \u2212250.5\u2013113.5 A, voltage 345.5\u2013395.5 V, SOC 9.634\u2013100%, outdoor temp \u221215.5\u201336\u00b0C, heater 0\u20134250 W, AC 0\u20133100 W. Lag-1 level correlations are very high (0.914\u20131.000); change autocorrelation especially speed is high (speed 0.743). Contemporaneous lagged-change correlation current->speed is \u22120.21 and speed->current \u22120.21, with other pairwise correlations mostly weak. Because runs are separate, all lag calculations were within recording.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Speed has one-step inertial self-dependence: previous speed change positively predicts the next speed change across unseen drives.",
+   "prediction": "A linear coefficient for prior within-recording speed change is positive, and an AR delta-speed predictor reduces held-out per-drive squared error relative to predicting zero change; recording-level paired t-test p<0.01.",
+   "test_plan": "Split recordings deterministically into fit and test groups. Fit delta speed(t+1) on delta speed(t) using training-group transitions only. Compare test-group per-recording MSE against zero-change baseline; report coefficient and one-sided paired t-test p-value. No transition crosses a recording boundary.",
+   "statistic": "one-sided paired t-test p-value for mean held-out per-recording MSE reduction over zero-change baseline",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "speed_kmh",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_speed.py",
+   "hypothesis_id": "H1",
+   "result": "beta_intercept=-0.00507, beta_prev_delta=0.74305; heldout recordings=49; mean MSE reduction=3.94913 (km/h)^2; paired t=18.5384, one-sided p=8.0319e-24.",
+   "value": 8.031903746062514e-24,
+   "alternatives": "Acceleration autocorrelation may partly reflect shared drive phases or temporal dependence rather than a structural speed law. Splitting by entire recording rules out within-drive leakage and the group-level paired test is robust to large pooled row counts, but driving regime mixture can still explain the relation. This supports predictive self-dependence, not autonomous causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current directly predicts subsequent terminal-voltage change after controlling for the other observed state variables; a more positive current (less discharge/more charge) increases subsequent voltage.",
+   "prediction": "On entirely held-out drives, adding current_a(t) to a linear \u0394voltage model with all other contemporaneous states reduces per-recording squared error vs the current-omitted model, with one-sided paired p<0.01 and a positive current coefficient.",
+   "test_plan": "Deterministically hold out every fifth training recording. Fit two linear \u0394voltage regressions with intercept on fit drives, predictors scaled by training standard deviations: the complete other-state set and same set plus current. Compare heldout per-drive MSE and one-sided paired t-test; report current coefficient.",
+   "statistic": "one-sided paired t-test p-value for heldout MSE improvement on adding current",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_voltage.py",
+   "hypothesis_id": "H2",
+   "result": "current coefficient=+0.65607 V-change per training SD of current; 49 heldout drives; mean MSE improvement=0.35526 (V/s)^2; paired t=6.42829, one-sided p=2.77022e-08.",
+   "value": 2.7702187632992525e-08,
+   "alternatives": "Unobserved battery load/operating modes may jointly affect current and voltage; controlling for the other six states and holding out full drives reduces simple confounding/leakage but does not prove intervention-level causality. Voltage/current measurement filtering can induce association. The result is robust predictive evidence for the edge.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current predicts the next SOC change, conditionally on the remaining recorded state; more positive battery current (charging) increases SOC.",
+   "prediction": "Adding current_a(t) to a linear model of next SOC change using the other six states improves held-out-drive MSE (one-sided paired p<0.01), with positive current coefficient.",
+   "test_plan": "Use the predetermined every-fifth-recording holdout. Fit standardized OLS with intercept on training drives, with and without current, then compare heldout per-drive \u0394SOC MSE using a one-sided paired t-test.",
+   "statistic": "one-sided paired t-test p-value for heldout MSE improvement on adding current",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_soc.py",
+   "hypothesis_id": "H3",
+   "result": "current coefficient=-0.001662 SOC percentage points per SD current; heldout recordings=49; MSE improvement=4.0879e-06 (percentage-points)^2; paired t=1.2546, one-sided p=0.10785. Direction is also opposite prediction.",
+   "value": 0.10785172392810191,
+   "alternatives": "SOC quantization and tiny per-second changes limit power. Measurement timing or current noise could obscure an actual discharge relation. The recording holdout rules out drive overlap, but this is not an equivalence test and does not establish absence; the predicted direct positive association is unsupported.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A sparse-change linear predictor using only current state levels predicts held-out one-step changes better than persistence when variables are equally weighted; useful signal is expected chiefly for speed, current and voltage.",
+   "prediction": "A standardized ridge \u0394-state model (penalty 1 on standardized predictors/targets) with zero-change outputs for outdoor temperature and AC has positive equal-variable held-out relative MSE gain over zero-change, p<0.01 across recording groups.",
+   "test_plan": "Hold out every fifth drive. Fit standardized ridge using other drives. For each heldout drive calculate each variable's MSE relative to the training mean squared change (zero-change baseline), average the seven relative MSE reductions within drive, and paired one-sided t-test over drives. This is an aggregate prediction test, not causal edge evidence.",
+   "statistic": "one-sided paired t-test p-value for mean per-drive equal-variable relative MSE improvement over persistence",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_ridge.py",
+   "hypothesis_id": "H4",
+   "result": "heldout 49; mean equal-variable relative improvement=0.0682610664822267; t=16.752735292939697; p=5.4813686052404825e-22; R2 by variable [0.28002727, 0.04308278, 0.06490833, 0.00866847, 0, 0.00083612, 0]",
+   "value": 5.4813686052404825e-22,
+   "alternatives": "The ridge model is fit on training drives and evaluated on distinct held-out drives, reducing overfit and drive leakage. Correlated state levels and shared control responses still mean this is prediction evidence, not causal edge evidence; the weak variables contribute very little. The equal-variable aggregation and preselected penalty/output exclusions avoid choosing a best model after seeing heldout results.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The current\u2192voltage one-step predictive effect reported in H2 replicates on a disjoint set of held-out drives: current adds held-out prediction of voltage change after controlling other recorded state levels.",
+   "prediction": "In split groups[1::5], adding current to the OLS voltage-change model yields positive per-drive MSE improvement with one-sided paired t-test p<0.01.",
+   "test_plan": "Fit full and current-excluded linear OLS models on all other training recordings, using all six remaining state predictors as controls, then compare per-record MSE on the disjoint held-out drives. This uses no validation data and is an independent drive holdout from H2.",
+   "parent": "H2",
+   "statistic": "one-sided paired t-test p-value for per-record heldout MSE improvement from adding current",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "replicate_voltage.py",
+   "hypothesis_id": "H5",
+   "result": "current coefficient=0.6457350200278325 per SD; 49 heldout drives; mean MSE improvement=0.3541500826170737; t=6.336732698715779; p=3.827334634546004e-08",
+   "value": 3.827334634546004e-08,
+   "alternatives": "This independently chosen heldout fold reduces drive overlap and confirms predictive generalization; OLS is still observational and current may proxy for an unmeasured load or battery operating regime, and one-step timing cannot prove causal directness. The controls include all other recorded states but not latent factors.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Speed's positive one-step inertial dependence (previous speed change predicting the next) replicates in a disjoint held-out fold of drives.",
+   "prediction": "With drives groups[1::5] held out, the previous speed-change coefficient is positive and yields positive per-drive held-out MSE gain over persistence, one-sided p<0.01.",
+   "test_plan": "Fit the linear next-change on previous-change model on other train drives, then score per-drive reduction in mean squared next speed change relative to zero-change on the disjoint holdout. Compare the per-drive gains by one-sided t-test.",
+   "parent": "H1",
+   "statistic": "one-sided paired t-test p-value for per-drive heldout MSE reduction",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "speed_kmh",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "replicate_speed.py",
+   "hypothesis_id": "H6",
+   "result": "beta intercept=-0.0046581857153585; previous-change coefficient=0.7421398415893682; 49 heldout drives; mean MSE reduction=3.879910752303867; t=18.788376233291753; p=4.5580954776834096e-24",
+   "value": 4.5580954776834096e-24,
+   "alternatives": "The independent holdout and strong prediction improvement make accidental drive overlap unlikely. Speed setpoint or common driving maneuvers may cause serial dependence, and this test is univariate rather than conditional; it establishes predictive inertia, not a direct causal mechanism.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the training-fit standardized ridge change model: H4 showed a statistically reliable 6.8% equal-variable relative MSE gain on held-out drives, and truth-free checks found stable rollouts (10-step change R\u00b2=0.066, max 3-SD push only 0.23 data ranges). Keep outdoor temperature and AC at persistence as prespecified in H4. Keep the full ranked graph, with supported current\u2192voltage and speed self-dependence above untested pairs; the replicated hypotheses establish prediction evidence but observational data do not prove structural causality.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A full unregularized linear change model including outdoor-temperature and AC changes predicts held-out changes better than H4's ridge-plus-persistence model; the validation result suggests the sparse ridge may underfit.",
+   "prediction": "On a previously unused every-fifth-drive fold groups[2::5], the full OLS model yields positive mean per-drive equal-variable normalized MSE improvement over H4, one-sided paired t-test p<0.01.",
+   "test_plan": "Use the specified drive fold for testing. Fit the H4 standardized ridge model (penalty 1, but OAT and AC predictions zero) and a full standardized OLS model on remaining drives. Compare per-drive equal-variable relative MSE using each target's training mean squared change as denominator.",
+   "parent": "H4",
+   "statistic": "one-sided paired t-test p-value for per-drive equal-variable normalized MSE gain of OLS over H4",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "compare_linear.py",
+   "hypothesis_id": "H7",
+   "result": "48 heldout drives; mean equal-variable normalized MSE gain of full OLS over H4 ridge/persistence=0.043735373547461875; t=7.313335037665159; p=1.370692073947241e-09",
+   "value": 1.370692073947241e-09,
+   "alternatives": "This is an independent group holdout with a predeclared comparison, helping rule out drive leakage. OLS can be sensitive to outliers and tuning selection on repeated CV; despite favorable average holdout result this remains predictive validation only. Split is finite and effects may differ across drives.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05228,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0547,
+   "error": "",
+   "hypothesis": "The telemetry supports predictive speed inertia and a replicated current-to-voltage-change association after observed-state controls. A standardized ridge predictor of one-step changes from state levels gives held-out drive improvement over persistence, while outdoor temperature and AC remain at zero predicted change. This is observational evidence: graph scores rank two supported predictive edges highest and leave untested pairs neutral rather than claiming their absence.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.05363278375806418,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Episode 2 closeout\n\n- O1 is the inherited data report; 242 training drives/151,414 rows and 81 validation drives/59,448 rows, complete measurements. Do not redo.\n- H4 supported: grouped held-out standardized ridge change model with no-change for outdoor temperature and AC improved equal-variable normalized MSE by 0.0683 over persistence (49 drives; p=5.48e-22). Individual change R\u00b2: speed .280, current .043, voltage .065, SOC .009, OAT 0, heater .0008, AC 0.\n- Replication: speed previous-change predicts next speed change on a disjoint fold, coefficient .742, p=4.56e-24 (H6). Current predicts subsequent voltage change with other observed state controls, independently replicated; current coefficient .646/SD, p=3.83e-8 (H5). H1/H2 also supported in episode 1. These are observational/predictive results, not proof of direct causal mechanisms.\n- H3 (current\u2192SOC) remains inconclusive (p=.108); do not assert absence.\n- First submitted ridge model scored validation one-step change R\u00b2=.0547 (VAR reference .0971). Training truth-free check was stable (10-step rollout R\u00b2 .066, 3-SD pushes max .23 data range). Its graph ranked only the two tested edges highest; all 49 ordered pairs including self pairs were listed, untested pairs neutral.\n- H7 supported on a separate grouped holdout: full standardized OLS change model outperformed H4 ridge/persistence by .0437 equal-variable normalized MSE (48 drives, p=1.37e-9). Before episode end I rebuilt model.py/equations.json using full OLS, including all outputs; that candidate was NOT checked or submitted because the episode step limit was reached. The first submitted model remains the ridge version. If a future opportunity exists, check and validate the OLS candidate rather than assuming it will improve validation; OLS may be sensitive to outliers.\n"
+}

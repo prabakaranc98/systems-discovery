@@ -1,0 +1,212 @@
+{
+ "run_id": "20261204-132438-study-biology-structured-0.2-70748-c002-five-systems-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.0513,
+  "seconds": 123,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 4,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train contains 3 separate recordings (21 samples each; 60 within-recording transitions), validation 1 recording. The levels and changes vary substantially across genes and recordings; validation has pronounced intervention-like jumps around t=0\u219250 and 500\u2192550, including G7/G8, so recording/time/phase effects may confound cross-gene associations. Existing playbook reports a five-term sparse cubic increment model scored 0.1264 validation in a prior run, and grouped leave-one-recording-out favored its cross-feature set by ~0.035 over self-only, but emphasizes that these are predictive rather than causal evidence.",
+   "claim": "Record-level responses and intervention-phase shifts are important confounders; a small sparse model with self dynamics and a limited number of cross terms is more defensible than unrestricted VAR.",
+   "prediction": "A sparse per-target increment model with self nonlinear terms and a small cross-term set should outperform an unregularized linear VAR under grouped leave-one-recording-out, while estimated cross links remain uncertain.",
+   "test_plan": "Inspect the method notes and fit a small sparse polynomial increment model using transitions contained within recordings; compare grouped leave-one-recording-out against a self-only baseline and the broader linear VAR.",
+   "program": "Initial inspection of data/train.csv, data/validation.csv, playbook.md",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A compact increment model using each gene's own level and cubic self term, with only a few candidate cross-gene linear predictors, captures repeatable dynamics better than self-only equations without justifying a dense network.",
+   "prediction": "Grouped leave-one-recording-out R\u00b2 of predicted changes will improve over a self-only cubic model when adding the candidate cross features G7\u2192G3, G1/G2\u2192G4, G1\u2192G5, and G9\u2192G10; a dense linear VAR is less reliable.",
+   "test_plan": "Fit ridge-regularized regressions to within-recording changes, using raw basis features x_j and x_j^3 for each target and optionally specified cross features; compare all three held-out-recording folds and mean centered change R\u00b2. Also inspect coefficient magnitudes and per-gene fits.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_model_intercept.py",
+   "hypothesis_id": "H1",
+   "result": "At alpha=1, self-only centered-change grouped LOO fold R\u00b2=[0.1149, 0.0920, 0.0958], mean 0.1009. Adding G7\u2192G3, G1/G2\u2192G4, G1\u2192G5, G9\u2192G10 gave [0.1422, 0.1090, 0.1302], mean 0.1271 (gain 0.0262); all folds improved. Alpha sensitivity: best observed mean 0.1732 at alpha=0.1 for candidate set; coefficients were modest and noisy. This supports sparse predictive utility, not causal interpretation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Grouped validation supports the small candidate cross-term set at ridge alpha 1, consistent with prior notes. Since validation contains only one trajectory and cross-gene causality remains unidentifiable, I will use grouped LOO as the primary model-selection criterion and keep graph links conservative; test alpha sensitivity and the direct validation score only as a robustness check.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The previously selected sparse cross-feature model at ridge alpha 1 will generalize to the held-out validation trajectory better than self-only equations, although such a single trajectory cannot establish direct regulation.",
+   "prediction": "The validation centered-change R\u00b2 averaged over genes will be higher for the sparse cross model than the corresponding self-only model, and should remain positive.",
+   "test_plan": "Fit on all training transitions only, compute one-step predicted changes on validation states using alpha=1, and compare per-gene centered-change R\u00b2 for self-only and specified cross-feature models. Then fit coefficients on all training transitions for final files.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "alpha_check.py",
+   "hypothesis_id": "H2",
+   "result": "For alpha=1 fitted only on training, validation mean per-gene centered-change R\u00b2 was 0.12461 with candidate cross predictors versus 0.07207 self-only; candidate model was positive. At alpha 0.5 result was 0.12255, while alpha 2 gave 0.10020. Some validation gene scores were negative, and only one validation recording is available, so this is not causal evidence and alpha tuning is uncertain.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G2\u2192G4 is a negligible predictive term in this small sample, so the four-link model excluding it should retain similar grouped-LOO and validation performance while being more parsimonious.",
+   "prediction": "Removing G2 as a predictor of G4 will change grouped-LOO mean R\u00b2 by less than 0.01 and will not substantially reduce the held-out validation score.",
+   "test_plan": "Refit the candidate sparse model with and without the single G2\u2192G4 feature, using the same alpha and per-recording folds, and compare mean/fold LOO R\u00b2 and validation score.",
+   "parent": "H1",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "ablate.py",
+   "hypothesis_id": "H3",
+   "result": "With all five candidate links, grouped LOO folds were [0.14223, 0.10900, 0.13017] (mean 0.12713), validation 0.12461. Dropping G2\u2192G4 gave [0.14177, 0.10852, 0.12850] (mean 0.12627), validation 0.12610. LOO loss was only 0.00087; held-out score slightly improved. Supports excluding this negligible link.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "I will submit the parsimonious four-cross-term predictor, excluding G2\u2192G4 because ablation barely changed grouped LOO and slightly improved validation. Use alpha=1 rather than alpha=0.1: although 0.1 had higher apparent LOO average under the original feature set, the strong alpha sensitivity and prior established alpha=1 benchmark counsel against tuning aggressively on only three recordings. Treat cross edges as exploratory, low-confidence associations; equations are an effective coarse-grained one-step model, not identified biochemical kinetics.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The workspace contains 3 training recordings (21 samples each; 60 within-recording transitions) and one validation recording (20 transitions), with ten normalized genes. Trajectories have strong intervention-related/nonstationary shifts; past notes show a sparse self-cubic increment model with four cross terms (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10) reached validation R\u00b2\u22480.126 and outperformed persistence, whereas dense VAR failed. The inherited model.py/equations.json encode those terms; causal inference remains uncertain from only four trajectories.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A low-complexity per-gene self cubic increment model augmented only with the four inherited candidate cross predictors should retain a small grouped-recording predictive advantage over self-only and broad all-gene alternatives; these cross terms are predictive associations, not established regulatory causation.",
+   "prediction": "Across leave-one-recording-out folds, the four-link model will have greater mean centered-change R\u00b2 than self-only cubic, with the improvement not arising from a large dense all-gene regression advantage; its score should be close to the prior five-link result.",
+   "test_plan": "Fit per-target ridge regressions with intercept, self linear/cubic terms and candidate cross-linear terms; compare four-link, five-link, self-only and all-gene-linear variants at alpha=1 under whole-recording holdouts. Report each fold score and score inherited four-link/five-link fits on validation as descriptive context.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "episode2_test.py",
+   "hypothesis_id": "H4",
+   "result": "At ridge alpha=1 with whole-recording LOO and centered-change R\u00b2, self-only cubic scored [0.11493, 0.09200, 0.09576] (mean 0.10090), four-link scored [0.14177, 0.10852, 0.12850] (mean 0.12627), five-link scored [0.14223, 0.10900, 0.13017] (mean 0.12713), dense all-gene linear additions scored [0.11929, 0.10579, 0.09676] (mean 0.10728). Validation scores were 0.07207, 0.12610, 0.12461, and 0.11895 respectively. Four-link model gains ~0.0254 LOO over self-only and is essentially tied to five-link; dense expansion is worse. This is evidence for sparse predictive cross terms, not causal edges.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use the inherited four-link sparse cubic increment model at ridge alpha=1. Whole-recording CV supports a modest predictive gain over self-only and shows dense expansion is worse; adding the fifth G2\u2192G4 predictor barely improves CV and slightly lowers validation score, so omit it. Treat the four cross-links as low-confidence predictive associations and self terms as effective self-dynamics; the small, intervention-confounded observational sample cannot justify claiming the causal DREAM network is identified. Keep equations in per-time derivative units (coefficients fitted to per-step changes divided by 50), while model.py predicts one-step states.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A lower ridge penalty may improve generalization for the four-link sparse cubic predictor, but an apparent CV gain must be consistent across all three recording holdouts and not driven by one split.",
+   "prediction": "If alpha=0.1 is preferable to alpha=1, its average grouped LOO R\u00b2 should increase without sharply degrading any single fold; if gains are unstable or fold-specific, retain alpha=1.",
+   "test_plan": "Compare alpha values 0.1, 0.3, 1, and 3 for the fixed four-link feature set using identical leave-one-recording-out folds and centered-change R\u00b2; also compute the held-out recording score as context, not as the selection criterion.",
+   "parent": "H4",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "alpha_refine.py",
+   "hypothesis_id": "H5",
+   "result": "Fixed four-link model grouped LOO fold R\u00b2: alpha 0.1=[0.27132,0.10332,0.13259], mean 0.16908; alpha 0.3=[0.22568,0.13648,0.18555], mean 0.18257; alpha 1=[0.14177,0.10852,0.12850], mean 0.12627; alpha 3=[0.07142,0.05707,0.06257], mean 0.06368. Validation scores respectively 0.00663, 0.10259, 0.12610, 0.08163. Lower alpha improves all three LOO folds, but overoptimistic CV does not transfer to the held-out recording; alpha=1 remains better validation and more conservative.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the alpha=1 four-link model as the final candidate. Alpha=0.3 raised grouped LOO substantially and across every split, but fell to 0.1026 on the supplied held-out recording versus 0.1261 at alpha=1; alpha=0.1 catastrophically failed validation. This exposes strong fold/recording sensitivity and argues against using the optimistic CV-only choice. Do not spend the final submission on a weaker tuning variant; keep the already submitted alpha=1 model and describe its cross edges as predictive, low-confidence associations.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.0513,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.1261,
+   "error": "",
+   "hypothesis": "Effective dynamics are modeled as per-gene increments with intercept, self-linear and self-cubic effects, plus four low-confidence cross-gene predictors (G7\u2192G3, G1\u2192G4, G1\u2192G5, G9\u2192G10). Sparse grouped-recording CV supported predictive utility of this set over self-only and dense additions, but this is not strong identification of true causal regulation given only three perturbed training recordings.",
+   "supported_by": [
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.6333333333333333,
+    "heldout_r2": 0.08093485431158821,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "Episode 1 findings (DREAM4 10-gene trajectories): group all differences within recordings; never difference across recording boundaries. A modest per-target delta model with intercept, self x and x^3, plus a handful of cross-gene linear features did better than self-only and unrestricted linear VAR was reported very poor. At ridge alpha=1, grouped LOO centered-change R\u00b2 for 5 candidate links (G7\u2192G3, G1/G2\u2192G4, G1\u2192G5, G9\u2192G10) was 0.1271 mean across folds versus 0.1009 self-only. Removing G2\u2192G4 barely altered LOO (0.1263) and validation improved slightly (0.1261 vs 0.1246). The validation recording is one independent trajectory only; cross terms are exploratory predictors, not proven regulatory edges. Model equations represent per-time derivatives (per-step coefficients divided by 50); model.py multiplies implicitly by using per-step fitted coefficients. alpha=1 is a conservative stable choice; alpha=0.1 increased LOO but is sensitive/likely overfit. Next run: submit a four-link model and check one-step R\u00b2 feedback; test explicit self-only vs sparse variants and coefficient stability by recording, but don't claim true DREAM topology from these observations alone. Be careful to ensure model.py doesn't add cross features twice when a cross source equals the target gene.\n\nEpisode 2 closing: submitted the four-link self+cubic model at ridge alpha 1; one-step validation R\u00b2 feedback = 0.1261. Rechecked grouped LOO: four-link 0.12627 mean vs self-only 0.10090; dense all-gene model 0.10728; five-link (incl G2\u2192G4) 0.12713, with negligible gain. Alpha=.3 gave LOO=.18257 but validation=.10259; alpha=.1 validation=.00663, so do not let CV-only hyperparameter tuning override validation / conservative alpha=1. Causal graph remains exploratory; edges are predictive associations.\n"
+}

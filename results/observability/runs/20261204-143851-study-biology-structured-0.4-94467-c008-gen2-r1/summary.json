@@ -1,0 +1,382 @@
+{
+ "run_id": "20261204-143851-study-biology-structured-0.4-94467-c008-gen2-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c008-gen2-r1",
+ "playbook_mode": "none",
+ "generation": 2,
+ "prompt": "results/generations/gen-2/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.06741,
+  "seconds": 198,
+  "observations": 2,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 3,
+  "refusals": 5,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "FILE data/train.csv rows 63 recordings [(0, 21, 0.0, 1000.0, [50.0]), (1, 21, 0.0, 1000.0, [50.0]), (2, 21, 0.0, 1000.0, [50.0])] variables ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10'] units normalized expression; step 50 time units\nmissing {'G1': 0, 'G2': 0, 'G3': 0, 'G4': 0, 'G5': 0, 'G6': 0, 'G7': 0, 'G8': 0, 'G9': 0, 'G10': 0}\nranges {'G1': (0.065301, 0.829031), 'G2': (2.2e-05, 0.189097), 'G3': (0.193598, 0.571289), 'G4': (0.34946, 0.796433), 'G5': (0.0912, 0.73547), 'G6': (0.233323, 0.696229), 'G7': (0.078681, 0.679113), 'G8': (0.087584, 0.861968), 'G9': (0.547874, 0.840538), 'G10': (0.571694, 0.921533)}\nwithin-recording lag1 autocorrelation {'G1': 0.86497, 'G2': 0.591455, 'G3': 0.34279, 'G4': 0.767511, 'G5': 0.894271, 'G6': 0.734723, 'G7': 0.752818, 'G8': 0.856518, 'G9': 0.143636, 'G10': 0.091418}\nlagged correlation source->next target rows-source cols-target\nG1 [0.865, 0.4344, -0.222, 0.6013, -0.9339, -0.5176, -0.2201, 0.5724, -0.0924, -0.0055]\nG2 [0.5355, 0.5915, -0.0731, 0.4014, -0.5593, -0.5785, -0.1412, 0.7299, -0.2022, -0.1276]\nG3 [-0.2435, -0.1351, 0.3428, 0.236, 0.2355, -0.009, 0.3676, -0.1643, -0.0467, 0.1484]\nG4 [0.437, 0.1658, 0.1327, 0.7675, -0.52",
+   "op": ">",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Pair-status ledger at episode-1 start: all 90 off-diagonal directed gene pairs untested; no absences or causal edges claimed. Broad screen only is possible with 60 within-recording transitions and three training recordings. The validation recording is reserved now for confirmation after train-only exploratory selection. Investigate two distinct regulator classes with leave-one-recording-out grouped prediction screens (predictive only, not existence/causation); then, if any coherent source-target candidate survives, individually test it against target self-history/time/common-response rivals. Perturbations are not labelled, and one validation episode limits confirmatory power. Candidate groups are G2/G7/G8/G9 and G1/G5/G10 chosen from broad divergent covariance/response patterns; compare only fixed feature groups and state limitations. Keep graph status unverified unless individual tests justify conditional effect; do not infer interventions from correlations.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The G2/G7/G8/G9 regulator class provides useful out-of-recording predictive information for at least one of targets G3, G4, or G6 beyond that target's current expression and a shared time trend. This is a group prediction screen, not a claim about any individual pair or causal effect.",
+   "prediction": "Leave-one-recording-out models with the fixed source class reduce pooled held-out squared error across G3/G4/G6 versus self-history plus time baseline by more than 10%.",
+   "test_plan": "Exploratory fixed-design screen on training recordings only. For each held-out recording, fit ridge regression (alpha=10) to within-recording one-step changes using target level and scaled linear/quadratic time; compare with same model adding G2,G7,G8,G9 current levels. Standardize features using training fold only. Statistic is fractional SSE reduction pooled across 3 held-out episodes and all three targets; threshold 0.10. This tests prediction usefulness only; recording-level temporal dependence and shared perturbation responses remain alternatives. Validation recording is held out for later confirmation; no multiplicity-adjusted pair inference is attempted.",
+   "statistic": "group LO-recording-out fractional SSE reduction, G2/G7/G8/G9 -> targets G3/G4/G6",
+   "op": ">",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "G2",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G6",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen1.py",
+   "hypothesis_id": "H1",
+   "result": "Fold 0 cumulative baseline SSE 0.28985202, group SSE 0.29666616, reduction -0.02350904; fold 1 cumulative baseline SSE 0.74456024, group SSE 0.72242911, reduction 0.02972375; fold 2/final baseline SSE 1.35664070, group SSE 1.89066007, reduction -0.39363361. Registered statistic = -0.39363361.",
+   "value": -0.39363361,
+   "alternatives": "The preset threshold for useful prediction was not reached, so H1 is refuted as a predictive-usefulness claim under this ridge/LO-recording design, not as a gene-edge existence claim. Shared perturbation/time trends and autocorrelation are only partly addressed by target level and linear/quadratic time; withholding one recording addresses some episode-specific overfit, but there are only three folds and model misspecification/ridge choice may hurt performance. No individual pair or causal conclusion follows; no pair multiplicity interpretation applies to this group-level prediction result.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The distinct G1/G5/G10 regulator class provides useful out-of-recording predictive information for at least one of targets G2, G5, or G6 beyond that target's current expression and a shared time trend. This is a second group prediction screen, not an individual-pair or causal claim.",
+   "prediction": "Fixed leave-one-recording-out ridge predictions including G1/G5/G10 reduce pooled held-out SSE by more than 10% versus target level and linear/quadratic time baseline.",
+   "test_plan": "Train-only fixed-design screen, same procedure and alpha=10 as H1, using within-recording one-step changes; target set G2/G5/G6; source levels G1/G5/G10; standardize within each training fold. Statistic pooled fractional SSE reduction over three recording-held-out folds and targets; threshold 0.10. Validation remains reserved. The result estimates prediction only and is not individual-edge inference; source group overlaps target G5 itself, so for target G5 exclude its own current level from added group features (already in baseline), leaving G1/G10; shared time dynamics and autocorrelation remain potential explanations.",
+   "rival": "H1",
+   "statistic": "group LO-recording-out fractional SSE reduction, G1/G5/G10 -> targets G2/G5/G6",
+   "op": ">",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G6",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen2.py",
+   "hypothesis_id": "H2",
+   "result": "Fold 0 cumulative baseline SSE 0.23895969, group SSE 0.24301090, reduction -0.01695352; fold 1 cumulative baseline SSE 0.48308110, group SSE 0.46471968, reduction 0.03800898; fold 2/final baseline SSE 1.21822314, group SSE 1.19198240, reduction 0.02154017. Registered statistic = 0.02154017.",
+   "value": 0.02154017,
+   "alternatives": "Threshold not reached: H2 is refuted as a predictive-usefulness group claim for this fixed design, not evidence of no individual regulatory edges. The comparator includes target level and shared quadratic time, partially controlling own persistence and common time; leaving out a full recording addresses some overfit. Only three recordings, autocorrelation, hidden perturbation assignments, noise and ridge/model misspecification limit power. H1/H2 were two exploratory group screens; no claim of multiplicity-controlled gene-edge absence or existence. G5 self-history was not counted as a source edge.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 carries forward H1/H2 as failed group prediction claims, not absence evidence; 70 ordered pairs remain unaddressed. An exploratory training-only scan (explore.py) tested no formal hypothesis and ranked individual-source additions to a target-change model with target state and quadratic time baseline under leave-one-recording-out. Top mean fractional SSE reductions: G1\u2192G5 0.4587335, G7\u2192G3 0.4131839, G8\u2192G2 0.3223036; all three folds positive for each of these candidates. This is post hoc screening on all three training recordings, not edge confirmation. I select G1\u2192G5 for an independent validation prediction check; validation has not been inspected for this pair.",
+   "claim": "Exploratory held-out training signal prioritizes an individual pair for independent prediction confirmation, while leaving causal status unresolved.",
+   "prediction": "A pre-specified G1\u2192G5 addition may improve validation one-step change prediction beyond target self-history, time, and other measured genes.",
+   "test_plan": "Use validation recording only for confirmation; fit nested fixed ridge regressions on the three training recordings and evaluate paired validation SSE. Do not reinterpret as causal identification.",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "program": "explore.py",
+   "value": 0,
+   "alternatives": "Selection on the training data can inflate apparent signal; validation is untouched and independent at recording level. Shared perturbations, hidden assignments and model misspecification remain plausible.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "G1 state provides useful incremental one-step prediction of G5 change on an independent recording, conditional on all other measured current gene states, G5 self-state, and quadratic time trend; this is a predictive claim, not a causal edge claim.",
+   "prediction": "Adding current G1 to a ridge model fitted on training recordings reduces validation-recording G5-change SSE by more than 5% relative to the identical model without G1.",
+   "test_plan": "Selection used training-only exploratory LO-recording screening; confirmation set is the untouched single validation recording (20 within-recording transitions). Fit baseline and augmented fixed ridge regressions to training transitions, using all current gene levels except G1 in baseline and all genes in augmented, plus t and t\u00b2; standardize using training-fold means/scales, fixed alpha=1, intercept unpenalized. Compare paired validation SSE. Assumes validation recording represents future recordings; there is one confirmation unit and no multiplicity correction beyond this one pair-level confirmation. Shared perturbation/time effects and predictive confounding are not eliminated.",
+   "statistic": "fractional validation SSE reduction for G1 added to conditional ridge prediction of \u0394G5",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "alternatives": "The untouched recording limits selection overfit; one validation recording gives weak sampling precision, temporal autocorrelation and hidden perturbation assignments remain; time controls only quadratic trend, other measured genes are controlled but unmeasured shared causes remain. The criterion is usefulness, not existence or causation.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "confirm_g1_g5.py",
+   "hypothesis_id": "H3",
+   "result": "validation transitions 20; baseline SSE 0.0574193184; augmented SSE 0.0279645184; fractional SSE reduction 0.5129771804",
+   "value": 0.5129771804,
+   "alternatives": "The pre-registered usefulness threshold was met on the untouched one-recording validation set. The validation set addresses training-screen selection overfit, but only one recording (20 autocorrelated transitions) limits uncertainty. Conditioning on all measured contemporaneous levels and quadratic time does not remove unmeasured common perturbations, hidden intervention assignments, shared dynamics, or model misspecification. This supports out-of-recording predictive information only, not a conditional causal effect or an identified G1\u2192G5 edge.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The independent validation result supports only prediction for G1\u2192G5 under a specific conditional ridge model. It does not upgrade the pair to conditional-effect or identified-causal status, because a single noisy validation trajectory and hidden perturbation/common causes cannot distinguish regulatory causation. I will preserve the all-pair graph as a provisional ranking, set G1\u2192G5 above other unverified pairs based on its prediction confirmation, and make no tested absences. Next I will test a conservative state-only model/check; time-dependent confirmation cannot be represented directly in model.py without adding time input.",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The fitted state-only ridge model is rejected because the checker reported strongly negative rollout scores and unstable pushed responses. Prefer a persistence fallback: it makes no supported regulatory claim, has bounded identity dynamics, and sacrifices unverified one-step improvement. Preserve the all-pair provisional rankings, with G1\u2192G5 highest as a predictive association only; no absent pairs.",
+   "op": ">",
+   "threshold": 0,
+   "program": "build_model.py",
+   "result": "Prior functions.check: one-step R\u00b2 -11.480, 10-step R\u00b2 -17.707, pushes 3.03\u00d7 range, 110 terms.",
+   "value": -17.707,
+   "alternatives": "No check establishes causal graph status. Persistence is a conservative fallback, not a claim that all genes lack interactions.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running data_report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06741,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "Evidence supports that current G1 adds out-of-recording one-step predictive information for G5 change under the registered ridge specification controlling all current measured gene states and quadratic time. This is prediction only, not a conditional causal effect or identified G1\u2192G5 regulatory edge. H1 and H2 predictive group criteria were refuted, which is not evidence of no individual interactions. The graph lists all 90 pairs as provisional ranks, with no tested absences; G1\u2192G5 is prioritized by the prediction test, while other ranks remain screening-based. The broad state-only ridge candidate failed rollout and push checks, so the submitted model is conservative persistence: bounded and non-explosive but weak beyond one step.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.6746666666666666,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "ecording \u00d7 21 points, 50-time-unit sampling, normalized expression, no missing values (details in O1). Transitions were kept within recording boundaries.\n- Validation was held out until after a training-only exploratory pair screen. The validation recording contains only 20 dependent transitions; it is not multiple independent replicates.\n\n## Pair-status ledger\n- **G1\u2192G5:** prediction only, supported by H3/T3 under one fixed model; not tested for causal existence, absence, or identification. Conditional prediction controlled all other measured current gene levels, including G5 self-state, and quadratic time. Validation fractional SSE reduction was 0.5129771804 for 20 transitions (baseline SSE 0.0574193184; augmented 0.0279645184). Training-only exploratory LO-recording scan selected this pair, and held-out validation mitigates selection overfit. Hidden perturbations, unmeasured causes, shared dynamics, autocorrelation and one-recording uncertainty remain. Do not mark as a verified causal edge.\n- **H1:** G2/G7/G8/G9 -> at least one of G3/G4/G6 did not meet its registered >10% LO-recording prediction usefulness threshold; observed reduction -0.39363361. Prediction-group criterion refuted only, not absence and no individual member decisions.\n- **H2:** G1/G5/G10 -> at least one of G2/G5/G6 (excluding self source) did not meet its >10% usefulness threshold; observed reduction 0.02154017. Prediction-group criterion refuted only; not absence/member-level decisions.\n- **Other directed pairs:** no individual conditional-effect, absence, or identified-causation tests. Candidate exploration ranked training-only incremental predictors G1\u2192G5 (0.458733528 mean fold fractional SSE reduction), G7\u2192G3 (0.413183979), G8\u2192G2 (0.322303624); all folds positive for these top three. This is a post hoc screen, not edge evidence. G7\u2192G3 and G8\u2192G2 were not individually confirmed.\n- `graph.json` lists all 90 off-diagonal pairs and 78 distinct ranking scores; no pair is omitted and therefore no absence is implied. The ranks are provisional, not causal confidence; G1\u2192G5 is prioritized but only predictive evidence supports it. Do not claim identified causal effects or tested absences.\n\n## Model and submission\n- Fitted state-only ridge delta model (alpha 10) had 110 terms. `check()` found one-step training change R\u00b2 -11.480, 10-step rollout R\u00b2 -17.707, and push max movement 3.03\u00d7 data range for both 1-SD and 3-SD pushes. Rejected.\n- Reverted to persistence (`predict(X)=X`, zero terms). `check()` then: rollout change R\u00b2 -0.001 at one step and -0.250 at ten steps; pushes 0.00\u00d7 range for 1 SD and 3 SD. Stable but weak rollout; do not overstate equation quality.\n- Submitted persistence model with all-pair provisional graph, citing H3. Submission #1 validation R\u00b2 of change = -0.0041 (reference VAR(1) -1.8144); only marginally below persistence baseline 0. This is not causal evidence. One submission remains in episode, but no budget/time remains; do not change files without a strong rationale.\n\n## Next steps if another episode exists\n1. Keep H3 as prediction-only. To assess causal relevance, obtain intervention assignments or independent recordings with known perturbations; condition on assignment and time, and distinguish direct edge from perturbation/common cause.\n2. Carry H1/H2 forward as unresolved pair statuses, not absences. Investigate untested branches with a pre-registered individual-pair design; reserve confirmation data first and use multiplicity control across any screened pairs.\n3. Test G7\u2192G3 or G8\u2192G2 only with an independent confirmation set; do not use the same validation trajectory as if it were independent a second time.\n4. Try simpler/shrunk dynamical forms or explicit known time/perturbation covariates if deployment allows them, but keep the required `predict(X)` limitations explicit. Run rollout and 1-/3-SD push checks after every material revision; reject fits with exploding behavior. Prioritize stable predictive consequences over one-step fit.\n"
+}

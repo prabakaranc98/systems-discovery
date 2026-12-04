@@ -1,0 +1,126 @@
+{
+ "run_id": "20261204-151336-study-fhn2-structured-0.4-42359-m001-gen-3-sel-r1",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-gen-3-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 1,
+  "submissions": 0,
+  "spent_usd": 0.02464,
+  "seconds": 98,
+  "observations": 1,
+  "hypotheses": 2,
+  "tests": 1,
+  "decisions": 1,
+  "refusals": 2,
+  "status": {
+   "open": 1,
+   "supported": 0,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "source=data/train.csv; native files: none; cleaning: none (CSV read as recorded); units=dimensionless; dt=0.1 time units; never concatenate recording boundaries\ncolumns= ['recording', 't', 'a1', 'b1', 'a2', 'b2'] rows= 9000 recordings= [0, 1, 2]\nrecording=0 length=3000 t_range=(0,299.9)\n  a1: range=(-2.05014,1.92089) missing=0 acf1=0.999566\n  b1: range=(-0.436158,1.61162) missing=0 acf1=0.999475\n  a2: range=(-2.01441,1.99304) missing=0 acf1=0.999573\n  b2: range=(-0.408204,1.56848) missing=0 acf1=0.999483\n  lagged correlations corr(x_i[t],x_j[t+1]) rows=source cols=target\n[[0.9996 0.3258 0.985  0.3314]\n [0.2914 0.9995 0.2784 0.9765]\n [0.986  0.3122 0.9996 0.3003]\n [0.2983 0.9767 0.2666 0.9995]]\nrecording=1 length=3000 t_range=(0,299.9)\n  a1: range=(-2.04966,1.94815) missing=0 acf1=0.999563\n  b1: range=(-0.488249,1.55761) missing=0 acf1=0.999463\n  a2: range=(-2.02881,1.91801) missing=0 acf1=0.999571\n  b2: range=(-0.473565,1.60376) missing=0 acf1=0.999489\n  lagged correlations corr(x_i[t],x_j[t+1]) rows=source cols=target\n[[0.9996 0.3041 0.9813 0.3801]\n [0.2699 0.9995 0.2553 0.9682]\n [0.9833 0.2888 0.9996 0.347 ]\n [0.3469 0.9706 0.3125 0.9995]]\nrecording=2 length=3000 t_range=(0,299.9",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each of the four within-unit pairs has a positive held-out incremental one-step predictive association in the indicated direction, conditional on all four current state variables: a1\u2192b1, b1\u2192a1, a2\u2192b2, b2\u2192a2. This is not an identified causal effect.",
+   "prediction": "Training recordings 0-1 linear delta models will predict recording 2 better with each source retained than omitted, with block-bootstrap one-sided lower bounds above zero for all four MSE improvements.",
+   "test_plan": "Fit target-specific OLS delta~intercept+all four current levels using only recordings 0,1; compare recording-2 squared errors against the model refit without each named source, pairing errors in 50-transition moving blocks. Estimate one-sided 98.75% block-bootstrap lower bounds (Bonferroni over four). Test every member, threshold min lower bound >0. Exploratory pair selection was from training exploratory fits, so this is confirmation only for these prespecified four; selection and other unreported candidates limit inference. Current-state controls give conditional prediction, not intervention identification.",
+   "statistic": "minimum of four Bonferroni one-sided 98.75% block-bootstrap lower bounds for recording-2 MSE(full source omitted minus full model)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm_pairs.py",
+   "hypothesis_id": "H1",
+   "result": "a1->b1 improvement_MSE=6.77267358e-07 lower_98.75pct=-1.517022734e-06 coef_full=0.009409529888; b1->a1 improvement_MSE=2.795829993e-05 lower_98.75pct=-3.464841479e-05 coef_full=-0.05196224558; a2->b2 improvement_MSE=4.231229292e-06 lower_98.75pct=8.39590838e-07 coef_full=0.008243738092; b2->a2 improvement_MSE=2.842938721e-05 lower_98.75pct=-2.482497367e-05 coef_full=-0.04017367842; min_lower_bound=-3.464841479e-05; threshold=0; B=4000; block_length=50; seed=731",
+   "value": -3.464841479e-05,
+   "alternatives": "Contiguous block resampling addresses some short-range autocorrelation, but block length 50 may not capture very slow system dependence; only one confirmation recording and one-step linear misspecification remain concerns. Conditioning on all current states addresses simple measured common-state confounding for prediction, not hidden causes or intervention effects. Selection was exploratory on recordings 0-1; no validation score used. Criterion fails because 3 of 4 bounds cross zero; that is not evidence those individual effects are absent.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Strategy: prioritize conditional-prediction claims over causal language. The all-four within-pair predictive screen did not clear its pre-registered group criterion; only a2\u2192b2 cleared the conservative per-member lower bound. Current-state OLS and correlations are screens, not causal evidence. Build a compact linear-in-state derivative candidate from pooled training transitions with recording boundaries kept separate, then inspect rollout/stability diagnostics. Rank graph pairs provisionally by absolute fitted increment coefficients; no direction is upgraded to verified causality. Preserve cross-unit synchronization/common-driver explanations as unresolved rivals for episode two.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A linear one-step model of the four next-state changes fitted by pooled OLS to recordings 0-1 predicts the unseen recording 2 better than persistence, on average across equally weighted variables.",
+   "prediction": "The mean target-normalized error reduction relative to predicting zero change will be positive on recording 2, with a one-sided 95% moving-block bootstrap lower bound above zero.",
+   "test_plan": "Fit \u0394x from current state with intercept using only recordings 0-1, never joining recording boundaries. Evaluate on recording 2. Per target divide squared-error reduction vs zero-change prediction by that target's observed \u0394 variance, then average equally. Moving-block bootstrap contiguous blocks of 50 transitions in the holdout (5000 replicates, fixed seed) for one-sided 95% lower bound; test threshold lower bound >0. This tests predictive generalization, not causality.",
+   "statistic": "one-sided 95% block-bootstrap lower bound for equally weighted mean normalized one-step \u0394 error reduction on recording 2",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "open"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.02464,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1987879, Requested 20547. Please try again in 253ms. Visit",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "# Notes\n"
+}

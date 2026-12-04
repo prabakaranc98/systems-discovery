@@ -1,0 +1,610 @@
+{
+ "run_id": "20261204-152000-study-particles-structured-0.4-72114-m001-g1c2-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06426,
+  "seconds": 272,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 4,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 4000-row recordings; validation has 2 independent 4000-row recordings. dt is 0.05 s with no missing values. x variables are positions (length unit unspecified), v variables velocities (length/s). Positions range about -1.84 to 1.71 train, velocities -3.08 to 3.44. Lag-1 autocorrelations are ~0.999 for positions, ~0.97 for velocities. Cross lagged correlations suggest neighboring positions have moderate associations, while velocities have very weak off-diagonal lagged correlations. The printed numerical report is the reproducible description.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one velocity has a direct conditional effect on its matching position's instantaneous update: in \u0394x_i/\u0394t regressed on the full current state (all x and v), the four matching v_i coefficients are not all zero. This is a grouped existence claim, not evidence for each edge individually.",
+   "prediction": "A joint HAC-robust Wald test of the four matching-velocity coefficients has p < 1e-6.",
+   "test_plan": "Fit a linear full-state regression for each position increment using only within-recording adjacent samples, then a Newey-West covariance (lag 40, never crossing recording boundaries) for pooled OLS scores. Joint Wald chi-square test for v1..v4 matching x1..x4, df=4. This is conditional association evidence and depends on correctly specified linear controls.",
+   "statistic": "HAC joint Wald p-value for four matched v coefficients",
+   "op": "<",
+   "threshold": 1e-06,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 1e-06,
+   "program": "test_kinematics.py",
+   "hypothesis_id": "H1",
+   "result": "joint Wald chi2=5030199.407840313, df=4, p=0.0; matching coefficients [0.99044697, 0.99017861, 0.98983319, 0.98929352]",
+   "value": 0,
+   "alternatives": "HAC long-run covariance controls serial dependence to lag 40 and all current state coordinates are conditioned on; recording boundaries are respected. The extremely strong result could still reflect model misspecification or measurement conventions, but near-unit matched coefficients and replicated recordings support direct kinematic dependence. Group test establishes at least one matching effect, not individual decisions for all four.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one off-diagonal current position has a direct linear conditional effect on a particle's velocity update, controlling all four positions and all four velocities at the current time. This is a group existence claim for 12 directed position-to-acceleration coefficients.",
+   "prediction": "At least one coefficient is distinguishable from zero by a family-wise Bonferroni-adjusted two-sided HAC test at 0.01.",
+   "test_plan": "For each \u0394v_i/\u0394t, regress on intercept and all current x,v; calculate Newey-West covariance with lag 40 separately within recordings. Test the 12 off-diagonal x coefficients; report minimum raw p multiplied by 12, capped at 1. Linear conditional effects only; nonlinear-only effects may not be detected.",
+   "statistic": "Bonferroni-adjusted minimum two-sided HAC p-value among 12 off-diagonal x coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_cross_linear.py",
+   "hypothesis_id": "H2",
+   "result": "minimum raw p=4.3150215425717626e-08; Bonferroni p=5.178025851086115e-07; largest evidence x2->v1 beta=0.3680 (z=5.4774). Several adjacent-particle coefficients have low p-values; six other coefficients do not.",
+   "value": 5.178025851086115e-07,
+   "alternatives": "Controls the full instantaneous state and uses Newey-West lag 40 within each run plus Bonferroni over 12 tests. HAC does not eliminate arbitrary longer memory, hidden common forces, or misspecification; this is pooled training discovery and the minimum among 12 is selection-adjusted but not recording-held-out confirmation. Group result means at least one, not all listed edges.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On the two unused validation recordings, at least one of the six adjacent-position-to-neighbor-velocity links selected in training (x1\u2194v2, x2\u2194v3, x3\u2194v4) has a nonzero direct linear conditional effect given the full current state.",
+   "prediction": "The minimum two-sided HAC p-value for these six coefficients, Bonferroni-adjusted over six, is below 0.01.",
+   "test_plan": "Using validation recordings only, regress each \u0394v_i/\u0394t on intercept and all current x,v. Compute Newey-West lag-40 standard errors without crossing runs for the six adjacent directed position coefficients specified before this test. Bonferroni correct across six. This is independent recording confirmation, albeit only two recording units.",
+   "parent": "H2",
+   "statistic": "Bonferroni-adjusted minimum HAC p-value among the six selected adjacent position-to-neighbor-acceleration coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_confirm_neighbors.py",
+   "hypothesis_id": "H3",
+   "result": "minimum raw p=2.7442532157279393e-05; six-test Bonferroni p=0.0003293103858873527. Four of six individual p-values <.01; adjacent coefficient estimates all positive (about 0.175\u20130.333).",
+   "value": 0.0003293103858873527,
+   "alternatives": "Uses two previously unused recordings and adjusts the preselected six-edge family, greatly reducing discovery-selection bias. HAC lag 40 addresses short-range serial dependence, but two recordings limit run-level generalization; residual temporal dependence, hidden shared forcing, and linear model specification remain. Group result is at least one edge, not all six individually.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one particle's current velocity has a direct off-diagonal linear conditional effect on another particle's acceleration, beyond all positions, all velocities (including self velocity), and self damping.",
+   "prediction": "A family-wise Bonferroni-adjusted p-value below 0.01 occurs among the 12 off-diagonal velocity coefficients in \u0394v_i/\u0394t equations.",
+   "test_plan": "Use training recordings; regress each acceleration increment on the full current state, Newey-West lag-40 covariance per recording; test all off-diagonal velocity coefficients with two-sided normal p-values and Bonferroni correction over 12. Null result will not establish absence.",
+   "statistic": "Bonferroni-adjusted minimum HAC p-value among 12 off-diagonal velocity coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_cross_velocity.py",
+   "hypothesis_id": "H4",
+   "result": "minimum raw p=0.1265 (v3->v2); Bonferroni p=1.0. No off-diagonal velocity coefficient is individually significant at .01; estimates are small.",
+   "value": 1,
+   "alternatives": "Full current state controlled, HAC lag 40 and 12-test correction applied. Non-rejection is not evidence of absence; this linear test can miss nonlinear/coupled damping effects and serial correlation beyond lag 40. It is training evidence only.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage ledger: position\u2192matching position update/velocity effects (H1 group supported; very strong near-unit coefficients for all four but individual edges not separately decided); cross-position\u2192acceleration linear effects (H2 group supported in train, and H3 independently confirms at least one among six adjacent candidates; individual link-level status is mixed and only group support is formally claimed); off-diagonal velocity\u2192acceleration (H4 inconclusive, no tested absence). Remaining nonlinear functional forms and other pair classes are untested. Build a compact linear, nearest-neighbor particle dynamics as a predictive hypothesis, with fitted terms limited to kinematic links, each particle's own position/velocity, and adjacent positions. Rank graph pairs using conditional regression screen and validation confirmation, but retain all untested pairs as provisional rather than omissions. Do not interpret every fitted term or group result as individually verified. Next inspect rollout/stability with check; repair if feasible.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage ledger carried forward from O1/H1\u2013H4: kinematic matched v\u2192x update is group-supported but not yet replicated; cross-position x\u2192acceleration has train group support and independent validation group support among six selected neighbor links, but no specific link is established individually; off-diagonal v\u2192acceleration remains inconclusive, not absent. Many of the 56 ordered non-self pairs are untested. Before tuning prediction, examine an untested driver/functional class: nonlinear relative-position forces, conditional on the complete instantaneous linear state, using validation recordings as independent confirmation. Keep graph rankings provisional at individual-link level. The old graph includes self-pairs and must be repaired.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one nonlinear relative-position term has a direct conditional effect on an acceleration: augment each \u0394v_i/\u0394t regression with the full current state (all x and v) and all six pairwise sin(x_j\u2212x_i) terms; the 24 added coefficients (six per target) are not all zero. This group claim is at least one effect, not every listed link, and is conditional linear-model evidence rather than proof against hidden confounding.",
+   "prediction": "On the two unused validation recordings, a recording-boundary-safe Newey\u2013West joint Wald test of all 24 added coefficients has p < 0.01.",
+   "test_plan": "Pre-specify all six unordered position pairs and sine of their signed difference as candidate nonlinear features for every acceleration target; fit nested full-state linear-plus-sine regressions only on validation transitions. Compute equation-wise OLS and a cross-equation HAC sandwich covariance of the 24 selected coefficients, with lag 40 within each recording; test the joint null with a chi-square Wald statistic. Validation is independent of earlier training screens; no individual sine edge is decided.",
+   "rival": "H2",
+   "statistic": "HAC joint Wald chi-square p-value for 24 pairwise-sine coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_nonlinear_relative.py",
+   "hypothesis_id": "H5",
+   "result": "Validation full-state regressions with 24 pairwise-sine terms: HAC joint Wald chi-square=221.530818157, df=24, p=6.721076147238501e-34, 7,998 transitions.",
+   "value": 6.721076147238501e-34,
+   "alternatives": "The test controls all linear current positions and velocities and addresses autocorrelation with lag-40 within-recording HAC, and the feature family was pre-specified rather than screened on validation. The nonlinear terms are fit on the confirmation recordings themselves, so this is a conditional association test, not a causal intervention. Shared unmeasured forces, thermal-noise dependence, model misspecification, and only two independent validation runs can still make the asymptotic HAC p-value overconfident; joint significance does not say which coefficient/link is nonzero.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The H1 matching-velocity effect replicates on unused recordings: among full-state regressions of each \u0394x_i/\u0394t on all eight current variables, the four matched v_i coefficients are not all zero. This is a group replication, not an assertion that this test separately decides every matched edge.",
+   "prediction": "A joint lag-40 within-recording HAC Wald test on validation has p < 1e-6.",
+   "test_plan": "Fit four full-state position-increment regressions on validation recordings and form joint HAC covariance across the four matched coefficients from cross-equation influence series. Recordings stay separate for lag sums. This independently tests the already specified kinematic group on runs unused in H1.",
+   "parent": "H1",
+   "statistic": "HAC joint Wald p-value for four matched-velocity coefficients",
+   "op": "<",
+   "threshold": 1e-06,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_kinematics_confirm.py",
+   "hypothesis_id": "H6",
+   "result": "Validation joint HAC Wald chi-square=3209099.9566176347, df=4, printed p=0.0 (underflow), matched coefficients=[0.9881255925, 0.9898043672, 0.9906959341, 0.9899295260], 7,998 transitions.",
+   "value": 0.0,
+   "alternatives": "All current x and v are controlled; lag-40 HAC sums do not cross run boundaries. The unused validation recordings replicate the specified group effect, although p=0 is floating-point underflow and only indicates an extremely small asymptotic p-value. Coefficients near 1 are strong conditional prediction/kinematic evidence but observational association cannot exclude a shared state constraint or hidden common cause; group inference alone is not separate intervention proof for every link.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "H5 supports a group-level conditional association for pairwise nonlinear position terms on validation, while H6 independently replicates the matched kinematic group. H5 does not identify individual nonlinear links or prove causal forces; H2/H3 remain group/selected-link evidence and H4 remains inconclusive. Now test the consequence of adding a deliberately structured sine-force model rather than equating all 24 significant-group candidates with supported edges. Check the prior chain model and compare fit/rollout/stability; revise only if training checks support the candidate.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Final episode-2 model choice: replaced the prior 22-term chain model with a full-state plus six signed pairwise-sine feature model for each acceleration. Training-only check improved 1-step change R\u00b2 from 0.533 to 0.538 and 10-step from 0.535 to 0.546; push largest move increased from 0.48/0.71 to 0.54/0.88 data range for 1/3 SD, still bounded over this finite check but less conservative. The 64-term model is more complex and these fitted sine terms are predictive functional form, not 24 individually established causes. Graph repaired to exactly all 56 non-self ordered pairs; matched v\u2192x links rank highest because of H1/H6 group evidence, confirmed neighbor x\u2192v links next, but all individual edge statuses remain limited by group tests except evidence conveyed by the fixed neighbor confirmation family. Off-diagonal v\u2192v/H4 remains inconclusive, not absent. Validation one-step score for this revised candidate is not yet known; do not treat check as validation or intervention. No further tuning.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.06426,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5227,
+   "error": "",
+   "hypothesis": "The best-supported dynamics are near-kinematic position updates (\u0394x_i/\u0394t approximately v_i) and cross-position effects on acceleration, with evidence for at least one effect in an adjacent-particle chain: a training conditional association group was independently confirmed on the two validation recordings for a preselected group of six adjacent links. These are group-level existence findings, not proof of every listed edge. The screened linear model uses fitted self-restoring/damping and neighboring-position terms; no off-diagonal velocity-to-acceleration effect was established (H4 inconclusive). The graph ranks all candidate edges provisionally, including untested pairs, rather than asserting their absence. Training checks show modest but credible rollout R\u00b2 (~0.53 at 1 and 10 steps) and ",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8181818181818182,
+     "recall": 0.8181818181818182,
+     "terms_found": 22,
+     "terms_true": 22,
+     "median_rel_error": 0.09539455172532706
+    },
+    "heldout_r2": 0.5222489043637553,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.528,
+   "error": "",
+   "hypothesis": "Observational physical dynamics show a robust matched-velocity to position-increment relation (H1 with independent validation replication H6), and cross-position position-to-acceleration conditional associations with group-level validation confirmation (H2/H3). Validation also shows a group-level nonlinear relative-position sine association conditional on the full current linear state (H5), which motivates the full-state plus pairwise-sine acceleration predictor. This does not establish each pairwise sine term as a causal edge; off-diagonal velocity effects remain unresolved (H4 inconclusive). Graph ranks every non-self ordered pair without claiming untested absences. The 64-term model passed training rollout/push checks, but those checks do not establish intervention responses and validat",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.28125,
+     "recall": 0.8181818181818182,
+     "terms_found": 64,
+     "terms_true": 22,
+     "median_rel_error": 0.11900418902001447
+    },
+    "heldout_r2": 0.5242485268011319,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 1 carry-forward notes\n\n## Coverage ledger\n- Position update \u2194 matching velocity: H1 grouped existence supported (four matching coefficients near 0.99; HAC joint Wald p printed as 0). Group test alone does not decide each edge separately, though coefficients were individually estimated.\n- Off-diagonal position \u2192 acceleration: H2 training grouped conditional linear effect supported (12-edge Bonferroni p=5.18e-7). H3 on the two unused validation recordings independently confirms at least one of six preselected adjacent links (six-edge corrected p=3.29e-4). This does not prove every adjacent link.\n- Off-diagonal velocity \u2192 acceleration: H4 inconclusive; no individual result after HAC and multiple-test adjustment. Do not call these absent.\n- Untested: nonlinear response forms, direct status of each specific cross-position edge, possible longer-range links and unmodeled driver classes.\n\n## Model and performance\n- Built a linear chain approximation: xdot_i=v_i; acceleration depends on own position, adjacent positions, own velocity. Fitted coefficients are in equations.json/model.py; they are predictive terms, not all separately verified causes.\n- `check`: training change R\u00b2 0.533 (1-step), 0.535 (10-step); push largest movement 0.48\u00d7 range (1 SD), 0.71\u00d7 (3 SD); 22 terms. Stable enough for this check, but not an independent intervention test.\n- Submission 1 validation one-step R\u00b2=0.5227, essentially the stated VAR(1) 0.5231. Thus little/no aggregate one-step gain demonstrated.\n- graph.json currently has 64 entries because it includes self-pairs; check expected 56 non-self ordered pairs. Fix in episode 2: remove diagonal entries and ensure exactly the 56 distinct ordered non-self pairs are ranked. Do not omit untested pairs.\n\n## Next episode agenda\n1. Inspect prior scripts/results and repair graph.json self-pairs first.\n2. Carry forward unresolved cross-position and off-diagonal velocity branches. Explicitly test a nonlinear relative-position force rival (e.g. sin(x_j-x_i) or cubic difference) with controls for the complete current state, and/or test whether adjacent links are each present using multiplicity control and recording-level confirmation. Do not treat H3 group support as all six links.\n3. Examine validation-confirmed individual coefficient consistency and longer-range alternatives with a pre-registered confirmation strategy. Distinguish predictor association from direct conditional effect.\n4. Compare chain/linear dynamics with a modest nonlinear model; check multi-step and push behavior before any second submission. Do not tune only one-step validation R\u00b2.\n"
+}

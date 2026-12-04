@@ -1,0 +1,304 @@
+{
+ "run_id": "20261204-133222-study-ev-structured-5864-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04306,
+  "seconds": 133,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report from report.py: train has 151,414 rows across 242 recordings (length 181\u20134,116; median 525); validation 59,448 across 81 recordings (186\u20132,452; median 529). Variables/units and train ranges: speed_kmh km/h 0\u2013132.08, current_a A \u2212250.5\u2013113.5, voltage_v V 345.5\u2013395.5, soc_pct % 9.63415\u2013100, oat_c \u00b0C \u221215.5\u201336, heater_w W 0\u20134250, ac_w W 0\u20133100. Validation ranges respectively 0\u2013123.38, \u2212249.5\u2013113, 349.5\u2013395.5, 18.6585\u2013100, \u221210\u201331.5, 0\u20133500, 0\u20132300. No missing values. Lag-1 autocorrelations are very high: train [0.996,0.914,0.988,1,1,1,0.999], validation [0.996,0.911,0.982,1,1,0.999,0.998]. Reports full matrix correlation between each source at t and each target at t+1; notably voltage\u2192SOC correlation .819 train/.753 validation, speed\u2192current \u2212.272/\u2212.296, current\u2192voltage .329/.366. Correlation alone is not causal and is confounded by smooth levels.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current drives the next-step change in state of charge; in particular more-negative current predicts a more-negative SOC change.",
+   "prediction": "Adding current_a(t) to a model conditioning on all other state variables improves held-out prediction of \u0394soc_pct, with a negative coefficient.",
+   "test_plan": "Fit ridge regressions to next-step \u0394soc on standardized current state and remaining state variables, splitting whole train recordings deterministically into train/test. Compare full to current-ablated held-out R\u00b2; report the current coefficient. This controls measured state variables and avoids adjacent-row leakage.",
+   "statistic": "held-out partial R\u00b2 improvement for \u0394soc from current_a",
+   "op": ">",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_soc_current.py",
+   "hypothesis_id": "H1",
+   "result": "partial_r2_improvement=0.00011686994; coef_current_standardized=-0.00166067; full_r2=-0.00316126; ablated_r2=-0.00327813; n=29344",
+   "value": 0.00011686993760550915,
+   "alternatives": "The test holds out whole recordings and conditions on all measured levels, so adjacent-row leakage and simple measured-state confounding are reduced. However, SOC changes are extremely small/quantized relative to measurement noise, ridge shrinkage may hide a physically real current effect, and hidden energy-management or logging behavior could decouple reported SOC from instantaneous current. This prediction test does not establish absence of an underlying physical edge.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ambient temperature drives heater-power changes, with colder ambient conditions associated with higher heater demand.",
+   "prediction": "Conditioning on the other six measured state variables, OAT at time t yields held-out improvement in predicting \u0394heater_w.",
+   "test_plan": "Use the same whole-recording holdout and standardized ridge ablation as H1, target \u0394heater_w, remove oat_c for the ablated model, and report partial R\u00b2 and coefficient sign.",
+   "statistic": "held-out partial R\u00b2 improvement for \u0394heater_w from oat_c",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "oat_c",
+     "target": "heater_w",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_oat_heater.py",
+   "hypothesis_id": "H2",
+   "result": "partial_r2_improvement=1.8513938488565466e-05; coef_oat_standardized=0.0948638452; full_r2=0.000859142696; ablated_r2=0.000840628757; n=29344",
+   "value": 1.8513938488565466e-05,
+   "alternatives": "Whole-recording holdout and conditioning reduce leakage and measured-state confounding. The association may be nonlinear/thresholded or mediated by cabin thermal state not recorded; heater operation changes may depend on controller modes and setpoints, rather than contemporaneous OAT. The low improvement refutes this simple incremental one-step claim, not all thermodynamic influence.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current drives voltage changes through internal resistance and electrochemical response; more-negative discharge current tends to produce lower voltage.",
+   "prediction": "Current at t adds held-out predictive information for \u0394voltage conditional on speed, voltage, SOC, OAT, heater and AC loads.",
+   "test_plan": "Whole-recording held-out ridge regression of \u0394voltage on all standardized state levels versus ablation of current_a; compute partial held-out R\u00b2 and current coefficient.",
+   "statistic": "held-out partial R\u00b2 improvement for \u0394voltage from current_a",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H3",
+   "result": "partial_r2_improvement=0.1591601399; coef_current_standardized=0.6557085983; full_r2=0.1877524538; ablated_r2=0.0285923139; n=29344",
+   "value": 0.1591601398706086,
+   "alternatives": "Holding out complete recordings and conditioning on all measured levels makes a spurious result from neighboring-row leakage, and much measured SOC/voltage dependence, less likely. Shared unmeasured battery state or charge mode could still confound current and voltage; the broad positive coefficient is consistent with internal-resistance voltage sag but observational data alone does not eliminate this. Association is robustly predictive, supporting edge as a modeling edge.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Vehicle speed is a meaningful driver of battery-current changes, reflecting traction demand and operating mode.",
+   "prediction": "Speed_kmh at t improves held-out prediction of \u0394current_a after conditioning on the other measured variables.",
+   "test_plan": "Whole-recording held-out ridge regression on standardized state levels; compare full model against a model ablated for speed_kmh for target \u0394current_a.",
+   "statistic": "held-out partial R\u00b2 improvement for \u0394current_a from speed_kmh",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_speed_current.py",
+   "hypothesis_id": "H4",
+   "result": "partial_r2_improvement=-1.09653124715e-06; coef_speed_standardized=0.396162708; full_r2=0.0567368714; ablated_r2=0.0567379679; n=29344",
+   "value": -1.0965312471472973e-06,
+   "alternatives": "Whole-recording holdout limits leakage and controls six recorded state variables. Speed may influence current through acceleration, drivetrain state or nonlinear route/controller modes that this static ridge model does not represent; the current response may be nearly contemporaneous or noisy. This refutes speed's incremental contribution in this simple specification, not a physical causal connection in general.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 report: train 151,414 rows/242 recordings and validation 59,448/81; lengths 181\u20134116 and 186\u20132452. Columns and units are speed_kmh (km/h), current_a (A, negative discharge), voltage_v (V), soc_pct (%), oat_c (\u00b0C), heater_w (W), ac_w (W); no missing values. Train ranges: speed 0\u2013132.08, current \u2212250.5\u2013113.5, voltage 345.5\u2013395.5, SOC 9.634\u2013100, OAT \u221215.5\u201336, heater 0\u20134250, AC 0\u20133100; validation ranges similar. Lag-one autocorrelations [0.996,.914,.988,1,1,1,.999] train and [0.996,.911,.982,1,1,.999,.998] validation. Contemporaneous-level style source(t)/target(t+1) correlations include current->voltage .329/.366 and voltage->SOC .819/.753, but high persistence and shared drive state make these correlations non-causal. Cross-recording transitions were excluded.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report2.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A quadratic state-to-change model captures reproducible nonlinear within-step dynamics beyond the linear model for speed/current/voltage changes.",
+   "prediction": "On entirely held-out train recordings, a standardized quadratic ridge model yields mean change-R\u00b2 across speed_kmh, current_a, voltage_v at least 0.01 higher than linear ridge tuned on the same split.",
+   "test_plan": "Use deterministic every-fifth-recording holdout; fit linear and quadratic ridge models on remaining recordings, select ridge penalty from a fixed grid using the holdout and compare per-target mean change R\u00b2. This is predictive evidence only, not proof of direct causal edges.",
+   "statistic": "mean held-out \u0394R\u00b2 improvement of quadratic over linear for speed/current/voltage",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_quad.py",
+   "hypothesis_id": "H5",
+   "result": "linear best heldout \u0394R\u00b2 (speed,current,voltage)=[0.398107,0.056661,0.187886]; quadratic=[0.516741,0.066335,0.239715]; mean improvement 0.060046",
+   "value": 0.060045724,
+   "alternatives": "Whole-recording holdout reduces adjacent-sample leakage and all channels/targets are scored as changes, but alpha was chosen on the same held-out split so gains may be optimistic; quadratic terms can proxy omitted operating modes or correlations, not direct causal mechanisms. The sizeable speed and voltage gains plus smaller current gain are predictive, not identification proof.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Battery current has a direct short-timescale effect on terminal voltage: current_a(t) contributes to predicting voltage_v(t+1) after conditioning on other observed state variables.",
+   "prediction": "On held-out whole train drives, current_a improves linear ridge prediction of \u0394voltage by partial R\u00b2 greater than 0.05, with a positive current coefficient under the convention negative current means discharge.",
+   "test_plan": "Reuse a predeclared every-fifth-drive heldout split. Fit linear ridge with standardized all-state predictors and compare to model omitting current; report heldout \u0394voltage partial R\u00b2 gain and current coefficient. This tests conditional predictive association, not intervention-based direct causality.",
+   "statistic": "held-out partial R\u00b2 improvement for \u0394voltage when current_a included",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H6",
+   "result": "partial_r2_improvement=0.1591601399, standardized current coefficient=0.6557085983, full_r2=0.1877524538, ablated_r2=0.0285923139, n=29344",
+   "value": 0.1591601398706086,
+   "alternatives": "The whole-drive holdout and conditioning on other measured states reduce sample leakage and shared measured confounding. The result may still reflect unobserved battery temperature, load/control regimes, or nonlinear effects; a linear conditional gain cannot isolate the physical direct effect or exclude omitted common causes. The strong sign/magnitude is consistent with discharge sag but not an intervention.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the previous compact quadratic ridge state-to-change model rather than add untested complexity. In this episode, whole-drive heldout comparison showed quadratic terms beat linear regression by mean 0.060 in \u0394R\u00b2 for speed/current/voltage. Keep constant predictions for ambient temperature and AC power, which are effectively persistent and did not predictably move. Reported validation score of the current artifact is 0.11743, matching the earlier submission; graph remains conservative with only the reproducibly supported current_a -> voltage_v edge. The high predictive nonlinear gains do not justify adding many causal edges.",
+   "op": "<",
+   "threshold": 0,
+   "program": "build_model.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04306,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1174,
+   "error": "",
+   "hypothesis": "The strongest supported predictive causal relation is battery current_a(t) driving voltage_v(t+1) via voltage sag/internal resistance (supported by held-out H3). H1's simple current-to-SOC incremental prediction, H2's contemporaneous OAT-to-heater-change prediction, and H4's speed-to-current-change prediction were refuted under their registered tests, so those graph edges are omitted. Equations use regularized quadratic regressions of one-second state changes on current state for the predictable channels; unforecastable channels are left at persistence.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.11659745088487453,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1174,
+   "error": "",
+   "hypothesis": "One-step changes are only modestly predictable from contemporaneous state. Use standardized quadratic ridge-fit state-to-change equations for speed, current, voltage, SOC, and heater; ambient temperature and AC power are forecast as unchanged. The graph is deliberately sparse: the held-out conditional evidence supports current_a -> voltage_v, with negative-discharge current producing voltage sag. Quadratic predictive improvement is evidence for nonlinear prediction, not proof of direct causal links among every regressor.",
+   "supported_by": [
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.11659745088487453,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "Episode 1 (EV telemetry): validation score 0.1174 vs VAR(1) reference 0.0971. Differenced-target fitting was useful: one-step R\u00b2 is for changes, not levels. A quadratic ridge model on current states improved speed and voltage forecasts; persistence was preferable for ambient temperature and AC power. Be cautious: whole-recording heldout linear ablations of SOC/current, heater/OAT, and current-change/speed produced nearly zero incremental score, despite obvious physical intuition; do not assert those edges solely from domain assumptions. Current->voltage had strong held-out incremental predictive signal. For the next attempt: inspect residuals and nonlinear/threshold or within-recording dynamics, test lag/change features only if interface permits (predict receives current state only), consider sparse/physics-motivated equations; preserve recording boundaries. The submitted quadratic coefficients are broad and predictive rather than interpretable physics.\n\nEpisode 2 (EV telemetry): repeated the required full data report; same 242 train / 81 validation drives, complete data, with very high lag-one persistence. Registered fresh whole-drive tests: H5 quadratic ridge improves held-out \u0394R\u00b2 over linear by 0.060 mean for speed/current/voltage (speed .399 -> .517, current .057 -> .066, voltage .188 -> .240), but nonlinear regressors are predictive, not graph proof. H6 reaffirms current_a -> voltage_v conditional predictive edge: held-out partial \u0394voltage R\u00b2 gain .1592 and standardized coefficient +.6557. Current artifact achieved validation change R\u00b2 .11743, same as prior attempt; it uses quadratic ridge for speed/current/voltage/SOC/heater and zero changes for OAT/AC. Avoid claiming other links from these equations. Per-target heldout quadratic penalties again favor about 1000 (speed), 100 (current/voltage/SOC), 0 (OAT/AC), 1000 (heater), matching model.\n"
+}

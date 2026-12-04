@@ -1,0 +1,279 @@
+{
+ "run_id": "20261204-141501-study-biology-structured-0.4-90388-c005-v04-luna-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E008",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c005-v04-luna-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05006,
+  "seconds": 155,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 3,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "The script reports train lengths [21,21,21], t 0..1000 step 50, normalized-expression units, zero missing; mins [0.065,0.0,0.194,0.349,0.091,0.233,0.079,0.088,0.548,0.572], maxs [0.829,0.189,0.571,0.796,0.735,0.696,0.679,0.862,0.841,0.922], lag1 autocorrelations [0.865,0.591,0.343,0.768,0.894,0.735,0.753,0.857,0.144,0.091]. Validation lengths [21], same time/step/units, zero missing; mins [0.511,0.066,0.17,0.29,0.095,0.243,0.002,0.175,0.279,0.571], maxs [0.897,0.318,0.539,0.803,0.15,0.576,0.695,0.785,0.797,0.816], lag1 autocorrelations [0.305,0.867,0.767,0.48,-0.012,0.577,0.825,0.808,0.758,0.13]. The script also prints both 10x10 lagged-correlation matrices. These correlations are not causal evidence, as perturbations and serial correlation confound them.",
+   "op": ">",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A regularized first-order state-based model of expression changes generalizes across perturbation recordings better than persistence; contemporaneous gene levels contain useful predictive signal.",
+   "prediction": "Leave-one-recording-out mean pooled R\u00b2 for next-step changes, using ridge regression from current expression to \u0394expression, is greater than 0.",
+   "test_plan": "Fit standardized linear ridge predictors for each target on two train recordings and score held-out third, cycling all three. Compare against \u0394=0; report pooled R\u00b2. Freeze alpha=10 on standardized features before evaluating folds.",
+   "statistic": "leave-one-recording-out pooled change R\u00b2",
+   "op": ">",
+   "threshold": 0,
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "pooled_r2_vs_persistence=-0.608959255; pooled model SSE 8.6476305767 vs zero-change SSE 5.3746734416; folds [(1.55850,1.57279),(2.45786,1.51388),(4.63127,2.28800)]",
+   "value": -0.6089592550467755,
+   "alternatives": "The comparison is held out by whole recording, which prevents adjacent-time leakage; it does not rule out nonlinear/sparse regulation or recording-specific perturbation input and only has three folds. The preregistered linear model failed, not evidence that all state effects are absent.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A smooth nonlinear state-to-increment map captures regulation that the failed linear ridge model misses, and generalizes across distinct training perturbation recordings.",
+   "prediction": "A Gaussian-kernel ridge model with standardized states (RBF lengthscale 1, ridge 0.1) has positive pooled leave-one-recording-out score relative to persistence.",
+   "test_plan": "For each recording held out, fit Gaussian-kernel ridge of \u0394X on current X using the other two recordings; standardize from training fold, center output, use fixed lengthscale 1 and alpha .1. Aggregate SSE against zero-change baseline over all folds.",
+   "parent": "H1",
+   "statistic": "pooled leave-one-recording-out R\u00b2 vs persistence",
+   "op": ">",
+   "threshold": 0,
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "pooled_r2_vs_persistence=0.006485283; pooled SSE=5.33981716 vs persistence SSE=5.37467344; folds [(1.59401,1.57279),(1.49845,1.51388),(2.24736,2.28800)]",
+   "value": 0.006485283077973025,
+   "alternatives": "Whole-recording holdout avoids temporal leakage, but the tiny positive pooled improvement is slight, one fold is worse than persistence, and only three perturbation conditions were available. It could reflect incidental perturbation overlap or noise; this does not validate the hidden validation perturbation nor identify causal edges.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Quadratic pairwise expression terms add useful cross-gene predictive structure to next-step increments beyond persistence, and generalize across recordings.",
+   "prediction": "Pooled leave-one-recording-out persistence-relative R\u00b2 is greater than zero for ridge regression on standardized gene levels and all pairwise quadratic terms.",
+   "test_plan": "For each held-out recording, fit a ridge model of \u0394X using two recordings. Candidate features are standardized linear levels and centered quadratic products including squares; use alpha=10. Evaluate pooled SSE against zero-change predictions.",
+   "parent": "H2",
+   "statistic": "pooled leave-one-recording-out R\u00b2 vs persistence",
+   "op": ">",
+   "threshold": 0,
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "pooled_r2_vs_persistence=-12.777723094; pooled model SSE=74.0507624 vs zero-change SSE=5.37467344; fold SSEs [(2.85489,1.57279),(11.87356,1.51388),(59.32231,2.28800)]",
+   "value": -12.777723093555851,
+   "alternatives": "The model is strongly worse out of recording; feature multicollinearity and extreme extrapolation in these tiny folds plausibly caused the failure. This rejects this specified quadratic model/penalty, not all nonlinear biological regulation.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The one-step equation is poorly identified: a linear ridge model did worse than persistence in whole-recording CV, quadratic terms catastrophically overfit, while a fixed Gaussian-kernel model only barely improved. I will prioritize the only supported forecast signal (the kernel model), use conservative regularization and a ranked, explicitly provisional screening graph rather than claim causal certainty. The recordings show perturbation pulses removed at t=500, but predict(X) has no time/intervention input, so that known forcing cannot be modeled explicitly.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A strongly regularized own-gene linear mean-reversion map from expression level to next-step increment predicts held-out perturbation trajectories better than persistence.",
+   "prediction": "Pooled leave-one-recording-out R\u00b2 versus zero-change predictions is greater than 0.",
+   "test_plan": "Fit each target's increment from only its own standardized expression level, with ridge penalty 10, using the other two entire recordings; evaluate pooled SSE on the held-out recording. No transitions cross recording boundaries.",
+   "parent": "H2",
+   "statistic": "pooled leave-one-recording-out R\u00b2 vs persistence for diagonal linear delta model",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "pooled_r2_vs_persistence=-0.189513775619; pooled_sse=6.393248098256; zero_sse=5.374673441618; folds=[(1.3073341,1.5727908),(1.8061374,1.5138787),(3.2797766,2.2880039)]",
+   "value": -0.189513775619,
+   "alternatives": "The exact split-based evaluation avoids adjacent-transition leakage, but only three distinct recordings make estimates noisy. This simple diagonal model is consistently worse than persistence here; shared perturbation trajectory effects and omitted regulator dependencies could explain this failure. It refutes this specified predictive model, not the existence of gene regulation.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A broader, more strongly regularized RBF state-to-increment model retains positive whole-recording predictive skill, providing a robustness replication of the weak smooth-kernel result.",
+   "prediction": "Pooled leave-one-recording-out R\u00b2 versus persistence exceeds 0 using lengthscale 2 and kernel ridge alpha 0.5.",
+   "test_plan": "For each held-out recording, standardize states using only the other two recordings, fit an RBF kernel ridge model (lengthscale 2, alpha .5) to increments, and score pooled held-out SSE against zero increments. Fixed settings avoid tuning on the held-out fold.",
+   "parent": "H2",
+   "statistic": "pooled leave-one-recording-out R\u00b2 vs persistence for fixed broad RBF kernel",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "pooled_r2_vs_persistence=0.028839169191; pooled_sse=5.219672324888; zero_sse=5.374673441618; folds=[(1.6284118,1.5727908),(1.4423402,1.5138787),(2.1489204,2.2880039)]",
+   "value": 0.028839169191,
+   "alternatives": "This held-out-recording test rules out in-fold overfit and all three folds beat persistence, but the aggregate gain is small and the same three perturbation trajectories are the only evidence. Shared perturbation phase or state overlap can produce apparent predictability; it does not establish causal gene edges or assure validation transfer.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "I will replace the first submission's narrow-bandwidth kernel with a fixed broader RBF model: episode-2 leave-one-recording-out performance is positive in all three folds and modestly exceeds the earlier kernel CV score, whereas the own-gene linear model fails. I will keep the graph explicitly exploratory because the available cross-recording forecast tests do not validate causal edges.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submission #2 uses the broader RBF model, with all 60 training transitions as centers. check() showed good training rollout fit (10-step change R\u00b2 0.623) and bounded but nontrivial 3-SD pushes (largest move 1.46 times data range). The submitted model scored validation one-step change R\u00b2 0.0227, a modest improvement over persistence and the first submission (-0.0433). This is predictive success only; no causal edge was validated.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "supported",
+   "reason": "Protocol: re-running observe.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05006,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.0433,
+   "error": "",
+   "hypothesis": "A compact nonlinear state-to-increment kernel gives only a marginal out-of-recording predictive gain (pooled R\u00b2 0.0065 versus persistence) on the three training perturbations. Linear and quadratic alternatives did not generalize. The files therefore use this kernel for one-step prediction, with a provisional magnitude-ranked screening graph and conservative linear terms in equations.json. Direct causal edges and mechanistic equations remain weakly identified: perturbations change at t=500, but predict(X) has no time or perturbation input.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5484444444444444,
+    "heldout_r2": -0.021796013508750302,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0227,
+   "error": "",
+   "hypothesis": "The short, perturbed trajectories support only a cautious predictive account: a broad, regularized smooth state-to-increment model showed modest positive leave-one-recording-out skill over persistence; this does not identify causal gene edges. The submitted graph therefore ranks all non-self pairs using weak linear screening coefficients, and equations provide a linear approximation while model.py implements the tested RBF predictor.",
+   "supported_by": [
+    "H2",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.5484444444444444,
+    "heldout_r2": -0.038986750824289484,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 1 notes \u2014 DREAM4, 10 genes\n\n## Evidence and current read\n- Data: 3 train recordings and one validation recording, each 21 samples at 50-unit spacing; all complete. Training transition count is only 60; validation has 20 transitions. Separate recordings matter (do not join/difference across boundaries).\n- H1 (linear ridge from current levels to increments, alpha 10): refuted for cross-recording prediction. Pooled leave-one-recording-out change score versus persistence = -0.609.\n- H2 (RBF kernel ridge on standardized levels, lengthscale 1, alpha .1): technically supported by criterion, but weak: pooled grouped-CV score = +0.00649; one held-out recording is worse than persistence. H3 quadratic ridge was strongly refuted (-12.78), evidently overfit/unstable.\n- Applied kernel model to submission #1. Training truth-free check showed one-step mean change R\u00b2 .988 and 10-step .556; 1/3 SD pushes remained bounded. Validation one-step R\u00b2 was -0.0433, only slightly below persistence but much better than the stated VAR reference (-1.8144). So cross-recording CV barely forecasted the held-out perturbation.\n- The trajectories turn around after the perturbation is removed at t=500. The validation recording has a very different response pattern from training, so a state-only model (predict(X), no time or perturbation identity) is structurally limited. Do not infer direct edges from raw lagged correlations; these are strongly confounded by perturbation and smooth trajectories.\n- Submitted equations are weak linear-screening approximations and the complete 90-edge graph is coefficient-ranked, not a causally validated graph. No graph edges have passed an error-controlled causal existence test.\n\n## Episode 2 priorities\n1. Compare robust/simple one-step alternatives in leave-one-recording-out folds: persistence, per-gene shrinkage/mean reversion, state-only ridge with much stronger shrinkage, kernel models with controlled bandwidth/alpha. Avoid choosing a complex model just by in-sample fit.\n2. Separate intervals before/after t=500 for analysis and explicitly account for intervention removal during training; at test time the required API accepts only X, so only use state-inferable dynamics and be candid about the missing input.\n3. Inspect per-target and per-fold errors; a pooled mean can hide failures. Test model stability with check() before submission. Validation R\u00b2 was negative, so submit #2 should be changed only if grouped training evidence justifies it.\n4. Keep graph claims provisional; use regularized conditional effects with recording-aware error control before asserting edges. The available short, perturbed recordings cannot support a dense confident causal graph.\n\n## Episode 2 results\n- H4 (own-gene-only linear mean reversion, leave-one-recording-out): refuted; pooled R\u00b2 -0.1895, all three held-out folds worse than persistence.\n- H5 (broader RBF, lengthscale 2, alpha .5): supported as a modest prediction result; pooled grouped-CV R\u00b2 +0.02884 and each fold individually beat persistence. This is a fixed alternative, not proof of causal structure.\n- Replaced the first model with the broad RBF trained on all 60 transitions. Training check: 1-step change R\u00b2 .721; 10-step .623; 3-SD pushes had max move 1.46\u00d7 training range. The final validation change R\u00b2 was +0.0227 vs first submission -0.0433. Evidence is weak but directions align with the CV result.\n- Final graph lists 90 non-self pairs, all ranked by absolute coefficients in a weak ridge screen. No absent edges are claimed and no causal edges passed a valid causal/error-controlled test. equations.json is a linear approximation; model.py is the actual nonlinear RBF predictor.\n"
+}

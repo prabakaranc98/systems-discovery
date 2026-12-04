@@ -1,0 +1,288 @@
+{
+ "run_id": "20261204-151954-study-biology-structured-0.4-72094-m001-g1c2-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.07184,
+  "seconds": 275,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 3,
+  "refusals": 3,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 0,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: three 21-point training recordings (t=0..1000, step 50) and one 21-point validation recording; all 10 expression variables complete with no missing values. Units are normalized expression (dimensionless), time units as supplied (50 per sample). Ranges, per-recording lag-1 autocorrelations, and pooled within-recording lagged correlations are printed in observe.py; correlations differ substantially between training and validation, and high lag correlations are not causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Exploratory conditional-change screen (screen.py): regress each target's one-step change on all 10 states, recording indicators, linear time and pre/post-500 indicator. Top coefficients: G1\u2192G5 \u22120.428 (nominal p=1.5e\u22125; Bonferroni 90 p=0.0014), G7\u2192G3 +0.298 (p=0.00015; Bonferroni p=0.0138). These are screened conditional predictive associations, not causal conclusions; serial dependence and perturbation co-effects remain concerns. Direct intervention status by recording is unknown.",
+   "op": "<",
+   "threshold": 0,
+   "program": "screen.py",
+   "result": "G1\u2192G5 beta=-0.4276, p=1.517e-05, Bonf90=0.001365; G7\u2192G3 beta=0.2976, p=0.0001536, Bonf90=0.01382.",
+   "value": 0,
+   "alternatives": "Screening p-values alone ignore serial dependence and pair selection; use HAC and a family correction for confirmatory train analysis, then independent-recording check.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage plan: test the strongest screened conditional association with family-wise correction and serial-robust uncertainty, then check whether it reproduces on the unused validation recording. Also test a distinct candidate branch (G7\u2192G3). Treat all these as predictive conditional associations unless perturbation assignment/independent variation can justify a direct-effect interpretation; unresolved links remain provisional.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the three training recordings, G1 has a negative conditional linear association with the next-sample change in G5, after conditioning on all 10 current gene states, recording fixed effects, linear time and a pre/post-500 indicator. This is an existence claim about conditional prediction, not a claim that G1 directly causes G5.",
+   "prediction": "The HAC (Newey\u2013West lag 3, never crossing recording boundaries) two-sided p-value for the G1 coefficient, Bonferroni-adjusted across all 90 off-diagonal pairs, is <0.05.",
+   "test_plan": "Fit OLS for each target change with the stated controls. Calculate within-recording Bartlett HAC covariance through lag 3; use a t reference with residual df and multiply each pairwise p by 90. The candidate was screened on the training set, so the family adjustment covers selection among all pairs. No validation data used for this test.",
+   "statistic": "Bonferroni-adjusted HAC p-value for G1 coefficient in \u0394G5 regression",
+   "op": "<",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "beta=-0.4275906, HAC SE=0.0636960, t=-6.71299, nominal p=2.7185e-08, Bonferroni p over 90 pairs=2.44665e-06 (df=45; HAC lag 3).",
+   "value": 2.446652975e-06,
+   "alternatives": "Within-recording HAC addresses short-range serial correlation approximately; recording fixed effects, linear time and the pre/post indicator reduce shared recording/time trends, and Bonferroni addresses pair screening. Only three training trajectories make HAC reference inference approximate; nonlinear trends, unknown co-assigned perturbations, hidden common drivers, and residual serial dependence can still produce this association. It does not establish a direct causal edge.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The negative G1\u2013G5 conditional association estimated in training reproduces as a negative association in the independent validation recording, controlling its 10 current gene values, linear time and pre/post-500 phase.",
+   "prediction": "The validation-only HAC t statistic for the G1 coefficient in the \u0394G5 regression is less than \u22121.96 (one-sided 2.5% criterion).",
+   "test_plan": "Use only the held-out validation recording, after fixing G1\u2192G5 from training. Regress \u0394G5 on all current genes plus intercept, linear time and pre/post indicator. Calculate Newey\u2013West covariance through lag 3. This is a replication check, not an absence test; 20 transitions make it low-powered.",
+   "parent": "H1",
+   "statistic": "Validation HAC t statistic for G1 coefficient in \u0394G5 regression",
+   "op": "<",
+   "threshold": -1.96,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": -1.96,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Validation beta=+0.0468250, HAC SE=0.0363644, t=+1.28766, residual df=7 (HAC lag 3). The required negative confirmatory statistic was not obtained.",
+   "value": 1.287658902,
+   "alternatives": "Validation is independent of pair screening and HAC allows short-run autocorrelation approximately, but 20 transitions and 7 residual degrees of freedom give low power; unknown perturbation co-effects and model misspecification remain. This fails to replicate the direction but does not establish absence or refute every possible causal effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage plan: retain O1 as the data report. Carry H1 as training-only conditional association with inconclusive independent replication H2; carry G7\u2192G3 and the other screened candidates (G8\u2192G6, G6\u2192G9, G7\u2192G2/G8/G5, G4\u2192G9) as unverified, plus all remaining ordered pairs. Before predictor tuning, use the unused validation recording to test the selected G7\u2192G3 positive conditional association and its reversed-direction rival, with controls for all current genes, linear time and pre/post-500 phase. This tests conditional predictive association, not direct causality: unknown co-perturbations and omitted mechanisms remain concerns. Do not interpret nonsignificance as absence. Then evaluate simple/persisting dynamical baselines and revise only if feasible; no previously tested absence is carried forward.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The training-screened G7\u2192G3 signal reproduces as a positive conditional predictive association with \u0394G3 in the independent validation recording, controlling the other nine current genes, linear time, and pre/post-500 phase.",
+   "prediction": "In the validation regression of \u0394G3 on all ten current genes, time and phase, the G7 coefficient has positive HAC-lag-3 t > 2.5.",
+   "test_plan": "Freeze the direction selected from training. Use the 20 transitions in the single unused validation recording; OLS with intercept, all current genes, t/1000 and t\u2265500, and Newey\u2013West covariance lag 3, no crossing recording boundaries. Use threshold 2.5 as a conservative directional criterion accounting for the two planned validation edge tests (G7\u2192G3 and reverse). Nonsignificance is not evidence of absence. This is conditional association, not a direct causal intervention test.",
+   "statistic": "Validation HAC lag-3 t statistic for G7 coefficient in \u0394G3 regression",
+   "op": ">",
+   "threshold": 2.5,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A reverse conditional predictive association G3\u2192\u0394G7, rather than the training-selected G7\u2192\u0394G3 direction, is present in the independent validation recording, controlling the other nine current genes, linear time, and pre/post-500 phase.",
+   "prediction": "In the validation regression of \u0394G7 on all ten current genes, time and phase, the absolute HAC-lag-3 t statistic for G3 exceeds 2.5.",
+   "test_plan": "Use the same validation recording and model specification as H3, with the reverse predictor/target. This is a two-sided test of the competing reverse conditional association; its |t|>2.5 criterion together with H3's one-sided t>2.5 is a conservative multiplicity control for these two planned validation tests. This does not establish causal direction or exclude hidden co-perturbation.",
+   "rival": "H3",
+   "statistic": "Absolute validation HAC lag-3 t statistic for G3 coefficient in \u0394G7 regression",
+   "op": ">",
+   "threshold": 2.5,
+   "about": [
+    {
+     "source": "G3",
+     "target": "G7",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 2.5,
+   "program": "test_g7_g3_validation.py",
+   "hypothesis_id": "H3",
+   "result": "Validation positive G7 coefficient beta=0.2613881494, HAC SE=0.1436078224, t=1.820152586; reverse G3\u2192\u0394G7 beta=0.09528893372, HAC SE=0.06843017308, t=1.392498797; residual df=7, HAC lag=3. H3 threshold t>2.5 was not reached.",
+   "value": 1.820152586,
+   "alternatives": "Independent validation prevents reusing the training screen for confirmation; controls all ten observed current genes, linear time and pre/post-500 phase, while lag-3 HAC addresses short-range serial dependence approximately. With only 20 transitions and 7 residual degrees of freedom power is limited. Unknown co-perturbations, nonlinear time trends, hidden common causes, and model misspecification remain. Failure to meet the threshold is not an absence finding or a direct-causality test.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 2.5,
+   "program": "test_reverse_g3_g7_validation.py",
+   "hypothesis_id": "H4",
+   "result": "beta=0.09528893372, HAC SE=0.06843017308, t=1.392498797, |t|=1.392498797, residual df=7, HAC lag=3; threshold |t|>2.5 not reached.",
+   "value": 1.392498797,
+   "alternatives": "Validation is independent of the screening set and the regression controls all observed current genes, linear time and phase; HAC lag 3 approximately addresses short-run serial dependence. Only 20 transitions and 7 residual df give low power. Unknown co-perturbations, hidden common causes, nonlinear trends, and model misspecification remain; this does not establish absence of reverse or forward causality.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The validation-only G7\u2192G3 and reverse checks both fell short of the pre-registered threshold; both remain unresolved rather than absent. A first exploratory model comparison (not a causal test) showed the dense ridge model does not improve on persistence in train recording-held-out mean R\u00b2 and is poor on validation; a self-only ridge model at alpha 100 performed better in both diagnostics. Because those comparisons were explored before formalizing a test, treat them as tuning evidence with selection optimism, not an independent result. Next test only the fixed self-only model against persistence with recording-held-out training folds, then use it as a conservative dynamical model if checks support it. Keep all 90 off-diagonal graph pairs ranked provisionally; no tested absences.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Unknown rival H4."
+  },
+  {
+   "episode": 2,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Unknown rival H3."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running test_g7_g3_validation.py (exit 65) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.07184,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.0526,
+   "error": "",
+   "hypothesis": "Short, noisy expression trajectories reveal several conditional predictive associations but do not yet identify verified direct regulatory edges. H1/T1 supports an error-adjusted, HAC-robust negative training association of G1 with \u0394G5 after conditioning on the current genes, recording, time and perturbation phase; H2/T2 did not replicate that direction in the independent validation recording and is inconclusive, so G1\u2192G5 is not claimed as a direct causal effect. Other graph pairs are provisional ranks only, not decided presences or absences. Equations/model are a strongly shrunk linear one-step predictor, not causal dynamics. Training-only check gave mean change R\u00b2 0.183 one-step / 0.455 ten-step; push response is finite but 3-SD largest movement reached 1.19\u00d7 data range, so extrapolation",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.6017777777777777,
+    "heldout_r2": -0.8702379267579341,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0452,
+   "error": "",
+   "hypothesis": "System identification remains weak: H1 supports a negative training conditional predictive association G1\u2192\u0394G5 after observed-state, time, phase and recording controls, but H2 does not independently confirm it, and it is not a verified direct causal edge. The screened G7\u2192G3 association did not replicate above the registered threshold (H3 inconclusive); its reverse rival was also inconclusive (H4). Unknown co-perturbations and hidden common drivers prevent decisive causal direction claims. The graph includes all 90 off-diagonal ordered pairs as provisional ranks, with no claimed absences. Equations/model use conservative self-only ridge dynamics; training checks showed 10-step rollout R\u00b2 0.387 and finite but sizable 3-SD push responses (1.22\u00d7 data range), so extrapolation is unverified. The ",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.6017777777777777,
+    "heldout_r2": -0.0062257749595615915,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "oint recordings (60 transitions), validation one independent 21-point recording (20 transitions), 50 time units/sample, no missing data. `observe.py` and O1 are the study's initial data report; no need to redo it.\n- A perturbation starts at t=0 and is removed at t=500, but identities and co-treatment assignments are unknown. This makes hidden common causes/co-perturbations a major limitation. Keep differences inside recording boundaries.\n\n## Evidence ledger\n- **H1/T1 supported narrowly:** In the three training recordings, G1 has a negative conditional linear association with \u0394G5 after controls for all current states, recording fixed effects, linear time, and pre/post-500 phase; HAC lag 3, Bonferroni over 90 off-diagonal pairs p=2.44665e-6. This is conditional predictive association in training, not a demonstrated direct causal edge.\n- **H2/T2 inconclusive:** the independent validation G1 coefficient was positive, beta=+0.0468, HAC t=+1.288; insufficient evidence to reproduce H1's negative direction. Do not call G1\u2192G5 absent; its direct causal status remains unresolved.\n- **H3/T3 inconclusive:** G7\u2192\u0394G3, a positive association selected from the training screen, was tested in validation with controls for all current genes, linear time and phase; beta=+0.2614, HAC SE=0.1436, t=1.820 < 2.5. Independent, selected-direction confirmation did not meet criterion; this is not an absence result.\n- **H4/T4 inconclusive:** reverse G3\u2192\u0394G7 beta=+0.0953, HAC SE=0.0684, |t|=1.392 < 2.5. Neither direction is decided; both are associations, not causal interventions.\n- Other training screen candidates G8\u2192G6, G6\u2192G9, G7\u2192G2/G8/G5, G4\u2192G9 and all other pairs remain unresolved. No absence claims were tested.\n\n## Model, checks and submission\n- `model.py` uses a self-only ridge fit (alpha 100) to predict each gene's change from its current own state; `equations.json` gives corresponding discrete-time fitted derivative terms. This avoids dense unverified cross-couplings and was selected for better recording-held-out performance than the dense ridge model. It is an empirical predictor, not a causal network.\n- Training truth-free check: rollout change R\u00b2 0.122 at one step and 0.387 at ten steps; 10-step pushes moved at most 0.84\u00d7 observed range for 1-SD pushes and 1.22\u00d7 for 3-SD pushes. Finite, but large-push extrapolation remains uncertain.\n- Exploratory `tune.py` diagnostics (several alphas and models, so selection optimistic) showed dense ridge alpha 100 LOO mean R\u00b2 +0.014, validation \u22120.053; self-only ridge alpha 100 LOO +0.078, validation +0.045. Persistence was roughly zero; VAR(1) reference validation \u22121.814. Submission #2 validation one-step change R\u00b2 was +0.0452. The validation data were inspected during tuning, so do not treat that as untouched confirmatory performance.\n- Final graph lists all 90 off-diagonal pairs; all but the comparatively elevated screening ranks are provisional. No absence is claimed. The G1\u2192G5 rank reflects H1's predictive association, not direct causal proof; G7\u2192G3 had a strong training screen but inconclusive independent check.\n\n## Next steps if more episodes were possible\n- Obtain perturbation assignments or separate perturbation-specific recordings; estimate the effect of each intervention class and distinguish common perturbation responses from gene-to-gene regulation.\n- Confirm candidate directions on multiple unused recordings / randomized perturbations. With only one validation trace and 20 transitions, HAC tests have low power and few residual degrees of freedom.\n- Test candidate edges with error control and conditional models; separate observational predictive association from a direct intervention effect. Test absent edges only with adequate equivalence/power design.\n- Improve dynamics only with nested recording-held-out selection; compare persistence, self-only, and sparse cross-gene models. Check multi-step rollout and 1/3-SD pushes after each revision. Do not infer causal edges from model terms or validation R\u00b2.\n"
+}

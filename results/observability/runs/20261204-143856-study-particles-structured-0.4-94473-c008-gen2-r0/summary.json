@@ -1,0 +1,484 @@
+{
+ "run_id": "20261204-143856-study-particles-structured-0.4-94473-c008-gen2-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c008-gen2-r0",
+ "playbook_mode": "none",
+ "generation": 2,
+ "prompt": "results/generations/gen-2/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06087,
+  "seconds": 183,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 3,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train: 12000 rows, recordings {'0': 4000, '1': 4000, '2': 4000}; validation: 8000 rows, recordings {'0': 4000, '1': 4000}. Units stated in brief: position units unspecified and velocities per second; dt=0.05 s. Missing values zero for every variable. Train ranges: x1 (-1.71809,1.68792), x2 (-1.83991,1.70642), x3 (-1.62047,1.61136), x4 (-1.63972,1.69768), v1 (-2.87525,2.97853), v2 (-3.07792,3.43673), v3 (-2.82323,2.9007), v4 (-2.74126,3.08057). Validation ranges: x1 (-1.68213,1.59492), x2 (-1.68378,1.62293), x3 (-1.82775,1.73293), x4 (-1.68684,1.60063), v1 (-3.27914,2.51815), v2 (-2.58024,3.18352), v3 (-3.16929,3.16357), v4 (-2.8426,2.46222). Train within-recording lag1 autocorrelations: x1 .9985662272342622, x2 .9986386279590028, x3 .9986546709047636, x4 .9987198778210534, v1 .9747342762401582, v2 .9742287396979522, v3 .9721540425973598, v4 .9723865543702308. Validation: x1 .9988919499043459, x2 .998738360872467, x3 .9985584111469846, x4 .998841091833605, v1 .9697501055280107, v2 .9720308963149921, v3 .9748312846504447, v4 .9710575199236245. The within-recording position cross-correlations at lag 1 are substantial mostly for adjacent positions; velocity cross-correlations are small",
+   "op": ">",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On discovery recordings 0 and 1, at least one cross-particle position x_j has a nonzero linear conditional association with acceleration dv_i/dt for some i\u2260j, controlling for all four current positions, all four current velocities, and an intercept. This exploratory screen does not decide individual edges or identify causation.",
+   "prediction": "The Bonferroni-adjusted minimum two-sided coefficient p-value across 12 cross-position coefficients is below 0.01.",
+   "test_plan": "Use only train recordings 0 and 1 for selection. Form consecutive within-recording acceleration differences, never across boundaries. For each target acceleration, regress on all current x and v; test each foreign position coefficient conditional on the others. Screen all 12 tests and use Bonferroni familywise adjustment. This IID OLS screen is exploratory; serial dependence may invalidate nominal p-values, so any selected member requires a separate recording confirmation with block-aware uncertainty.",
+   "statistic": "min(1, 12 \u00d7 minimum nominal two-sided t-test p-value across 12 foreign-position coefficients), discovery recordings only",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": false
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H1",
+   "result": "minimum nominal p=1.0246866880831464e-12; Bonferroni adjusted p=1.2296240256997757e-11; best foreign source-target x3\u2192v2. Other low p member estimates include x4\u2192v3 p=4.3380938861413574e-11, x2\u2192v3 p=9.518749312566442e-11, x1\u2192v2 p=5.256242290721117e-10, x2\u2192v1 p=2.5656969832261307e-09, x3\u2192v4 p=6.720972680755109e-08.",
+   "value": 1.2296240256997757e-11,
+   "alternatives": "Only two discovery recordings, one-step OLS t probabilities assume independent residuals and are anticonservative with serial autocorrelation; Bonferroni only accounts for the 12 tested cross-position coefficients, not temporal dependence or prior visual exploration. Conditional on all positions and velocities, but shared unmodeled forces, nonlinear effects, common trends, and misspecification can produce these associations. This screen selects group existence only, not six individual edges; confirmation is reserved on recording 2.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In the reserved train recording 2, x3 has a nonzero linear conditional association with acceleration of v2, controlling for all current positions and velocities and an intercept, under the same linear specification selected in recordings 0 and 1. This is evidence for a conditional effect, not identified direct causation.",
+   "prediction": "Two-sided Newey\u2013West HAC p-value for the x3 coefficient in the v2 acceleration regression, multiplied by six for the six discovery-screened members and capped at 1, is below 0.01.",
+   "test_plan": "Use only independent train recording 2, held out before candidate selection. Regress dv2/dt on all eight current state values and intercept. Compute Newey\u2013West standard error with pre-fixed 40-observation lag, no cross-recording transitions. Bonferroni adjustment across all six screen-selected cross-position members accounts for selection. This addresses serial dependence approximately but not model misspecification or confounding; inference is conditional association only.",
+   "parent": "H1",
+   "statistic": "min(1, 6 \u00d7 two-sided Newey\u2013West HAC p-value (lag 40) for x3\u2192v2)",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "In reserved train recording 2, x2 has a nonzero linear conditional association with acceleration of v1, controlling for all current positions and velocities and an intercept under the discovery-selected linear model. This is conditional-effect evidence, not identified direct causation.",
+   "prediction": "The two-sided Newey\u2013West HAC p-value at lag 40, adjusted by six for all discovery-selected members, is below 0.01.",
+   "test_plan": "Use train recording 2 only. Regress dv1/dt on intercept and all current x and v; use Newey\u2013West HAC standard error with fixed 40-lag bandwidth. Bonferroni six candidate members (from H1 screen) covers selection. No transitions across boundaries. Report as conditional association, with remaining shared-force confounding and linear-model caveats.",
+   "parent": "H1",
+   "rival": "H2",
+   "statistic": "min(1, 6 \u00d7 two-sided Newey\u2013West HAC p-value (lag 40) for x2\u2192v1)",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm.py",
+   "hypothesis_id": "H3",
+   "result": "For x2\u2192v1 on recording 2: coefficient 0.4392123453321908, HAC z=3.833013630774449, raw p=0.00012658293659699487, adjusted p=0.0007594976195819692. For transparency x3\u2192v2 from the same six-test confirmation family: coefficient 0.23108457298254434, HAC z=1.7952955485895292, raw p=0.0726066238974596, adjusted p=0.43563974338475764. Other members' raw HAC p-values: x1\u2192v2 .0004542757379707679, x2\u2192v3 .009445744769644271, x4\u2192v3 .02460828837878886, x3\u2192v4 .030364740284275896.",
+   "value": 0.0007594976195819692,
+   "alternatives": "Confirmation is on a separate recording and Bonferroni accounts for the six screen-selected cross-position candidates. HAC lag 40 partially addresses residual serial dependence, but inference may be sensitive to bandwidth and only three runs exist. Conditioning on contemporaneous full state reduces confounding by observed state but shared unobserved force, thermal noise, nonlinear terms, autocorrelation beyond bandwidth, and linear misspecification remain. This does not establish intervention-based causation. Note H2's target did not confirm; that is a different edge/population conditional association, not evidence of absence.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "H1's discovery screen implicated adjacent cross-position/acceleration associations; H3 individually confirmed x2\u2192v1 conditional association on reserved recording, but this is not an identified direct causal effect. H2 x3\u2192v2 was inconclusive after selection adjustment. Next investigate the distinct kinematic driver class (velocity\u2192position change) and fit a compact acceleration model, rather than tuning the exploratory group screen. Keep every other pair untested/inconclusive rather than absent.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Observed one-step position changes in recording 2 are accurately predicted by the same-particle current velocity via \u0394x_i=0.05 v_i (kinematic predictive relation), for each of the four particles; this does not by itself identify an intervention effect.",
+   "prediction": "The pooled held-out coefficient of determination for predicted position changes 0.05v_i versus observed \u0394x_i exceeds 0.99.",
+   "test_plan": "On train recording 2, compute position increments only within its boundaries. Compare each observed \u0394x to 0.05 times same-row v, and pool residual and centered sums of squares across particles. No fitting on this recording. This tests predictive adequacy of the stated relation, not causal identification.",
+   "statistic": "pooled held-out R\u00b2 for \u0394x prediction 0.05v",
+   "op": ">",
+   "threshold": 0.99,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "kinematic.py",
+   "hypothesis_id": "H4",
+   "result": "Recording 2 has 3999 transitions. Per-position R\u00b2: 0.9898529083538081, 0.988204700065711, 0.9854254035817552, 0.9870964431818728. Pooled held-out R\u00b2=0.9879173089663839. Maximum absolute increment residual=0.02537399999999993.",
+   "value": 0.9879173089663839,
+   "alternatives": "This is a useful held-out prediction but falls short of the preregistered 0.99 usefulness cutoff, so criterion refuted. Thermal noise/discretization and possible measurement noise explain residuals; only one run and finite-sample score variability limit generality. It is a direct observed one-step predictive check, not causal evidence.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm.py",
+   "hypothesis_id": "H2",
+   "result": "p,target,source,coef,z 0.00012658293659699487 0 1 0.4392123453321908 3.833013630774449; p,target,source,coef,z 0.0004542757379707679 1 0 0.41345629682036283 3.5063626990408214; p,target,source,coef,z 0.009445744769644271 2 1 0.2587147726264523 2.59548528427826; p,target,source,coef,z 0.02460828837878886 2 3 0.24037967747217726 2.2474969015247845; p,target,source,coef,z 0.030364740284275896 3 2 0.2632798765123538 2.165299713735705; p,target,source,coef,z 0.0726066238974596 1 2 0.23108457298254434 1.7952955485895292; registered Bonferroni adjusted HAC p 0.43563974338475764; HAC lag 40 n 3999 target coefficient 0.23108457298254434 z 1.7952955485895292 raw p 0.0726066238974596; H3 x2->v1 registered Bonferroni adjusted HAC p 0.0007594976195819692",
+   "value": 0.43563974338475764,
+   "alternatives": "H2's prespecified familywise criterion is not met, so this is inconclusive, not evidence of absence. Full current-state controls and HAC lag 40 address linear observed-state confounding and some serial dependence; residual shared/unobserved forces, autocorrelation beyond bandwidth, HAC approximation, model misspecification, and selection on discovery remain. Recording 2 was reserved but has only one independent run; Bonferroni family has six selected candidates.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "In reserved train recording 2, at least one cross-particle current velocity v_j (j\u2260i) has a nonzero linear conditional association with acceleration of v_i, controlling for an intercept and all four current positions and velocities. This group claim means at least one of 12 pairs, not every member, and does not identify direct causation.",
+   "prediction": "The minimum familywise-adjusted two-sided Newey\u2013West HAC p-value across 12 cross-particle velocity coefficients is below 0.01.",
+   "test_plan": "Distinct driver class/rival to the position\u2192acceleration branch. Use train recording 2 only, within-recording transitions, regress each target acceleration (\u0394v_i/0.05) on intercept and all eight current states, compute Newey\u2013West HAC covariance with lag 40, and Bonferroni-adjust the 12 cross-particle velocity coefficients. Treat as conditional association, no individual edge decided by group result. Recording 2 has already served as reserved confirmation for selected position pairs in prior episode, so this is a new exploratory branch on that same recording, not independent confirmation; state autocorrelation, residual shared forces, and model form remain caveats.",
+   "rival": "H1",
+   "statistic": "minimum(1, 12 \u00d7 two-sided Newey\u2013West HAC p-value) across 12 cross-particle velocity\u2192acceleration coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "velocity_group.py",
+   "hypothesis_id": "H5",
+   "result": "p,target,source,coef,z 0.2338927872566543 2 1 -0.1139168799257673 -1.1903909020269308; p,target,source,coef,z 0.37044987698058995 1 3 -0.08498982992677806 -0.8956309932158665; p,target,source,coef,z 0.5178089425717538 2 3 0.06551656398635737 0.6467265409116598; p,target,source,coef,z 0.544950681523614 3 2 -0.07243573394211818 -0.6053436538316296; p,target,source,coef,z 0.5887928372804843 2 0 0.04931088646130289 0.5405861920614157; p,target,source,coef,z 0.6169860996908137 1 2 0.06480014964231706 0.5001263694060147; p,target,source,coef,z 0.6417234186374237 3 0 -0.04605747806697955 -0.46529052567687423; p,target,source,coef,z 0.6453227743191142 0 3 0.05431815516361368 0.4602695227215349; p,target,source,coef,z 0.6772532701953473 3 1 0.04130699701925916 0.4162141994871923; p,target,source,coef,z 0.7324667608417061 0 1 -0.034462759301205285 -0.3418460383303676; p,target,source,coef,z 0.9182036077816317 1 0 0.009539354574121027 0.10269680713856826; p,target,source,coef,z 0.9339607041545248 0 2 -0.010872387989476276 -0.08286271124097606; minimum raw p 0.2338927872566543; registered Bonferroni adjusted HAC p 1.0; HAC lag 40 n 3999 tested pairs 12",
+   "value": 1.0,
+   "alternatives": "The group existence criterion is not met, so it is inconclusive about absence (not a group refutation). HAC handles some serial dependence and full-state linear controls observed positions/velocities, but cannot exclude latent shared forces, residual dependence beyond lag 40, poor normal approximation, or misspecified nonlinear/interaction effects. This is exploratory on recording 2, previously used for position confirmation; no held-out independent recording remains for confirmation.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the existing full linear state-to-acceleration Euler candidate: the initial training-only check was acceptable (1- and 10-step change R\u00b2 0.533 and 0.537; 1/3-SD push moved at most 0.48/0.70 data range), and its 40 derivative terms cover dense, weakly supported regression components. No nonlinear model revision is justified without a reserved independent comparison. H2 remains inconclusive, H5's cross-velocity group remains inconclusive, and neither is an absence result. For final graph, remove self-pairs and include all 56 ordered distinct pairs; rank x2\u2192v1 highest as a confirmed full-state conditional association only, then provisionally rank pairs using discovery-screen coefficients/other observed predictive association without upgrading them to causal edges. No pair is claimed as identified causal effect. Preserve the kinematic prediction failure against its strict 0.99 criterion and original submission's validation 0.5228.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "After graph repair, the second training-only check matched the earlier diagnostics: one- and ten-step change R\u00b2 0.533 and 0.537; push movements 0.48\u00d7 and 0.70\u00d7 data range for 1- and 3-SD pushes over ten steps; 40 equation terms; graph covers 56/56 ordered distinct pairs (6 distinct scores). Keep this candidate. This is a model-consequence decision, not edge evidence; finite horizon and out-of-range physical responses remain unverified.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0.537,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  },
+  {
+   "episode": 2,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06087,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "Working account: the data are consistent with damped, approximately linear coupled-particle dynamics. x2\u2192v1 has an individually confirmed nonzero conditional linear association in one independent confirmation recording after six-candidate Bonferroni adjustment (H3); it is not identified as a direct causal effect because unobserved forces, residual dependence, and model misspecification remain possible. H1 supports only the at-least-one cross-position group screen, not all members. H2 (x3\u2192v2) is inconclusive after adjustment. The position-change kinematic rule has high predictive R\u00b2 but did not meet its preregistered 0.99 cutoff (H4). The full linear Euler acceleration equations are fitted model components, not all causal claims. Other graph pairs are provisional and must not be read as tes",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.9727891156462585,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100002624401
+    },
+    "heldout_r2": 0.5220413176556736,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "Four-particle dynamics candidate uses x_i changes approximately driven by v_i and acceleration from a full linear state regression fitted on training recordings. The graph lists all 56 distinct ordered pairs as requested, with x2\u2192v1 highest due to replicated-in-the-reserved-training-recording full-state HAC conditional-association evidence; this is not identified causal effect. H1 supports only an at-least-one cross-position\u2192acceleration discovery group, not individual members. Other scores are provisional ranking, not decided edges or absences. H2 remains inconclusive, cross-velocity group H5 remains inconclusive, and H4's strict 0.99 kinematic prediction criterion was refuted. Training-only checks show modest improvement over VAR reference and bounded tested push responses, not causal va",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.9727891156462585,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100002624401
+    },
+    "heldout_r2": 0.5220413176556736,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "association supported**, H3. In train recording 2, full current state (all x/v plus intercept) controls, HAC lag 40, six-candidate Bonferroni adjusted p=.0007594976195819692, estimate .4392123453321908. This is strong conditional-effect evidence, not identified causation; unobserved/shared forces and model form remain.\n- `x3 -> v2` (in acceleration): H2 test yielded adjusted HAC p=.43563974338475764; **inconclusive**, not absent.\n- Other positions\u2192acceleration pairs: **screened / provisional**, with some recording-2 HAC coefficients in the six-member exploratory comparison but no separately preregistered individual decisions. The values from `confirm.py` include p=.0004542757379707679 for x1\u2192v2, .009445744769644271 for x2\u2192v3, .02460828837878886 for x4\u2192v3, .030364740284275896 for x3\u2192v4; these are not individual confirmed edges and are subject to selection/multiplicity.\n- Cross-particle `v_j -> acceleration(v_i)`, i\u2260j (12): H5 exploratory group screen on train recording 2 with full-state controls, HAC lag 40, Bonferroni-adjusted minimum p=1.0; **inconclusive**, not evidence of absence. This tests a separate driver class; no individual velocity edges decided.\n- `v_i -> x_i`: H4 tested \u0394x_i=.05v_i predictive usefulness on recording 2; pooled R\u00b2=.9879173089663839, below the preregistered >.99 cutoff, hence refuted as a claim of that level of predictive accuracy. Still a strong approximate predictor, not a causal test.\n- Other x\u2192x, x\u2192v, v\u2192x and v\u2192v ordered pairs: untested/provisionally ranked; no absence or identified causal status.\n\n## Candidate model and checks\n- `model.py` / `equations.json`: Euler one-step candidate: position derivative equals own velocity; acceleration is fitted full linear regression of all current states on within-recording training transitions. Forty terms across eight equations. Terms other than the supported x2\u2192v1 conditional association are fitted model components, not independently verified graph mechanisms.\n- Training-only `check` before and after graph repair: change R\u00b2 mean .533 at one step, .537 at 10 steps; largest movement under 1-SD push .48\u00d7 data range and 3-SD push .70\u00d7 data range over 10 steps; 40 equation terms; final graph coverage 56/56 ordered distinct pairs. These checks do not establish causal correctness. No obvious instability at tested horizon; 3-SD response is sizable and longer-horizon/extrapolative behavior remains unknown.\n- Graph has exactly 56 distinct non-self ordered pairs (all possible pair statuses retained), scores highest for x2\u2192v1; scores on other pairs are only provisional ranking. No pair is omitted to claim absence.\n\n## Submissions and strategy\n- Episode 1 submission #1 validation one-step change R\u00b2=.5228; episode 2 submission #2 also .5228, essentially matching VAR(1) reference .523. Do not infer graph validity from this score. One submission unused; no basis to risk tuning on validation.\n- Episode 2 strategy carried unresolved H2 and investigated a new cross-velocity driver class H5 rather than tuning the same position predictor. Both remain inconclusive. No nonlinear/spring rival was fit because no unused independent confirmation data remained and prioritizing it would have risked overfitting; this leaves pairwise-distance/nonlinear force and shared thermal-force explanations unresolved.\n\n## Final model/graph audit\n- Only individually supported pair edge listed at high confidence is x2\u2192v1, and even that is conditional association, not an intervention-identified direct cause.\n- H1 is group-level only; do not promote its six exploratory members to confirmed edges. H2 and H5 are not absences. H4 is a predictive-threshold failure, not evidence that velocity has no relation to position.\n- Remaining pairs are ranked provisionally; the fitted full regression terms are not an edge-by-edge causal graph. Candidate has modest rollout performance and tested push stability, but no physical intervention validation. Validation score did not improve over prior submission/reference.\n"
+}

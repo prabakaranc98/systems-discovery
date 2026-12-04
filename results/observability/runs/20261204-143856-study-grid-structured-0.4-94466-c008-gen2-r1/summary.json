@@ -1,0 +1,234 @@
+{
+ "run_id": "20261204-143856-study-grid-structured-0.4-94466-c008-gen2-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c008-gen2-r1",
+ "playbook_mode": "none",
+ "generation": 2,
+ "prompt": "results/generations/gen-2/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05887,
+  "seconds": 170,
+  "observations": 1,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 2,
+  "refusals": 3,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "data/train.csv rows 12000 recordings [('0', 4000), ('1', 4000), ('2', 4000)]\nmissing {'w1': 0, 'w2': 0, 'w3': 0, 'w4': 0, 'w5': 0, 'phi2': 0, 'phi3': 0, 'phi4': 0, 'phi5': 0}\nranges [('w1', -1.1188, 1.20832), ('w2', -1.2393, 1.32307), ('w3', -1.2513, 1.4477), ('w4', -1.50771, 1.12357), ('w5', -1.47451, 1.0706), ('phi2', -0.992868, 0.488903), ('phi3', -1.14604, 0.444691), ('phi4', -1.11493, 0.584133), ('phi5', -1.21184, 0.266105)]\ntime 0.0 199.95 dt 0.05 units: w frequency deviation (unspecified); phi radians\nautocorr1 [0.9764881, 0.97477558, 0.97493605, 0.97603631, 0.97603496, 0.99323994, 0.99584411, 0.99448699, 0.99393715]\nlagcorr source_t_by_target_t1 [[0.976, -0.054, 0.038, -0.087, -0.1, -0.079, -0.059, -0.053, -0.064], [-0.057, 0.975, -0.087, -0.082, -0.011, 0.075, 0.028, -0.022, -0.019], [0.034, -0.074, 0.975, -0.099, -0.022, -0.046, 0.057, 0.001, 0.02], [-0.086, -0.09, -0.095, 0.976, -0.041, 0.035, 0.006, 0.086, 0.011], [-0.098, -0.014, -0.02, -0.039, -0.041, 0.036, -0.008, 0.016, 0.082], [0.085, -0.096, -0.027, 0.036, 0.022, 0.993, 0.644, 0.629, 0.408], [0.068, 0.031, -0.067, 0.008, -0.019, 0.649, 0.996, 0.652, 0.418], [0.096, -0.017, 0.021, -0.073, 0.008, 0.623, 0.651, 0.99",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one network-angle sine feature from the candidate bus-pair class improves held-out prediction of one-step frequency changes beyond a common multivariate linear frequency baseline.",
+   "prediction": "On reserved training recording 2, including all candidate pairwise sine(angle difference) terms will reduce aggregate out-of-sample squared error for \u0394w by at least 5% versus \u0394w predicted from all current w values.",
+   "test_plan": "Exploratory group predictive screen: fit linear \u0394w baseline and baseline plus all ten physically plausible pairwise sine terms using only recordings 0 and 1; evaluate both on recording 2, never joining transitions across recordings. This only establishes predictive usefulness of the group, not membership or causality.",
+   "statistic": "fractional reduction in total held-out \u0394w SSE",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "screen.py",
+   "hypothesis_id": "H1",
+   "result": "selection recordings [np.str_('0'), np.str_('1')], confirmation recording 2; baseline_SSE=114.611201137, all_sine_SSE=88.8233769254, fractional_reduction=0.225002652062",
+   "value": 0.225002652062,
+   "alternatives": "Train-recording separation guards against ordinary row-level overfit and transitions never cross recordings, but only one confirmation recording is available. Strong autocorrelation reduces effective sample size. Shared latent load/network dynamics, omitted variables, and model misspecification may explain gain. This group result means at least one feature may be predictive jointly; it decides no individual member and is not causal evidence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The broad sine-feature screen improves held-out \u0394w prediction, but it is only a prediction-group result. Following the protocol, next I will use train recordings to select one candidate individual physical bus-pair term, then test that fixed pair on the two validation recordings with all current frequencies and competing phase-pair sine terms as controls. The validation check will address a conditional predictive effect only; load noise, latent common dynamics and residual dependence remain rivals, so no identified causal claim is warranted.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The bus-pair (1,5) angle-difference term has a negative conditional effect on both endpoint frequency changes, after controlling for all five current frequencies and the other angle-difference terms incident to each endpoint.",
+   "prediction": "On the two untouched validation recordings, OLS coefficients on sin(theta1-theta5) in \u0394w1 and sin(theta5-theta1) in \u0394w5 will both be negative with HAC t statistics below -3.",
+   "test_plan": "Pair (1,5) was preselected using only train recordings: among ten pairs, its minimum endpoint absolute t statistic was 24.8159, the largest (selection script output). Confirmation uses both validation recordings; fit endpoint equations with intercept, all five current w values, and all four competing incident sine terms; use Newey-West HAC standard errors with Bartlett lag 20 samples (1 s), computed separately per recording. Single preselected pair means no validation multiplicity search. This supports a conditional dynamic effect under the specified controls/model and time-series covariance assumptions, not identified causation; load noise and latent dynamics remain possible.",
+   "parent": "H1",
+   "statistic": "minimum of the two negative signed HAC t statistics, min(-t_w1,-t_w5)",
+   "op": ">",
+   "threshold": 3,
+   "about": [
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "text": "On reserved validation recordings 0 and 1, pair 1-5 sine term coefficients were negative at both frequency endpoints after controlling all five current frequencies and the other incident sine terms. Registered minimum negative HAC t statistic exceeded threshold; this supports a conditional-effect association under these controls, not identified causation.",
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm.py",
+   "hypothesis_id": "H2",
+   "result": "validation recordings 0,1; NW Bartlett maxlag 20; pair 1-5 endpoint (coef,t): (np.float64(-0.09867122387275497), np.float64(-21.052848624314834)) (np.float64(-0.10415885407499957), np.float64(-21.354380817960074)); registered_stat_min_negative_t 21.0528486243",
+   "value": 21.0528486243,
+   "alternatives": "Controls for observed frequency states and competing incident sine features, and HAC(20) addresses residual serial dependence partially. Does not control latent loads, common network dynamics or measurement error; only one selected pair was tested on validation after selection, so selection may inflate confirmation, and validation is two recordings of finite length. No randomized intervention; model misspecification and autocorrelation beyond lag 20 remain possible. This is conditional-effect evidence, not an identified causal effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "New branch: frequency-state-to-frequency-state conditional association, prespecified w1\u2192w2 rather than inferred from broad screening. This tests a distinct driver class than angle-sine terms.",
+   "claim": "Current w1 has a nonzero conditional association with next-step change in w2, controlling current w2, w3-w5 and all four measured phase angles on validation recordings 0 and 1.",
+   "prediction": "Two-sided HAC-normal p-value for the w1 coefficient is below 0.01 on validation recordings.",
+   "test_plan": "Fit OLS with intercept and all nine current states; target \u0394w2. Bartlett Newey-West covariance maxlag 20, summing within-recording autocovariance meats. This is a single prespecified ordered pair test, not a sweep of 72 pairs; p<.01 is the registered criterion. Controls address measured common states; assume adequate HAC covariance and linear conditional response. Validation is separate from training and fixed before test. It does not identify causal effects; latent loads and shared innovations remain rivals.",
+   "statistic": "two-sided normal-reference HAC p-value for w1 coefficient",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "The pre-registered w1 conditional association with \u0394w2 was not detected on validation. A nonsignificant test does not establish absence; pair status is inconclusive.",
+   "op": "<",
+   "threshold": 0.01,
+   "program": "freqpair.py",
+   "hypothesis_id": "H3",
+   "result": "validation recordings 0,1; target Delta w2; full current-state controls; Newey-West Bartlett maxlag 20; w1_coefficient 0.00089846810672; HAC_SE 0.00237342316156; t 0.378553694626; two_sided_normal_p 0.705019313556",
+   "value": 0.705019313556,
+   "alternatives": "HAC(20) addresses some serial dependence, but long autocorrelation and only two validation recordings can impair normal-reference calibration. Conditional controls include all measured present states; latent loads, shared dynamics, measurement error and linear misspecification remain. This is not an equivalence test and cannot support absence. Prespecified one pair, so not a 72-pair sweep, but prior exploratory analyses still contextualize the study.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Coverage ledger at episode close: phi5\u2192w1 and phi5\u2192w5 are conditional-effect supported for the selected angle-pair sine feature (H2), but not identified causal edges; broad H1 only establishes group predictive utility, not individual memberships. w1\u2192w2 conditional existence remains inconclusive (H3), not absent. The other ordered pairs remain untested (provisionally prioritize measured phase-to-frequency sine terms, then frequency-to-frequency transitions; no absence claims). Validation recordings were reserved for H2/H3 tests; there is no randomized intervention or clean independent intervention confirmation. I will build a compact one-step dynamical candidate with learned frequency response plus kinematic phase equations, but interpret non-target fitted terms as predictive components only. Run consequence checks before final graph/equation submission.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running observe.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05887,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.4539,
+   "error": "",
+   "hypothesis": "A compact fitted model uses Euler frequency dynamics with all current frequencies and incident pairwise sine phase terms, and kinematic phase evolution dphi_i/dt=w_i-w1. Pair (1,5)'s oriented phase-sine terms are supported as conditional endpoint associations (phi5\u2192w1,w5) by reserved validation after train selection; this is not identified causation. A broad angle-sine group improves held-out \u0394w prediction. All other graph pairs are retained provisionally/ranked by uncorrected training screening statistic or low default score and remain unverified; w1\u2192w2 is inconclusive, not absent. The nonlinear candidate's multi-step and push stability have not been checked due the episode step limit, so equations are predictive components, not verified beyond one step.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6072727272727273,
+    "terms": {
+     "precision": 0.5172413793103449,
+     "recall": 1.0,
+     "terms_found": 58,
+     "terms_true": 30,
+     "median_rel_error": 0.0220016418962537
+    },
+    "heldout_r2": 0.4527334793566611,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 2 final notes\n\n## Evidence and pair-status ledger\n- O1: training 3 recordings \u00d7 4000 rows; validation 2 \u00d7 4000; no missing values; sampling 0.05 s. Very high autocorrelation, especially phases (about 0.99), makes naive independent-row inference inappropriate.\n- H1/T1: group prediction result supported: all candidate angle-pair sine features reduced held-out \u0394w SSE by 22.5003% on the reserved training recording relative to the frequency baseline (registered threshold 5%). This is an at-least-one/group prediction claim, not evidence for each individual pair or causation.\n- H2/T2: individually selected pair (1,5), tested on validation recordings 0 and 1 after selecting from training. Under controls (all five current frequencies and competing incident sine terms) and HAC Bartlett maxlag 20, the oriented coefficients in \u0394w1 and \u0394w5 were -0.0986712 and -0.1041589, t=-21.0528 and -21.3544; registered minimum negative t=21.0528486 >3. Conditional-effect evidence for the phase-difference sine response at endpoints (phi5\u2192w1 and phi5\u2192w5 as represented in the graph). Not identified causation: latent/load common dynamics, selection and specification remain concerns.\n- H3/T3: prespecified w1\u2192w2 conditional existence test on validation, controlling all measured current states: coefficient 0.000898468, HAC SE 0.00237342, t=0.378554, two-sided normal p=0.705019. Inconclusive, not evidence of absence.\n- Ledger: two individually tested supported conditional-effect graph relations (phi5\u2192w1, phi5\u2192w5); w1\u2192w2 inconclusive; 69 of 72 possible ordered variable pairs remain untested. H1 does not decide pair members. No identified causal effects or tested absences.\n\n## Candidate and checks\n- Submitted Euler candidate: fitted \u0394w equations with current w and all incident pairwise sine phase features, plus dphi_i/dt=w_i-w1. These unverified fitted terms are predictive components, not graph decisions.\n- Candidate was not run through `check` (episode step limit). Multi-step rollout, push stability, term-count/coverage consequences were therefore not verified. Do not represent equations as validated beyond one step.\n- Submission #1 one-step validation R\u00b2=0.4539, below reference linear VAR(1) 0.5880. Candidate was worse by this metric; consider a simpler, better-regularized baseline / fewer supported nonlinear terms before any resubmission. Validation performance does not establish graph correctness.\n- Graph file ranks all 72 ordered pairs and retains untested edges provisionally; it must not be read as declaring all edges present. Most lower scores are exploratory training screening rankings or defaults, not inferential results.\n"
+}

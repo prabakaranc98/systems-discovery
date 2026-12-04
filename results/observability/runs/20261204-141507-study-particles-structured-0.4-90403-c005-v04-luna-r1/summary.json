@@ -1,0 +1,520 @@
+{
+ "run_id": "20261204-141507-study-particles-structured-0.4-90403-c005-v04-luna-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E008",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c005-v04-luna-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05649,
+  "seconds": 191,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 5,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 3 independent 4,000-row recordings; validation has 2 independent 4,000-row recordings. All variables complete, dt=0.05 s. Units are positions and velocities but scale units unspecified. Position ranges roughly [-1.84,1.71], velocity ranges [-3.08,3.44]. Lag-1 autocorrelations are .9986-.9987 for positions and .9722-.9747 velocities. Lagged correlations show adjacent-position coupling and near-diagonal velocity persistence; this is screening only, not causal evidence.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each position's one-step change is primarily its own current velocity times dt (kinematic relation), with a velocity-only predictor generalizing to unseen recordings.",
+   "prediction": "Leave-one-recording-out pooled R\u00b2 for predicting \u0394x_i from v_i on held-out recordings exceeds 0.90 across positions.",
+   "test_plan": "Fit intercept and slope of \u0394x_i on v_i on two training recordings and evaluate on the third; combine held-out predictions and compute R\u00b2 against \u0394x_i. Never join recording boundaries.",
+   "statistic": "minimum held-out R\u00b2 across x1..x4",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.9,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Held-out R\u00b2 [0.989028, 0.988558, 0.987544, 0.987911]; minimum=0.9875443256310006.",
+   "value": 0.9875443256310006,
+   "alternatives": "Thermal noise and recording-wide shared trends could inflate a naive association, but predictions are evaluated on a whole unseen independent recording and the kinematic mapping is fit without it. Remaining limitation: the R\u00b2 establishes prediction, not that no other variable contributes weakly.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one other particle's position directly contributes to a particle's acceleration beyond own position and velocity, consistent with mechanical coupling.",
+   "prediction": "Adding all cross-particle positions to an own-position/own-velocity acceleration model improves leave-one-recording-out pooled acceleration R\u00b2 by more than 0.03.",
+   "test_plan": "For each held-out recording, fit base and augmented OLS acceleration models on other recordings, using \u0394v/dt targets and current states; compare pooled held-out squared-error R\u00b2. Report per-target and coefficients as descriptive screening.",
+   "statistic": "pooled held-out acceleration R\u00b2 augmented minus base",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.03,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "LOO acceleration R\u00b2 base [0.067176, 0.063103, 0.056889, 0.057737], augmented [0.069954, 0.069548, 0.063136, 0.058713]; mean per-target gain=0.004111673737603405.",
+   "value": 0.004111673737603405,
+   "alternatives": "Thermal innovations add large irreducible acceleration variance and correlated positions make cross-position coefficients hard to estimate. This test directly compares held-out recordings but its pre-registered practically meaningful gain threshold is unmet; that does not establish the edges are absent.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The four particles have positive nearest-neighbor position-to-acceleration effects (x2\u2192v1, x1\u2192v2, x3\u2192v2, x2\u2192v3, x4\u2192v3, x3\u2192v4), after controlling for all positions and target's own velocity.",
+   "prediction": "A moving-block bootstrap yields a simultaneous familywise 95% lower confidence bound above zero for every listed linear acceleration coefficient.",
+   "test_plan": "Fit each acceleration target on intercept, all four current positions and own velocity. Resample 100-row contiguous blocks separately within each recording, refit 500 times, and use Bonferroni one-sided 95% bounds (quantile .05/6). The registered statistic is the smallest of the six lower bounds.",
+   "rival": "H2",
+   "statistic": "minimum Bonferroni-adjusted 95% lower block-bootstrap bound among six neighbor-position coefficients",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Neighbor acceleration coefficients [0.367823, 0.336535, 0.337815, 0.306774, 0.326026, 0.311683]; Bonferroni simultaneous lower bounds [0.223784, 0.155417, 0.159501, 0.164059, 0.158851, 0.120348]; minimum=0.1203482518168777 (350 bootstrap replicates, block length 100).",
+   "value": 0.1203482518168777,
+   "alternatives": "Shared slow motion or collinearity can create apparent cross effects, but the regression controls all four positions and target velocity and resamples contiguous blocks to respect serial dependence. Independent-run validation of individual coefficients is not done; only three training runs and approximate bootstrap bounds limit certainty.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's own position and velocity have negative conditional coefficients in its acceleration (restoring force and drag), controlling for all positions.",
+   "prediction": "Simultaneous Bonferroni 95% upper block-bootstrap bounds for all four own-position and four own-velocity coefficients are below zero.",
+   "test_plan": "Use the same all-position plus own-velocity acceleration regressions and moving-block bootstrap within recordings. Compute eight coefficients and one-sided upper quantile 1-.05/8; report the largest upper bound.",
+   "statistic": "maximum simultaneous upper confidence bound across 8 self restoring/drag coefficients",
+   "op": "<",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Self-position and self-velocity acceleration coefficients [-1.255383, -1.285008, -1.268961, -1.121238, -0.514093, -0.526056, -0.564082, -0.549411]; simultaneous upper bounds [-1.097853, -1.079484, -1.098056, -0.960435, -0.441774, -0.453383, -0.478752, -0.479185]; maximum=-0.4417739944419414.",
+   "value": -0.4417739944419414,
+   "alternatives": "The model conditions on every position but assumes linear forces; temporal dependence is handled approximately by contiguous-block resampling. Three independent recordings remain few, but bounds are comfortably negative and all eight agree in sign.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The all-cross-position model did not clear a held-out prediction-gain threshold, but block-bootstrap conditional coefficient tests support a harmonic nearest-neighbor force plus own restoring force and drag. Use a compact linear continuous-time derivative model, with exactly kinematic position updates and linear acceleration, rather than add unsupported nonlinear terms; preserve weaker coefficients only as lower-confidence graph candidates.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Other particles' current velocities provide useful additional prediction of acceleration beyond all current positions and the target's own velocity.",
+   "prediction": "In leave-one-recording-out evaluation, adding the other three velocities yields pooled held-out acceleration R\u00b2 gain greater than 0.002 over the baseline regression.",
+   "test_plan": "For each of three training recordings, fit both ordinary least-squares acceleration regressions on the other two recordings, then score on the excluded recording; compare pooled residual sums of squares. Preserve recording boundaries. This tests prediction only, not causal existence.",
+   "rival": "H2",
+   "statistic": "pooled held-out acceleration R\u00b2 gain from adding non-target velocities",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.002,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "baseline_SSE=770168.1701; augmented_SSE=770505.2289; centered_SST=824056.0526; held-out gain_R2=-0.0004090",
+   "value": -0.00040902410840141254,
+   "alternatives": "The excluded recordings are independent runs but serial dependence remains within each; holding out whole recordings prevents random-row leakage. The richer model's worse score is consistent with overfit and does not rule out tiny velocity effects under stronger regularization; this was a prediction test, not an existence test.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A parsimonious nearest-neighbor acceleration model predicts held-out runs better than the all-position linear acceleration model, because weak remote-position coefficients are mostly estimation noise.",
+   "prediction": "Leave-one-recording-out pooled acceleration R\u00b2 for nearest-neighbor-only features exceeds the all-position baseline by more than 0.002.",
+   "test_plan": "For each recording, fit regressions on the other two recordings. Compare feature sets containing intercept, target own position, its existing nearest-neighbor positions, and own velocity versus intercept, all four positions, and own velocity. Pool squared errors on the excluded recording, with recording boundaries preserved.",
+   "rival": "H2",
+   "statistic": "pooled held-out acceleration R\u00b2 gain of nearest-neighbor model over all-position model",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.002,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "nearest-neighbor SSE=769789.3277; all-position SSE=770168.1701; centered SST=824056.0526; held-out gain_R2=0.00045973",
+   "value": 0.00045972897770479854,
+   "alternatives": "Whole-recording holdout guards against row-level leakage and captures run-to-run variation, though only three training runs limit model-selection power. The small positive difference may be noise; it fails the pre-registered practically useful gain threshold and does not test whether remote edges exist.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Position one-step changes are predicted better by a state-dependent linear correction to the kinematic rule than by own velocity alone.",
+   "prediction": "Leave-one-recording-out pooled position-change R\u00b2 improves by more than 0.001 when current positions and velocities are allowed to add a linear correction to \u0394x_i=0.05v_i.",
+   "test_plan": "Fit an additive linear correction using all current state variables in each training-fold pair of recordings, and evaluate predictions on the held-out recording. Sum squared errors over x1-x4; compare with the fixed kinematic predictor and compute a centered pooled R\u00b2 gain.",
+   "parent": "H1",
+   "statistic": "held-out pooled position-change R\u00b2 gain over exact own-velocity kinematics",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "kinematic_SSE=1.13503809; corrected_SSE=1.08077295; centered_SST=96.17587277; held-out gain_R2=0.00056423",
+   "value": 0.0005642282171814861,
+   "alternatives": "Whole-recording holdout reduces leakage and the augmented fit includes all state variables, but only three folds mean modest power and autocorrelation may still make scores variable. The gain is positive but under the pre-registered usefulness threshold; it neither refutes H1 nor establishes causal correction terms.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Mild ridge shrinkage of the all-position acceleration regression improves held-out prediction relative to ordinary least squares.",
+   "prediction": "The best prespecified ridge setting from \u03bb\u2208{0.1,1,10,100}, evaluated leave-one-recording-out, yields pooled acceleration R\u00b2 gain greater than 0.001 versus OLS.",
+   "test_plan": "For each left-out recording and acceleration component, fit standardized linear regressions using other two recordings; leave intercept unpenalized and compare OLS with ridge \u03bb values in the fixed grid. Aggregate squared error across all held-out rows and targets. Report the best grid score; the selection is training-only and internal CV, so treat gains cautiously.",
+   "rival": "H2",
+   "statistic": "best fixed-grid ridge pooled held-out acceleration R\u00b2 gain over OLS",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_h8.py",
+   "hypothesis_id": "H8",
+   "result": "OLS_SSE=770168.1701; ridge gains R\u00b2 by \u03bb {0.1:0.00000022, 1:0.00000217, 10:0.00002150, 100:0.00019251}; best_gain_R2=0.00019251",
+   "value": 0.0001925129320692244,
+   "alternatives": "Leave-one-recording-out evaluation prevents a rowwise split from inflating the score, but tuning four ridge penalties on the same three folds is optimistically biased. The best gain is tiny, below criterion, and may reflect slight conditioning/variance effects; it does not show the force law is exactly unregularized.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the all-position linear acceleration model with exact own-velocity kinematics. Whole-recording CV found neither a useful gain from adding non-target velocities, a practically meaningful advantage for the nearest-neighbor-only model, nor a useful ridge improvement; H3/H4 still support retaining the conditional linear neighbor and self coefficients as the physically interpretable force model. Maintain graph rankings that distinguish the supported six neighbor effects and self force/drag from weakly estimated remote terms, without interpreting prediction failures as absence of causal effects.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05649,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The system is well described by kinematics xdot_i\u2248v_i and damped, linearly coupled accelerations: each particle has a restoring self-position term, damping, and positive nearest-neighbor position-to-acceleration coupling. Thermal innovations leave acceleration one-step prediction weak, so use the conditional linear mean rather than nonlinear additions.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.6428571428571429,
+     "recall": 0.8181818181818182,
+     "terms_found": 28,
+     "terms_true": 22,
+     "median_rel_error": 0.09278766666666664
+    },
+    "heldout_r2": 0.5222454918524191,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "Four damped oscillators with near-kinematic position updates and acceleration set primarily by own restoring position, nearest-neighbor positions and own velocity, plus thermal noise. H1 supports \u0394x\u22480.05v; H3 supports positive nearest-neighbor position-to-acceleration coefficients conditional on all positions and own velocity; H4 supports negative self-position and self-velocity effects. Exploratory prediction tests H5-H8 did not justify adding non-target velocities, reducing to only local features, ridge shrinkage, or a material position correction, so retained the episode-1 all-position linear model. Graph scores rank tested kinematic and neighbor/self terms above weak remote terms; non-self ordered pairs are listed.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.6428571428571429,
+     "recall": 0.8181818181818182,
+     "terms_found": 28,
+     "terms_true": 22,
+     "median_rel_error": 0.09278766666666664
+    },
+    "heldout_r2": 0.5222454918524191,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 2 summary\n\n## Data and protocol\n- Four-particle state order: x1..x4, v1..v4; independent recordings, dt=0.05 s. Prior report O1 remains the observation baseline; do not redo it.\n- Episode 1 provided supported H1 (kinematic position changes), H3 (positive conditional nearest-neighbor position-to-acceleration coefficients), and H4 (negative self-position and self-velocity acceleration coefficients). H2 was a prediction screen and did not establish edge absence.\n- Episode-2 experiments used leave-one-recording-out folds, never splitting rows across train/test. Scripts: test_h5.py through test_h8.py. These are prediction checks; their failures do not refute existence of causal effects.\n\n## Additional results\n- H5: other particles' velocities did not improve held-out acceleration prediction over all positions plus target's own velocity (gain R\u00b2=-0.000409; threshold >0.002 not met; refuted as a predictive usefulness claim).\n- H6: nearest-neighbor-only model was marginally better than all-position model, but by only 0.000460 pooled acceleration R\u00b2 (threshold >0.002 not met; refuted as a meaningful prediction gain claim). Keep weak remote effects uncertain rather than claiming they are absent.\n- H7: state-dependent linear correction to \u0394x beyond 0.05v improved pooled position-change R\u00b2 by 0.000564, below 0.001. This does not weaken the strong kinematic relationship.\n- H8: best ridge choice among \u03bb={0.1,1,10,100} improved held-out acceleration R\u00b2 by 0.000193 over OLS, below 0.001. Grid selection was on the same three folds and subject to optimism.\n- Kept the linear Euler model: xdot_i=v_i, linear restoring/coupling/drag acceleration; predictions remain near the VAR reference. Final submission #2 scored validation one-step change R\u00b2=0.5228, versus VAR(1) reference 0.5231 and prior submission 0.5228. No measured validation improvement.\n- Training-only check: 1-step mean change R\u00b2=0.533; 10-step=0.535; push-stability test largest move 0.48 and 0.71 data ranges for 1 and 3 SD pushes. Equations contain 28 terms; graph lists all 56 non-self ordered pairs. Self-dynamics are present in equations; graph convention excludes same-variable self-loops.\n\n## Interpretation and next ideas\n- The causal picture remains a damped, locally coupled oscillator chain, but thermal noise limits one-step gains and the validation result is essentially unchanged from VAR.\n- For a future run, use more independent runs if possible and test regularization or model selection on held-out recordings, not shuffled rows. Consider testing noise/autocorrelation structure or a second estimator of the already-supported local effects. Do not turn a failed prediction-gain screen into a causal absence claim.\n"
+}

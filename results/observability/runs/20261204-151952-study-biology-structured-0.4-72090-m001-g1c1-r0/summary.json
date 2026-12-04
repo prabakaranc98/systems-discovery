@@ -1,0 +1,725 @@
+{
+ "run_id": "20261204-151952-study-biology-structured-0.4-72090-m001-g1c1-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04895,
+  "seconds": 190,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings \u00d721 rows (63), validation 1\u00d721; 10 normalized expression variables, time step 50 s. No missing. Printed ranges, within-record lag-1 autocorrelations and pooled within-record lagged correlations are in data_report.py output. Extremely small n recordings; pooled lag correlations likely dominated by perturbation trajectories, not direct effects.",
+   "op": "<",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage ledger: candidate branches are (i) abrupt post-500 recovery in G1/G7/G8, likely common intervention timing (not evidence for pairwise edges); (ii) lagged predictive candidates G1\u2192G5, G2\u2192G8, G7\u2192G3; (iii) the remaining 87 ordered pairs and alternative drivers are untested. Because there are only three short, non-randomized training trajectories and unknown perturbed targets, pooled lag correlations cannot decide direct edges. I will test held-recording prediction conditional on target history/time for distinct branches, and separately inspect perturbation-release response; label both as prediction/response, not individual edge existence. Episode 2 must carry these branches and broad untested pairs forward, test another driver class/rival before tuning prediction further.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the screened lagged pairs G1\u2192G5, G2\u2192G8, G7\u2192G3 improves prediction of the target's next-step change on a held-out training recording beyond target level and common time trend; this is a predictive group claim, not a direct causal edge claim.",
+   "prediction": "In leave-one-recording-out prediction, at least one pair has positive pooled relative MSE reduction > 0.02 over the baseline.",
+   "test_plan": "For each of three prespecified pairs, fit OLS on two recordings with intercept, target current level, linear/quadratic time, and source current level; score on the unused recording, pool held-out squared errors across folds. Report each and the group maximum. Does not identify direct causation.",
+   "statistic": "maximum held-recording relative MSE reduction",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_screened_prediction.py",
+   "hypothesis_id": "H1",
+   "result": "LOO recording relative MSE reductions: G1\u2192G5 0.4394 (baseline MSE 0.00818, augmented 0.00458); G2\u2192G8 -0.0613 (0.04181\u21920.04437); G7\u2192G3 0.4688 (0.00925\u21920.00491). Maximum = 0.4688125.",
+   "value": 0.46881249694977545,
+   "alternatives": "Held-recording folds address within-record overfit and some trajectory heterogeneity, but 3 recordings yield noisy estimates. Candidate selection followed pooled lag-correlation screening, so winner selection inflates performance. Time polynomial and target level address common time trend and autoregression only partially. Shared perturbation histories, omitted variables and autocorrelated residuals remain; this is predictive support, not conditional causal existence confirmation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The G1 expression increment is larger in the first sampled interval after perturbation removal (500\u2192550 s) than in the preceding interval (450\u2192500 s), averaged over the three training recordings. This is a timing-associated response, not a G1\u2192other-gene edge.",
+   "prediction": "The mean across recordings of [(G1_550\u2212G1_500)\u2212(G1_500\u2212G1_450)] exceeds 0.15 normalized expression units.",
+   "test_plan": "Compute the paired per-recording difference in adjacent increments at the known removal time and average across recordings. This is exploratory because trajectory inspection already suggested the response; no causal attribution follows.",
+   "statistic": "mean paired post-minus-pre G1 increment across recordings",
+   "op": ">",
+   "threshold": 0.15,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_release_response.py",
+   "hypothesis_id": "H2",
+   "result": "Per-recording post-minus-pre G1 increment differences: 0.403563, 0.177864, 0.346961; mean 0.3094627 normalized units, above the registered 0.15 threshold.",
+   "value": 0.3094626666666667,
+   "alternatives": "The repeated response is timed to the stipulated intervention removal, but the test has only three recordings, and G1 was noticed by inspecting these trajectories first (exploratory selection). There is no unperturbed control trajectory, randomization test, or assurance other conditions were unchanged; nonlinear natural dynamics or a shared release response can explain it. It supports a descriptive magnitude at this time, not a causal edge.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Among G1\u2192G5 and G7\u2192G3, at least one adds predictive information about target one-step changes in the untouched validation recording beyond target level and polynomial time trend, when fit on all training recordings. This tests prediction only.",
+   "prediction": "The maximum validation relative MSE reduction across the two candidates exceeds 0.02.",
+   "test_plan": "Fit identical OLS baseline (intercept, target level, linear and quadratic t) and augmented model (+source level) on train transitions, score on validation transitions. Both edges were carried from the earlier screening; evaluating the validation recording is confirmation for prediction, not causal effect.",
+   "parent": "H1",
+   "statistic": "maximum validation relative MSE reduction across G1\u2192G5 and G7\u2192G3",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_validation_prediction.py",
+   "hypothesis_id": "H3",
+   "result": "Independent validation recording relative MSE reductions: G1\u2192G5 0.42447 (baseline 0.0028831, augmented 0.0016593); G7\u2192G3 0.71284 (baseline 0.0060759, augmented 0.0017448). Maximum 0.7128393.",
+   "value": 0.7128392735424944,
+   "alternatives": "The validation recording was unused for fitting and so addresses training overfit and confirms predictive association for this one trajectory. There is only one validation perturbation, and the test candidates were selected using training screen results. Common perturbation response, time-varying latent conditions and omitted variables remain; this does not establish either direct edge's existence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage ledger carried forward: G1\u2192G5 and G7\u2192G3 have replicated predictive evidence (H1/H3) but no direct-edge decision; G2\u2192G8 had weak/negative screened predictive gain but existence remains unresolved; G1 post-release response H2 is descriptive only; the other 87 ordered pairs were untested. Before any predictor retuning, I will examine the untested broad lagged-driver class against the rival that common recording/time trajectories explain apparent links. The next test is a familywise max-statistic conditional-prediction screen over all 90 non-self ordered pairs, controlling target level and exact time effects within recording. This can only indicate a predictive association somewhere, not an individual edge or causal effect; even a null result will not establish absences. If time-varying hidden perturbations or serial confounding remain, state them explicitly. Afterwards prioritize a compact, interpretable model and run truth-free checks.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the 90 non-self lagged gene pairs has conditional predictive association with the target's next change after controlling the target's current expression, exact sampling-time effects, and recording offsets; this screens the unexamined driver class and is not a direct causal-edge claim.",
+   "prediction": "The maximum partial R\u00b2 across all 90 pairs is unusually large under within-recording circular shifts of source residuals, with familywise randomization p < 0.05.",
+   "test_plan": "Assemble only within-recording transitions. For each target, residualize its change and each candidate source level against target-current level, recording indicators, and exact transition-time indicators. Compute the maximum squared partial correlation across all non-self pairs. Enumerate the 19^3 nonzero/zero circular shift combinations of residual source sequences (one shared shift per recording, maintaining each sequence's serial structure), recompute the family maximum, and use the randomization tail probability. This corrects screening over 90 pairs and conditions on common time and recording effects. A supported result is still predictive association, not causal existence; a null result does not decide pairwise absences.",
+   "rival": "H3",
+   "statistic": "familywise circular-shift randomization p-value for maximum partial R-squared over 90 non-self pairs",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G1",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G2",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G3",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G4",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G5",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G6",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G7",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G9",
+     "present": true
+    },
+    {
+     "source": "G8",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G9",
+     "target": "G10",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G1",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G2",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G3",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G4",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G5",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G6",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G7",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G8",
+     "present": true
+    },
+    {
+     "source": "G10",
+     "target": "G9",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_conditional_allpairs.py",
+   "hypothesis_id": "H4",
+   "result": "Observed maximum partial R\u00b2=0.384329 (G1\u2192G5); strongest pairs also included G7\u2192G5 (0.256589), G7\u2192G3 (0.233888), G5\u2192G4 (0.229757), G8\u2192G6 (0.224790). Enumerated 8,000 within-recording circular-shift combinations; familywise randomization p=0.00025.",
+   "value": 0.00025,
+   "alternatives": "The max statistic corrects the 90-pair search, and exact-time indicators plus recording offsets address shared time trajectories; circular shifts preserve each source residual's serial pattern. But only three recordings are available, and shift exchangeability can fail under nonstationary dynamics, temporally varying hidden perturbations, or cross-gene shared latent processes. Therefore this is conditional predictive-association evidence only, not a causal edge or a set of pairwise decisions; it does not independently confirm H1/H3's direct-edge interpretation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "In the untouched validation trajectory, G1's 500\u2192550 increment exceeds its preceding 450\u2192500 increment by more than 0.15 expression units, replicating the specific release-associated magnitude pattern from H2 on a held-out recording.",
+   "prediction": "The validation recording's paired post-minus-pre G1 increment contrast is > 0.15.",
+   "test_plan": "Read the validation trajectory, calculate [G1(550)-G1(500)]-[G1(500)-G1(450)] without mixing recordings, and compare to the prespecified 0.15 threshold. This is an independent trajectory-level magnitude replication only; one validation recording cannot estimate population variability or identify a gene-to-gene cause.",
+   "parent": "H2",
+   "statistic": "validation G1 post-minus-pre increment contrast",
+   "op": ">",
+   "threshold": 0.15,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.15,
+   "program": "test_release_validation.py",
+   "hypothesis_id": "H5",
+   "result": "The validation trajectory's G1 post-minus-pre increment contrast is 0.015899, below the preregistered 0.15 threshold.",
+   "value": 0.015899000000000107,
+   "alternatives": "This directly measures the same sampled contrast in the held-out recording, so it checks whether the training mean magnitude recurs in that trajectory. One validation recording and noise make a population claim impossible; failure to replicate a magnitude threshold does not establish absence of a G1 response or explain H2's train result. It does not test an edge.",
+   "verdict": "refuted",
+   "test_type": "magnitude"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04895,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1981877, Requested 18717. Please try again in 18ms. Visit ",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -1.5571,
+   "error": "",
+   "hypothesis": "Three short train recordings and one validation recording show that source levels G1 and G7 improve held-recording prediction of changes in G5 and G3 conditional on target level and a polynomial time trend; this predictive association was confirmed on the single validation trajectory (H1, H3), but neither pair's direct causal existence is decided. H2 documents a substantial G1 change in slope after perturbation removal, but is exploratory and not a pairwise causal result. The model is a ridge-fitted one-step forecasting approximation, not a validated causal dynamical system. No graph pair has been tested for direct conditional existence or absence; scores rank all listed pairs provisionally by screening associations, with G1\u2192G5 and G7\u2192G3 given modest predictive priority. The check reports ",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.5955555555555555,
+    "heldout_r2": -2.037216674286658,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 1 carry-forward (DREAM4 10-gene system)\n\n## Evidence and state\n- Data report: train = 3 recordings \u00d7 21 points; validation = 1 \u00d7 21; 10 normalized genes, 50 s spacing; no missing data. Only 60 train transitions. Large within- and across-gene lag correlations are strongly vulnerable to common perturbation trajectories.\n- Supported H1 (predictive group, not causal existence): leave-one-recording-out prediction, using target level + linear/quadratic time as baseline, found relative MSE gains G1\u2192G5 0.439, G2\u2192G8 -0.061, G7\u2192G3 0.469; group max > 0.02. Candidate selection followed correlation screening, so winner-selection optimism remains.\n- Supported H3 (prediction, not causality): on the independent validation recording the same model comparison gave gains G1\u2192G5 0.424 and G7\u2192G3 0.713. Confirms predictive value for one trajectory, not direct effects; one validation recording and candidate selection limit inference.\n- Supported H2 (descriptive magnitude only): G1's post-removal (500\u2192550) increment minus preceding (450\u2192500) increment averaged 0.3095 across three train recordings (individual values 0.404, 0.178, 0.347). Exploratory, noticed by inspecting data; no control/randomization and no edge inference.\n- No individual causal edge existence or absence has been decided. No tested absence. Untested pairs are not absences.\n- Submission #1 used ridge linear delta prediction, validation one-step R\u00b2 = -1.5571 (better than provided VAR reference -1.8144 but still poor). Training check: mean change R\u00b2 one step 0.417 and 10-step rollout 0.623; 1-SD push max 0.94\u00d7 data range, 3-SD push 1.64\u00d7. Equations contained 110 terms. These checks do not validate causal dynamics.\n\n## Coverage ledger / next actions\n- Candidate predictive branch G1\u2192G5: predictive association supported (H1/H3); direct conditional causal edge unresolved.\n- Candidate predictive branch G7\u2192G3: predictive association supported (H1/H3); direct conditional causal edge unresolved.\n- G2\u2192G8: screened, no held-recording predictive gain; this does NOT refute existence, and direct edge is unresolved.\n- Release-time G1 response: descriptive H2 only; possible shared intervention-time response, not a driver edge.\n- Other 87 non-self ordered gene pairs were not investigated. No verified absences.\n- Episode 2: explicitly carry the branches above and investigate a different driver class or rival before predictor tuning. Use intervention/perturbation contrasts if perturbation identities allow; otherwise seek conditional direct-effect tests with recording-held-out confirmation, honest error control and explicit confounding caveats. Avoid interpreting shared trends or predictive group results as pairwise causal edges.\n- Fix graph construction: episode-1 graph accidentally included 100 pairs (including 10 self-pairs) though the check expected 90 non-self ordered pairs. Check graph coverage/pair count before next submit. All pairs had only screening/provisional scores; do not imply tested absences.\n"
+}

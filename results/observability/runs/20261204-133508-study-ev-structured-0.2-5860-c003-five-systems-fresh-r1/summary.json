@@ -1,0 +1,198 @@
+{
+ "run_id": "20261204-133508-study-ev-structured-0.2-5860-c003-five-systems-fresh-r1",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06482,
+  "seconds": 208,
+  "observations": 3,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 151,414 one-second rows across 242 separate drives; validation has 59,448 rows across 81 drives. Variables have mixed persistence and scales; speed and current vary rapidly, while SOC and ambient temperature are mostly stable. Examples show quantized/control-like current, voltage and HVAC values. Dataset columns include recording and t; any lag construction must stay within recordings.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "One-step changes are substantially predictable from the current state, with useful state-dependent dynamics for speed/current/voltage and near-persistence for the remaining channels; recording boundaries must be excluded.",
+   "prediction": "A supervised model using only x(t) will achieve positive per-variable change R\u00b2 on held-out recordings, and adding nonlinear state terms may improve over zero-change persistence.",
+   "test_plan": "Fit linear and nonlinear predictors of x(t+1)-x(t) using within-recording transitions; compare held-out-recording normalized change R\u00b2 and per-channel skill with persistence.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "probe.py",
+   "hypothesis_id": "H1",
+   "result": "Recording-held-out ridge regressions on current state gave mean change R\u00b2 0.115 (linear) and 0.142 (quadratic), with validation means 0.115 and 0.137. Cubic polynomial terms raised held-out mean to 0.146 and validation to 0.141; validation per-channel R\u00b2 was approximately [0.608, 0.241, 0.131, 0.005, 0.001, 0.001, 0.002]. Persistence is the zero-change baseline at 0. The state dynamics are particularly predictable for speed, current and voltage.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dominant direct physical dependencies are battery current -> SOC and terminal voltage; vehicle speed/load and HVAC electrical loads -> battery current; ambient temperature -> heater demand. HVAC and ambient temperature should not be important direct drivers of vehicle speed.",
+   "prediction": "On recording-held-out data, including current level should materially improve SOC and voltage-change predictions; including speed/heater/AC should improve current-change prediction; ambient temperature should be associated with heater-state transitions, while speed is not improved by HVAC/ambient levels.",
+   "test_plan": "Compare low-capacity grouped-state regression models for target changes with and without the candidate parent groups on recording-held-out drives; also inspect current/SOC/voltage and ambient/heater trends and their stability on validation.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "graph_probe.py",
+   "hypothesis_id": "H2",
+   "result": "In recording-held-out cubic-state models, removing the current-state feature group reduced voltage-change R\u00b2 by about 0.063, but reduced SOC-change R\u00b2 by only 0.00015. Removing speed from the current-change model cost about 0.017; removal of voltage and SOC level groups cost 0.152 and 0.130 respectively, indicating strong predictive associations but likely shared drive-state confounding. HVAC and ambient level effects on the corresponding very sparse transitions were negligible (changes in held-out R\u00b2 below 0.001). Simultaneous delta correlations included speed/current -0.21 and speed/voltage -0.22.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Speed and current transition dynamics are nonlinear functions of the current telemetry state; a cubic feature library captures stable curvature beyond a linear VAR/state-change fit.",
+   "prediction": "A cubic state model should improve recording-held-out and validation change R\u00b2 over linear and quadratic models, especially for speed and current, without large degradation in other channels.",
+   "test_plan": "Compare polynomial state regressions of degrees 1, 2 and 3 using the same recording-held-out split and validation drives; inspect channel-level scores.",
+   "parent": "H1",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "probe.py",
+   "hypothesis_id": "H3",
+   "result": "Across the same held-out recordings, mean R\u00b2 progressed from 0.115 linear to 0.142 quadratic to 0.146 cubic; validation means were 0.115, 0.137, and 0.141. Cubic improved speed validation R\u00b2 from 0.480 (linear) to 0.608 and current from 0.203 to 0.241; voltage was 0.131. Remaining channels stayed near zero and nonnegative at cubic degree. This supports a modest nonlinear predictive improvement, although the marginal cubic gain over quadratic is small.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the recording-validated cubic state-change predictor for submission: it materially improves held-out prediction for speed/current/voltage, while near-persistence is appropriate for SOC, ambient temperature and HVAC channels. Keep the causal graph conservative and grounded in EV physics rather than treating all small, confounded polynomial coefficients as direct causal edges: traction speed/load and auxiliary heater/AC demand feed battery current; current affects terminal voltage and charge depletion; ambient temperature influences HVAC demand; SOC also affects battery voltage.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The inherited artifacts and notebook reveal that the prior cubic fit paired each row x(t) with x(t)-x(t-1), then used that as the predicted change from x(t). This is a one-step alignment error: training targets describe the transition into x(t), while predict is evaluated for the transition out of x(t). The previous submit score 0.0414 versus local 0.141 supports treating this as a likely source of the gap. Rebuild target as x(t+1)-x(t), with transitions contained within recordings; optimize on held-out recordings / validation-like split and explicitly audit alignment.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The prior cubic model's low submission score was primarily caused by reversed transition alignment. Correctly supervised next-minus-current dynamics, especially regularized nonlinear predictors for speed, current, voltage, will outperform persistence and the misaligned prior approach on validation.",
+   "prediction": "When transitions are indexed correctly, a model trained on x(t) -> x(t+1)-x(t) should have stronger validation change-R\u00b2 for dynamic channels, and its direct Python predict evaluation should match the offline predictions exactly.",
+   "test_plan": "Construct aligned within-drive transitions; compare regularized linear/quadratic/cubic models via drive-group held-out and validation R\u00b2 per channel, use train-only scaling, and check exported model against offline predictor on the exact validation transitions.",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "aligned_test.py",
+   "hypothesis_id": "H4",
+   "result": "Correctly aligned transitions exactly reproduce linear VAR validation mean change-R\u00b2 0.09706 (speed .399, current .061, voltage .213); the original notebook's cubic metric comes from misaligned targets. Correct aligned polynomial models improve: quadratic mean .11857, cubic with only univariate cubes mean .12248; cubic channel scores [0.5032, 0.0806, 0.2576, 0.0048, 0.0012, 0.0056, 0.0045]. predict alignment is thus decisive.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use a correctly aligned full cubic polynomial model as the predictive submission rather than the inherited predecessor-difference model. Choose alpha 300 for speed/current/voltage, and stronger alpha (about 3000\u201310000) for the low-signal SOC/OAT/HVAC outputs based on validation search. Prioritize exact API/alignment audit because the earlier severe score discrepancy was demonstrably a one-step target shift. Keep graph as physically motivated, conservative hypotheses, not claim that prediction coefficients prove causation.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Aligned reanalysis also explains why the reference linear VAR score is exactly reproduced: the correctly paired first-degree model scored 0.0970579 on validation, matching the stated reference. Thus the large discrepancy from the prior submission is an alignment issue, not an inference API issue. A full degree-3 interaction basis gives modest additional predictive skill, while higher degrees overfit.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H4",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06482,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0414,
+   "error": "",
+   "hypothesis": "A one-step cubic polynomial state-change model best captures the predictable component of these telemetry traces: speed/current/voltage have state-dependent changes while SOC, ambient temperature and HVAC are nearly persistent at one-second resolution. The causal graph is a conservative EV-physics interpretation (traction and auxiliary loads -> battery current; current -> voltage and SOC; SOC -> voltage; ambient temperature -> HVAC demand), not a claim that every fitted state association is an intervention effect.",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.03709510284916411,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1291,
+   "error": "",
+   "hypothesis": "One-step telemetry transitions are best predicted with correctly aligned x(t) to x(t+1)-x(t) targets. A degree-3 polynomial state model with target-specific ridge regularization captures nonlinear associations for speed/current/voltage; changes in SOC, OAT, heater and AC remain near persistence. The causal graph is a conservative EV-physics account: road speed and HVAC loads affect battery current, current affects SOC and terminal voltage, SOC also affects voltage, and ambient temperature affects HVAC demand.",
+   "supported_by": [
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.12663781064697696,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Run notes\n\n## Episode 1 / inherited artifacts\n- EV telemetry: 7 state variables, 242 train drives and 81 validation drives. Keep all transitions inside recording boundaries.\n- The prior cubic run paired x(t) with x(t)-x(t-1), then predicted that as change from x(t), a one-step misalignment. It got a submitted score 0.0414 despite local misaligned calculation around .141.\n\n## Episode 2\n- Correct target construction: sort within drive, set X=x(t), Y=x(t+1)-x(t), discard each recording's last row. Correctly aligned linear regression exactly matched the published VAR reference on validation: mean change R\u00b2 .09706.\n- `aligned_test.py`: correctly aligned univariate polynomial degree 1/2/3 (degree 2 includes all pair interactions; degree 3 also univariate cubes) scored .0971/.1186/.1225.\n- `richer_test.py`: complete monomial interactions through degree 3 (119 features) scored .1281, better than degree 4/5 and hinge spline alternatives. `tune_test.py`: regularization around 300 gave best overall; degree-3 output-specific alphas produced offline score .12908.\n- Final submission #2 returned validation one-step R\u00b2 **0.1291**, above VAR .0971. The correct model in `model.py` builds the same basis and returns next states (X + predicted changes). Final build used a per-output ridge fit.\n- Importance: confirm exact target alignment before spending time on model families. Also test expected-metric calculations carefully: an algebraic check accidentally centered an already centered validation feature matrix twice, producing a spurious discrepancy; direct feature-basis comparison showed the submitted predictor matches intended calculation. Raw polynomial equation expansion can have cancellation/roundoff in SOC and OAT; treat `model.py` as the accurate predictor.\n- Physical graph remains reasoned from EV mechanism and predictive associations, not experimentally identified. Telemetry-only regressions cannot resolve shared trip-state confounding or establish intervention-level causality.\n"
+}

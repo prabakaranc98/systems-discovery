@@ -1,0 +1,484 @@
+{
+ "run_id": "20261204-152033-study-chain3-structured-0.4-72088-m001-g1c1-r0",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05124,
+  "seconds": 198,
+  "observations": 3,
+  "hypotheses": 7,
+  "tests": 11,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Observed data report: train has 3 recordings/7500 rows and validation 2 recordings/5000 rows, complete s1,s2,s3 dimensionless sampled at 0.1. Script output lists per-variable ranges and means/SDs, per-recording lag-1 autocorrelation, and all lagged correlations. Strong serial autocorrelation (~.978-.996); s1 and s2 have notably negative cross-lag associations in both sets; s3 cross associations are weaker/moderate. Variables are positive in training; validation includes values near 0 and larger excursions. Figures are in the reproducible script output.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Re-ran the data-report program; its printed lengths, ranges, missingness, autocorrelations and lagged correlations reproduce the report above exactly.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "result": "Reproducible output as above.",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On training trajectories, s2 has a nonzero conditional effect on the one-step change in s1 after controlling s1 and s3 via a full degree-2 polynomial state basis; this observational conditional effect is consistent with a direct drive, not by itself proof against hidden confounding.",
+   "prediction": "The joint HAC Wald test for s2-associated linear, square, and interactions in the conditional \u0394s1 regression has p<0.0125 (four screened directions Bonferroni).",
+   "test_plan": "Fit nested regressions on within-recording \u0394s1 with all degree\u22642 terms in s1,s2,s3; test the block of terms involving s2 with Newey-West HAC covariance (lag 20), and check sign/stability on validation recordings. Conditional test controls measured state and serial dependence; inference applies to polynomial conditional association.",
+   "statistic": "Bonferroni-adjusted HAC Wald p-value for s2 block in \u0394s1",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On training trajectories, s1 has a nonzero conditional effect on \u0394s2 controlling the other measured current states with degree-2 polynomials; observational association alone cannot rule out hidden common causes.",
+   "prediction": "The joint HAC test for s1-associated terms in \u0394s2 has p<0.0125.",
+   "test_plan": "Same nested degree-2 polynomial conditional regression and Newey-West lag-20 Wald block test as H1; validation recording coefficients serve as independent directional check.",
+   "statistic": "Bonferroni-adjusted HAC Wald p-value for s1 block in \u0394s2",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s3 has a nonzero conditional effect on \u0394s2 after controlling s1,s2 via degree-2 polynomial state terms; the association may reflect a direct drive but hidden confounding remains possible.",
+   "prediction": "HAC Wald p for the s3-associated block is below 0.0125.",
+   "test_plan": "Fit conditional degree-2 polynomial regression for \u0394s2 and Newey-West lag-20 block Wald test; compare the estimated effect direction in two validation recordings.",
+   "statistic": "Bonferroni-adjusted HAC Wald p-value for s3 block in \u0394s2",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s2 has a nonzero conditional effect on \u0394s3 after controlling s1,s3 via degree-2 polynomial state terms; observational association alone does not exclude unmeasured confounding.",
+   "prediction": "HAC Wald p for the s2-associated block is below 0.0125.",
+   "test_plan": "Fit conditional degree-2 polynomial regression for \u0394s3, Newey-West lag-20 block test, and assess validation directional consistency.",
+   "statistic": "Bonferroni-adjusted HAC Wald p-value for s2 block in \u0394s3",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H1",
+   "result": "W=3289.342, df=4, HAC p printed as 0 (underflow), training standardized linear term=-0.034219; validation block coefficients have negative linear component in both recordings (-0.02919,-0.06103).",
+   "value": 0,
+   "alternatives": "The registered test decides a nonzero polynomial conditional association, not causal identification. HAC lag-20 addresses short-range residual autocorrelation within each trajectory; validation recordings repeat direction. Hidden common causes, shared slow trends beyond HAC horizon, selection on cross-lag screening, measurement error, and only three training recordings remain plausible; this cannot rule them out.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H2",
+   "result": "W=1151.0534, df=4, HAC p=6.4974607e-248; training standardized linear term=0.020824; validation linear components positive in both recordings (0.01578,0.04289).",
+   "value": 6.4974607e-248,
+   "alternatives": "The test supports a measured-state polynomial conditional association, not proof of a direct causal edge. HAC lag-20 and validation direction address short-memory autocorrelation and replication; hidden confounding, longer shared trends, selection and measurement error remain.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H3",
+   "result": "W=612.09566, df=4, HAC p=3.7352672e-131; training standardized linear term=-0.013695; validation linear components negative in both recordings (-0.013995,-0.025388).",
+   "value": 3.7352672e-131,
+   "alternatives": "Supports conditional polynomial association, not identified direct causality. HAC lag-20 and two validation trajectories mitigate short autocorrelation concerns and show directional replication; unmeasured confounding, slow shared trend, and measurement error are not excluded.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H4",
+   "result": "W=551.03931, df=4, HAC p=6.0962081e-118; training standardized linear term=0.014786; validation linear components positive in both recordings (0.015168,0.023108).",
+   "value": 6.0962081e-118,
+   "alternatives": "Supports a conditional polynomial association rather than definitive causal identification. HAC lag-20 handles short serial dependence; validation coefficients replicate direction. Hidden confounders, longer trends, selection, model misspecification and measurement error remain potential alternatives.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "text": "Corrected criterion metadata for T1: the preregistered cutoff is 0.0125, not 0. The value/result above are unchanged.",
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H1",
+   "result": "W=3289.342, df=4, HAC p=0 (underflow); validation block linear terms are negative in both recordings.",
+   "value": 0,
+   "alternatives": "HAC lag-20 and validation directional replication address short-memory dependence; hidden confounding, long shared trends, selection, and measurement error remain. Conditional association is not definitive direct causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "text": "Corrected criterion metadata for T2: use the preregistered cutoff 0.0125.",
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H2",
+   "result": "W=1151.0534, df=4, HAC p=6.4974607e-248; validation linear terms positive in both recordings.",
+   "value": 6.4974607e-248,
+   "alternatives": "HAC lag-20 and validation direction mitigate short-term serial dependence concerns, but hidden confounding, longer trends, selection, and measurement error remain; this is a conditional association.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 1,
+   "text": "Corrected criterion metadata for T3: use the preregistered cutoff 0.0125.",
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H3",
+   "result": "W=612.09566, df=4, HAC p=3.7352672e-131; validation linear terms negative in both recordings.",
+   "value": 3.7352672e-131,
+   "alternatives": "HAC and validation direction mitigate short memory; hidden confounding, shared low-frequency trend, and measurement error persist as alternatives.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 1,
+   "text": "Corrected criterion metadata for T4: use the preregistered cutoff 0.0125.",
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "conditional_tests.py",
+   "hypothesis_id": "H4",
+   "result": "W=551.03931, df=4, HAC p=6.0962081e-118; validation linear terms positive in both recordings.",
+   "value": 6.0962081e-118,
+   "alternatives": "HAC and validation replication mitigate serial dependence and chance direction, but confounding, longer trends, selection and measurement error remain.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Conditional degree-2 state regressions found strong, multiplicity-controlled associations for s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3 with direction replicated on validation; these are observational conditional effects, not intervention-identified causal claims. The untested s1\u2194s3 branch remains unresolved; no pair absence is claimed. Next fit a compact quadratic discrete-step model to support interpolation/rollout, but retain edges as provisional beyond the tested conditional associations; avoid tuning on validation.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Screen-only follow-up for the unresolved s1\u2194s3 branch: same degree-2 conditional polynomial/HAC procedure gives training Wald p=.0643 for s1\u2192s3 and .0794 for s3\u2192s1; validation linear block coefficients are small and not direction-consistent. These are unregistered screens, not calibrated edge absence tests; both directions remain unresolved and are ranked lower provisionally.",
+   "op": "<",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": false
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": false
+    }
+   ],
+   "program": "conditional_tests.py",
+   "result": "s1->s3 W=8.875569 df=4 p=0.06428604; s3->s1 W=8.3543788 df=4 p=0.079426193; neither validation direction consistent.",
+   "value": 0,
+   "alternatives": "Screening on training data, only used for provisional ranking. Limited trajectories, polynomial misspecification, confounding and noise mean this does not establish absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "On validation trajectories, s1 has a nonzero measured-state conditional effect on the one-step change in s3, controlling current s1,s2,s3 with a full degree-2 polynomial; this is observational conditional association, not identified direct causation.",
+   "prediction": "The joint HAC Wald test for all polynomial terms involving s1 in \u0394s3 has p < 0.0125.",
+   "test_plan": "Fit full quadratic state regression to each validation recording's successive states, pool the two independent recordings for coefficient estimation and Newey-West HAC covariance (lag 20, no cross-recording lags), test the s1-associated block. Use the conservative .0125 criterion, accounting for four legacy unresolved/selected directions; note prior exploratory inspection of validation makes this not pristine confirmation.",
+   "statistic": "HAC block Wald p-value for s1-associated terms in \u0394s3",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "On validation trajectories, s3 has a nonzero measured-state conditional effect on the one-step change in s1, controlling current s1,s2,s3 with a full degree-2 polynomial; this is observational conditional association, not identified direct causation.",
+   "prediction": "The joint HAC Wald test for all polynomial terms involving s3 in \u0394s1 has p < 0.0125.",
+   "test_plan": "Fit full quadratic state regression to each validation recording's successive states, pool the two independent recordings for coefficient estimation and Newey-West HAC covariance (lag 20, no cross-recording lags), test the s3-associated block. Use the conservative .0125 criterion, accounting for four legacy unresolved/selected directions; note prior exploratory inspection of validation makes this not pristine confirmation.",
+   "statistic": "HAC block Wald p-value for s3-associated terms in \u0394s1",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "validation_unresolved.py",
+   "hypothesis_id": "H5",
+   "result": "s1->s3 W=3.29515849912 df=4 p=0.509699716534 linear_coef=0.000384295389002; no evidence by registered criterion.",
+   "value": 0.509699716534,
+   "alternatives": "This held-out-from-training regression uses HAC for serial dependence and recording boundaries, but the validation directions had been descriptively inspected in episode 1, so selection/reuse compromises confirmatory interpretation. Non-significance is not evidence of absence; weak effects, low effective recording count, confounding and quadratic misspecification remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T10",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "validation_unresolved.py",
+   "hypothesis_id": "H6",
+   "result": "s1? no: s3->s1 W=5.23164137383 df=4 p=0.264344570807; no evidence by registered criterion.",
+   "value": 0.264344570807,
+   "alternatives": "HAC handles short-range serial dependence and does not bridge recordings, but validation directions were descriptively inspected in episode 1. Non-significance cannot refute existence. Shared trends, hidden causes, low effective independent-run count and polynomial misspecification remain unresolved.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Lagged state history provides at least one nonzero conditional predictive contribution to the one-step changes beyond a full degree-2 model of the current measured state; this tests temporal memory/noise as an alternative driver class, not a direct edge.",
+   "prediction": "In training recordings, the joint HAC Wald p-value for all three t-1 state terms in the full quadratic current-state regression of the three \u0394 targets is < 0.0125.",
+   "test_plan": "For each recording, construct rows t>=1 only within that recording. Regress each change on the full current-state quadratic basis plus all three previous-state linear terms, estimate HAC covariance with lag 20 separately by recording, and sum target-specific Wald statistics (equivalently report joint block statistic and chi-square tail, df=9) as an omnibus check. Use .0125. Report incremental leave-one-recording-out prediction as descriptive only. This distinguishes lagged-memory predictive contribution from instantaneous-state model but cannot establish causal delayed edges.",
+   "statistic": "Joint HAC Wald p-value for nine lagged-state terms across \u0394s1, \u0394s2, \u0394s3",
+   "op": "<",
+   "threshold": 0.0125,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T11",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "lag_memory_test.py",
+   "hypothesis_id": "H7",
+   "result": "joint_lagged_block_W=12.3440477199 df=9 p=0.19460102373; leave_one_recording_out_change_R2_current=0.598327664887 current_plus_lag=0.598249486674 gain=-7.81782127659.",
+   "value": 0.19460102373,
+   "alternatives": "The lag block is controlled for current-state quadratic terms, the HAC score covariance accounts for serial dependence and cross-target residual covariance, and held-out recording prediction discourages overfit. Still only three training recordings give limited independent-run evidence; non-significance does not exclude subtle memory or nonlinear/longer delays. This is predictive-history evidence, not causal edge identification.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Carried forward all four prior conditional-association findings and unresolved s1\u2194s3 directions. Formal two-direction validation HAC tests did not meet the existence threshold (and validation had already been descriptively inspected), so both remain unresolved rather than absent. A distinct lag-history analysis found no statistically decisive conditional contribution and slightly worsened recording-held-out R\u00b2; it does not refute memory or establish absence. This satisfies branch/rival coverage before tuning; retain the previous quadratic predictor pending truth-free checks and avoid making causal claims for s1\u2194s3 or lagged history.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Truth-free check of the retained quadratic model reports mean change R\u00b2=.200 at one step and .633 at ten steps; maximum 10-step push movement is .41 data ranges for 1-SD and .65 for 3-SD pushes; 30 terms. These are training-only diagnostics, not causal response validation. Keep model because prior validation R\u00b2=.2457 beat linear VAR(.164) and check indicates non-explosive finite-rollout behavior, while acknowledging complexity/possible overfit. Keep all six directions in graph: four tested conditional associations rank high; the two s1\u2194s3 directions rank lower and unresolved, not absent. Equation terms are predictive fit, not additional causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05124,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2457,
+   "error": "",
+   "hypothesis": "The data support strong measured-state conditional polynomial effects for s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3 (H1\u2013H4; HAC block tests with multiplicity correction and direction replication on validation), but do not identify these as direct causes under possible latent confounding. The s1\u2194s3 directions remain untested/inconclusive despite weak screens; they are ranked provisionally lower, not absent. Submitted equations use a quadratic fit to the one-step derivative and should be treated as a predictive model, with modest one-step and credible training rollout but not as fully established causal dynamics.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.1432325483676103
+    },
+    "heldout_r2": 0.16878329242775392,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2457,
+   "error": "",
+   "hypothesis": "Four ordered pairs (s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3) have multiplicity-controlled evidence of measured-state conditional association from quadratic current-state regressions with HAC errors. This is observational evidence, not definitive direct causality. The s1\u2192s3 and s3\u2192s1 pairs remain unresolved, not absent, after weak screening and non-significant validation HAC tests; all six are listed in graph.json, with the four supported associations ranked higher. A lagged-history predictive test was inconclusive. The retained quadratic one-step model had prior validation R\u00b2=.2457; training-only rollout/push checks are supportive but do not establish causal consequences.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.1432325483676103
+    },
+    "heldout_r2": 0.16878329242775392,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": "# Chain3 study notes \u2014 episode 2 of 2 (final)\n\n## What was learned\n- Data report O1 (`observe.py`): train 3 recordings / 7,500 rows, validation 2 / 5,000; s1,s2,s3 complete, dimensionless, sampled at 0.1. Strong lag-1 autocorrelation (~.978\u2013.991 training, up to .997 validation); never difference across recording boundaries.\n- Episode 1 found multiplicity-controlled HAC evidence for measured-state conditional associations s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3 in full quadratic regressions of changes on current state (H1\u2013H4). This is not definitive direct causality.\n- Remaining s1\u2192s3 and s3\u2192s1 pairs were screened in training (p=.0643 and .0794; not absence tests). Episode 2 HAC validation tests p=.510 and .264 at threshold .0125 did not support effects. Validation had already been descriptively inspected, and non-significance does not prove absence; both remain unresolved.\n- Tested lagged-state history beyond current quadratic state as a distinct driver/predictor class (H7): HAC block p=.195; leave-one-recording-out change R\u00b2 .59833 current-only vs .59825 with lagged terms. This was inconclusive and does not rule out subtle/longer memory or infer delayed causal edges.\n- Retained full quadratic model: previous and final submission validation one-step R\u00b2=.2457 vs VAR reference .1639. Training-only check gave change R\u00b2=.200 at one step and .633 at ten steps; 10-step push movement .41/.65 data ranges for 1/3-SD pushes. These support finite predictive rollout, not causal push validity; 30 terms leave overfitting/complexity concerns.\n\n## What to try next\n- Get new independent recordings or designed interventions/pushes, especially to resolve s1\u2194s3; avoid reusing already inspected validation data as confirmatory evidence.\n- Test robust conditional effects under plausible model alternatives (e.g. smooth nonlinear bases, noise/measurement-error sensitivity) and control shared trends; use multiplicity-adjusted inference and distinguish prediction from edge existence.\n- Compare a sparse/regularized quadratic or other low-complexity dynamics against the current 30-term model on genuinely new runs. Check longer rollouts and push responses against interventions if available.\n- Keep unresolved directions represented provisionally; do not interpret non-significance or fitted terms as causal absence/presence.\n"
+}

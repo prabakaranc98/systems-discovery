@@ -1,0 +1,388 @@
+{
+ "run_id": "20261204-151345-study-chain3-structured-0.4-42368-m001-minimal-sel-r0",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-minimal-sel-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_minimal_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04299,
+  "seconds": 147,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings \u00d72500, validation 2\u00d72500, dt=0.1, no missing values. s1/s2/s3 dimensionless; train ranges s1 [1.06984,3.76316], s2 [0.0762755,2.40953], s3 [0.658411,2.68492], validation ranges [0.0792,5.0334], [0.001,3.861], [0.001,2.6897]. Within-recording lag-1 autocorrelations are high (train about .978\u2013.991). Current-to-next pooled correlations are [[.990,-.391,.026],[-.518,.983,-.173],[.063,-.256,.989]], suggesting strongest cross-lag signals s1\u2194s2 but these can reflect shared dynamics/autocorrelation. Report includes per-recording stats and both splits.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s2 directly influences the instantaneous rate of change of s1, conditional on current s1 and s3.",
+   "prediction": "Adding all polynomial degree\u22643 terms involving s2 to a smoothed ds1/dt model yields a nonzero conditional effect; Newey\u2013West joint Wald p-value is below 0.01.",
+   "test_plan": "Smooth each recording separately using Savitzky\u2013Golay window 11/order 3, estimate derivative, regress on all monomials of total degree 1\u20133 plus constant. Compare joint significance of terms involving s2 using a Newey\u2013West HAC covariance with lag 20. This accounts partly for temporal dependence; report coefficients/effect consistency by recording as a caveat.",
+   "statistic": "Newey\u2013West HAC joint Wald chi-square p-value for terms involving s2",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H1",
+   "result": "target s1, source s2: df=10, Wald chi2=4574.638, HAC p=0.0",
+   "value": 0,
+   "alternatives": "Current-state polynomial controls remove measured s1/s3 dependence; Newey\u2013West lag-20 covariance reduces inflation from local autocorrelation. However a misspecified polynomial or smoothed derivative bias could still create apparent dependence, and p=0 is numerical underflow; this is strong conditional predictability, not definitive intervention evidence.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s1 directly influences the instantaneous rate of change of s2 conditional on s2 and s3.",
+   "prediction": "The joint HAC test for terms involving s1 in a cubic-state model of smoothed ds2/dt has p<0.001.",
+   "test_plan": "Use edge_tests.py: degree\u22643 polynomial full model and Newey\u2013West lag-20 covariance; test 10 coefficients that involve source. This is one of the multiple screened edges, so use a stricter criterion.",
+   "statistic": "HAC joint Wald p-value for source s1 terms in ds2/dt",
+   "op": "<",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H2",
+   "result": "target s2, source s1: df=10, Wald chi2=2220.585, HAC p=0.0",
+   "value": 0,
+   "alternatives": "The test conditions on all current measured states and uses HAC covariance; unresolved polynomial misspecification, derivative smoothing, or common unmeasured state effects remain possible, so interpret as direct-state predictive dependence under an autonomous observed-state model.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s3 directly influences the instantaneous rate of change of s2 conditional on s1 and s2.",
+   "prediction": "Terms involving s3 in the cubic-state ds2/dt model are jointly significant under Newey\u2013West lag-20 covariance, p<0.001.",
+   "test_plan": "Use edge_tests.py, testing the 10 cubic monomials involving s3 for target s2. HAC covariance accounts partly for serial dependence.",
+   "statistic": "HAC joint Wald p-value for source s3 terms in ds2/dt",
+   "op": "<",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H3",
+   "result": "target s2, source s3: df=10, Wald chi2=692.866, HAC p=2.13416e-142",
+   "value": 2.1341581233297484e-142,
+   "alternatives": "An observed-state cubic model is a useful control, with HAC adjustment for serial correlation. Strong significance could still reflect derivative-smoothing artifacts or omitted latent factors; test supports conditional predictive dependence rather than proof by intervention.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s2 directly influences the instantaneous rate of change of s3 conditional on s1 and s3.",
+   "prediction": "Terms involving s2 in the cubic-state ds3/dt model are jointly significant under Newey\u2013West lag-20 covariance, p<0.001.",
+   "test_plan": "Use edge_tests.py to test the 10 cubic monomials involving s2 for target s3. HAC covariance accounts partly for serial dependence.",
+   "statistic": "HAC joint Wald p-value for source s2 terms in ds3/dt",
+   "op": "<",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H4",
+   "result": "target s3, source s2: df=10, Wald chi2=724.764, HAC p=3.02580e-149",
+   "value": 3.0258043806136353e-149,
+   "alternatives": "Conditioning on the current other states and HAC covariance mitigate measured-state confounding and temporal autocorrelation. Polynomial misspecification, measurement noise, or hidden variables can still explain part of this association.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Quadratic state terms improve one-step change prediction over a linear VAR(1), and the gain generalizes to an unseen run.",
+   "prediction": "Leave-one-recording-out mean R\u00b2 for state-increment prediction improves by more than 0.003 with a degree-2 polynomial model versus linear.",
+   "test_plan": "Fit one-step \u0394state predictors on two training recordings, apply to the third, repeat across all recordings; standardized polynomial features and ridge \u03bb=0.01. Aggregate R\u00b2 across targets per held-out recording, then average paired degree-2 minus degree-1 scores.",
+   "statistic": "mean leave-one-recording-out R\u00b2 gain (degree 2 minus degree 1)",
+   "op": ">",
+   "threshold": 0.003,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.003,
+   "program": "cv_compare.py",
+   "hypothesis_id": "H5",
+   "result": "linear fold R\u00b2=[0.161095,0.199735,0.200642]; quadratic=[0.167938,0.203177,0.217647]; mean gain=0.00909693",
+   "value": 0.009096929412864052,
+   "alternatives": "Holding out whole recordings avoids adjacent-sample leakage and tests run-to-run transfer. Only three training runs mean fold variation is uncertain; quadratic gain may partly reflect differing state coverage, though all three folds improve.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "s1 directly influences the instantaneous rate of change of s3, conditional on current s2 and s3.",
+   "prediction": "In a pooled cubic state regression for smoothed ds3/dt, the HAC joint Wald test for all terms containing s1 has p < 0.001.",
+   "test_plan": "Use the prior edge-screening method unchanged: within-recording Savitzky\u2013Golay derivative (window 11, order 3, dt .1), all cubic monomials, pooled OLS, Newey\u2013West HAC lag 20. Test the joint contribution of the s1-containing terms for target s3.",
+   "statistic": "HAC joint Wald chi-square p-value for s1 terms in ds3/dt",
+   "op": "<",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "s3 directly influences the instantaneous rate of change of s1, conditional on current s1 and s2.",
+   "prediction": "In a pooled cubic state regression for smoothed ds1/dt, the HAC joint Wald test for all terms containing s3 has p < 0.001.",
+   "test_plan": "Use the prior edge-screening method unchanged: within-recording Savitzky\u2013Golay derivative (window 11, order 3, dt .1), all cubic monomials, pooled OLS, Newey\u2013West HAC lag 20. Test the joint contribution of the s3-containing terms for target s1.",
+   "statistic": "HAC joint Wald chi-square p-value for s3 terms in ds1/dt",
+   "op": "<",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.001,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H6",
+   "result": "target s3, source s1: df=10, Wald chi-square=9.439489206079159, HAC p=0.4909629173244603",
+   "value": 0.4909629173244603,
+   "alternatives": "The cubic measured-state regression and HAC lag mitigate measured-state nonlinear confounding and serial correlation, but non-significance is not evidence of absence: derivative smoothing, collinearity, limited power for weaker effects, measurement error, and hidden variables could obscure an edge. This test does not rule those out.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.001,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H7",
+   "result": "target s1, source s3: df=10, Wald chi-square=11.205572620779378, HAC p=0.3417279825087244",
+   "value": 0.3417279825087244,
+   "alternatives": "The cubic measured-state regression and HAC lag mitigate measured-state nonlinear confounding and serial correlation, but non-significance is not evidence of absence: derivative smoothing, collinearity, limited power for weaker effects, measurement error, and hidden variables could obscure an edge. This test does not rule those out.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the existing degree-2 ridge transition model: its prior leave-one-recording-out gain is supported by H5, and the training-only check shows useful rollout prediction (10-step change R\u00b2=0.633) with moderate pushed-state movement (\u22640.65 data range at 3 SD). Retain all six ranked graph pairs; put the two screened non-significant candidates last rather than claim absence, because H6/H7 are only failures to find evidence. Submit this version first to obtain the sole validation score, then use the remaining submission only if a training-only alternative is better justified.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "For the quadratic one-step transition model, stronger ridge regularization (\u03bb=0.1 rather than \u03bb=0.01) improves prediction on unseen training recordings.",
+   "prediction": "Leave-one-recording-out mean aggregate change R\u00b2 at \u03bb=0.1 exceeds the \u03bb=0.01 score by more than 0.003.",
+   "test_plan": "Fit identical standardized degree-2 monomial features and grouped recording folds as H5, changing only ridge \u03bb. Compare held-out aggregate R\u00b2 for each fold; never split adjacent points across folds.",
+   "parent": "H5",
+   "statistic": "mean grouped-CV R\u00b2(\u03bb=.1) minus mean grouped-CV R\u00b2(\u03bb=.01)",
+   "op": ">",
+   "threshold": 0.003,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.003,
+   "program": "ridge_cv.py",
+   "hypothesis_id": "H8",
+   "result": "lambda_0.01_fold_R2=[0.1679380298466001, 0.20317718416540365, 0.21764705358309033]; lambda_0.1_fold_R2=[0.16793398040012597, 0.20318783842131116, 0.2176423938297325]; mean_gain=6.483520251787667e-07",
+   "value": 6.483520251787667e-07,
+   "alternatives": "Only three independent folds are available, but the virtually zero improvement is consistent across the same evaluation design. The comparison rules out a practically meaningful gain at this particular stronger penalty, not every possible regularization setting.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the submitted degree-2 ridge model for the final hand-in. It obtained validation change R\u00b2=0.2457 versus the stated linear VAR reference 0.1639. The only new regularization comparison (H8) found essentially zero grouped-CV gain from \u03bb=.1 over .01, so there is no training-only justification to spend the second submission on that variant. Degree 3 had also underperformed degree 2 in the existing grouped-CV scan. Keep the conservative ranked graph; H6/H7 non-significance is not converted into edge absence.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04299,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.2457,
+   "error": "",
+   "hypothesis": "The dynamics are moderately nonlinear; one-step quadratic polynomial transition models generalize across recordings better than a linear model. Four conditional influences have strong smoothed-derivative HAC evidence (s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3). The remaining directions were screened without significant evidence but are retained with low graph confidence rather than declared absent.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.14340416233649106
+    },
+    "heldout_r2": 0.1687839095666861,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": "# Episode 1 notes\n\n## What we learned\n- The training split has 3 independent recordings \u00d72500 samples and validation 2\u00d72500, dt=0.1, no missing values. Variables are dimensionless and positive. Training autocorrelations are high (~.978\u2013.991), so raw lagged correlations are not causal evidence.\n- Smoothed derivatives (Savitzky\u2013Golay window 11, order 3) with cubic polynomial state controls and Newey\u2013West HAC lag 20 gave strong conditional dependence evidence: s2\u2192s1 (Wald \u03c7\u00b2=4574.6, p underflowed 0), s1\u2192s2 (2220.6, p underflowed 0), s3\u2192s2 (692.9, p=2.13e-142), and s2\u2192s3 (724.8, p=3.03e-149). This is conditional predictive evidence, not an intervention proof. Screening for s3\u2192s1 and s1\u2192s3 was not significant (p=.491 and .342); do not interpret as established absences.\n- Held-one-recording-out prediction of one-step changes supported mild nonlinearity: quadratic polynomial mean R\u00b2 .1963 vs linear .1872, gain .00910, with improvement in all three folds. Cubic was slightly worse than quadratic in exploratory CV. Training baseline R\u00b2 is only moderate.\n- Built `model.py` as a ridge-regularized degree-2 next-state polynomial model, `equations.json` as its corresponding change-rate polynomial (divide increments by dt=.1), and `graph.json` ranks the four supported screened links highest while retaining the two weak, unexcluded pairs.\n\n## Next episode\n- First inspect this notebook and the files; keep the training-only analysis intact. Run `check` before submission to assess rollout stability and graph coverage, then adjust if necessary. Submit a model and assess the validation score (only score feedback is available).\n- If doing further identification, test more robustly across smoothing windows and derivatives / one-step increment regressions, and assess coefficient stability across recordings. A non-significant screening p-value is not evidence that an edge is absent. Keep independent recordings separate for lag construction.\n- Potentially compare a lower-complexity shrunk quadratic model with a selectively sparse model. Avoid adding cubic terms merely because in-sample fit rises; the training-held-out-recording results favored degree 2.\n"
+}

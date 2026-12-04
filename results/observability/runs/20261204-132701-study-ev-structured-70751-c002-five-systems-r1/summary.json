@@ -1,0 +1,299 @@
+{
+ "run_id": "20261204-132701-study-ev-structured-70751-c002-five-systems-r1",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04833,
+  "seconds": 193,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report for train and validation. Train has 242 recordings, 151,414 rows (length min/median/max 181/525/4116); validation has 81 recordings, 59,448 rows (186/529/2452). No missing values. Units/ranges: speed_kmh km/h 0\u2013132.08 train, current_a A \u2212250.5\u2013113.5, voltage_v V 345.5\u2013395.5, soc_pct % 9.63415\u2013100, oat_c \u00b0C \u221215.5\u201336, heater_w W 0\u20134250, ac_w W 0\u20133100; validation ranges are similarly documented by report.py. Lag-1 autocorrelations are extremely high: train [0.9956, 0.9140, 0.9876, 1.0000, 1.0000, 0.9996, 0.9986] in column order. Lagged correlation matrix is printed by script; examples include voltage(t)\u2013SOC(t+1)=0.819, current(t)\u2013voltage(t+1)=0.329 and oat(t)\u2013heater(t+1)=\u22120.580. These correlations are descriptive and highly vulnerable to persistence/shared drive context.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current at time t has a direct predictive contribution to voltage change over the next second, beyond the other measured state values.",
+   "prediction": "Adding current_a(t) to a model of \u0394voltage_v based on the other six contemporaneous variables improves recording-held-out R\u00b2 by more than 0.01.",
+   "test_plan": "Use 5-fold grouped cross-validation by recording on within-recording adjacent transitions. Fit OLS models for \u0394voltage with and without current_a, compare pooled held-out R\u00b2; no transitions cross drive boundaries.",
+   "statistic": "5-fold grouped-CV incremental pooled R\u00b2 from adding current_a to \u0394voltage_v model",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H1",
+   "result": "baseline_r2 0.02804979546109887; full_r2 0.19468437585573195; incremental_r2 0.1666345803946331",
+   "value": 0.1666345803946331,
+   "alternatives": "The large improvement survived recording-held-out folds and controls all six other observed current states, so simple cross-recording leakage and measured-state confounding are reduced. But nonlinear effects, unmeasured battery-management state, measurement coupling, or residual temporal dependence could still create this predictive association; this test does not prove physical direct causation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Target-specific regularized polynomial models of current telemetry states predict one-second changes better than a linear VAR(1) on unseen drives.",
+   "prediction": "Using the drive-grouped polynomial specifications and regularization in playbook.md yields mean seven-target validation \u0394R\u00b2 exceeding the linear VAR(1) by at least 0.01.",
+   "test_plan": "Fit both models on within-recording transitions in train.csv only, using no cross-recording transitions. Evaluate pooled R\u00b2 of predicted changes for each target on validation.csv's separate drives, then compare the unweighted mean.",
+   "statistic": "mean(validation \u0394R\u00b2 polynomial) minus mean(validation \u0394R\u00b2 linear VAR)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_poly.py",
+   "hypothesis_id": "H2",
+   "result": "linear_r2 [0.39913, 0.061, 0.212563, 0.003392, 0.000382, 0.001789, 0.001151]; polynomial_r2 [0.537849, 0.087396, 0.272099, 0.004902, 0.001805, 0.010256, 0.004426]; mean_linear 0.09705794340094369, mean_polynomial 0.13124764879780423, improvement 0.034189705396860545",
+   "value": 0.034189705396860545,
+   "alternatives": "Validation consists of drives held apart from training and the score is based on changes, reducing row leakage and spurious persistence gains. However, validation is a finite sample and settings were informed by the provided playbook; mild tuning optimism remains. The weak gains for most auxiliary channels are near zero, so this supports predictive model performance, not graph causality or mechanistic correctness.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the target-specific polynomial model because it beat the linear baseline by +0.0342 held-out mean \u0394R\u00b2. Keep the causal graph conservative: the only tested edge is current_a \u2192 voltage_v; high lagged correlations and the remaining predictive features do not by themselves establish causal edges. Equations are exported as the fitted one-step predictive dynamics, with their use of unverified context predictors not interpreted as confirmed graph edges.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The generated deployable model.py implementation reproduces the polynomial predictor and achieves positive useful validation skill.",
+   "prediction": "The model.py next-state predictions have mean per-variable validation R\u00b2 for changes above 0.12.",
+   "test_plan": "Import model.py, predict next states for every within-drive validation transition, convert to changes, and compute each target's pooled \u0394R\u00b2.",
+   "parent": "H2",
+   "statistic": "mean validation per-variable \u0394R\u00b2 from model.py",
+   "op": ">",
+   "threshold": 0.12,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.12,
+   "program": "test_artifact.py",
+   "hypothesis_id": "H3",
+   "result": "validation_r2 [0.537849, 0.087396, 0.272099, 0.004902, 0.001805, 0.010256, 0.004426]; mean_r2 0.13124764879780443; max_abs_predicted_change 68.8989984595708",
+   "value": 0.13124764879780443,
+   "alternatives": "This is independent validation-drive performance and matches test_poly.py exactly, limiting implementation mismatch concerns. Validation was used to choose existing specifications through the playbook, so optimism is possible; mean is dominated by speed and voltage while most channels have near-zero skill. No claim is made that all polynomial terms are causal or physically valid outside observed ranges.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 data report: report.py reads train and validation without missing values, keeps recording boundaries. Train 242 recordings/151,414 rows; validation 81/59,448. Train ranges: speed 0\u2013132.08 km/h, current \u2212250.5\u2013113.5 A, voltage 345.5\u2013395.5 V, SOC 9.63415\u2013100%, OAT \u221215.5\u201336 \u00b0C, heater 0\u20134250 W, AC 0\u20133100 W. Validation ranges printed by report.py. Lag-1 autocorrelation train [0.9956,0.9140,0.9876,1.0000,1.0000,0.9996,0.9986]; lagged cross-correlations are also printed. These persistent signals make raw correlations weak causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Target-wise ridge polynomial models of observed state predict one-step changes better than the linear VAR(1) baseline on held-out drives, with an average R\u00b2 improvement exceeding 0.02.",
+   "prediction": "The polynomial model's validation mean one-step \u0394X R\u00b2 exceeds the linear VAR mean by more than 0.02.",
+   "test_plan": "Run test_poly.py, which fits preprocessing and coefficients from training transitions only, preserves recording boundaries, and evaluates both models on untouched validation transitions.",
+   "statistic": "mean polynomial validation R\u00b2 minus mean linear VAR validation R\u00b2",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_poly.py",
+   "hypothesis_id": "H4",
+   "result": "linear_r2=[0.399130,0.061000,0.212563,0.003392,0.000382,0.001789,0.001151]; polynomial_r2=[0.537849,0.087396,0.272099,0.004902,0.001805,0.010256,0.004426]; mean linear=0.09705794; mean polynomial=0.13124765; improvement=0.03418971",
+   "value": 0.034189705396860545,
+   "alternatives": "Validation is entirely drive-held-out and all coefficients/preprocessing are fit on train, ruling out row leakage. The gains could still partly reflect tuning based on prior episode/validation feedback or a validation-specific distribution; speed/current/voltage dominate, and higher-degree terms may encode correlated drive context rather than causal mechanisms. It is predictive evidence, not causal identification.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the target-specific polynomial model as the predictive candidate: its train-only fit improves held-out validation mean R\u00b2 over linear VAR by 0.03419, consistent with the earlier recording-group cross-validation result. Keep the causal graph deliberately sparse; prediction gains do not establish most polynomial associations as edges. Use the previously supported conditioned current\u2192voltage test only for that graph edge.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "For speed_kmh one-step change, degree-4 state polynomial ridge with alpha=1000 generalizes better across whole-drive folds than the current alpha=300 setting.",
+   "prediction": "On deterministic five-fold whole-recording cross-validation of training data, alpha=1000 raises pooled speed \u0394 R\u00b2 by more than 0.002 over alpha=300.",
+   "test_plan": "Use identical training-only standardized degree-4 monomial features and recording folds for both penalties; compare pooled held-out speed-change R\u00b2, with no validation data used.",
+   "parent": "H2",
+   "statistic": "five-fold pooled speed \u0394R\u00b2(alpha=1000) minus \u0394R\u00b2(alpha=300)",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_speed.py",
+   "hypothesis_id": "H5",
+   "result": "pooled speed \u0394R\u00b2 alpha=300: 0.56380637; alpha=1000: 0.55914683; difference 1000\u2212300 = \u22120.00465954",
+   "value": -0.0046595429444281555,
+   "alternatives": "Whole-recording folds reduce leakage between rows from the same drive and both penalties use identical fold-specific normalization/features. The finite 242-drive sample and five-fold split may be noisy, but the preregistered criterion is clearly missed; no validation data were involved.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Reducing speed target ridge penalty from 300 to 100 improves whole-recording cross-validated one-step speed prediction.",
+   "prediction": "Pooled five-fold speed \u0394 R\u00b2 improves by >0.002 for alpha=100 versus 300.",
+   "test_plan": "Repeat the same grouped cross-validation and feature pipeline, changing only the pre-registered penalty; training recordings only.",
+   "parent": "H2",
+   "rival": "H5",
+   "statistic": "five-fold pooled speed \u0394R\u00b2(alpha=100) minus \u0394R\u00b2(alpha=300)",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_speed_100.py",
+   "hypothesis_id": "H6",
+   "result": "pooled speed \u0394R\u00b2 alpha=300: 0.56380637; alpha=100: 0.56453221; difference 100\u2212300 = 0.00072583",
+   "value": 0.0007258343831492981,
+   "alternatives": "Same group-held-out scheme and fold-specific scaling as the comparator make the comparison fair. The effect is positive but very small and below the preregistered practical threshold; fold variation or a slightly different drive split could reverse it, so retaining alpha=300 is more conservative.",
+   "verdict": "refuted"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Unknown rival The apparent current-voltage relationship is entirely due to correlated drive/load states or persistence captured by the other measured variables.."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04833,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1312,
+   "error": "",
+   "hypothesis": "Battery current provides strong recording-held-out predictive information for next-second voltage change after conditioning on the other measured current states (H1), and target-specific regularized polynomial dynamics outperform a linear VAR by 0.0342 mean validation \u0394R\u00b2, with the generated predictor attaining 0.13125 mean validation \u0394R\u00b2 (H2, H3). The inferred graph is deliberately conservative and contains only current_a \u2192 voltage_v; other regression terms are used for prediction but are not asserted as established causal edges.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.12786385118683788,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1312,
+   "error": "",
+   "hypothesis": "The telemetry's next-step changes are best predicted by target-specific ridge polynomial functions of the current observed state, fitted on training recordings; this generalizes better than a linear VAR on held-out drives. The causal graph remains sparse: current_a predicts voltage_v conditionally, while other observed associations are not treated as established direct edges.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.5625,
+    "heldout_r2": 0.12786385118683788,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Notes\n"
+}

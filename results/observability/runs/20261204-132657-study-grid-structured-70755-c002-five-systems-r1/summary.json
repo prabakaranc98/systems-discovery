@@ -1,0 +1,454 @@
+{
+ "run_id": "20261204-132657-study-grid-structured-70755-c002-five-systems-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06614,
+  "seconds": 187,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Report: train has 3 recordings \u00d7 4000 rows (0\u2013199.95 s at 0.05 s); validation 2 \u00d7 4000, same sampling. Columns are w1\u2013w5 and phi2\u2013phi5; no missing values. w ranges about -1.51 to 1.45 (frequency-deviation units unspecified); phases range -1.21 to 0.58 rad. Lag-1 autocorrelations are 0.975\u20130.978 for frequencies and 0.993\u20130.996 for phases. Within-recording first-difference correlations show frequency correlations mostly around -0.1 between some buses, while phase-difference correlations are 0.39\u20130.52. Differences were computed only within recordings.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each relative phase obeys d(phi_i)/dt = w_i - w1 (with bus 1 phase fixed at zero).",
+   "prediction": "On held-out validation recordings, the trapezoidal one-step phase-change prediction 0.05/2*((w_i-w1)_t+(w_i-w1)_{t+1}) has pooled R\u00b2 above 0.98 against observed phase changes.",
+   "test_plan": "Compute one-step phase increments only within validation recordings and compare the stated physics prediction against observed changes, using pooled residual R\u00b2 over phi2\u2013phi5.",
+   "statistic": "pooled validation phase-increment R\u00b2 for trapezoidal phase kinematics",
+   "op": ">",
+   "threshold": 0.98,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phase.py",
+   "hypothesis_id": "H1",
+   "result": "n=31992; phase_increment_R2=0.9965725202742467; RMSE=0.0014616776938083465",
+   "value": 0.9965725202742467,
+   "alternatives": "High phase autocorrelation alone could make increments small, but the statistic is against measured changes rather than predicting unchanged phase; the derivative-difference relation fits at a much tighter error. This validates kinematics, not network topology.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The network has reciprocal sine-coupled links 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135; each link contributes positively to the two endpoint swing equations in the convention sin(theta_neighbor-theta_self), where theta1=0 and theta_i=phi_i.",
+   "prediction": "Unrestricted bus-local regressions of frequency derivatives on own frequency and sine phase differences for every other bus will estimate positive coefficients above 1.0 in both endpoint equations for each of these six links.",
+   "test_plan": "Fit per-bus ordinary least squares on all training recordings to finite-difference dw/dt using intercept, own w, and all candidate neighboring phase-difference sine terms. Compute the minimum across six asserted links and both endpoint directional estimates; compare with pre-registered threshold. Keep recordings separate when differencing.",
+   "statistic": "minimum fitted sine coefficient across both endpoints of the six proposed links",
+   "op": ">",
+   "threshold": 1.0,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_edges.py",
+   "hypothesis_id": "H2",
+   "result": "Bus-local coefficient maps (neighbors in bus order excluding self): bus1 {2:1.8634,3:-0.0316,4:0.2537,5:1.8641}; bus2 {1:1.9937,3:2.0422,4:1.9207,5:-0.0356}; bus3 {1:0.0762,2:2.0060,4:1.8274,5:0.0729}; bus4 {1:0.0686,2:1.8682,3:1.9770,5:2.0293}; bus5 {1:2.0732,2:-0.0233,3:0.0858,4:1.9454}. Asserted edge endpoint minima=[1.8634,1.8641,2.0060,1.8682,1.8274,1.9454]; minimum=1.8274348383763481.",
+   "value": 1.8274348383763481,
+   "alternatives": "The full candidate set controls for competing pairwise sine effects, and clear reciprocal estimates near 2 contrast with most nonedges near zero. However autocorrelation reduces effective sample size, and phase differences are correlated; an unmodeled common driver can mimic coupling. This regression alone is associational, and the weaker apparent bus1\u20134 coefficient warns against overinterpreting individual fits.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The remaining bus pairs 1\u20133, 1\u20134, 2\u20135, and 3\u20135 are not directly connected.",
+   "prediction": "In the same all-candidate bus-local regressions, each nonedge's available directional sine coefficients will have absolute value below 0.5, substantially smaller than asserted line coefficients.",
+   "test_plan": "Using the per-bus all-candidate OLS estimates from test_edges.py, compute maximum absolute coefficient over both endpoints for nonedges among buses 2\u20135 and over the sole observed phase direction for bus-1 pairs.",
+   "parent": "H2",
+   "statistic": "maximum absolute directional coefficient among candidate nonedge coefficients",
+   "op": "<",
+   "threshold": 0.5,
+   "about": [
+    {
+     "source": "phi3",
+     "target": "w1",
+     "present": false
+    },
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": false
+    },
+    {
+     "source": "phi5",
+     "target": "w2",
+     "present": false
+    },
+    {
+     "source": "phi2",
+     "target": "w5",
+     "present": false
+    },
+    {
+     "source": "phi5",
+     "target": "w3",
+     "present": false
+    },
+    {
+     "source": "phi3",
+     "target": "w5",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_nonedge.py",
+   "hypothesis_id": "H3",
+   "result": "Nonedge absolute coefficients [1\u20133: 0.0316, 1\u20134: 0.2537, 2\u20135: 0.0356, 3\u20135: 0.0729] (each available directional estimate); maximum=0.25370227168938175.",
+   "value": 0.25370227168938175,
+   "alternatives": "The nonedges stay small even when all pairwise candidates are included, and reciprocal line estimates from H2 are much larger. Collinearity, finite precision, and common unobserved inputs could still conceal weaker or indirect influences; failure to see a coefficient is not a causal intervention. The 1\u20134 estimate is the largest nonedge and merits caution.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency dynamics follow a sparse swing form: per-bus constant bias and self-damping plus sine phase-difference terms on the selected lines, with shared reciprocal line coefficients; phase dynamics follow H1.",
+   "prediction": "Fit parameters only on training recordings will yield held-out validation mean-per-variable one-step change R\u00b2 greater than 0.55 when using the swing acceleration and phase kinematics (integrating phase with predicted trapezoidal frequency).",
+   "test_plan": "Fit one joint linear least-squares model to train finite-difference accelerations with five bus intercepts, five own-frequency terms, and six shared edge couplings. Predict one step on validation, without crossing recording boundaries; report per-variable and mean change R\u00b2.",
+   "parent": "H2",
+   "statistic": "mean validation one-step change R\u00b2 across all nine variables",
+   "op": ">",
+   "threshold": 0.55,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_swing.py",
+   "hypothesis_id": "H4",
+   "result": "Train-fit parameters: biases [1.4853,-0.4688,-0.4991,0.9953,-1.5195], self-frequency coefficients [-0.0265,-0.0510,0.0155,-0.0343,-0.0175], shared edge couplings [1.9683,2.0247,2.0397,1.9209,1.9381,2.0373] for (1\u20132,1\u20135,2\u20133,2\u20134,3\u20134,4\u20135). Validation per-variable one-step change R\u00b2 [0.1909,0.3420,0.2344,0.3076,0.1984,0.9924,0.9903,0.9910,0.9907]; mean=0.581966783.",
+   "value": 0.5819667830041944,
+   "alternatives": "This is a held-out check across independent recordings and accounts for recording boundaries, so it is not just in-sample fit. Phase kinematics account for most of the score; frequency R\u00b2 is much weaker. In this refit the self-frequency coefficients are near zero rather than the approximately -0.5 reported in older playbook runs, so this score supports predictive utility of the sparse sine-coupled form but not a precise damping value. Frequency increments remain noisy and model misspecification is possible.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "A one-step frequency predictor using two consecutive observed states (VAR(2)) contains predictive information beyond VAR(1), potentially improving frequency-change prediction; phase updates remain governed by the already-tested kinematic relation.",
+   "claim": "Lagged frequency history improves out-of-recording frequency prediction over a VAR(1) fit.",
+   "prediction": "Leave-one-recording-out mean frequency change R\u00b2 from VAR(2) fitted on the other two recordings exceeds VAR(1) by at least 0.005.",
+   "test_plan": "For each training recording, fit the models on the other recordings only; predict all within-recording next steps, and compare pooled per-frequency change R\u00b2 over the three held-out recordings. Include no cross-recording transitions.",
+   "statistic": "LO-recording-out frequency mean R\u00b2(VAR2)-mean R\u00b2(VAR1)",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "Leave-one-training-recording-out evaluation refuted the prespecified meaningful VAR(2) gain. VAR(1) mean frequency-change R\u00b2 was 0.255225; VAR(2) was 0.254392; difference -0.000833, below the required +0.005.",
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_var2.py",
+   "hypothesis_id": "H5",
+   "result": "VAR1 per_frequency_change_R2 [0.211469, 0.3120447, 0.2163766, 0.3248065, 0.2114281] mean 0.25522498503424573; VAR2 per_frequency_change_R2 [0.2102253, 0.3114729, 0.2152747, 0.3250387, 0.2099464] mean 0.25439160787990567; difference_VAR2_minus_VAR1 -0.0008333771543400648",
+   "value": -0.0008333771543400648,
+   "alternatives": "The recording-level holdout checks transfer between independent runs and avoids random adjacent-sample leakage. Similar high autocorrelation and the enormous number of samples can still mask episode-specific effects, but the slight negative result gives no basis to increase model complexity with a second state lag.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "A sinusoidal phase-difference feature basis adds predictive value to VAR(1) frequency prediction beyond its linear state features.",
+   "claim": "Adding pairwise sin(theta_j-theta_i) features to a VAR(1) predictor improves frequency-change predictions across held-out recordings.",
+   "prediction": "Leave-one-recording-out mean frequency change R\u00b2 of augmented VAR1 exceeds plain VAR1 by more than 0.005.",
+   "test_plan": "Construct all ten candidate undirected phase-pair sine features using theta1=0, append them to current-state VAR1 frequency prediction, fit on two recordings, test on the third, and pool per-frequency change R\u00b2. No transitions cross recordings.",
+   "statistic": "LO-recording-out mean frequency change R\u00b2(augmented VAR1)-VAR1",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "text": "The prespecified LO-recording-out test does not support augmenting VAR(1) with all pairwise phase sines: plain VAR1 mean frequency-change R\u00b2 was 0.255225 and the augmented model was 0.254772 (difference -0.000453).",
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_sine_aug.py",
+   "hypothesis_id": "H6",
+   "result": "VAR1 per_frequency_change_R2 [0.211469, 0.3120447, 0.2163766, 0.3248065, 0.2114281] mean 0.25522498503424573; SINE_AUG per_frequency_change_R2 [0.2121176, 0.3109314, 0.2163534, 0.3234348, 0.2110249] mean 0.2547724235357177; difference_augmented_minus_VAR1 -0.00045256149852801464",
+   "value": -0.00045256149852801464,
+   "alternatives": "The recording-level split limits serial leakage and tests transfer to unseen runs. Linear VAR terms can already approximate sine couplings locally, and noisy acceleration makes small nonlinear benefits hard to resolve; regardless, this test gives no cross-recording evidence for a >0.005 gain.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "The unregularized VAR1 fit may have small finite-sample coefficient variance; modest ridge shrinkage of the state-to-next-frequency slopes could improve prediction on unseen recordings.",
+   "claim": "A ridge-regularized VAR1 improves leave-one-recording-out frequency-change prediction by a practically meaningful amount over OLS VAR1.",
+   "prediction": "The best predeclared ridge penalty among 0.1, 1, 10, 100 applied to centered slope coefficients yields mean frequency-change R\u00b2 at least 0.005 above OLS.",
+   "test_plan": "Use the same leave-one-recording-out folds as the prior predictor tests. Center predictors and responses using training means; fit slope via (Xc'Xc+lambda I)^-1 Xc'Yc, scan fixed penalties 0.1/1/10/100, report all and the best-fold-prediction mean R\u00b2 against OLS.",
+   "statistic": "max LO-recording-out ridge mean frequency-change R\u00b2 minus OLS VAR1 mean",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "text": "Ridge did not beat OLS in the prespecified leave-one-recording-out comparison. The best penalty was 0.1, with mean frequency-change R\u00b2 0.255223 versus OLS 0.255225 (gain -0.000002); stronger penalties degraded performance.",
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_ridge.py",
+   "hypothesis_id": "H7",
+   "result": "OLS mean 0.25522498503424484; R0.1 mean 0.25522264762606683; R1 mean 0.2551739764054939; R10 mean 0.2520914312078557; R100 mean 0.043029095755576875; difference_best_minus_OLS -2.337408178010314e-06",
+   "value": -2.337408178010314e-06,
+   "alternatives": "The folds test transfer across runs and use many samples per fit, reducing ordinary finite-sample variance. LO over only three recordings has limited resolution, and optimizing among penalties mildly favors ridge, so the near-zero best difference cannot establish improvement. VAR1 remains preferred by simplicity and prior validation score.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the train-fitted VAR(1) one-step frequency predictor and trapezoidal phase kinematics for the prediction code: both nonlinear sine augmentation and a second lag failed recording-level predictive checks, and ridge shrinkage did not help. Retain the sparse reciprocal sine-coupled swing equations and six-line graph for interpretation because the earlier edge and equation tests supported them, but do not overstate damping (it was weak/inconsistent in the prior refit). Remove unsupported frequency self-loops from the graph; keep phase-to-frequency couplings only for identified line endpoints and the tested frequency-to-relative-phase kinematics.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "about: unknown variable in {'source': 'phi1', 'target': 'w3', 'present': False}; use the variable names ['w1', 'w2', 'w3', 'w4', 'w5', 'phi2', 'phi3', 'phi4', 'phi5']."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06614,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5879,
+   "error": "",
+   "hypothesis": "Relative angles satisfy dphi_i/dt=w_i-w1; frequency dynamics are well described by bus-specific biases and reciprocal sine couplings over the sparse undirected topology {1-2, 1-5, 2-3, 2-4, 3-4, 4-5}. Candidate nonedges have small fitted coefficients. Empirical frequency self terms were near zero in this refit, so their precise interpretation is uncertain; model.py uses a train-fitted linear one-step frequency predictor and trapezoidal phase kinematics for prediction.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.017252481194744596
+    },
+    "heldout_r2": 0.5749786254062529,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5879,
+   "error": "",
+   "hypothesis": "The relative phases obey d(phi_i)/dt = w_i-w1. Frequency accelerations are explained by a sparse reciprocal sine-coupled network with direct lines 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135, plus small bus-specific biases and weak/uncertain self-frequency effects. The held-out predictive model therefore uses a train-fitted VAR(1) for next-step frequencies and the tested trapezoidal kinematic relation for phases; recording-held-out tests did not support a second lag, added sine predictors over VAR(1), or ridge shrinkage for prediction.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.017252481194744596
+    },
+    "heldout_r2": 0.5749786254062529,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "Episode 1 (fresh run): report found 3 train and 2 validation recordings, 4000 rows each, dt=0.05 s, no missing values. Phase trapezoid relation was very strong on validation: R\u00b2=0.99657. Local bus regressions with every candidate sine interaction recovered reciprocal edges 1-2, 1-5, 2-3, 2-4, 3-4, 4-5 (coefficients about 1.83\u20132.04); nonedges were small (largest absolute coefficient 0.254, on 1-4). These support the six-line topology.\n\nImportant caveat: in this run, a joint shared-coupling fit gave correct coupling coefficients (~1.92\u20132.04) and plausible bus biases but self-w coefficients near zero (-0.05 to 0.02), unlike earlier playbook fits near -0.5. The held-out sparse-sine model still performed moderately (mean change R\u00b2 0.582), but do not state damping confidently without diagnosing/regression cross-checks. A train-fitted VAR frequency predictor with trapezoidal phase updates submitted at validation R\u00b2=0.5879, essentially the stated VAR baseline 0.5880. Retain both physics and VAR predictors as comparisons; try per-recording cross-validation/blending and inspect feature indexing/acceleration target for damping mismatch next time.\n\nEpisode 2: repeated submission of the train VAR(1) frequency mapping plus trapezoidal phase update scored 0.5879 vs 0.5880 reference. LO-recording-out tests: VAR(2) minus VAR(1) frequency change R\u00b2=-0.000833; adding all pairwise sines=-0.000453; ridge best gain=-0.000002. Thus, keep a simple VAR predictor for score and cite the earlier physics tests for causal structure, while describing damping as uncertain. The clean graph has 6 undirected physical lines represented via endpoint-phase -> frequency arrows and 8 kinematic w -> phi edges, without self loops.\n"
+}

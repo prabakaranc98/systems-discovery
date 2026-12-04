@@ -1,0 +1,186 @@
+{
+ "run_id": "20261204-133223-study-particles-structured-0.2-5857-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.07141,
+  "seconds": 222,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 3,
+  "decisions": 0,
+  "refusals": 2,
+  "status": {
+   "open": 1,
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 200 s recordings (4000 samples each) and validation 2 recordings; state ranges roughly positions \u00b11.7 and velocities \u00b13.3. Time step 0.05 s. Need infer accelerations from velocity increments while respecting recording boundaries; positions evolve smoothly but observed noise may affect derivatives.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Positions obey xdot_i\u2248v_i; accelerations are driven predominantly by the four particle positions and velocities, with a shared pairwise interaction law and linear damping.",
+   "prediction": "Regressing finite-difference accelerations on v_i, own/relative positions and pairwise nonlinear functions should predict held-out one-step velocity changes substantially better than a linear VAR; position changes should be close to 0.05*v_i.",
+   "test_plan": "Fit candidate acceleration models with train recordings only; assess by held-out recording cross-validation and validation R\u00b2, comparing linear, polynomial, and sinusoidal pairwise features; inspect coefficients and residual patterns.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "fitcheck.py",
+   "hypothesis_id": "H1",
+   "result": "Leave-one-recording-out acceleration R\u00b2: linear state model \u22480.065; pairwise-relative polynomial/sine library \u22480.12; self-coordinate odd polynomial plus velocities \u22480.270 (0.266\u20130.274 across folds). Broad unregularized feature models gave validation acceleration R\u00b2 \u22480.25. Self-coordinate nonlinearities improve prediction; pairwise candidates worse.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dominant equation is an independent damped quartic-well oscillator for each particle, approximately vdot_i = -k*x_i^3 - gamma*v_i; cross-particle forces are negligible.",
+   "prediction": "A per-particle regression on 1, x_i, x_i^3 and v_i will achieve nearly the same held-out acceleration R\u00b2 as broader state models, with a stable negative cubic coefficient and damping coefficient across recordings and particles.",
+   "test_plan": "Fit constrained per-particle candidate equations on two recordings and evaluate the third, repeat across recordings; compare degrees/terms, inspect coefficient stability, validation performance and position finite-difference agreement with v.",
+   "parent": "H1",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "singlefit.py",
+   "hypothesis_id": "H2",
+   "result": "Per-coordinate 1+x_i+x_i^3+v_i fits gave mean recording-held-out accel R\u00b2=0.266 and validation 0.24\u20130.27; coefficients averaged across particles were x: 3.38\u20133.81, x\u00b3: \u22123.84 to \u22124.01, v: \u22120.54 to \u22120.59. Adding other positions raised CV to \u22480.271 and produced repeatable positive coefficients on adjacent coordinates (about 0.25\u20130.37), while non-neighbor coefficients were near zero. Thus the Duffing self-force claim is supported, but the assertion of negligible cross-particle forces is refuted.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dynamics are a chain of four Duffing oscillators: xdot_i=v_i and vdot_i\u22484*x_i\u22124*x_i^3\u22120.55*v_i+0.30*sum_{j adjacent to i}(x_j\u2212x_i), with links 1\u20132\u20133\u20134 and no 1\u20134 link.",
+   "prediction": "A shared-parameter spring-difference model should recover coefficients near (4,\u22124,\u22120.55,0.30) and outperform an uncoupled model in leave-one-recording-out prediction. The 1\u20134 edge should not provide useful additional prediction.",
+   "test_plan": "Compare path, ring and uncoupled candidate graph regressions under recording-held-out CV; additionally fit a pooled shared-parameter relative-position model and evaluate coefficient recovery and validation R\u00b2.",
+   "parent": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "spring.py",
+   "hypothesis_id": "H3",
+   "result": "Pooled path-relative model recovers coefficients 3.84\u20133.96 for x, \u22123.87 to \u22123.95 for x\u00b3, \u22120.55 to \u22120.57 for v and +0.304 to +0.314 for neighbor relative displacement. Recording-held-out acceleration R\u00b2 \u22480.272 versus 0.266 uncoupled. topology.py shows path CV\u22480.27153, ring 0.27147 and complete 0.27127; fitted wrap edge coefficients are near zero while path edges are \u22480.25\u20130.37.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The workspace carries forward episode-1 analysis and a first submission scoring validation one-step R\u00b2=0.6224. Each recording has 4,000 samples at 0.05 s; three train and two validation recordings. Position ranges are roughly \u00b11.7. Prior evidence in notes/lab suggests noisy four-oscillator Duffing dynamics with chain coupling, but I will independently audit the saved fitted predictor and test whether improved integration/noise-aware fitting beats the existing model.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The current physics-formula predictor is not necessarily optimal for the one-step score because observed increments include thermal noise and finite-step effects; directly fitting the conditional mean of each state increment from the current measured state can improve validation prediction, especially for position increments.",
+   "prediction": "A regularized/pooling or per-particle regression of \u0394x and \u0394v will outperform the existing constant-acceleration update under recording-held-out evaluation and validation score; parameters should remain stable across held-out recordings.",
+   "test_plan": "Compare the saved physical model against one-step direct-increment regression candidates with self Duffing and chain-relative features using leave-one-recording-out CV. Fit on all train recordings, assess both per-variable and averaged validation R\u00b2, and inspect position/velocity contributions.",
+   "verdict": "inconclusive",
+   "status": "open"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.07141,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6224,
+   "error": "",
+   "hypothesis": "Four coupled Duffing-type oscillators in a path: xdot_i=v_i and vdot_i\u22483.91*x_i\u22123.92*x_i^3\u22120.558*v_i+0.308*sum_{j adjacent}(x_j\u2212x_i), with path links 1\u20132\u20133\u20134.",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 22,
+     "terms_true": 22,
+     "median_rel_error": 0.025225409942047916
+    },
+    "heldout_r2": 0.6216437601145035,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.6224,
+   "error": "",
+   "hypothesis": "Four damped Duffing-like oscillators with xdot_i\u2248v_i and a nearest-neighbor chain of linear spring coupling: vdot_i\u22483.9*x_i\u22123.9*x_i^3\u22120.56*v_i+0.31*sum_adjacent(x_j\u2212x_i). The supplied predictor uses the pooled chain model and a second-order one-step position update. Episode-2 direct-increment experiments found modest CV/validation gains from richer acceleration terms but no sufficiently decisive improvement to justify replacing the validated model under the remaining protocol budget.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 22,
+     "terms_true": 22,
+     "median_rel_error": 0.025225409942047916
+    },
+    "heldout_r2": 0.6216437601145035,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "Episode 1 notes\n\nFor a noisy particle time series sampled at a known small dt, estimate acceleration from within-recording velocity differences, never spanning recording boundaries. Compare candidate acceleration libraries by leave-one-recording-out validation; random row splits would leak adjacent time points. A broad library alone can be unstable because position, relative position, and nonlinear features are collinear. Use physically structured, small candidate models, report coefficients across folds, and compare topology variants. Position differences divided by dt closely track the measured velocities, so include that as a consistency check. One-step model submission scored R\u00b2=0.6224 (VAR reference 0.5231).\n\nFor this system the evidence favored a four-site chain of Duffing-like oscillators: xdot_i=v_i, with a cubic restoring term, damping, and nearest-neighbor spring differences. Pooled fit gave (linear x, cubic x, velocity, neighbor-relative displacement) \u2248(3.91,\u22123.92,\u22120.558,0.308). Path held-out acceleration R\u00b2 was about 0.272 versus 0.266 uncoupled; ring/complete fits showed negligible wrap/non-neighbor coefficients. Check whether the high validation score can be improved by using a more accurate one-step integrator or fitting directly to state increments, while avoiding overfitting the noisy velocity differences.\n"
+}

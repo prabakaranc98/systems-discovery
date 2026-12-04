@@ -1,0 +1,362 @@
+{
+ "run_id": "20261204-153338-study-lorenz3-structured-0.4-32488-m001-g2c2-test-r0",
+ "kind": "study",
+ "system": "lorenz3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04985,
+  "seconds": 179,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 3 independent recordings \u00d7 2500 samples and validation 2 \u00d7 2500; every interval is 0.02. All three dimensionless variables are complete (no missing values). Train ranges: z1 [-18.21,18.20], z2 [-24.29,24.46], z3 [5.75,45.49]. Lag-1 autocorrelations are 0.994, 0.990, 0.983. Lagged cross-correlations show strong z1/z2 association, essentially no z3 contemporaneous lagged association to z1/z2; this descriptive correlation cannot establish causal edges.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dynamics are consistent with a three-variable Lorenz-type flow: dz1/dt=a(z2-z1), dz2/dt=b*z1-z2-z1*z3, dz3/dt=z1*z2-c*z3, with positive coefficients.",
+   "prediction": "A sparse polynomial fit of one-step changes using linear and quadratic terms will attain recording-held-out one-step change R\u00b2 > 0.8, and the fitted interaction terms will be stable across recording folds.",
+   "test_plan": "Fit candidate polynomial regression separately on two training recordings and evaluate on the third, cycling folds; compare to linear terms. Print mean held-out R\u00b2 and foldwise coefficients, including coefficients of z1*z3 and z1*z2.",
+   "statistic": "mean recording-held-out R\u00b2 of polynomial one-step change model",
+   "op": ">",
+   "threshold": 0.8,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    },
+    {
+     "source": "z2",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "fit.py",
+   "hypothesis_id": "H1",
+   "result": "Polynomial one-step-change model held-out average R\u00b2 by recording: 0.9947 (folds 0.9950, 0.9946, 0.9944), versus linear model 0.4854. Key interaction coefficients stable: z1*z3 \u2192 dz2/dt about -0.88; z1*z2 \u2192 dz3/dt about 0.63.",
+   "value": 0.9946983112552018,
+   "alternatives": "A shared smooth trajectory regime or polynomial overfit could mimic the terms; testing on an entirely withheld independent recording per fold substantially reduces trajectory-specific overfit. It does not eliminate common measurement noise, or distinguish the continuous-time vector field from a discrete-time approximation. The interactions recur with stable signs and magnitudes across all folds.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The active directed dependencies are z2\u2192z1, z1\u2192z2, z3\u2192z2, z1\u2192z3, and z2\u2192z3, with z1 and z2 jointly affecting z3 through an interaction.",
+   "prediction": "Removing the corresponding source-dependent feature(s) from a polynomial one-step model will reduce held-out recording R\u00b2 for each asserted edge by more than 0.005 on average across target recordings.",
+   "test_plan": "Use leave-one-recording-out fits and compare full polynomial model to nested ablations for each edge; report mean absolute held-out R\u00b2 loss across folds (per variable), with feature removals specified per edge.",
+   "parent": "H1",
+   "statistic": "minimum mean held-out R\u00b2 decrease across the five edge-ablation tests",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    },
+    {
+     "source": "z2",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edges.py",
+   "hypothesis_id": "H2",
+   "result": "Mean held-out R\u00b2 decrease: z2\u2192z1 0.03459; z1\u2192z2 0.15704; z3\u2192z2 0.07513; z1\u2192z3 0.00281; z2\u2192z3 0.00281. Minimum 0.00281.",
+   "value": 0.002809204682796329,
+   "alternatives": "The small z1/z2\u2192z3 score loss could reflect the small fractional contribution to total dz3 variation rather than absence of a real term; correlated predictors make edge-specific attribution difficult. The split-by-recording design does show the three larger effects generalize, but this ablation threshold does not support all five proposed edges.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A sparse Lorenz-shaped vector field is sufficient: dz1/dt uses z1,z2; dz2/dt uses z1,z2,z1*z3; dz3/dt uses z3,z1*z2, with no additional polynomial terms required for the observed one-step dynamics.",
+   "prediction": "The target-specific sparse model will achieve recording-held-out one-step change R\u00b2 above 0.99 for all three variables on average, with coefficients stable across held-out folds.",
+   "test_plan": "Fit these pre-specified feature sets using training recordings and report leave-one-recording-out mean R\u00b2 and per-fold coefficients.",
+   "parent": "H1",
+   "statistic": "mean recording-held-out R\u00b2 for the target-specific sparse model",
+   "op": ">",
+   "threshold": 0.99,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    },
+    {
+     "source": "z2",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "sparse.py",
+   "hypothesis_id": "H3",
+   "result": "Sparse model fold-averaged R\u00b2 across variables is 0.98827 (folds: 0.98839, 0.98827, 0.98814). Per-fold target means are approximately z1 0.9858, z2 0.9887, z3 0.9904. Stable coefficients include dz1\u2248-10.16*z1+9.91*z2; dz2\u224831.8*z1-3.00*z2-1.068*z1*z3; dz3\u224818.3-3.41*z3+0.989*z1*z2.",
+   "value": 0.9882657409620946,
+   "alternatives": "The model predicts well across independent held-out recordings but misses the pre-registered 0.99 cutoff; the poor margin is concentrated in dz1 and dz2. The reduction relative to the broader polynomial may mean additional terms approximate finite-step/noise effects, so this result refutes the sufficiency criterion but not the interaction structure or the continuous-time form.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use a second-order polynomial one-step-change model rather than insist on the compact sparse vector field: the held-out polynomial is materially better (H1 supported), whereas the sparse sufficiency cutoff was missed (H3 refuted). Preserve the stable Lorenz-shaped interactions in the equation/graph interpretation, while treating small extra polynomial coefficients as empirical finite-step/noise corrections. Use the truth-free rollout/stability check to decide whether this richer form is safe; if not, fall back to sparse terms.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A broad quadratic one-step-change model generalizes across independent recordings: when each of the three training recordings is held out, its mean R\u00b2 across z1, z2, z3 exceeds 0.99.",
+   "prediction": "The recording-held-out mean of the three-fold, three-target R\u00b2 values is greater than 0.99.",
+   "test_plan": "Refit the identical 10-term quadratic feature model separately on the other two recordings in each fold; calculate target-wise R\u00b2 on transitions within the held-out recording and average over folds and targets.",
+   "parent": "H1",
+   "statistic": "mean recording-held-out R\u00b2 of quadratic one-step change model",
+   "op": ">",
+   "threshold": 0.99,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "replicate.py",
+   "hypothesis_id": "H4",
+   "result": "Fold means for recording 0, 1, 2 were 0.99500708, 0.99464652, and 0.99444133; overall mean recording-held-out R\u00b2 = 0.994698311255.",
+   "value": 0.994698311255,
+   "alternatives": "The folds share portions of the training set and the series are autocorrelated, so this is not three independent replications. Holding out entire recordings avoids row-wise leakage and tests run-to-run generalization; it supports high predictive adequacy, not the correctness of a causal graph or continuous-time law.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "z3 contributes practically useful out-of-recording predictive information for the next change in z1, beyond z1 and z2 and their quadratic/interaction terms; this would be consistent with, but would not by itself establish, a direct z3\u2192z1 edge.",
+   "prediction": "Across recording-held-out folds, retaining all polynomial terms involving z3 in the z1 equation improves mean R\u00b2 by more than 0.001 versus a model containing only z1,z2 terms.",
+   "test_plan": "For each held-out recording, fit the full quadratic model and a nested reduced z1 model using intercept, z1,z2,z1\u00b2,z2\u00b2,z1*z2 on the other two recordings. Compute held-out z1 R\u00b2 difference full minus reduced, then average the three differences.",
+   "rival": "H4",
+   "statistic": "mean held-out z1 R\u00b2 increment from adding z3, z3\u00b2, z1*z3, z2*z3",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "z3",
+     "target": "z1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_z3_z1.py",
+   "hypothesis_id": "H5",
+   "result": "The full-minus-reduced z1 R\u00b2 increments in held-out recordings 0, 1, and 2 were 0.008799530, 0.007957910, and 0.008474257; mean increment = 0.008410565789.",
+   "value": 0.008410565789,
+   "alternatives": "Whole-recording holdout reduces temporal leakage, and the reduced model conditions on z1,z2 nonlinearities, but only three recordings are available. Correlated state variables, approximation of finite-step dynamics, and omitted terms can make z3 features predict z1 without a direct causal influence. This supports incremental predictive relevance only; it cannot identify a causal edge by itself.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the existing full quadratic one-step-change model and coefficient mapping: the prior validation submission achieved R\u00b2 0.9947, this episode independently reproduced held-out-recording R\u00b2 0.99470, and the truth-free check reports strong rollout/stability diagnostics. Update z3\u2192z1 from a very low graph score to a moderate provisional score because z3 polynomial terms add 0.00841 held-out z1 R\u00b2, but do not treat predictive increment as proof of a direct continuous-time causal edge. Keep all ordered pairs represented; equations are effective sampled-step slopes with possible finite-step/noise corrections, not a fully identified mechanistic ODE.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04985,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.9947,
+   "error": "",
+   "hypothesis": "The system has Lorenz-like coupled dynamics. A polynomial one-step approximation generalizes extremely well across independent recordings (H1), with strong z1/z2 coupling and a z1*z3 term affecting z2; the z1*z2 term affecting z3 is also supported by the stable fitted model but weaker in variance contribution. The exact sparse continuous-time equation and some edge-specific strengths remain provisional: the sparse sufficiency criterion (H3) and the five-edge ablation threshold (H2) were not met. graph.json retains uncertain pairs at low scores rather than claiming untested absences.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.23333333333333334,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 7,
+     "median_rel_error": 0.316701639
+    },
+    "heldout_r2": 0.9948737002662301,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.9947,
+   "error": "",
+   "hypothesis": "The system has nonlinear, Lorenz-like sampled dynamics. The dense quadratic change model is strongly supported as a predictor (H1 and independently replicated H4), but its coefficients are effective finite-step/noisy slopes rather than uniquely identified continuous-time parameters. The major z1\u2194z2 and z3\u2192z2 influences and the z1,z2 joint contribution to z3 remain the leading graph interpretation; H5 shows z3 features improve out-of-recording prediction of z1, but that is not sufficient to claim direct causation. Accordingly z3\u2192z1 is included at only moderate-low confidence, and no untested pair is omitted.",
+   "supported_by": [
+    "H1",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.23333333333333334,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 7,
+     "median_rel_error": 0.316701639
+    },
+    "heldout_r2": 0.9948737002662301,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.4848700123088281
+ },
+ "notes": "# Handoff notes\n\n## What worked\n- Use per-recording differences only, and hold out entire recordings rather than random rows when evaluating time-series predictors. `replicate.py` reproduced quadratic one-step-change performance at mean grouped R\u00b2 0.994698.\n- A nested grouped-holdout ablation can screen whether a candidate parent's feature family adds prediction beyond the other state features. The z3-containing terms added 0.00841 mean held-out R\u00b2 for z1 in this episode.\n- Run `check` after edits: it can catch feature-order mistakes and evaluates rollout and push stability, beyond one-step fit. The finalized model passed, with 10-step rollout R\u00b2 0.997 and bounded tested pushes.\n\n## Cautions / next steps\n- Incremental prediction is not causal identification. Correlated state variables, finite sampling, noise, and omitted dynamics can make a noncausal variable predictive. Keep edge confidence provisional unless strengthened by a suitable causal test.\n- Small nested-model gains should not be interpreted as proof of absence when terms act jointly or strongly correlated parents make attribution difficult. Report foldwise results and distinguish an operational prediction threshold from an error-controlled existence test.\n- Dense polynomial derivatives can absorb finite-step and measurement-noise effects; compare with a compact mechanistic model and describe the former as an effective sampled-step predictor. Recheck feature/coefficient order in `model.py` and `equations.json`.\n- If more data or interventions become available, test edge specificity with independent interventions or conditional methods, then refit and re-run rollout/stability checks. Do not spend a second submission without a concrete improvement; the final submission here scored 0.9947.\n"
+}

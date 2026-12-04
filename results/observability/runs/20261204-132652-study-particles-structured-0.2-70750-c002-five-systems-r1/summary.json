@@ -1,0 +1,167 @@
+{
+ "run_id": "20261204-132652-study-particles-structured-0.2-70750-c002-five-systems-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.02052,
+  "seconds": 71,
+  "observations": 4,
+  "hypotheses": 2,
+  "tests": 2,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 4,000-step recordings and validation 2; variables are eight particle positions/velocities at dt=0.05. The playbook reports a stable shared particle model: each position advances from its own velocity, while acceleration combines damping, onsite cubic restoring force, and nearest-neighbor position coupling. It reports roughly 0.62 validation one-step R\u00b2 for half-acceleration position integration, versus 0.523 VAR(1). I will independently fit and check the model on train recordings before submitting.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The deterministic acceleration is shared across particles and has the local form c0 + gamma*v_i + alpha*x_i + beta*x_i^3 + k*sum_{j adjacent}(x_j-x_i), with chain adjacency; positions have kinematic updates driven by own velocity.",
+   "prediction": "Pooled train coefficients should be stable in leave-one-recording-out fits, and the local model should predict held-out \u0394v better than an own-variable-only alternative. The position increment should be well approximated by dt*v + c*dt*\u0394v.",
+   "test_plan": "Fit acceleration coefficients using finite differences within each recording, compare local coupling model with no-coupling model in three whole-recording holdouts, and estimate position integration c from train transitions. Report results per fold and pooled.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "test.py",
+   "hypothesis_id": "H1",
+   "result": "Whole-recording holdouts (train on other 2, evaluate \u0394v/dt): local shared model R\u00b2 = 0.2678, 0.2733, 0.2766, versus own-variable-only R\u00b2 = 0.2621, 0.2668, 0.2699. Coefficients in folds were close; all-train coefficients [constant, own v, own x, own x^3, adjacent displacement sum] = [-0.02415, -0.55804, 3.91034, -3.91696, 0.30757]. Direct train estimate of position update coefficient c in \u0394x=dt*v+c*dt*\u0394v is 0.40090; its MSE is lower at c=.4 (6.40e-6) than c=.5 (7.46e-6).",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the parsimonious shared chain oscillator model supported by whole-recording train holdouts. Keep the observed acceleration form and chain coupling; use the train-estimated c=0.4009 correction in the discrete position predictor, while equations.json represents the physical derivatives. Do not tune using validation; final validation R\u00b2 will be the submit feedback.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Submission #1 scored validation one-step R\u00b2 0.6225, exceeding the provided VAR(1) reference 0.5231 and matching the playbook's prior result. This supports retaining the fitted physical model; no second submission is needed.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 data again contain three training recordings (12,000 rows total) and two validation recordings (8,000 rows), with 8 state variables and 0.05 s sampling; rows are grouped by recording. The prior submitted artifacts encode a shared damped cubic oscillator with nearest-neighbor chain coupling and a position update using approximately 0.401 of the acceleration correction. Playbook reports this model achieved validation R\u00b2 0.6225, but this episode provides fresh submission budget, so I will re-check training-only evidence and preserve the parsimonious model unless independent train holdouts support a change.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The position/velocity dynamics are described by the shared local chain force in the existing model, and the position update uses an acceleration correction near 0.4 rather than the exact constant-acceleration coefficient 0.5 at sampled resolution.",
+   "prediction": "Across whole-recording training holdouts, the shared chain force should predict \u0394v better than a force model omitting neighbor coupling; pooled position-change error should be lower near c=0.4 than at c=0.5. Coefficients should remain close across folds.",
+   "test_plan": "Within each training recording, form transitions only internally. Fit pooled force coefficients on two recordings, compare held-out \u0394v R\u00b2 against a model without neighbor coupling, and estimate the optimal c in \u0394x=dt*v+c*dt*\u0394v on held-out transitions. Also report the aggregate one-step state change R\u00b2 for c=0.4 and c=0.5.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "program": "test2.py",
+   "hypothesis_id": "H2",
+   "result": "Whole-recording holdouts (fit force on other two recordings) gave local-chain acceleration R\u00b2 0.26776, 0.27332, 0.27662 versus no-coupling own-variable model 0.26211, 0.26681, 0.26994. Local coefficients were stable: force coefficients [constant, own velocity, own position, own position^3, adjacent displacement sum] were respectively [-0.0331,-0.5500,3.9246,-3.9354,0.3042], [-0.0166,-0.5727,3.9649,-3.9465,0.3141], and [-0.0211,-0.5521,3.8428,-3.8696,0.3052]. Aggregate held-out one-step change R\u00b2 was slightly higher for c=0.4 than c=0.5 in each fold (by 0.000007-0.000008, practically negligible). Pooled observed-delta-v estimate c=0.400896.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the shared nearest-neighbor chain force and pooled coefficients: it beats the no-coupling alternative in all three whole-recording training holdouts, with stable parameters. Keep the train-estimated c\u22480.4009 position update rather than 0.5; its held-out gain is tiny, so treat it as a minor discrete-time calibration, not a strong physical distinction. Preserve the existing parsimonious graph/equations/predictor rather than broadening the model. The earlier validation result belongs to the same episode-2 files/model history; do not use validation to tune further.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The submitted shared chain-force model scored validation one-step change R\u00b2 0.6225, consistent with the previous submission and above the VAR(1) reference 0.5231. No further validation-driven tuning is warranted.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.02052,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6225,
+   "error": "",
+   "hypothesis": "Four particles share a damped onsite cubic oscillator acceleration with nearest-neighbor chain displacement coupling; each position is driven by its own velocity. The physical derivative equations use pooled train coefficients, and the one-step predictor uses the train-estimated 0.4009 acceleration correction for position integration.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522539999999999
+    },
+    "heldout_r2": 0.6216812572139911,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.6225,
+   "error": "",
+   "hypothesis": "Each particle follows a shared damped cubic oscillator with nearest-neighbor displacement coupling; positions are driven by their own velocities. A discrete-time position correction near 0.4 times the observed acceleration change fits sampling more closely than 0.5, while thermal acceleration noise limits velocity prediction.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522539999999999
+    },
+    "heldout_r2": 0.6216812572139911,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Notes\n"
+}

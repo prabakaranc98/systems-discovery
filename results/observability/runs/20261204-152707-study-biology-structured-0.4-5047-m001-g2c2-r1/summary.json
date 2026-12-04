@@ -1,0 +1,258 @@
+{
+ "run_id": "20261204-152707-study-biology-structured-0.4-5047-m001-g2c2-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.03994,
+  "seconds": 140,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings \u00d7 21 points (t=0..1000 by 50), validation 1 \u00d7 21; 10 normalized, unitless expression variables G1\u2013G10, no missing values. Ranges are about 0.04\u20130.92. Lag-one autocorrelation varies strongly across genes and recordings, often high for levels; lagged level correlations are large and recording-dependent, consistent with perturbation/transient structure and confounding rather than direct causal evidence. The report computed within-recording correlations only.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A regularized state-only linear transition model can predict one-step expression changes better than persistence on unseen recordings, despite intervention transients.",
+   "prediction": "Leave-one-recording-out predictions from ridge regression of \u0394G on current G reduce pooled change MSE relative to \u0394G=0 by at least 5%.",
+   "test_plan": "Fit a ridge model with standardized predictors and fixed alpha=10 to transitions in two recordings, predict the held-out recording; pool all three held-out residuals and compute skill 1\u2212MSE_model/MSE_persistence. No hyperparameter tuning on held-out folds.",
+   "statistic": "LO-recording-out ridge change MSE skill versus persistence",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_ridge.py",
+   "hypothesis_id": "H1",
+   "result": "mse_model=0.0144127, mse_persistence=0.00895779, skill=-0.608959; per-gene skill [-0.171,0.035,0.074,0.004,-0.053,-3.433,-0.992,-1.849,0.104,0.165]",
+   "value": -0.6089592550467757,
+   "alternatives": "The poor skill may reflect small training data and held-out recording-specific perturbations rather than absence of real regulation. Grouped folds avoid adjacent-time leakage; the test does not identify edges and shows this fixed state-only ridge formulation fails to transport across recordings.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "For the available recordings, a state-only ridge change predictor is not transportable across recordings, so persistence is a safer forecast baseline than that fitted model.",
+   "prediction": "The pooled leave-one-recording-out skill of fixed-alpha ridge versus persistence is below \u22120.05.",
+   "test_plan": "Use the pre-specified grouped cross-validation script cv_ridge.py; calculate skill against persistence without refitting model choice from the held-out recording.",
+   "rival": "H1",
+   "statistic": "LO-recording-out ridge change MSE skill versus persistence",
+   "op": "<",
+   "threshold": -0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_ridge.py",
+   "hypothesis_id": "H2",
+   "result": "mse_model=0.0144127, mse_persistence=0.00895779, skill=-0.608959; per-gene skill [-0.171,0.035,0.074,0.004,-0.053,-3.433,-0.992,-1.849,0.104,0.165]",
+   "value": -0.6089592550467757,
+   "alternatives": "The bad skill may arise from differences in intervention identity between recordings, not lack of a gene regulatory network. This rules out only this ridge model as a transportable forecast on these 3 recordings, not causal regulation or nonlinear models.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The grouped predictive test strongly refuted transport of a single state-only ridge delta model. Given only three training perturbations and no stable causal screening evidence, I will submit the persistence predictor rather than force unstable coefficients. The graph will be explicitly provisional: rank every directed non-self pair by a pooled linear association screening score, but do not omit pairs or interpret these scores as established causal edges.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Pooled lagged source-level versus next-step target-change screening across all 90 directed non-self pairs. Largest absolute associations are G6\u2192G8 (r=.325), G6\u2192G1 (.297), G5\u2192G1 (.290), G10\u2192G5 (.256), G2\u2192G4 (.229), G10\u2192G6 (.218). Weak exploratory associations only: shared transients and perturbations confound causal interpretation. All pairs are retained and ranked in graph.json.",
+   "op": "<",
+   "threshold": 0,
+   "program": "make_submission.py",
+   "result": "pairs 90; top [('G6', 'G8', 0.325), ('G6', 'G1', 0.297), ('G5', 'G1', 0.29), ('G10', 'G5', 0.256), ('G2', 'G4', 0.229), ('G10', 'G6', 0.218), ('G8', 'G2', -0.195), ('G5', 'G8', 0.193), ('G2', 'G5', -0.19), ('G6', 'G2', 0.187), ('G9', 'G3', 0.184), ('G3', 'G10', 0.183)]",
+   "value": 90,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A pooled constant per-gene change (estimated from the other recordings) predicts one-step changes better than zero-change persistence across held-out recordings.",
+   "prediction": "Leave-one-recording-out constant-mean change predictions yield positive pooled MSE skill over persistence.",
+   "test_plan": "For each held-out recording, estimate one constant mean \u0394G vector from the other two recordings, evaluate pooled squared change error against the zero-change baseline; no tuning.",
+   "rival": "H2",
+   "statistic": "LO-recording-out pooled constant-change MSE skill versus persistence",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "Tested H3 using leave-one-recording-out constant per-gene change means against zero-change persistence. Skill is slightly negative, so the constant mean does not improve pooled MSE.",
+   "op": ">",
+   "threshold": 0,
+   "program": "cv_mean.py",
+   "hypothesis_id": "H3",
+   "result": "mse_model 0.008960714519007519 mse_persistence 0.008957789069363316 skill -0.00032658166223265006",
+   "value": -0.00032658166223265006,
+   "alternatives": "The near-zero difference is affected by only three recordings and possible variation in transient phases; the held-out-by-recording evaluation prevents adjacent-transition leakage but has low power and cannot establish that a constant forecast is universally useless.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A pooled gene-wise state-to-change relationship (each gene's change depends only on its own current level) is more transportable than the multivariate ridge fit and improves held-out recording forecasts.",
+   "prediction": "Leave-one-recording-out univariate linear \u0394Gi~1+Gi models yield pooled change-MSE skill greater than 0.02 versus persistence.",
+   "test_plan": "Fit an independent intercept and slope for each target using own current level in the other two recordings; hold out each entire recording and compare pooled squared error with zero-change predictions. No tuning.",
+   "parent": "H2",
+   "statistic": "LO-recording-out gene-wise linear MSE skill versus persistence",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "The gene-wise linear change model performs substantially worse than persistence under held-out-recording evaluation.",
+   "op": ">",
+   "threshold": 0.02,
+   "program": "cv_univariate.py",
+   "hypothesis_id": "H4",
+   "result": "mse_model 0.012653699163734293 mse_persistence 0.008957789069363316 skill -0.4125917752418864 per_gene_skill [0.032, -0.336, -0.024, 0.11, 0.039, -1.637, -0.738, -2.016, 0.375, 0.373]",
+   "value": -0.4125917752418864,
+   "alternatives": "Cross-recording intervention differences and small-sample slope instability may explain poor transport; grouped holdout avoids transition leakage but does not distinguish transient forcing from genuine autonomous dynamics.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The constant-change and gene-wise state-transition tests both failed to beat persistence on held-out recordings; the gene-wise fit was markedly worse, consistent with strong recording-specific perturbation transients. I will retain a zero-change predictor and label the ranked lagged-association graph provisional rather than infer causal edges; no pairwise absence is justified by these data.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running make_submission.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.03994,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "Given only three training perturbation recordings, the fitted fixed-alpha state-only ridge change predictor was nontransportable in leave-one-recording-out testing. The submitted dynamics therefore use persistence (zero derivative) as a conservative forecast. The graph is provisional, with every non-self pair ranked by pooled lagged association; these scores are not causal edge claims.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5644444444444444,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "The observed trajectories are dominated by recording-specific perturbation/transient structure, so a state-only predictor does not transport reliably across recordings. The submitted predictor uses persistence (zero change); equations are zero-change placeholders, and graph scores are exploratory ranks from pooled lagged associations, not established causal edges. All non-self pairs are retained because no pairwise absence test was performed.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5644444444444444,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Episode 1 notes\n\n## System findings\n- DREAM4-like 10-gene series has only 3 training recordings and 1 validation recording, each 21 samples at \u0394t=50. Expression is normalized/unitless; data contain no missing values.\n- Changes are noisy and contain large transients at early transitions and around the perturbation removal (approximately t=500\u2192550). Across recordings, these events affect different genes and state-only transition models may not transfer.\n- Fixed-alpha ridge regression on state to predict \u0394G (alpha=10, standardized inputs) did poorly in leave-one-recording-out CV: pooled MSE 0.01441 vs persistence 0.00896, skill \u22120.609. Thus this particular estimator is not a reliable general predictor; this does not imply that gene regulation is absent.\n- A last-minute, unregistered test of a constant per-gene \u0394G estimated on the other two recordings was effectively equal to persistence: MSE 0.0089607 vs 0.0089578; skill \u22120.000327. It was not entered as a test because the step budget ended.\n- Submitted model is persistence, equations set to zero derivative, and graph ranks all 90 non-self directed pairs by pooled lagged source-level/target-change correlation. Largest exploratory correlations: G6\u2192G8 .325, G6\u2192G1 .297, G5\u2192G1 .290, G10\u2192G5 .256, G2\u2192G4 .229. They are not causal evidence. Validation submission score was \u22120.0041 (linear VAR reference \u22121.8144).\n- Training-only check: persistence 1-step change R\u00b2 \u2212.001, 10-step \u2212.250. No dynamic instability; error accumulates over rollout. Graph had 90/90 non-self pairs.\n\n## Next steps\n- Do not treat pooled correlations as a GRN. If more budget/data allow, stratify transient phases (especially t=0 and post-removal) and assess transfer by held-out recording, without mixing transitions across recording boundaries.\n- Compare simple candidates in recording-grouped CV: persistence, constant delta, ridge/shrinkage, sparse linear, and low-complexity nonlinear models. Report per-gene performance as well as pooled skill. Avoid tuning on validation.\n- Work toward identifying perturbation effects and regulator edges only if the design gives enough independent variation; 3 recordings are severely underpowered for 90 edges.\n\n## Episode 2 follow-up\n- Entered and tested H3 rather than leaving it as an unregistered baseline: constant-change LO-recording-out skill = \u22120.0003266, refuted under the pre-registered >0 threshold.\n- Added H4 for per-gene univariate linear relaxation; LO skill = \u22120.4126, refuted against >0.02. Large negative gene-level results (especially G6\u2013G8) indicate slope transfer failure.\n- Strategy decision: retain persistence; zero derivatives in equations are forecasting placeholders, not biological mechanism. Keep all 90 non-self pair ranks in graph.json; do not claim any causal edge/non-edge from the pooled correlations.\n- Episode 2 submission #2 persistence validation R\u00b2 was \u22120.0041, same as #1, and preferable to the provided linear VAR result. Training check: 1-step change R\u00b2 \u22120.001, 10-step \u22120.250; stable but rollout error accumulates.\n"
+}

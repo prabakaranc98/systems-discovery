@@ -1,0 +1,608 @@
+{
+ "run_id": "20261204-152000-study-particles-structured-0.4-72057-m001-g1c2-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05817,
+  "seconds": 247,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 7,
+  "decisions": 0,
+  "refusals": 0,
+  "status": {
+   "open": 1,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Three independent train recordings and two validation recordings, each 4000 rows at 0.05 s; no missing values. Variables x1..x4 positions (physical length units) range roughly [-1.84,1.71] train and v1..v4 velocities (length/s) roughly [-3.08,3.44]. Position lag-1 autocorrelation ~0.9986; velocity ~0.973. Current-to-next correlations show prominent adjacent-position associations but strong self persistence; these alone are not causal evidence. Validation summary likewise complete and similarly scaled.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the 12 off-diagonal position-to-acceleration links x_j -> v_i (i != j) has a nonzero direct linear conditional effect in the observed operating regime, conditional on all four positions and all four current velocities, with recording intercepts.",
+   "prediction": "A simultaneous family-wise corrected HAC test of the 12 off-diagonal x coefficients rejects the all-zero null at 0.05.",
+   "test_plan": "Regress within-step \u0394v_i/0.05 on all x1..x4 and v1..v4 plus recording indicators, using Newey-West HAC covariance separately within recordings; test each x_j coefficient and Bonferroni-correct the two-sided p-values across 12. Report the minimum adjusted p. This tests at least one effect, not every edge.",
+   "statistic": "minimum Bonferroni-adjusted two-sided HAC p-value across 12 off-diagonal position coefficients",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_adjacent.py",
+   "hypothesis_id": "H1",
+   "result": "n=11997, HAC lags=20. Minimum Bonferroni-adjusted p=3.9667058074325803e-08 at x2->v1. Other adjacent coefficients also significant: x1->v2 (7.59e-7), x3->v2 (4.87e-5), x2->v3 (3.50e-5), x4->v3 (2.46e-5), x3->v4 (9.78e-4); remaining six nonadjacent estimates not significant at correction.",
+   "value": 3.9667058074325803e-08,
+   "alternatives": "Position and velocity controls and recording indicators remove linear shared state and recording offsets; HAC lags address local residual autocorrelation. Test uses all train recordings and the 12-edge family, but conventional HAC asymptotics may overstate certainty under common unmodeled force/trend, and the effect has not yet been confirmed on held-out recordings. Result only says at least one direct conditional linear effect, not all listed edge existence.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each of the six adjacent-position links x_j -> v_i (j=i\u00b11) has a positive direct linear conditional effect on one-step acceleration, controlling all positions, all velocities and recording intercepts in the independent validation recordings.",
+   "prediction": "All six separately estimated adjacent-position coefficients on validation are positive and individually significant at two-sided p < 0.05/6 using HAC standard errors (Bonferroni family-wise control).",
+   "test_plan": "Having identified candidate nearest-neighbor edges from train, fit the same full conditional linear acceleration model solely on validation recordings. Compute HAC p-values with 20 lags for the six preselected coefficients; claim is about every listed edge and is supported only if all coefficients are positive and maximum raw p < 0.05/6.",
+   "parent": "H1",
+   "statistic": "maximum raw two-sided HAC p-value across six adjacent-position coefficients, with all six estimated coefficients positive",
+   "op": "<",
+   "threshold": 0.008333333333333333,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.008333333333333333,
+   "program": "test_adj_confirm.py",
+   "hypothesis_id": "H2",
+   "result": "Validation-only fits: six coefficients positive. Raw HAC p-values respectively 1.883e-5, 3.303e-5, 0.02556, 0.02590, 0.0002259, and 0.001721; maximum raw p=0.0258988, above predeclared 0.008333 cutoff.",
+   "value": 0.025898832048703475,
+   "alternatives": "Validation is unused independent confirmation, and full state controls and HAC lags reduce confounding by measured state and serial dependence. Two intermediate edges miss the family-wise threshold, but this is not evidence of absence; limited independent recordings and HAC approximation may explain the weaker precision.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one particle's own current velocity has a nonzero direct conditional linear effect on its acceleration, controlling all positions and velocities (including recording intercepts), consistent with local damping or drive.",
+   "prediction": "At least one of the four diagonal v_i coefficients in the acceleration regression has a nonzero HAC p-value after Bonferroni correction across four tests (adjusted p < 0.05).",
+   "test_plan": "Fit full linear acceleration model on training recordings; use 20-lag within-recording HAC covariance and Bonferroni-correct the four v_i -> v_i coefficients. This tests the velocity driver class, not whether every particle is damped.",
+   "statistic": "minimum Bonferroni-adjusted two-sided HAC p-value among four diagonal velocity coefficients",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_selfvel.py",
+   "hypothesis_id": "H3",
+   "result": "All four own-velocity coefficients negative and highly significant; values are -0.5140, -0.5244, -0.5701, -0.5515, with HAC t statistics -11.74, -12.31, -12.79, -12.28. Minimum Bonferroni-adjusted p=1.291946290826702e-36.",
+   "value": 1.291946290826702e-36,
+   "alternatives": "Controls include all positions, all velocities and recording indicators; HAC accounts for local autocorrelation. This is a strong conditional linear association in train, but not independently validated and unmeasured time-varying forcing could remain. The registered group claim requires only at least one effect; individual four-edge claims are not asserted by the group decision.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's own position has a negative direct linear conditional effect on its acceleration in the recorded coordinate system, conditional on all other positions and all current velocities.",
+   "prediction": "All four own-position coefficients are negative and each one-sided HAC p-value is below 0.05/4.",
+   "test_plan": "Fit full linear acceleration model to training recordings with recording intercepts and all state controls; calculate 20-lag HAC standard errors for x_i -> v_i. Bonferroni control across the four predeclared own-position links; require all negative and max one-sided p < .0125.",
+   "statistic": "maximum one-sided HAC p-value across own-position coefficients (all coefficients negative)",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "test_selfpos.py",
+   "hypothesis_id": "H4",
+   "result": "Own-position acceleration coefficients are -1.2937, -1.3209, -1.3094, -1.1279, with HAC t=-16.93, -16.13, -16.54, -15.24. All are negative; maximum one-sided p=2.8083106959892587e-52, below 0.0125.",
+   "value": 2.8083106959892587e-52,
+   "alternatives": "The model controls all other measured positions and velocities and recording offsets; HAC handles short-range dependence. This establishes conditional coefficients in the observed coordinate system, not an invariant physical effect under a change of origin; finite recordings and common latent forcing remain possible concerns.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Each particle's own current velocity has a positive direct conditional linear effect on its one-step position change, controlling all four positions, all four velocities and recording offsets in the two untouched validation recordings.",
+   "prediction": "For each i, the coefficient of v_i in \u0394x_i/0.05 is positive and all four one-sided HAC p-values pass Bonferroni cutoff 0.0125.",
+   "test_plan": "On validation only, regress each within-recording finite-difference position derivative on a common intercept, recording indicators and the full state at t; use recording-wise Newey-West HAC with 20 lags; test four predeclared own-velocity coefficients, one-sided and Bonferroni-controlled. This tests direct conditional kinematic association in held-out recordings, not an intervention.",
+   "statistic": "maximum one-sided HAC p-value over four own-velocity coefficients, provided all coefficients are positive",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0125,
+   "program": "test_kinematic.py",
+   "hypothesis_id": "H5",
+   "result": "On the two validation recordings (7,998 transitions), all four own-velocity coefficients for \u0394x_i/0.05 were positive, 0.9881\u20130.9907; HAC t-statistics were 752.7\u2013827.5 and one-sided p-values rounded to zero. Maximum p=0, below 0.0125.",
+   "value": 0,
+   "alternatives": "Held-out recordings reduce training-screening/overfit concerns; all current state variables and recording fixed effects are controlled and HAC accounts for serial dependence. This supports a direct conditional association in this observed state description, but the near-identity kinematic law is not by itself an intervention and thermal forcing/measurement structure could still affect interpretation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the 12 off-diagonal current-velocity-to-acceleration links v_j -> v_i (i != j) has a nonzero direct conditional linear effect, controlling all positions, all velocities and recording offsets, on the two held-out validation recordings.",
+   "prediction": "The minimum two-sided HAC p-value among 12 off-diagonal velocity coefficients, multiplied by 12 and capped at one, is below 0.05.",
+   "test_plan": "On the validation recordings, fit full-state linear regressions for each acceleration \u0394v_i/0.05 including recording indicators; compute recording-wise 20-lag Newey-West standard errors for each of the 12 off-diagonal v_j terms and Bonferroni-adjust the minimum p-value. This is a predeclared test of at least one conditional linear association; does not claim all links.",
+   "statistic": "minimum Bonferroni-adjusted two-sided HAC p-value among 12 off-diagonal cross-velocity coefficients",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_crossvel.py",
+   "hypothesis_id": "H6",
+   "result": "Among 12 cross-velocity coefficients on validation, the smallest raw two-sided HAC p-value was 0.17857 (v4->v2); Bonferroni-adjusted minimum was 1.0. None passed the pre-registered group existence test.",
+   "value": 1.0,
+   "alternatives": "Controls for all current state variables and recording indicators, uses recording-wise HAC, and independent validation recordings reduce shared linear-state confounding and selection. Nevertheless, a null result is inconclusive rather than evidence of absence; low power, nonlinear effects, or latent thermal structure remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The four adjacent-position links x2->v1, x1->v2, x2->v3, and x3->v4 each have positive direct linear conditional effects on acceleration in the validation recordings, controlling all positions, velocities and recording effects; these four were selected by the training screen from the six adjacent candidates.",
+   "prediction": "All four validation coefficients are positive and the maximum raw two-sided HAC p-value times six (Bonferroni correction for all six screened adjacent candidates) is below 0.05.",
+   "test_plan": "Use fixed validation recordings, fit full-state acceleration regressions with recording indicators, and compute 20-lag within-recording Newey-West p-values. Test the four training-selected edges; multiply their maximum p-value by six to account conservatively for the six-edge training screen. A pass supports these four edges individually; it does not decide the remaining two.",
+   "parent": "H2",
+   "statistic": "six times the maximum two-sided HAC p-value among the four training-selected adjacent links, with all coefficients positive",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_adj_four.py",
+   "hypothesis_id": "H7",
+   "result": "All four preselected coefficients were positive, but the largest validation p-value was 0.02589 (x2->v3); six times that is 0.15534, exceeding 0.05. Thus the registered claim that all four pass family correction is inconclusive.",
+   "value": 0.15533716639998085,
+   "alternatives": "The fixed validation data, full-state controls and HAC reduce training overfit, observed linear confounding and serial dependence; correction uses all six screened adjacent candidates. The test does not decide whether some individual links among the four are present; finite-sample HAC approximation and latent forcing remain concerns.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the six adjacent-position links x_j->v_i (j=i\u00b11) has a positive direct linear conditional effect on acceleration in the two validation recordings, controlling all current positions, velocities and recording offsets.",
+   "prediction": "The minimum two-sided HAC p-value among the six adjacent-position coefficients, Bonferroni-adjusted for six comparisons, is below 0.05 and the selected coefficient is positive.",
+   "test_plan": "Use only validation recordings, regress all four finite-difference accelerations on full state with recording indicators, calculate recording-wise Newey-West p-values with 20 lags, and control a family of all six adjacent edges. This is an at-least-one group claim and does not certify every edge.",
+   "parent": "H1",
+   "rival": "H2",
+   "statistic": "minimum Bonferroni-adjusted two-sided HAC p-value among six adjacent-position coefficients (selected coefficient positive)",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05817,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5235,
+   "error": "",
+   "hypothesis": "Four coupled oscillatory particles with local restoring positions and viscous damping: train supports conditional own-position effects on acceleration for all particles (H4), a group-level direct off-diagonal position effect (H1; nearest-neighbor coefficients are strong screens but not individually established), and at least one own-velocity effect (H3). Validation did not meet the all-six edge confirmation threshold (H2 inconclusive). Sparse linear ODE gives credible one-step and 10-step behavior, but individual neighbor edges and kinematic links have not been separately tested; all non-certified graph scores are provisional. The graph lists all 64 ordered pairs including self-pairs, so self-links are included as possible dynamic effects.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 0.8181818181818182,
+     "terms_found": 18,
+     "terms_true": 22,
+     "median_rel_error": 0.08983200000000006
+    },
+    "heldout_r2": 0.5228388147672671,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5235,
+   "error": "",
+   "hypothesis": "The best-supported structure is approximately kinematic x_i-dot=v_i with damped, linearly coupled accelerations: each particle has a negative own-position restoring coefficient and a negative own-velocity term, while observed neighboring-position coefficients are positive. H1 supports existence of at least one off-diagonal position-to-acceleration conditional linear effect; H3 supports at least one own-velocity conditional effect; H4 supports negative own-position conditional effects for each particle. Validation separately confirms all four own-velocity-to-position-change links (H5). The six-adjacent group remains unresolved as an all-six claim, and cross-velocity effects were inconclusive; neither those results nor equation terms imply absence or presence for every untested individual ed",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 0.8181818181818182,
+     "terms_found": 18,
+     "terms_true": 22,
+     "median_rel_error": 0.08983200000000006
+    },
+    "heldout_r2": 0.5228388147672671,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# System study notes \u2014 episode 2 closeout\n\n## Evidence and coverage\n- Observation O1 exists and describes 3 train and 2 validation recordings, each 4,000 rows at 0.05 s, no missing values.\n- H1 (training, existence): supported that at least one off-diagonal position-to-acceleration direct conditional linear effect exists. Do not inflate to every adjacent link.\n- H2 (training-screened six adjacent links; validation, all-six existence): inconclusive as an all-six positive-edge claim. On validation all six fitted coefficients were positive, but x3->v2 and x2->v3 had raw HAC p\u22480.0256/0.0259 and did not meet the Bonferroni threshold 0.00833. Remaining four individually pass that six-edge correction, but no separate edge-level hypotheses were recorded here; treat them as provisional, not confirmed individually.\n- H3: supported group claim that at least one own-velocity coefficient conditionally affects acceleration; does not certify all four.\n- H4: supported all four negative own-position conditional linear acceleration effects in the training data.\n- H5 (validation, new driver class): supported positive own-velocity effects on own position derivative for all four particles. Coefficients ~0.988\u20130.991, HAC t statistics ~753\u2013828; this is strong held-out evidence of the kinematic conditional relationship, not an intervention test.\n- H6 (validation): inconclusive for at least one cross-particle velocity->acceleration linear effect; 12-edge Bonferroni minimum adjusted p=1, minimum raw p\u22480.179. Do not call these edges absent.\n- H7: inconclusive for the claim that all four specified links x2->v1, x1->v2, x2->v3, x3->v4 individually pass a conservative six-candidate correction; x2->v3 fails it. This is not evidence that that link is absent.\n- H8 was registered as a validation at-least-one adjacent-edge claim, but its output script printed a mislabeled minimum p-value and no valid matching test record was made. Treat H8 as untested.\n\n## Modeling/submission\n- Equations/model remain the sparse linear ODE fitted in episode 1: x_i-dot=v_i and accelerations use own restoring terms, neighboring positions, and own-velocity damping. Terms are descriptive fits; not every equation term is separately causally confirmed.\n- Submission #2 validation one-step change R\u00b2=0.5235, essentially unchanged from #1 and from VAR(1) reference 0.523. No meaningful predictive gain demonstrated.\n- The episode-1 truth-free check had reported rollout change R\u00b2 around 0.532 (1 step), 0.533 (10 steps), with 1-SD/3-SD pushes moving at most 0.49/0.71 data range. No new check ran in episode 2. The existing graph still contains self-pairs despite prior note that the checker expects 56 non-self directed pairs; fix before any reuse/submission.\n\n## Next investigations\n- Fix graph to rank exactly the 56 distinct off-diagonal ordered pairs; highest scores for tested supported edges, lowest only for genuinely tested absences, all unresolved pairs ranked provisionally. Keep group discoveries separate from individual certifications.\n- Repair/replace H8 script and record a valid familywise test if continuing, or conduct edge-level simultaneous inference for the six adjacent candidates. Avoid selection on validation without multiplicity control.\n- Replicate H1/H3/H4 on held-out recordings or use another method; explore nonlinear/relative-position terms and cross-velocity effects with preregistered tests. Don't infer causal absences from nonsignificance.\n- Run `check` after fixing graph/model and inspect rollout and push behavior; revise any failure before submission where feasible.\n"
+}

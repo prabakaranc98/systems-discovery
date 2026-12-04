@@ -1,0 +1,250 @@
+{
+ "run_id": "20261204-133222-study-ev-structured-0.2-5863-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05558,
+  "seconds": 207,
+  "observations": 2,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 242 drive recordings, 1 Hz rows, with discrete/flat telemetry likely mixed driving and accessory loads. Initial rows show speed changing rapidly while heater/AC/OAT/SOC stay flat; current and voltage can change in steps. Need learn within-recording derivatives and not cross recording boundaries.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Vehicle motion and electrical load are coupled: speed change is predictably associated with present battery current and speed, while current change is associated with current operating speed/current. Accessory states and weather are likely mostly piecewise constant and weak predictors of their own changes.",
+   "prediction": "On held-out drive recordings, nonlinear state-based prediction of speed and current increments will outperform zero-change prediction, and removing current from the speed model or speed from current model will reduce held-out R\u00b2.",
+   "test_plan": "Fit ExtraTrees regressors on one-step differences, splitting by recording; compare full state features to persistence and feature-ablation variants for speed/current changes, and report per-variable R\u00b2.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "test1.py",
+   "hypothesis_id": "H1",
+   "result": "On held-out recordings, quadratic ridge on all seven states gave per-target increment R\u00b2 [speed .523, current .064, voltage .234, SOC .005, OAT -.001, heater .002, AC -.002], mean .118. Removing current from speed's features (state set speed, voltage, SOC, OAT, heater, AC) dropped speed R\u00b2 to .086; removing speed/current together yielded current R\u00b2 .051, compared with full .064. Current alone predicted speed increment at .360; speed alone only .003. Overall support is strongest for current\u2192speed and some speed/current coupling to voltage/current.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Voltage changes may reflect the electrical operating point (especially current and voltage), while SOC changes may reflect discharge current integrated through a battery capacity and SOC quantization; non-electric thermal/accessory increments are mostly unforecastable from instantaneous state.",
+   "prediction": "On held-out recordings, voltage increment is predicted better by current/voltage-containing features than by speed-only features, and SOC increment is at least weakly predicted by current; cross-validated target-specific polynomial models should improve over a single global VAR.",
+   "test_plan": "Fit per-target polynomial regressions over instantaneous state, select degree and ridge penalty on held-out recordings, compare input ablations and report per-target scores; inspect SOC-current relationship conditional on SOC.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "test2.py",
+   "hypothesis_id": "H2",
+   "result": "Degree-3 polynomial ridge on held-out recordings improved mean increment R\u00b2 to .125 (speed .561, current .075, voltage .253, SOC .002, OAT -.003, heater -.002, AC -.010). Voltage R\u00b2 with all inputs was .234 at degree 2; excluding current fell to .028, whereas excluding speed retained .229. SOC increment R\u00b2 remained near zero (.005 degree 2), and OAT/accessory transitions were near zero. Thus current is a strong predictive input for voltage changes, but instantaneous state does not recover the sparse SOC updates well.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use target-increment cubic polynomial regression because group-held-out testing beat quadratic/linear and validation preprocessing yields an internally measured mean R\u00b2 around 0.127; fit coefficients on all training transitions and emit the exact same model in model.py. The graph includes physical causal paths (traction/electrical current coupling, terminal voltage and SOC response, accessory loads drawing current, ambient temperature conditioning accessory use), while weakly predictable thermal/accessory updates are left mostly at their learned near-zero increment.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The cubic increment model trained on all training recordings will generalize to unseen validation recordings and its exported equations will reproduce the model's polynomial increments closely.",
+   "prediction": "One-step validation mean R\u00b2 will exceed 0.12, and direct evaluation of equations.json will differ from model.py increment predictions by less than 0.05 on random validation states.",
+   "test_plan": "Run verify_model.py on validation transitions; calculate per-variable increment R\u00b2 and independently evaluate the emitted polynomial equations.",
+   "parent": "H2",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "verify_model.py",
+   "hypothesis_id": "H3",
+   "result": "Validation increments scored mean R\u00b2 0.12749; per variable [speed .5333, current .0868, voltage .2613, SOC .0037, OAT .0003, heater .0054, AC .0017]. Direct equation evaluation on 100 random validation states differed from model.py increments by maximum 0.0330, due to expanded raw-polynomial floating-point cancellation; term counts were 118\u2013120 per equation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Using sparse, target-specific polynomial inputs and ridge penalties can reduce nuisance terms and improve prediction of the three learnable increments (speed, current, voltage) compared with the all-input cubic model.",
+   "prediction": "On held-out recordings, at least one target's increment R\u00b2 will improve while the mean across all seven targets does not decline; target-specific reduced feature sets may perform as well or better than all inputs.",
+   "test_plan": "Compare cubic ridge models on the same grouped holdout using all inputs versus mechanically motivated small predictor subsets for speed/current/voltage, sweeping ridge strength; retain unchanged zero-like outputs if their prediction remains weak.",
+   "parent": "H2",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "program": "test4.py",
+   "hypothesis_id": "H4",
+   "result": "On the same recording-group holdout, target-specific small cubic input sets did not outperform all-state models. All inputs gave speed R\u00b2 .5608 (smallest relevant speed set speed/current/voltage .5377), current .0758 (vs best reduced .0672), and voltage .253 (vs best reduced .1143). Keep the all-input cubic predictor.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "This is episode 2 using the same EV telemetry task. The prior submission scored validation increment R\u00b2 0.1275. Prior grouped-recording tests found learnable one-step changes primarily in speed, current, voltage; SOC, ambient temperature, heater and AC changes were almost unpredictable from instantaneous state. The current submitted cubic model apparently had expanded equations with small cancellation mismatch; model.py should be inspected for potential improvement.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The prior global cubic ridge model's fixed regularization is not necessarily optimal across targets or polynomial degrees; separate target-specific ridge strength and polynomial degree may improve held-out mean increment R\u00b2, particularly for the learnable speed/current/voltage targets.",
+   "prediction": "Across grouped-recording held-outs, at least one combination of degree 1\u20134 and target-specific alpha will yield a higher average R\u00b2 than a common cubic alpha=100 baseline without materially degrading the other learnable targets.",
+   "test_plan": "Fit polynomial ridge models using standardized current states, grouped recording holdout, degree 1\u20134, and alpha sweep. Score each target separately and compare target-wise tuning against one shared cubic-alpha baseline on two group splits.",
+   "hypothesis_id": "H5",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "tune.py",
+   "hypothesis_id": "H5",
+   "result": "Two grouped-recording holdouts: common degree-3, normalized lambda .001 baseline mean R\u00b2 .1254 and .1346. Target-wise best over degree/penalty grid averaged .1307 and .1408. Speed remained near .56; current improved up to .092/.109 with degree 4; voltage .253/.287 (degree 3 or 4). Degree/penalty choices for weak targets are near zero and unstable.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A robust target-specific final model can use degree-3 features for speed, degree-4 for current and voltage with moderate ridge penalties, while weakly learnable outputs are best handled by a constant training-mean increment rather than flexible polynomials.",
+   "prediction": "On additional recording-group splits, this combination will match or beat the common cubic baseline in mean increment R\u00b2 and show little fold-to-fold degradation; constant changes will be competitive for SOC/OAT/heater/AC.",
+   "test_plan": "Evaluate these fixed settings against the common cubic baseline and zero/mean-increment predictions on three new recording-level holdouts, including all target-wise R\u00b2.",
+   "parent": "H5",
+   "hypothesis_id": "H6",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "parent": "H5",
+   "program": "test6.py",
+   "hypothesis_id": "H6",
+   "result": "Three additional recording-group splits gave baseline cubic mean R\u00b2 .1212, .1274, .1207. The proposed hybrid (degree-4 current and voltage with low penalties, constant mean weak outputs) scored .1262, .1161, .0966. It boosted current inconsistently but degraded voltage severely on two splits (from .251/.264 to .182/.083).",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Blending a degree-4 current-change model with the more stable cubic current model may retain some current improvement while reducing split-specific overfit; speed and voltage should stay on the cubic baseline.",
+   "prediction": "An ensemble with modest degree-4 weight for current should improve current R\u00b2 or preserve baseline mean performance across multiple held-out recording splits.",
+   "test_plan": "Compare cubic baseline against current target-only degree-4 fits over a grid of ridge penalties and ensemble weights on five grouped holdouts; leave other targets at cubic baseline.",
+   "parent": "H5",
+   "hypothesis_id": "H7",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "parent": "H5",
+   "program": "test7.py",
+   "hypothesis_id": "H7",
+   "result": "Across five grouped-recording holdouts, replacing 25% of cubic current-change prediction with a degree-4 model (lambda .001) raised the mean score on all five: baseline means .1253,.1345,.1212,.1274,.1207 versus .1270,.1360,.1228,.1297,.1221 (about +.0017 average). Current R\u00b2 rose on all five, while other outputs were unchanged. Full degree-4 current was less robust on one split.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the empirically stable cubic all-target model and add a conservative 25% ensemble of a degree-4 ridge model only for current_a increments. The grouped tests showed consistent, small gains from this blend, whereas replacing the voltage model or fully trusting degree 4 was unstable. Continue to represent weakly learned targets via cubic model rather than assume physical effects can be recovered from state-only data.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05558,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1275,
+   "error": "",
+   "hypothesis": "One-step changes are dominated by nonlinear operating-point effects in speed, current, and voltage: battery current is strongly associated with speed change and voltage change; speed and current also have weaker mutual predictive dependence. SOC is physically driven by coulomb flow but its sparse telemetry updates are poorly predicted from instantaneous state. Heater and AC loads draw battery current, and ambient temperature influences their control. A cubic state-polynomial increment model captures the learnable one-step dynamics; accessory/weather increments remain near unpredictable.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.1230161705123002,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1281,
+   "error": "",
+   "hypothesis": "The telemetry is best modeled for one-step increments with a regularized nonlinear state predictor: cubic polynomial features of all seven current state variables explain most predictable speed, current and voltage changes; a conservatively blended degree-4 current model offers a small robust increment. Instantaneous state is insufficient to forecast the largely event-driven SOC, ambient temperature and HVAC changes. The accompanying graph includes physically plausible battery/HVAC links and predictive edges, but those causal interpretations are less directly identified than the predictive relationships.",
+   "supported_by": [
+    "H5",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.12277440417600463,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Episode 2 notes \u2014 EV telemetry\n\nThe second submission improved validation mean one-step increment R\u00b2 from 0.1275 to 0.1281 (VAR reference 0.0971). It kept the all-state cubic ridge model and blended 25% of a degree-4 model into the current_a increment only. This conservative change was selected after grouped-recording tests: the blend improved mean R\u00b2 on all five tested folds, whereas full degree-4 models were less robust. Final validation per-variable R\u00b2: speed 0.5333, current 0.0911, voltage 0.2613, SOC 0.0037, OAT 0.0003, heater 0.0054, AC 0.0017. Centered-basis `model.py` and expanded raw-monomial `equations.json` agreed within 1e-9 over random validation states; each per-target equation is a polynomial in the permitted terms. Graph links remain partly physically motivated, not causally established by these observational tests.\n\nWhat to try next: test recording-level context or lagged dynamics if the interface is expanded to allow them; assess higher-order/current models with nested grouped cross-validation rather than selecting on one split. Current-only degree-4 was unstable and voltage degree-4 frequently overfit. Keep all recordings separated when forming transitions. Also check equations against the centered implementation because raw polynomial expansion can be cancellation-prone at high state magnitudes. The final episode's target-specific blend gained only ~0.0006 validation R\u00b2 overall, so avoid claiming a large gain.\n"
+}

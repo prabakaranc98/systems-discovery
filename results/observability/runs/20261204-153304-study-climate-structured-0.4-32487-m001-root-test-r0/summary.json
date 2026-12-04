@@ -1,0 +1,609 @@
+{
+ "run_id": "20261204-153304-study-climate-structured-0.4-32487-m001-root-test-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-root-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05624,
+  "seconds": 174,
+  "observations": 1,
+  "hypotheses": 15,
+  "tests": 15,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 3,
+   "inconclusive": 7
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed NOAA annual 12-month tables and wwv.dat date/volume/anomaly columns; selected wpac850's ANOMALY section, converted WWV anomaly from m^3 to 1e14 m^3, aligned monthly from 1980 onward. 432 complete months 1980-01 through 2015-12, 360 train and 72 validation; no missing values in common range. Variables and ranges: Ni\u00f1o3.4 \u00b0C [-2.08,2.61], WWV anomaly [\u22124.737,3.117] 1e14 m^3, wind anomaly m/s [-3.1,2.5], SOI [-6,4.8]. Lag-one autocorrelations [0.948,0.944,0.700,0.681]. Lagged source(t)-target(t+1) correlations (rows source, columns [nino34,wwv,wind850,soi]): nino [0.948,0.028,-0.558,-0.720], wwv [0.324,0.944,-0.336,-0.170], wind [-0.652,-0.276,0.700,0.574], soi [-0.733,-0.009,0.509,0.681]. These are screening correlations only, strongly affected by persistence and coupled dynamics.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "WWV anomalies have a lagged predictive effect on Ni\u00f1o 3.4 changes, conditional on three months of history of all four indices.",
+   "prediction": "A joint Newey-West HAC Wald test of the three WWV lag coefficients in a train-only \u0394nino regression gives p<0.0025.",
+   "test_plan": "Fit \u0394target on intercept and 1-3 lags of every series using 1980-2009; use Newey-West covariance (6-month bandwidth) and chi-square Wald test for source's three coefficients. Controls the main persistence and competing measured-index explanations; Bonferroni threshold across four prespecified candidate links.",
+   "statistic": "HAC Wald p-value for wwv lags -> \u0394nino34",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ni\u00f1o 3.4 anomalies have a lagged predictive effect on western Pacific wind changes, conditional on three months of history of all four indices.",
+   "prediction": "A joint Newey-West HAC Wald test of the three nino lag coefficients in a train-only \u0394wind regression gives p<0.0025.",
+   "test_plan": "Fit \u0394target on intercept and 1-3 lags of every series using 1980-2009; use Newey-West covariance (6-month bandwidth) and chi-square Wald test for source's three coefficients. Controls the main persistence and competing measured-index explanations; Bonferroni threshold across four prespecified candidate links.",
+   "statistic": "HAC Wald p-value for nino34 lags -> \u0394wind850",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wind850",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ni\u00f1o 3.4 anomalies have a lagged predictive effect on SOI changes, conditional on three months of history of all four indices.",
+   "prediction": "A joint Newey-West HAC Wald test of the three nino lag coefficients in a train-only \u0394SOI regression gives p<0.0025.",
+   "test_plan": "Fit \u0394target on intercept and 1-3 lags of every series using 1980-2009; use Newey-West covariance (6-month bandwidth) and chi-square Wald test for source's three coefficients. Controls the main persistence and competing measured-index explanations; Bonferroni threshold across four prespecified candidate links.",
+   "statistic": "HAC Wald p-value for nino34 lags -> \u0394soi",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "SOI has a lagged predictive effect on Ni\u00f1o 3.4 changes, conditional on three months of history of all four indices.",
+   "prediction": "A joint Newey-West HAC Wald test of the three SOI lag coefficients in a train-only \u0394nino regression gives p<0.0025.",
+   "test_plan": "Fit \u0394target on intercept and 1-3 lags of every series using 1980-2009; use Newey-West covariance (6-month bandwidth) and chi-square Wald test for source's three coefficients. Controls the main persistence and competing measured-index explanations; Bonferroni threshold across four prespecified candidate links.",
+   "statistic": "HAC Wald p-value for soi lags -> \u0394nino34",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "soi",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "granger_test.py",
+   "hypothesis_id": "H1",
+   "result": "HAC Wald chi2(df=3)=47.7902, p=2.35999e-10; lag coefficients [0.1303,-0.0356,-0.0361].",
+   "value": 2.359992658747959e-10,
+   "alternatives": "The shared ENSO cycle could produce apparent association; however the regression conditions on three lags of all measured indices, and Newey-West bandwidth 6 adjusts inference for residual serial correlation. Unmeasured ocean dynamics, specification error, and limited 30-year sample remain possible; this is predictive conditional evidence, not proof of direct physical causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "granger_test.py",
+   "hypothesis_id": "H2",
+   "result": "HAC Wald chi2(df=3)=4.73399, p=0.192344; lag coefficients [-0.1520,-0.0029,-0.0226].",
+   "value": 0.19234435323920362,
+   "alternatives": "The high p-value does not rule out a small or delayed Ni\u00f1o effect on wind; three lags, collinearity among indices, residual dependence, or limited sample may reduce power. Conditional controls help distinguish the other measured indices but do not eliminate unmeasured confounding; test is inconclusive, not evidence of absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "granger_test.py",
+   "hypothesis_id": "H3",
+   "result": "HAC Wald chi2(df=3)=33.0034, p=3.21538e-7; lag coefficients [-0.5705,-0.4546,0.2062].",
+   "value": 3.2153810028597526e-07,
+   "alternatives": "ENSO shared state and SOI/wind co-movement can mimic direct Ni\u00f1o-to-SOI drive; controlling three lags of all measured variables and using HAC inference helps, but cannot resolve unmeasured common causes or collinearity. It supports conditional predictive influence only; physical instantaneous dependence and causal direction need stronger tests.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "granger_test.py",
+   "hypothesis_id": "H4",
+   "result": "HAC Wald chi2(df=3)=5.28262, p=0.152234; lag coefficients [-0.0322,0.0078,0.0022].",
+   "value": 0.15223406987139637,
+   "alternatives": "Failure to reach the Bonferroni threshold cannot show no SOI effect; correlated lagged Ni\u00f1o and wind terms, imperfect three-month lag window, and low sample power could mask it. Conditional adjustment and HAC address measured confounding and serial dependence imperfectly; verdict is inconclusive.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Quadratic state interactions in the one-month change law improve predictions over a linear VAR(1) when evaluated on forward-held-out chunks of the training period.",
+   "prediction": "Across three contiguous forward-chaining train-only validation blocks, quadratic polynomial \u0394-state regression increases mean pooled \u0394 R\u00b2 by more than 0.02 relative to linear regression.",
+   "test_plan": "Use only 1980-2009 transitions. Compare OLS linear and quadratic-feature ridge (feature standardization, alpha=0.01) using train blocks ending before each contiguous test block (1997-2000, 2001-2004, 2005-2009); report pooled per-variable equally averaged change R\u00b2 difference. No NOAA validation years are used.",
+   "statistic": "mean equally averaged held-forward-block R2 quadratic minus linear",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "nonlinear_cv.py",
+   "hypothesis_id": "H5",
+   "result": "mean_linear=0.308035; mean_quadratic=0.264932; mean_delta_r2_improvement=-0.0431031.",
+   "value": -0.04310309112078076,
+   "alternatives": "Three blocks are few and climate predictability varies by epoch, so the estimated difference is noisy; this does not exclude all nonlinear laws. Nonetheless the preregistered forward-held-out comparison explicitly penalizes overfit, and quadratic terms fail to improve prediction across blocks.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 strategy: retain the existing properly aligned NOAA data report and conditional-HAC findings; do not redo them. H5 gives no support for quadratic dynamics, so focus on whether parsimonious lagged linear dynamics improve genuine forward prediction, and screen the previously untested ordered pairs conditional on the measured history. Treat significant predictive links as conditional predictive evidence, not definitive physical causality.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Cubic state dependence in the one-month change law improves forward-held-out prediction beyond a linear VAR(1).",
+   "prediction": "Across three chronological train-only forward folds, a standardized degree-3 polynomial ridge model will improve equally averaged pooled change R\u00b2 over linear VAR(1) by more than 0.01.",
+   "test_plan": "Use aligned 1980\u20132009 training transitions only. Compare intercept + linear OLS to standardized degree-3 polynomial features (all monomials through degree 3, ridge alpha=1) on forward blocks 1997\u20132000, 2001\u20132004, and 2005\u20132009; for each block train strictly on preceding years. Report average across blocks and four equally weighted response R\u00b2 differences. This tests predictive utility, not causal nonlinear effects.",
+   "parent": "H5",
+   "statistic": "mean forward-block equal-weighted R2(cubic ridge) minus R2(linear VAR1)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cubic_cv.py",
+   "hypothesis_id": "H6",
+   "result": "folds=[(1997,2000, linear=[0.3805,0.5617,0.1638,0.2868], cubic=[0.1619,-4.1558,0.0488,-0.5882], delta=-1.4815), (2001,2004, linear=[0.1992,0.2101,0.3410,0.3919], cubic=[0.0405,0.2967,0.0612,0.4070], delta=-0.0842), (2005,2009, linear=[0.2021,0.3744,0.1376,0.4471], cubic=[0.1575,0.3938,0.0737,0.5200], delta=-0.0041); mean_delta_r2=-0.5232911178492797",
+   "value": -0.5232911178492797,
+   "alternatives": "The earliest fold is particularly severe, and the unregularized linear component plus polynomial extrapolation can make ridge high variance; the test only rejects this specified cubic representation/penalty, not all nonlinear mechanisms. But strictly forward blocks and no validation years prevent leakage, and its poor scores directly fail the registered prediction criterion.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Ni\u00f1o 3.4 has a lagged predictive effect on WWV changes conditional on three months of all four indices.",
+   "prediction": "Three lagged Ni\u00f1o 3.4 coefficients in the WWV-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394WWV on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value nino34 lags -> \u0394wwv",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wwv",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "WWV has a lagged predictive effect on wind850 changes conditional on three months of all four indices.",
+   "prediction": "Three lagged WWV coefficients in the wind850-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394wind850 on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value wwv lags -> \u0394wind850",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "wind850",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "WWV has a lagged predictive effect on SOI changes conditional on three months of all four indices.",
+   "prediction": "Three lagged WWV coefficients in the SOI-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394SOI on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value wwv lags -> \u0394soi",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H10",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Wind850 has a lagged predictive effect on Ni\u00f1o 3.4 changes conditional on three months of all four indices.",
+   "prediction": "Three lagged wind850 coefficients in the Ni\u00f1o-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394nino34 on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value wind850 lags -> \u0394nino34",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H11",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Wind850 has a lagged predictive effect on WWV changes conditional on three months of all four indices.",
+   "prediction": "Three lagged wind850 coefficients in the WWV-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394WWV on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value wind850 lags -> \u0394wwv",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "wwv",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H12",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Wind850 has a lagged predictive effect on SOI changes conditional on three months of all four indices.",
+   "prediction": "Three lagged wind850 coefficients in the SOI-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394SOI on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value wind850 lags -> \u0394soi",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H13",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "SOI has a lagged predictive effect on WWV changes conditional on three months of all four indices.",
+   "prediction": "Three lagged SOI coefficients in the WWV-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394WWV on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value soi lags -> \u0394wwv",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "soi",
+     "target": "wwv",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H14",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "SOI has a lagged predictive effect on wind850 changes conditional on three months of all four indices.",
+   "prediction": "Three lagged SOI coefficients in the wind850-change regression jointly have HAC Wald p<0.00625.",
+   "test_plan": "Fit \u0394wind850 on 3 lags of every index and intercept over train; test source's 3 coefficients jointly with Newey-West HAC covariance (6 lags). Bonferroni threshold .00625 across eight untested pairs.",
+   "statistic": "HAC Wald p-value soi lags -> \u0394wind850",
+   "op": "<",
+   "threshold": 0.00625,
+   "about": [
+    {
+     "source": "soi",
+     "target": "wind850",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H7",
+   "result": "nino34->wwv: HAC Wald chi2(3)=33.0026, p=3.216604823077024e-07",
+   "value": 3.216604823077024e-07,
+   "alternatives": "Lagged association can still reflect omitted ENSO drivers, measurement error, or common low-frequency dynamics; conditioning on all four indices' three lags and HAC covariance addresses only measured history and serial error, not all confounding. Bonferroni controls the eight screened links.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H8",
+   "result": "wwv->wind850: HAC Wald chi2(3)=10.5109, p=0.01468719298246319",
+   "value": 0.01468719298246319,
+   "alternatives": "Failure at the corrected threshold is not evidence of no edge; three lags, correlated climate indices, and modest sample power could obscure an effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H9",
+   "result": "wwv->soi: HAC Wald chi2(3)=2.68435, p=0.44289393237336794",
+   "value": 0.44289393237336794,
+   "alternatives": "The null result does not establish absence; low power, distributed lags beyond three months, index collinearity, and unmeasured drivers remain plausible.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T10",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H10",
+   "result": "wind850->nino34: HAC Wald chi2(3)=15.6981, p=0.0013075831691454736",
+   "value": 0.0013075831691454736,
+   "alternatives": "This is significant under familywise correction but may be a proxy for unmeasured atmospheric state or shared ENSO evolution; conditional history and HAC reduce, but do not eliminate, these concerns.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T11",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H11",
+   "result": "wind850->wwv: HAC Wald chi2(3)=40.7878, p=7.253106525797755e-09",
+   "value": 7.253106525797755e-09,
+   "alternatives": "The conditional link may still reflect omitted common dynamics or imperfect proxy measurement; three lag adjustment and HAC account for measured history/autocorrelation, not hidden causes.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T12",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H12",
+   "result": "wind850->soi: HAC Wald chi2(3)=2.93057, p=0.40245441018126704",
+   "value": 0.40245441018126704,
+   "alternatives": "Nonsignificance is not evidence of absence; effects may be weaker, delayed, or masked by collinear predictors.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T13",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H13",
+   "result": "soi->wwv: HAC Wald chi2(3)=5.87657, p=0.11777240363242165",
+   "value": 0.11777240363242165,
+   "alternatives": "Nonsignificance is not evidence of no link; the lag window, collinearity, low power, and hidden ocean-atmosphere drivers may obscure it.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T14",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.00625,
+   "program": "allpairs.py",
+   "hypothesis_id": "H14",
+   "result": "soi->wind850: HAC Wald chi2(3)=2.33669, p=0.50552947685839",
+   "value": 0.50552947685839,
+   "alternatives": "Nonsignificance is not evidence of absence; alternate lags, collinearity, and unmeasured atmospheric variation could hide an effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H15",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A modestly regularized VAR(1) improves forward-held-out change prediction over unregularized VAR(1), indicating coefficient variance harms generalization.",
+   "prediction": "Across the three prespecified forward train-only folds, standardized-feature ridge VAR(1) (alpha=1, intercept unpenalized) improves the mean equally averaged change R\u00b2 by more than 0.01 versus OLS VAR(1).",
+   "test_plan": "Train on transitions preceding each forward block (1997\u20132000, 2001\u20132004, 2005\u20132009); score each block on subsequent transitions. Standardize predictors using fold training means/scales, fit separate response ridge with alpha 1 and unpenalized intercept, compare to OLS. No validation years or model tuning used.",
+   "rival": "H5",
+   "statistic": "mean forward-block equal-weighted R2(ridge VAR1) minus R2(OLS VAR1)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T15",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "ridge_cv.py",
+   "hypothesis_id": "H15",
+   "result": "fold deltas ridge-minus-OLS equal-weighted R2: 0.0005590842, -0.0005900715, 0.0004651419; mean_delta_r2=0.00014471817295246456",
+   "value": 0.00014471817295246456,
+   "alternatives": "Three folds are a limited sample of climate regimes, but the registered comparison is strictly forward-held-out and every fold is nearly tied; this does not support a practically useful ridge gain. Other regularization choices were not evaluated and validation was not used.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05624,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1998818, Requested 19674. Please try again in 555ms. Visit",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0921,
+   "error": "",
+   "hypothesis": "A stable linear first-order conditional change law is the best-supported parsimonious predictor. Training-only checks favored linearity over the tested quadratic and cubic expansions and found no practically meaningful ridge gain. Conditional lagged tests support WWV\u2192Ni\u00f1o 3.4, Ni\u00f1o 3.4\u2192SOI, Ni\u00f1o 3.4\u2192WWV, wind850\u2192Ni\u00f1o 3.4, and wind850\u2192WWV predictive links; these are predictive associations conditional on the measured three-month history, not fully identified physical causal effects. Other tested directions remain uncertain rather than proven absent. The equations use the OLS VAR(1) fit on 1980\u20132009, and every directed non-self pair is ranked in graph.json.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H7",
+    "H10",
+    "H11"
+   ],
+   "truth": {
+    "graph_auroc": 0.8333333333333334,
+    "heldout_r2": 0.05366012706391768,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5395879081046574
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 1 notes \u2014 ENSO indices\n\n## What I learned\n- NOAA parsing details: nina34.anom.data and soi.data are annual rows with year + 12 months; wwv.dat is YYYYMM, volume, anomaly, with anomaly converted from m^3 to 1e14 m^3; wpac850.txt has ORIGINAL, ANOMALY, and other sections, so explicitly select the ANOMALY table. Aligned data are complete from 1980-01 to 2015-12 (360 train, 72 validation).\n- All series are persistent, especially nino34 and wwv. Raw lagged correlations can be misleading due to persistence and ENSO-wide co-movement.\n- Three-lag conditional Granger tests of differences with Newey-West HAC (bandwidth 6) found evidence for wwv -> nino34 (p=2.36e-10) and nino34 -> soi (p=3.22e-7). Candidate nino34 -> wind850 and soi -> nino34 tests did not reach significance; do not interpret this as evidence of no effect.\n- Quadratic features did not improve forward-chaining train-only prediction; the quadratic-vs-linear mean R\u00b2 difference was -0.043. Linear VAR(1)-style change fit was retained.\n- Training-only check of linear current-state change law: one-step change R\u00b2=0.220; 10-step rollout R\u00b2=0.551. 3-SD push caused a move 1.25 times data range over 10 steps (check was moderate, not disastrous). Check noticed self-edges inflate graph list: self links removed; graph now lists the 12 non-self ordered pairs.\n\n## Next episode agenda\n- Start from the exact NOAA parser and report script, confirm month coverage and units before any inference.\n- Use more conditional lag tests to screen other directed links; robustly correct for serial correlation and multiple comparisons. Treat nonsignificance as inconclusive, not absence.\n- Try alternate lag windows / bootstrap or blocked out-of-sample checks; evaluate whether contemporaneous VAR(1) or simple state-change model generalizes without instability.\n- Use check before submission, inspect graph coverage/pair semantics, then submit only after the required model files are ready.\n"
+}

@@ -1,0 +1,293 @@
+{
+ "run_id": "20261204-125537-study-grid",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E006",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2",
+ "protocol": "structured",
+ "progress": {
+  "episodes_run": 3,
+  "submissions": 3,
+  "spent_usd": 0.08981,
+  "seconds": 275,
+  "observations": 4,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 4,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 recordings (4,000 samples each), validation 2; 9 state variables (five frequencies and four relative phases), sampled at 0.05 s. Frequencies are centered near zero with SD about 0.34 and phases vary substantially. The system description and state definitions suggest swing dynamics and relative-angle kinematics; recordings must be differenced separately.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The phases are relative bus angles, so d(phi_i)/dt = w_i - w_1. Frequency changes follow damped swing equations: each dw_i/dt depends on its own frequency and sinusoidal phase differences to electrically connected buses, with load noise.",
+   "prediction": "Finite-difference phase derivatives will be predicted well by w_i-w_1. Regressing frequency derivatives on own frequency and pairwise sin(angle differences) will outperform a linear VAR on held-out one-step changes, and true coupling terms will have consistent coefficients across recordings.",
+   "test_plan": "Fit pooled regressions from within-recording finite differences, compare phase-kinematic and candidate swing-feature predictions on validation; inspect sparse coefficients and score against persistence/linear VAR.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H1",
+   "program": "test.py",
+   "result": "Across recordings, phase-derivative R\u00b2 for dphi_i/dt = w_i-w_1 was 0.989 on train and 0.989 on validation. Pooled local swing regressions gave damping near -0.5 and reciprocal coupling coefficients near 2 for bus pairs 1-2, 1-5, 2-3, 2-4, 3-4, 4-5; other pair estimates were mostly near zero (one ambiguous 1-4 estimate 0.27 versus reciprocal 0.05). The phase-plus-swing predictor averaged 0.5873 validation one-step-change R\u00b2, essentially the linear VAR benchmark.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The network has a sparse, approximately undirected topology with edges 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135. Swing dynamics have roughly symmetric edge susceptance (~2) and uniform damping (~0.5), with bus-specific constant injections/load offsets.",
+   "prediction": "A joint regression that shares one positive coefficient for each proposed undirected edge and zeroes other pairs should recover edge coefficients near 2, retain damping near 0.5, and give held-out predictions comparable to the unrestricted local swing fits.",
+   "test_plan": "Fit joint pooled finite-difference regression with bus-specific intercept and damping and shared sin(angle difference) coefficients for the candidate edges; compare its held-out R\u00b2 and edge estimates to unrestricted regression.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H2",
+   "program": "topology.py",
+   "result": "The joint sparse symmetric model estimated bus constants [1.471, -0.476, -0.507, 0.981, -1.524], damping [-0.497, -0.555, -0.486, -0.513, -0.497], and shared edge coefficients [1.959, 2.019, 2.031, 1.911, 1.931, 2.027] for edges (1-2, 1-5, 2-3, 2-4, 3-4, 4-5). All are near the swing-equation expectations; held-out frequency derivative R\u00b2 averaged 0.266, while the predicted phase kinematics have R\u00b2 around 0.991. Combined mean one-step score is about (5*0.266 + 4*0.991)/9 = 0.588, essentially equal to VAR.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the constrained undirected swing-equation model for the submission: the six proposed edge terms have consistent reciprocal support and shared estimates near 2, while damping is near 0.5. Keep the exact relative-angle kinematics. The score is close to the VAR benchmark, but the physics-constrained model gives a parsimonious interpretable graph and one-step accuracy. Treat the weak coefficients outside this six-edge topology as absent.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The dataset has 3 training recordings of 4,000 states each and 2 validation recordings of 4,000 states each, sampled at 0.05 s, with variables w1..w5 and phi2..phi5. The workspace carries forward a previously supported swing-equation model: phase derivative phi_i = w_i-w1, damping around 0.5, reciprocal sine coupling near 2, and six proposed links (1-2, 1-5, 2-3, 2-4, 3-4, 4-5). Prior submission score was 0.5873, comparable to VAR(1).",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The frequencies' predictable one-step changes may benefit from fitting a regularized state-linear correction rather than relying solely on the physically sparse sine swing equation; phase increments should continue using exact relative-frequency kinematics.",
+   "prediction": "A state-linear frequency-change model (possibly shrinkage tuned on held-out training recordings) will improve mean validation one-step R\u00b2 over the prior physics model without altering phase equations.",
+   "test_plan": "Compare across held-out training recordings and validation: physics swing regression, VAR prediction, and ridge linear dynamics for frequency derivatives, while retaining phi derivatives w_i-w1. Measure per-variable and aggregate R\u00b2 and tune regularization using recording-wise train splits.",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H3",
+   "program": "explore.py",
+   "result": "The nonlinear sine feature model slightly outscored VAR on validation (aggregate R\u00b2 0.5872 vs 0.5870) but only about 0.5818 in leave-one-training-recording-out evaluation. Ridge tuning gave negligible gains and never a meaningful improvement; phase scores remained 0.989\u20130.990 with the exact kinematic equation. No evidence that a broad state-linear correction materially improves on sparse swing dynamics.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The electrical coupling topology is the six-link undirected set (1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, 4\u20135), and its causal parents are the participating relative phase variables (not frequency-variable labels); each frequency also has its own damping parent.",
+   "prediction": "Local frequency regressions should show matching positive sine coefficients at both endpoints for those six links, with other candidates close to zero. Translating bus angle theta1=0 and theta_i=phi_i into variable names should yield phase-to-frequency causal edges.",
+   "test_plan": "Rerun within-recording finite-difference local regressions on the current training set, examine reciprocal sine coupling estimates for each pair, and map each retained edge to phase-variable parents in each frequency equation.",
+   "parent": "H1",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H4",
+   "program": "test.py",
+   "result": "Current-data local regressions again estimated the six candidate reciprocal edge strengths at about 1.85\u20132.08 in both endpoint equations (1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, 4\u20135). Other pair estimates were small, with only the known weak one-sided 1\u20134 artifact (~0.27 vs ~0.05 reciprocal). Self-frequency coefficients were around -0.5. Thus the graph should use relative-phase variables as coupling parents: phi2\u2192w1,w2; phi5\u2192w1,w5; phi3\u2192w2,w3,w4; phi4\u2192w2,w3,w4,w5; plus the corresponding self-damping and phase-kinematic edges.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The state-linear/ridge alternatives gave at most negligible score changes; the selected constrained swing model remains better justified for causal interpretation and is within 0.001 of the VAR benchmark. Use the known relative-angle phase equations, reciprocal six-edge couplings, and self damping. Correct the graph representation so coupling parents are phi variables rather than bus-frequency labels; do not add the weak one-sided 1\u20134 artifact.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submit the constrained swing equations and corrected variable-level causal graph. The validation score was 0.5873, essentially the given VAR benchmark (0.588); the tested alternatives changed aggregate validation performance by less than 0.001 and had no material held-out-training advantage, so retain the parsimonious physics model instead of spending another submission on a fragile blend.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 3,
+   "text": "The prior two episodes found consistent swing-equation structure and a six-edge reciprocal topology. Current files contain the same pooled fit: phase kinematics dphi_i/dt=w_i-w1; frequency damping near -0.5; positive sinusoidal couplings near 2 on edges 1-2, 1-5, 2-3, 2-4, 3-4, 4-5. Existing validation score is ~0.5873, matching the VAR reference. I will test whether load-noise temporal dependence makes a correction to the structural one-step predictions useful, while retaining structural equations for interpretation.",
+   "claim": "episode3-test",
+   "prediction": "TBD",
+   "test_plan": "TBD",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 3,
+   "claim": "The structural swing model may benefit from a modest regularized correction based on additional instantaneous state features (other bus frequencies and non-topology phase terms), which can capture dependencies induced by the noisy system without changing the identified topology.",
+   "prediction": "A correction fitted on two training recordings will improve leave-one-recording-out frequency-increment R\u00b2 consistently, and should improve validation frequency R\u00b2 without degrading the phase predictions.",
+   "test_plan": "Compare the swing baseline to ridge-regularized augmented feature regressions on three leave-one-recording-out folds and validation. Use only within-recording consecutive samples; fit baseline physical terms unpenalized and added linear frequency/phase features with varying shrinkage.",
+   "parent": "H1",
+   "hypothesis_id": "H5",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 3,
+   "hypothesis_id": "H5",
+   "program": "augment_test.py",
+   "result": "Compared structural swing equations with ridge-regularized additions (cross-bus frequencies, raw phases, omitted-edge sine terms, and edge second harmonics) across three leave-one-recording-out folds and validation. CV aggregate R\u00b2 stayed ~0.5811\u20130.5817 depending on shrinkage; validation aggregate peaked at ~0.58706 (strong shrinkage), below the existing physical model's 0.58730. Added terms did not provide consistent improvements; validation phase scores were fixed by the exact kinematic relation.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 3,
+   "claim": "The recorded phase updates integrate relative frequency over the sample interval rather than using only its left-endpoint value, so a trapezoidal phase step using predicted next frequency may improve on explicit Euler phase predictions.",
+   "prediction": "Replacing \u0394phi=dt*(w_i-w1) with the average of current and swing-model-predicted next relative frequency will increase phase-increment R\u00b2 in leave-one-recording-out evaluation and validation, while leaving frequency predictions unchanged.",
+   "test_plan": "Use the existing fitted swing equations for predicted frequency increments; compare Euler and trapezoidal phase updates on each held-out training recording and validation, preserving boundaries.",
+   "parent": "H1",
+   "hypothesis_id": "H6",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 3,
+   "hypothesis_id": "H6",
+   "program": "phase_test.py",
+   "result": "With each fold's selected-edge swing regressions, trapezoidal phase updates improved phase-derivative R\u00b2 in all three held-out training recordings: Euler averages 0.98946, 0.98955, 0.98823 versus trapezoidal 0.99161, 0.99167, 0.99027. Validation phase R\u00b2 rose from 0.98908 (Euler) to 0.99115 (trapezoidal). Frequency predictions were not changed.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 3,
+   "text": "Use the previously established six-edge swing equations and variable-level causal graph. The proposed augmented corrections were rejected because they did not improve validation or recording-held-out performance. Update only the one-step phase integration in model.py: use trapezoidal relative frequency, with next frequency predicted from the swing model. This retains the differential equations in equations.json, improves phase R\u00b2 consistently in three held-out recordings and validation, and raises validation aggregate R\u00b2 for the current fitted constants to 0.58827.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "episode": 3,
+   "text": "Final submission used the same structural frequency model and topology, but trapezoidal phase integration based on predicted next-step frequencies. Validation one-step R\u00b2 was 0.5883, slightly above the stated VAR(1) reference (0.5880) and the prior Euler-phase submission (~0.5873).",
+   "verdict": "inconclusive"
+  }
+ ],
+ "spent_usd": 0.08981,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "The system follows damped swing dynamics: dphi_i/dt = w_i - w_1 and each bus frequency derivative has a bus-specific constant injection, approximately 0.5 damping, and sinusoidal coupling across the sparse undirected edges 1-2, 1-5, 2-3, 2-4, 3-4, and 4-5. Shared edge coefficients are near 2.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.38,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.015750000000000042
+    },
+    "heldout_r2": 0.5748254361941734,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "A damped swing network with relative phase kinematics. The inferred undirected bus links are 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135; each link contributes reciprocal sine-of-angle-difference terms to endpoint frequency derivatives. Frequencies have self damping around 0.5, and d(phi_i)/dt = w_i-w1. Constants represent net bus injections. Causal edges are represented from relative phase variables into frequency derivatives, with frequency self-damping and frequency-to-relative-phase kinematics.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.9545454545454546,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.015750000000000042
+    },
+    "heldout_r2": 0.5748254361941734,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 3,
+   "val_r2": 0.5883,
+   "error": "",
+   "hypothesis": "A damped swing network with sparse reciprocal sinusoidal couplings on buses (1,2), (1,5), (2,3), (2,4), (3,4), and (4,5), plus exact relative-angle kinematics dphi_i/dt=w_i-w1. The equations and graph follow the repeatedly supported topology and dynamics; model.py uses trapezoidal integration for phase updates, which improved held-out and validation phase prediction.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.9545454545454546,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.015750000000000042
+    },
+    "heldout_r2": 0.5757001441993563,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 3,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Notes\n\n## Episode 1 \u2014 five-bus grid discovery\n\n- State order: `w1..w5, phi2..phi5`; phase angles are relative to bus 1. Time step is 0.05 s. Always difference each recording separately.\n- Observed phase kinematics are nearly exact: `dphi_i/dt = w_i - w1`, with held-out derivative R\u00b2 about 0.989 (one-step phase score around 0.991).\n- Frequency dynamics are consistent with damped swing equations: bus-specific constant term, own-frequency damping near -0.5, and positive sinusoidal terms `sin(theta_neighbor - theta_i)` with strength near 2.\n- Best-supported undirected topology: (1,2), (1,5), (2,3), (2,4), (3,4), (4,5). Other pairs were absent/near zero. The ambiguous individual 1\u20134 fit estimate was not supported reciprocally and was excluded.\n- A joint symmetric-edge fit stabilized the coefficients. Its validation frequency-derivative R\u00b2 averaged about 0.266; with phase equations, the combined one-step R\u00b2 was 0.5873, essentially at the VAR reference 0.588. Load noise limits predictability of frequency increments; the near-VAR score is not evidence against the graph.\n- Workflow to reuse: inspect by recording; finite-difference states; test relative-phase kinematics; fit local frequency regressions with own `w`, intercept, and all sine phase differences; identify topology by reciprocal estimates; then fit a joint symmetric model for candidate edges. Beware collinearity in broad pairwise-sine regressions.\n- What to try next: test whether coefficients/injections are stable across recordings; quantify uncertainty by fitting each recording separately or block bootstrap; compare the constrained physics model and VAR on all-state one-step validation. Consider a physics-informed correction to VAR for noisy frequency updates, but preserve the interpretable equations/graph separately if doing so.\n\n## Episode 3 \u2014 integration refinement\n\n- Reconfirmed the sparse undirected network edges: 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, 4\u20135. The phase-to-frequency and frequency-to-phase causal edges are encoded in `graph.json` at the variable level.\n- A regularized augmented swing model (additional frequencies, raw phases, missing-edge sine terms, second harmonics) failed to beat the simple model. On validation it achieved at most ~0.5871 aggregate R\u00b2, and CV gains were absent/tiny.\n- New improvement: phases represent integrated relative frequency over the interval. For one-step prediction, compute `dw` from the swing equation, set `w_next=w+dt*dw`, and advance phases with the trapezoidal average relative frequency. Held-out phase R\u00b2 improved from ~0.989 to ~0.991; aggregate validation R\u00b2 was 0.5883 (VAR reference 0.5880).\n- Equations remain continuous-time; only `model.py` uses trapezoidal integration. Avoid overcomplicating swing regressions; load noise limits frequency one-step predictability.\n"
+}

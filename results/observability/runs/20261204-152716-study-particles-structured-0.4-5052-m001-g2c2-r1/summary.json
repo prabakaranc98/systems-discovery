@@ -1,0 +1,534 @@
+{
+ "run_id": "20261204-152716-study-particles-structured-0.4-5052-m001-g2c2-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.03708,
+  "seconds": 173,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 0,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 5,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 4,000-row recordings, dt exactly 0.05 s; 12,000 rows, no missing state values. Position ranges roughly [-1.84,1.71], velocities [-3.08,3.44], means near zero. Position lag-1 autocorrelations ~0.9986 and velocity ~0.971\u20130.975. Cross-correlation positions form a chain-like pattern (x1-x2 0.30, x2-x3 0.28, x3-x4 0.32; nonadjacent weaker), while velocities of different particles have near-zero lagged correlation. Units are reported as position and position/time; physical scale unspecified.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Positions evolve kinematically: each x_i's one-step change is primarily 0.05*v_i, and there are no cross-particle velocity terms in the position update.",
+   "prediction": "Across within-recording transitions, the through-origin one-step prediction x_i(t+1)-x_i(t)=0.05 v_i(t) explains >99% of the variance in position increments for each i (minimum across four particles).",
+   "test_plan": "Compute per-particle R\u00b2 of predicted versus observed position increments on training, never bridging recordings; report minimum R\u00b2 and compare with preregistered 0.99.",
+   "statistic": "minimum position-increment R\u00b2",
+   "op": ">",
+   "threshold": 0.99,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_kin.py",
+   "hypothesis_id": "H1",
+   "result": "particle R\u00b2 [0.988939, 0.988468, 0.987448, 0.987795]; minimum 0.987448",
+   "value": 0.9874481778195616,
+   "alternatives": "The small shortfall from 0.99 may reflect thermal/measurement noise rather than failure of kinematics; the criterion was deliberately strict and is not met. The large explained fraction supports a useful kinematic approximation but does not establish an exact deterministic equation.",
+   "verdict": "refuted",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Acceleration is coupled mainly through nearest-neighbor position differences: adding the adjacent particles' positions to an own-state acceleration model improves prediction for particles 1\u20134 on held-out recordings.",
+   "prediction": "Leave-one-recording-out linear acceleration models using (x_i,v_i) plus adjacent x_j features have mean relative held-out MSE reduction >2% versus models using only (x_i,v_i), with positive contributions for at least one adjacent position at each particle's boundary/interior group.",
+   "test_plan": "For each held-out recording, fit OLS to finite-difference acceleration (v[t+1]-v[t])/0.05 on the other recordings, compare per-target MSE for own x,v to own x,v plus immediate-neighbor x terms (boundary has one neighbor). Average relative reduction over targets and folds. This whole-recording split limits leakage from adjacent samples.",
+   "statistic": "mean relative held-out acceleration MSE reduction from adjacent-position block",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_neighbors.py",
+   "hypothesis_id": "H2",
+   "result": "Fold target relative-MSE reductions: [[-0.00250,0.00664,0.01511,0.00670],[0.00618,0.00898,0.00553,-0.00648],[0.00726,0.00504,0.00255,0.00317]]; mean 0.00484861",
+   "value": 0.004848612559415833,
+   "alternatives": "Whole-recording holdout reduces adjacent-sample leakage, but only three recordings makes estimates noisy. The small positive gain could be overfit, while failure to clear 2% does not rule out weak, nonlinear, or noisy interactions; it refutes the preregistered useful linear-neighbor prediction, not every possible coupling.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's own velocity contributes a dissipative term to its acceleration, beyond the instantaneous positions of all four particles.",
+   "prediction": "Across leave-one-recording-out folds, adding v_i to the all-position acceleration regression reduces mean held-out acceleration MSE by more than 2%.",
+   "test_plan": "Fit per-particle linear models using all four current positions with and without its own velocity, predicting next-step finite-difference acceleration. Evaluate held-out recordings and average relative MSE reduction over particles/folds.",
+   "statistic": "mean relative held-out acceleration MSE reduction from own-velocity term",
+   "op": ">",
+   "threshold": 0.02,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_damp.py",
+   "hypothesis_id": "H3",
+   "result": "Fold target relative-MSE reductions: [[0.01527,0.01337,0.01668,0.01343],[0.01436,0.01329,0.00889,0.01470],[0.01228,0.01457,0.01677,0.01463]]; mean 0.0140196",
+   "value": 0.01401955198146588,
+   "alternatives": "Whole-recording holdout prevents sample-level leakage; velocity inclusion improves held-out MSE consistently but does not reach the preregistered 2% usefulness threshold. Failure could result from large thermal innovations obscuring genuine damping, so it does not establish absence of a dissipative term.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The mean mechanical force has a local spring-like structure: acceleration of particle i has a negative coefficient on its own position and positive coefficients on immediate-neighbor positions.",
+   "prediction": "In each leave-one-recording-out training fit, at least 90% of tested own-position and adjacent-position coefficients have their expected signs (x_i negative, neighboring x_j positive).",
+   "test_plan": "Fit full linear acceleration regressions on two recordings for each fold; count expected signs among four own-position coefficients and six directed nearest-neighbor coefficients per fold (30 total), independent of held-out series.",
+   "statistic": "fraction of leave-one-recording-out own/adjacent-position coefficients with spring-consistent sign",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_signs.py",
+   "hypothesis_id": "H4",
+   "result": "Across three leave-one-recording-out fits, all 30 own-position/adjacent-position coefficients had spring-consistent signs (fraction 1.0).",
+   "value": 1.0,
+   "alternatives": "Consistent coefficients can still arise from correlated positions or shared hidden forcing; these are predictive linear partial coefficients, not a randomized intervention. The full-position regression conditions on all recorded positions and held-out recordings repeat the sign pattern, making a chance-specific fit less plausible, but causal interpretation remains provisional.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Test whether the acceleration law contains practically useful nonlinear state dependence beyond the fitted linear VAR force, using leave-one-recording-out prediction.",
+   "claim": "A nonlinear polynomial feature library for accelerations predicts held-out recordings better than a linear state model, consistent with nonlinear forces or damping.",
+   "prediction": "The mean relative held-out acceleration MSE reduction from adding nonlinear terms exceeds 0.01 across recording folds.",
+   "test_plan": "Within each of three folds, fit a linear model and a regularized quadratic/cubic polynomial acceleration model on the other two recordings, compare MSE on the held-out recording; report average relative reduction. Fix regularization by feature scaling rather than validation selection.",
+   "statistic": "mean relative held-out acceleration MSE reduction from nonlinear polynomial library over linear baseline",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "Tested H5 on all three leave-one-recording-out folds; degree-three polynomial features materially improved held-out acceleration prediction.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_nonlinear.py",
+   "hypothesis_id": "H5",
+   "result": "degree 3 fold_relative_reductions [0.194912, 0.183945, 0.197988] mean 0.19228156598521964",
+   "value": 0.19228156598521964,
+   "alternatives": "Because validation partitions are entire independent recordings, ordinary row-level leakage is avoided, and gains are similar across all three folds. Nonetheless a large unrestricted cubic library can exploit state-distribution differences or sensor/noise artifacts; regularization is used but this does not by itself identify the true physical terms. The quadratic model did not improve, suggesting the gain is specifically higher-order or nonlinear feature shape.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Refine the nonlinear prediction result by testing whether cubic nearest-neighbor extension forces account for the held-out gain.",
+   "claim": "Acceleration contains nonlinear cubic spring terms based on adjacent displacement differences, beyond linear position/velocity effects.",
+   "prediction": "Adding adjacent relative-position cubics (x_j-x_i)^3 to each acceleration equation reduces mean leave-one-recording-out acceleration MSE by more than 1% relative to the linear model.",
+   "test_plan": "Fit linear accelerations on the other two recordings, then add only cubic relative-position terms for adjacent pairs with ridge regularization; evaluate held-out MSE across all recording folds.",
+   "parent": "H5",
+   "statistic": "mean relative held-out acceleration MSE reduction with adjacent cubic differences vs linear baseline",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "text": "The adjacent-extension cubic spring specification failed to improve held-out prediction; all folds were slightly worse.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_cubic_springs.py",
+   "hypothesis_id": "H6",
+   "result": "fold reductions [-0.0021566596779704736, -0.0018024643030772362, -0.00019612417535013976]; mean_relative_reduction -0.0013850827187992833",
+   "value": -0.0013850827187992833,
+   "alternatives": "The targeted cubic form can miss nonlinear effects involving absolute positions, velocities, or more complex interactions, and small gains could be sensitive to regularization. However, it directly tests the specified physical cubic-neighbor hypothesis with independent held-out recordings; the broad degree-three result therefore should not be interpreted as evidence for cubic adjacent springs.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Test a specific source of nonlinear force that is not explained by the cubic-spring result: nonlinear self-damping proportional to v_i^3.",
+   "claim": "The acceleration of each particle contains a nonlinear own-velocity contribution beyond linear damping and positions.",
+   "prediction": "Adding each particle's v_i^3 feature to its own acceleration equation improves mean leave-one-recording-out acceleration MSE by more than 1%.",
+   "test_plan": "Compare a linear all-state acceleration model with an augmented model that adds only own-velocity cubes targetwise; assess relative MSE reduction over the three recording-level folds using the same regularization procedure as the cubic spring test.",
+   "parent": "H5",
+   "rival": "H6",
+   "statistic": "mean relative held-out acceleration MSE reduction from own-velocity cubes vs linear baseline",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "text": "Own-velocity cubes did not yield held-out acceleration prediction gains.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_velocity_cubes.py",
+   "hypothesis_id": "H7",
+   "result": "fold reductions [-9.394279063720102e-05, 0.00019963851100480103, 0.00017451157690367544]; mean_relative_reduction 9.340243242375849e-05",
+   "value": 9.340243242375849e-05,
+   "alternatives": "This rejects only the own-velocity-cube form; other nonlinearities in positions, cross-particle interactions, or mixed position-velocity terms could explain H5. The small, inconsistent effects and independent recordings offer no predictive support for this specific dissipative term.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Test whether the broad nonlinear gain arises from nonlinear position-dependent forces, rather than self-velocity damping.",
+   "claim": "Adding nonlinear position polynomial terms to the linear acceleration equations improves held-out prediction.",
+   "prediction": "A cubic polynomial of the four positions added to linear all-state accelerations yields a mean relative held-out MSE reduction above 0.01.",
+   "test_plan": "Use recording-level cross-validation; fit linear base and a ridge-regularized model augmented by all degree-two and degree-three position monomials, retaining linear velocities and all linear state terms. Compare acceleration MSE.",
+   "parent": "H5",
+   "rival": "H7",
+   "statistic": "mean relative held-out acceleration MSE reduction from position polynomial features",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "text": "Position-polynomial forces improved acceleration prediction substantially and consistently across held-out recordings.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_position_poly.py",
+   "hypothesis_id": "H8",
+   "result": "fold relative reductions [0.2130642328050897, 0.217416640920853, 0.21885280557019704]; mean_relative_reduction 0.2164445597653799",
+   "value": 0.2164445597653799,
+   "alternatives": "Independent recording folds and consistent performance make simple row leakage or a single-run anomaly unlikely. But the feature library is broad and can represent nonlinear global restoring forces as well as pairwise interactions; improvement establishes predictive nonlinear position dependence, not its sparse causal structure or exact physical interpretation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.03708,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1990041, Requested 12658. Please try again in 81ms. Visit ",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "A useful provisional model is a kinematic update for positions and a linear, damped, locally coupled acceleration field. The supported evidence is that own-position acceleration coefficients are negative and nearest-neighbor position coefficients positive in all three leave-one-recording-out fits (H4). This supports the spring-like signs, not a uniquely identified physical law or all graph edges; coefficients and weaker terms are training OLS estimates. Tests H1\u2013H3 did not meet their preregistered magnitude/prediction criteria, so exact kinematics and the importance of weak damping/neighbor terms remain provisional.",
+   "supported_by": [
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09246666666666668
+    },
+    "heldout_r2": 0.5220414637622274,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "Episode 1 summary (four-particle, 0.05 s data)\n\n- Training: 3 independent 4,000-sample recordings, no missing values; position autocorrelation ~0.9986 and velocity ~0.97. Position cross-correlations were strongest for adjacent particles.\n- The strict kinematic magnitude test (increment R\u00b2 > .99) narrowly failed: minimum particle R\u00b2 = .98745 for \u0394x = 0.05v. Treat this as a useful approximation, not a verified exact relationship.\n- Linear neighbor positions only improved held-out acceleration MSE by 0.485% on average (below preregistered 2%); adding own velocity improved it 1.40% (also below 2%). These misses do not show absence: thermal innovations make \u0394v noisy.\n- Strongest positive structural result: in three leave-one-recording-out OLS fits, all 30 own/adjacent position coefficients had spring-consistent signs (own position negative, neighboring positions positive). This is associational/predictive evidence, not an intervention; hidden common forcing or collinearity remain possibilities.\n- Submitted provisional OLS acceleration equations with kinematic position updates. Validation one-step R\u00b2 = 0.5228, essentially equal to VAR(1) reference 0.5231; no material gain demonstrated.\n\nNext episode: first inspect current brief and build on notebook. Try more robust identification of acceleration amid thermal noise: regress \u0394v directly (avoid treating the noisy divided acceleration as high precision), use grouped/whole-recording validation, block-bootstrap uncertainty, and assess force terms with simpler parameterized local spring/damping forms. Compare models on the score's change targets and avoid claiming graph absences without screening. Before submitting, run the training-only stability/rollout check. Consider a second submission only if a changed model has a defensible expected improvement; validation feedback is only aggregate one-step R\u00b2.\n"
+}

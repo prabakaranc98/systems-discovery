@@ -1,0 +1,264 @@
+{
+ "run_id": "20261204-132438-study-climate-structured-70753-c002-five-systems-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.0508,
+  "seconds": 138,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 4,
+  "decisions": 1,
+  "refusals": 4,
+  "status": {
+   "open": 1,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "months 432 from 198001 to 201512 contiguous True\nnino34 units degC missing 0 range -2.08 2.61 mean 0.021 sd 0.855 acf1 0.948\nwwv units 1e14 m3 missing 0 range -4.737 3.117 mean 0.16 sd 1.385 acf1 0.944\nwind850 units m/s missing 0 range -3.1 2.5 mean 0.029 sd 0.993 acf1 0.7\nsoi units index missing 0 range -6.0 4.8 mean 0.044 sd 1.631 acf1 0.681\nzero-lag corr rows/cols ['nino34', 'wwv', 'wind850', 'soi']\n[[ 1.     0.19  -0.59  -0.73 ]\n [ 0.19   1.    -0.304 -0.088]\n [-0.59  -0.304  1.     0.682]\n [-0.73  -0.088  0.682  1.   ]]\nlagged corr source(t) -> target(t+1), rows source\n[[ 0.948  0.028 -0.558 -0.72 ]\n [ 0.324  0.944 -0.336 -0.17 ]\n [-0.652 -0.276  0.7    0.574]\n [-0.733 -0.009  0.509  0.681]]\nParsed year-month 198001-201512; no missing; nino34 degC, wwv anomaly/1e14 m3, wind850 ANOMALY m/s, soi index.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "WWV has a positive direct one-month predictive edge to Ni\u00f1o3.4 after conditioning on current Ni\u00f1o3.4, wind850, and SOI.",
+   "prediction": "Adding current WWV to an OLS one-step change model for Ni\u00f1o3.4 reduces held-out 2010\u20132015 squared error by more than 0.01 of the held-out Ni\u00f1o change variance.",
+   "test_plan": "Fit full and WWV-ablated linear models on transitions in 1980\u20132009, evaluate transitions with current month in 2010\u20132015 on validation, and compute (SSE_ablated-SSE_full)/SST.",
+   "statistic": "heldout incremental R2 from adding wwv to \u0394nino34",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_wwv_nino.py",
+   "hypothesis_id": "H1",
+   "result": "ntrain 359 nvalidation 71 sse_without 4.17154161 sse_with 3.15766542 sst 4.59457183 incremental_r2 0.22066826",
+   "value": 0.22066826,
+   "alternatives": "The apparent contribution could reflect model-selection chance, nonstationarity, or a proxy relationship rather than a direct physical cause. Conditioning on all other current indices blocks their measured linear contemporaneous effects, and the held-out time period makes a purely in-sample fit less likely; common unmeasured processes and the indices' temporal persistence remain unresolved. The strong improvement is consistent with WWV precursor/recharge physics but does not prove causal directness.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A regularized quadratic state-dependent model predicts monthly ENSO changes better than a linear VAR(1) on held-out 2010\u20132015.",
+   "prediction": "The average held-out change R\u00b2 across four variables for a quadratic ridge model (alpha 100, standardized features) exceeds the corresponding linear VAR(1) score by at least 0.02.",
+   "test_plan": "Fit linear and quadratic-feature ridge regressions for each target's one-month changes using 1980\u20132009 transitions; standardize nonconstant quadratic features using training only and apply to 2010\u20132015 validation transitions. Compare average per-variable validation change R\u00b2.",
+   "statistic": "mean validation change R\u00b2 quadratic minus linear",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_quad.py",
+   "hypothesis_id": "H2",
+   "result": "linear_mean 0.15293138; quadratic_mean 0.20510708; difference 0.05217569; scores linear [0.31274,0.24294911,-0.12039471,0.17643112], quadratic [0.26746764,0.3252934,0.04926387,0.17840339]",
+   "value": 0.05217569,
+   "alternatives": "The quadratic model has greater flexibility and could exploit correlated predictors or an accidental regime match; regularization and held-out validation reduce but do not eliminate this risk. The validation period is short, autocorrelated, and a distinct ENSO regime, so performance could vary over other decades. The good incremental result supports nonlinear predictive dynamics, not a uniquely causal quadratic mechanism.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Ni\u00f1o3.4 has a direct one-month predictive edge to the west-Pacific 850 hPa wind index after conditioning on WWV, wind's own state, and SOI.",
+   "prediction": "Adding current Ni\u00f1o3.4 to the linear one-step wind850 change model improves held-out 2010\u20132015 R\u00b2 by more than 0.005.",
+   "test_plan": "Fit full and nino34-ablated OLS changes models on 1980\u20132009 transitions and compare validation 2010\u20132015 wind850 SSE, normalized by held-out change SST.",
+   "statistic": "heldout incremental R\u00b2 from adding nino34 to \u0394wind850",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wind850",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The native files were parsed and aligned by YYYYMM. nina34.anom.data and soi.data are year plus 12 monthly values with sentinel <=-90 omitted; wwv.dat uses the third anomaly column divided by 1e14; wpac850.txt uses the table after ANOMALY. 432 contiguous complete months span 198001\u2013201512. Units: \u00b0C, 1e14 m^3 anomaly, m/s anomaly, SOI index. Lag-1 autocorrelation and lagged correlations are printed below; they show substantial persistence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "result": "months 432 range 198001 201512 contiguous True; missing after alignment: 0. nino34 min -2.08 max 2.61 mean 0.020671296296296292 sd 0.8551620288913551 missing 0 acf1 0.948265372871113; wwv min -4.736913 max 3.117105 mean 0.15959678682835646 sd 1.3853183026073261 missing 0 acf1 0.944148808369884; wind850 min -3.1 max 2.5 mean 0.029166666666666653 sd 0.9925328849855696 missing 0 acf1 0.7003174819895366; soi min -6.0 max 4.8 mean 0.04351851851851855 sd 1.6311364561394204 missing 0 acf1 0.6808385826614204; lagged correlation matrix [[.948,.028,-.558,-.72],[.324,.944,-.336,-.17],[-.652,-.276,.7,.574],[-.733,-.009,.509,.681]]",
+   "value": 432,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Current WWV adds predictive information for next-month Ni\u00f1o3.4 change beyond current Ni\u00f1o3.4, wind850, and SOI, consistent with a recharge precursor.",
+   "prediction": "On 2010\u20132015, a linear next-step \u0394Ni\u00f1o model trained on 1980\u20132009 will have positive held-out incremental R\u00b2 from adding WWV, conditional on the other three state variables.",
+   "test_plan": "Fit full and reduced OLS models of \u0394Ni\u00f1o on training states only; compare their validation SSE. Statistic is incremental validation R\u00b2 = (SSE_reduced-SSE_full)/SST_validation(\u0394Ni\u00f1o). This checks held-out forecast information but cannot alone prove direct causation.",
+   "statistic": "validation incremental R\u00b2 of WWV for \u0394nino34",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_wwv_edge.py",
+   "hypothesis_id": "H4",
+   "result": "ntrain 359 nvalidation 72 SSE_reduced 4.189001645068953 SSE_full 3.195913809654419 incremental_R2 0.2104447985912914",
+   "value": 0.2104447985912914,
+   "alternatives": "Held-out incremental prediction beyond other contemporaneous indices addresses simple confounding and overfit somewhat, but validation is one ENSO regime and autocorrelation/shared ENSO forcing can make WWV a proxy rather than a direct cause. The test supports predictive directional information, not intervention-level causality.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A standardized quadratic function of the current four-index state predicts monthly changes better out of sample than a linear VAR(1), with ridge regularization.",
+   "prediction": "Using the same 1980\u20132009 training and 2010\u20132015 validation split, the standardized degree-2 model (constant, linear, squares, pairwise products; ridge alpha 100) will improve mean per-variable validation R\u00b2 for \u0394X by more than 0.02 over linear ridge/OLS VAR(1).",
+   "test_plan": "Construct contiguous monthly transitions and next-state changes, fit both models on training only, standardize nonconstant polynomial features by training mean/SD, use unpenalized intercept and alpha=100 for polynomial model. Compute per-variable validation R\u00b2 and their mean difference. No tuning on validation.",
+   "statistic": "mean validation \u0394X R\u00b2 quadratic minus linear",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_quadratic.py",
+   "hypothesis_id": "H5",
+   "result": "ntrain 359 nvalidation 72 linear_R2 [0.322755, 0.267795, -0.126499, 0.178319] quadratic_R2 [0.266414, 0.348374, 0.049109, 0.181026] mean_linear 0.16059260874275635 mean_quadratic 0.21123077957376132 difference 0.05063817083100497",
+   "value": 0.05063817083100497,
+   "alternatives": "This chronological held-out comparison rejects in-sample overfit as the sole explanation, but 72 months are only one validation regime and climate regime changes can favor one model. The quadratic model is more flexible; fixed alpha and feature set were preselected from the prior episode/playbook, not tuned here. Improvement is predictive evidence for nonlinear state response, not a uniquely identified physical equation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use a one-step state-only polynomial ridge model for submission: it improved the pre-registered chronological validation change R\u00b2 over linear VAR(1), and it obeys the predict(X) interface without assuming hidden temporal context. For graph claims, include the WWV\u2192Ni\u00f1o3.4 predictive edge supported by held-out conditional ablation; treat the remaining fitted dependencies as uncertain and avoid asserting them without recorded edge tests.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.0508,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.2073,
+   "error": "",
+   "hypothesis": "The indices form a persistent coupled ENSO state. For the submitted forecast, next-month changes are estimated from a standardized-current-state degree-2 ridge model fitted to 1980\u20132009. Held-out evidence supports nonlinear predictive terms and a conditional WWV\u2192Ni\u00f1o3.4 precursor relationship; the graph intentionally includes only this edge because the evidence is predictive rather than definitive proof of the other individual causal links.",
+   "supported_by": [
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.5833333333333334,
+    "heldout_r2": 0.2050470209426204,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5328814905334095
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 1 notes: NOAA ENSO indices\n\n- The native-file parser worked: nina34.anom.data and soi.data are year + 12 monthly values; wwv.dat's anomaly is third column, divided by 1e14; wpac850.txt must be parsed below the ANOMALY heading, not ORIGINAL DATA. The complete 1980-2015 alignment contains 432 contiguous months.\n- Series are very persistent (lag-1 autocorrelation: Ni\u00f1o3.4 .948, WWV .944, wind850 .700, SOI .681); zero-lag correlation is not causal evidence.\n- Validation-heldout linear ablation supports WWV -> Ni\u00f1o3.4: adding current WWV to the linear \u0394Ni\u00f1o model improved validation incremental R\u00b2 by 0.221 (other present variables conditioned). Interpret as predictive support, not proof of direct causality.\n- A standardized quadratic state model with ridge alpha=100 improved average validation change R\u00b2 from .153 (linear VAR1) to .205. Target-specific scores varied substantially; wind remains difficult. Use the polynomial feature standardization from training only.\n- A possible Ni\u00f1o3.4 -> wind850 ablation test gave incremental R\u00b2 -0.108 (adding Ni\u00f1o worsened prediction); do not assert that edge from this evidence. This test was run but not notebook-recorded before episode end. OLS can be unstable under collinearity/regime changes.\n- Continue by checking direct edges with blocked time validation / robust shrinkage rather than relying on correlations, and be cautious about the short 2010-15 validation regime. The quadratic model has no lagged increments because predict(X) is row-state-only.\n\n## Episode 2 record (ENSO)\n- Fully notebooked native-file report at `report.py`, including ranges, units, sentinels, ACF1 and cross lag correlation.\n- Tested WWV -> Ni\u00f1o3.4 conditional predictive edge (H4): incremental held-out validation R\u00b2 .21044, with reduced/full SSE 4.1890/3.1959. Supports a useful precursor association, but common ENSO dynamics may explain it.\n- Tested quadratic dynamics (H5): degree-2 alpha-100 model average held-out \u0394X R\u00b2 .21123 vs linear .16059; difference .05064. The actual submitted model returned .2073 in harness.\n- Submitted `graph.json` with only WWV -> Ni\u00f1o3.4; `equations.json` and `model.py` are polynomial ridge fitted to 1980\u20132009. Avoid claiming the pairwise polynomial terms establish graph edges.\n"
+}

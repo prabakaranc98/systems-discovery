@@ -1,0 +1,540 @@
+{
+ "run_id": "20261204-133223-study-particles-structured-5861-c003-five-systems-fresh-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.2",
+ "protocol": "structured",
+ "tag": "c003-five-systems-fresh-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05001,
+  "seconds": 146,
+  "observations": 2,
+  "hypotheses": 7,
+  "tests": 5,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 2,
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Report: train has 3 independent recordings of 4000 rows each, validation 2 recordings of 4000; dt exactly 0.05 s, no missing entries. Variables x1..x4 (position) range roughly [-1.84,1.71], v1..v4 (velocity) roughly [-3.08,3.44]. Position lag-1 autocorrelations about 0.9982\u20130.9988; velocity about 0.9676\u20130.9778; position(t)->same-particle velocity(t+1) correlations weak negative (about -0.05 to -0.06). Exact per-recording ranges, lag autocorrelations, and cross lag correlations printed by report.py. Units are position and position/time; sample interval 0.05 s.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The position update is kinematic: \u0394x_i over a 0.05 s step is approximately 0.05*v_i at the start of the step for all four particles.",
+   "prediction": "A no-intercept fit of \u0394x_i to 0.05*v_i on held-out contiguous portions will have pooled R\u00b2 above 0.90 and slope near 1.",
+   "test_plan": "Fit slope and compute R\u00b2 on within-recording transitions split by time block, using train data only; report pooled and per-coordinate results.",
+   "statistic": "held-out pooled R2 for \u0394x from 0.05*v",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "pooled_R2=0.9885631897508768 slope=0.9894582316036189 n=14388",
+   "value": 0.9885631897508768,
+   "alternatives": "Strong kinematic relation could partly reflect smooth positions and velocity autocorrelation, but predicting the one-step increment from the observed velocity on held-out time blocks (rather than levels) sharply tests the required relation. Thermal measurement/integration noise can explain the small deviation from unit slope; this supports the approximation, not exact deterministic kinematics.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Velocity changes are driven by a smooth state-dependent acceleration approximated by a shared linear function of the four positions and four velocities, rather than being unpredictable thermal increments.",
+   "prediction": "A pooled linear regression of \u0394v/0.05 on the contemporaneous eight-state vector yields positive held-out R\u00b2 on temporal blocks in train recordings.",
+   "test_plan": "Compare the full-state linear acceleration regression against a constant-only mean predictor on held-out blocks, leaving blocks contiguous and using only within-recording transitions.",
+   "statistic": "held-out R2 of linear full-state acceleration predictor",
+   "op": ">",
+   "threshold": 0.15,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The weak acceleration predictability missed by a linear model is explained by nonlinear position-dependent interactions between particles, with an approximately sinusoidal pair-separation force and linear velocity damping.",
+   "prediction": "A regression using velocity terms, single-position terms, and pairwise sin(xj\u2212xi) terms outperforms full-state linear regression on held-out temporal blocks, with acceleration R\u00b2 greater than 0.10.",
+   "test_plan": "Fit both models on the same 70% within each 100-step block schedule and compare pooled held-out acceleration R\u00b2; report improvements and fitted pairwise coefficients.",
+   "parent": "H2",
+   "statistic": "held-out R2 for nonlinear pair sine acceleration model",
+   "op": ">",
+   "threshold": 0.1,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle has a local restoring/damping acceleration: its own position and velocity provide predictive information about its next velocity increment, even if pairwise couplings are not reliably resolved.",
+   "prediction": "Using only x_i and v_i to predict \u0394v_i has positive held-out R\u00b2 (>0.03) and fitted own-position coefficients are negative on average.",
+   "test_plan": "Fit four independent two-feature acceleration regressions with intercept using the same block holdout, pool held-out predictions, and print per-particle training coefficient signs and R\u00b2.",
+   "parent": "H2",
+   "rival": "H3",
+   "statistic": "held-out pooled R2 of own-position/velocity acceleration model",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "own_model_R2=0.06750038629633703 coeff_mean_const_x_v=[-0.11901,-1.0821,-0.55493] n=3597",
+   "value": 0.06750038629633703,
+   "alternatives": "Temporal autocorrelation and thermal noise could yield apparent weak prediction; the model is tested on withheld temporal blocks and predicts increments, which reduces leakage from neighboring target samples, but systematic nonstationarity or correlated noise may remain. The mean negative x/v coefficients suggest restoring/damping but coefficients aren't separately validated by sign consistency here; graph claims are therefore tentative.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Adding other particles' positions and velocities does not provide a practically meaningful improvement over the local self-dynamics model for one-step acceleration prediction; strong linear cross-particle edges are not supported by these data.",
+   "prediction": "The full-state linear model's held-out acceleration R\u00b2 exceeds the own-particle model's by less than 0.01.",
+   "test_plan": "Compare full-state and per-particle self x_i,v_i acceleration models on identical temporal block holdouts; compute their pooled held-out R\u00b2 difference.",
+   "parent": "H4",
+   "rival": "H3",
+   "statistic": "full-state held-out R2 minus own-only held-out R2",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "v1",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "v1",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "v1",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "v2",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "v2",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "v2",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "v3",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "v3",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "v3",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "v4",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "v4",
+     "target": "v2",
+     "present": false
+    },
+    {
+     "source": "v4",
+     "target": "v3",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "full_R2=0.06848617048183625 own_R2=0.06750038629633703 increment=0.0009857841854992166",
+   "value": 0.0009857841854992166,
+   "alternatives": "The small improvement could mean weak nonlinear cross-couplings, or insufficient power/collinearity among positions; this only addresses linear cross-particle predictors within the tested feature set and does not establish absent physical interactions. Held-out blocks make the comparison less prone to in-sample overfit, but no-edge conclusions remain low confidence.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Data report: 3 train and 2 validation recordings, each 4000 samples (199.95 s), dt=0.05 s; 8 state columns x1..x4,v1..v4, no missingness. Position ranges roughly -1.8 to 1.7, velocity ranges roughly -3.3 to 3.4. Lag-1 autocorrelation is 0.9984\u20130.9989 for positions and 0.9676\u20130.9778 for velocities in train (similar validation); same-particle lagged x->v correlations are around -0.05 to -0.06. Per-recording ranges, autocorrelations, lagged correlations, and interval are printed by report.py.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A pooled calibrated kinematic slope predicts held-out position increments better than imposing dx/dt=v exactly.",
+   "prediction": "A scalar slope fitted on training blocks will improve pooled held-out \u0394x R\u00b2 over the fixed slope 1 baseline by more than 0.0001.",
+   "test_plan": "Within each training recording, use transitions with index modulo 100 < 70 to estimate a single pooled coefficient through the origin for \u0394x on 0.05v. Score on the remaining blocks; compare with slope 1 using the same held-out targets. Script prints the R\u00b2 difference.",
+   "statistic": "held-out R\u00b2(calibrated slope) minus held-out R\u00b2(slope 1)",
+   "op": ">",
+   "threshold": 0.0001,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "beta=0.9903776233568096 fixed_R2=0.9885631897508768 calibrated_R2=0.9886745601752338 gain=0.00011137042435704902",
+   "value": 0.00011137042435704902,
+   "alternatives": "The very small gain may be sampling variation, a shared temporal dependence, or an artifact of the chosen blocked split. Blocking reduces adjacent-sample leakage, and beta is estimated only from training blocks, but the repeated system dynamics and long autocorrelation mean this is not independent validation across episodes; the practical benefit may be negligible.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The four particles share a common local damped-restoring acceleration law, and pooling its coefficients predicts held-out acceleration better than fitting separate coefficients per particle.",
+   "prediction": "The pooled shared (constant, own position, own velocity) model will improve blocked acceleration R\u00b2 by more than 0.0005 against independently fitted particle equations.",
+   "test_plan": "Fit shared local coefficients across all three training recordings and four particles using transitions whose index modulo 100 is below 70; fit a separate three-coefficient model per particle on the same training subset. Compare held-out pooled acceleration R\u00b2 on remaining temporal blocks.",
+   "statistic": "shared-coefficient held-out acceleration R\u00b2 minus separate-coefficient held-out acceleration R\u00b2",
+   "op": ">",
+   "threshold": 0.0005,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "shared_R2=0.0661539543102746 separate_R2=-0.04066189908958706 gain=0.10681585339986166 shared_coef=[-0.12521475951012312, -1.0400637585444552, -0.5499574353790607]",
+   "value": 0.10681585339986166,
+   "alternatives": "Pooling could look superior because it has more training samples and lower variance; blocked evaluation reduces direct adjacent-transition leakage, but autocorrelation and differing run baselines can still affect estimation. The particle-specific fit has separate coefficients but shared structure and complexity is similar; its very negative score may indicate severe coefficient instability, making the pooling result consistent with a shared law rather than conclusively proving identical physical parameters.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "For the final model, retain the strong kinematic position update but use a small calibrated slope (the blocked test gain is only 0.00011 in \u0394x R\u00b2). Replace particle-specific acceleration coefficients with one pooled local damped-restoring law because pooling substantially improved blocked acceleration prediction. Omit cross-particle terms: prior blocked linear and sine-feature tests did not show practically reliable gains, while recognizing this is not proof of absent coupling. Fit final numerical constants on all training transitions only.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05001,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5212,
+   "error": "",
+   "hypothesis": "Each particle's position is kinematically advanced by its own velocity; velocity exhibits weak locally restoring and damped dynamics. Held-out tests support the kinematic relation (H1) and modest self-position/self-velocity prediction (H4). Full-state linear acceleration added only 0.001 held-out R\u00b2 over own-state models and nonlinear pair-sine terms did not help, so no cross-particle edges are included, with that absence treated as low confidence.",
+   "supported_by": [
+    "H1",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.7857142857142857,
+    "terms": {
+     "precision": 0.75,
+     "recall": 0.5454545454545454,
+     "terms_found": 16,
+     "terms_true": 22,
+     "median_rel_error": 0.07602841125320181
+    },
+    "heldout_r2": 0.5200043115590771,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5222,
+   "error": "",
+   "hypothesis": "Four approximately identical weakly damped restoring oscillators with strong kinematic position-velocity relation: dx_i/dt \u2248 0.9901 v_i and dv_i/dt \u2248 -0.0984 - 1.0566 x_i - 0.5361 v_i. Cross-particle couplings are omitted because prior tests did not demonstrate predictive gain, but their absence is uncertain.",
+   "supported_by": [
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.7857142857142857,
+    "terms": {
+     "precision": 0.75,
+     "recall": 0.5454545454545454,
+     "terms_found": 16,
+     "terms_true": 22,
+     "median_rel_error": 0.0722854799999999
+    },
+    "heldout_r2": 0.5206717728999348,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 2 summary\n- Report confirmed 3 train and 2 validation recordings, 4000 samples each, dt=0.05 s, no missing entries; position lag-1 autocorrelation ~0.998 and velocity ~0.97.\n- H6: calibrating the kinematic scalar using blocked training data gave beta=0.99038 and improved held-out \u0394x R\u00b2 from 0.988563 to 0.988675 (gain 0.000111; very small but above the preregistered 0.0001 threshold). Full-training beta was 0.99009.\n- H7: a common local acceleration equation pooled across particles had blocked R\u00b2 0.06615, compared with -0.04066 when fitting separate local coefficients per particle; common coefficients on the full training data were intercept -0.09841, x -1.05657, v -0.53614. This supports shrinkage/pooling, though the unusually poor separate-model result and temporal autocorrelation caution against interpreting it as proof of exact physical identity.\n- Final model uses dx_i/dt=0.99009 v_i and shared dv_i/dt=-0.09841-1.05657x_i-0.53614v_i; no cross-particle terms. Current graph contains v_i\u2192x_i, x_i\u2192v_i and v_i self-dependence. The exclusion of cross terms remains uncertain, not a proven null.\n- Submission #2 scored validation one-step R\u00b2 0.5222, improving on episode's initial submission #1 (0.5212) but below reference linear VAR(1) 0.523. Improvement is modest. No further submission was made.\n- Evidence carried from Episode 1: kinematic prediction is strong (blocked \u0394x R\u00b2 0.9886); local acceleration has weak positive predictive skill (R\u00b2 0.0675); adding full linear state terms increased acceleration R\u00b2 only ~0.001; pair-sine augmentation did not improve on linear. These tests do not rule out weak nonlinear/inter-particle forces.\n- Next attempt: compare pooled local model, regularized full VAR acceleration, and zero/shrunk acceleration on identical blocked splits, then only submit if a held-out gain is convincing. Check stability across recordings/blocks and assess whether edge selection survives regularization; avoid overclaiming absence of interactions from small prediction differences.\n"
+}

@@ -1,0 +1,452 @@
+{
+ "run_id": "20261204-152737-study-fhn2-structured-0.4-5049-m001-g2c1-r0",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 3,
+  "spent_usd": 0.05629,
+  "seconds": 191,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings (3000 samples each), validation 2 (3000 each), dt=0.1; four complete dimensionless variables. Ranges are about a1,a2 [-2.06,2.00], b1,b2 [-0.49,1.61]; no missing. Lag-one autocorrelations \u22480.999\u20131.000; contemporaneous/lagged cross correlations between a1/a2 and b1/b2 are high, so raw correlations do not isolate causality. Derivative SDs about 0.40 for a variables and 0.19 for b variables. Report includes ranges, missingness, per-run dt/autocorrelations, lagged correlations, derivative summaries for train and validation.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "b1 has a direct predictive effect on the instantaneous change of a1, beyond the other current state variables and nonlinear self-dynamics.",
+   "prediction": "On leave-one-recording-out derivative prediction, adding b1 to a flexible polynomial baseline lowers held-out squared error for da1/dt by more than 3%.",
+   "test_plan": "Estimate finite-difference derivatives within each recording. Compare ridge-stabilized polynomial models excluding versus including b1, controlling for a1,a2,b2 and nonlinear state terms; leave one entire recording out and pool squared errors. Treat as predictive support, not proof against all confounding.",
+   "statistic": "fractional held-out derivative MSE reduction from adding b1",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Persistent coupled oscillations can make correlated predictors seem causal; held-out whole runs and conditional nonlinear adjustment reduce overfit but common latent state may remain.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Baseline leave-one-recording-out MSE 0.0297527; model adding b1 MSE 0.0231641; fractional reduction 0.221447 (n=8997).",
+   "value": 0.221447,
+   "alternatives": "Whole-recording holdout guards against ordinary in-sample overfit and controls the other state variables using degree-3 polynomials. However, the trajectories are near-synchronized, and omitted common forcing/noisy derivative estimates can still make b1 proxy another dynamical component; this is predictive evidence, not a clean intervention or proof of direct causation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "a2 directly contributes to the change in a1 (consistent with coupling between the two activators).",
+   "prediction": "Adding the current a2 value to a1's derivative model lowers leave-one-recording-out MSE by more than 3%, conditional on a1, a1^3, and b1.",
+   "test_plan": "Fit a nested low-dimensional derivative model with baseline [1,a1,a1^3,b1] and expanded model adding a2; evaluate on each held-out recording, pooling squared error. This is a targeted predictive test, not a complete causal identification.",
+   "statistic": "fractional held-out derivative MSE reduction from adding a2",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "Oscillator synchrony and common dynamics can induce apparent cross-effects, but baseline conditions on a1 and recovery b1; whole-run holdout limits overfitting. Shared hidden forcing remains possible.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Baseline held-out MSE 0.0290696; adding a2 gives 0.0229882, fractional reduction 0.209200.",
+   "value": 0.2092,
+   "alternatives": "Strong support for prediction, but synchrony/shared latent state can cause proxy relationships even with the specified FHN-like baseline. Only three run folds and estimated noisy derivatives limit causal certainty.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dynamics are well described by coupled FitzHugh\u2013Nagumo-like equations: each activator derivative depends on its own linear and cubic state, its recovery state, and the other activator; each recovery derivative is affine in its own activator and recovery state.",
+   "prediction": "A structured low-dimensional FHN model will reduce leave-one-recording-out pooled derivative MSE by >10% relative to a linear VAR derivative model.",
+   "test_plan": "Compare the stated features against an intercept-plus-all-four-states model for each derivative, fitting on two complete recordings and testing on the third; pool errors over all outputs and folds.",
+   "statistic": "fractional pooled held-out derivative MSE reduction of FHN features over linear VAR features",
+   "op": ">",
+   "threshold": 0.1,
+   "value": 0,
+   "alternatives": "Better prediction could reflect the selected cubic feature basis rather than the named biological mechanism. Whole-recording holdout checks generalization, but only three training runs and noisy finite differences remain limitations.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Pooled leave-one-recording-out derivative MSE: linear VAR 0.0617736; structured FHN 0.0237960; fractional reduction 0.614788 across 35,988 target observations.",
+   "value": 0.614788,
+   "alternatives": "Strongly supports nonlinear dynamics over linear VAR. The match may be phenomenological rather than mechanistic, but the compact form generalizes across complete recordings and coefficients are stable in per-fold fits. Finite-difference noise remains, and neither latent common causes nor alternative nonlinear systems are excluded.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The compact two-oscillator FHN model is the preferred explanation: it substantially beat linear VAR in recording-held-out derivative prediction (H3), and fitted coefficients closely match the expected nonlinear activator/linear recovery structure. I submitted these equations after the truth-free check showed strong multi-step training rollout and bounded short pushes. Validation one-step change R\u00b2 was 0.5632, above the supplied VAR reference 0.3142; keep this submission rather than spending the remaining attempt on speculative graph deletions or coefficient tweaks. Retain unsupported pairs as ranked candidates, not absences.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "a1 has a direct predictive effect on the instantaneous change of a2, conditional on a2's nonlinear self-dynamics and b2.",
+   "prediction": "Adding a1 to the structured da2 predictor lowers pooled leave-one-recording-out derivative MSE by more than 3%.",
+   "test_plan": "Compare nested per-recording held-out derivative regressions: baseline [1,a2,a2^3,b2] versus augmented [1,a2,a2^3,b2,a1]. Fit on the other two whole recordings and aggregate squared prediction error over the three held-out recordings.",
+   "statistic": "fractional pooled held-out derivative MSE reduction from adding a1 to da2",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "b2 has a direct predictive effect on the instantaneous change of a2, conditional on a2's nonlinear self-dynamics and a1.",
+   "prediction": "Adding b2 to the structured da2 predictor lowers pooled leave-one-recording-out derivative MSE by more than 3%.",
+   "test_plan": "Compare nested per-recording held-out derivative regressions: baseline [1,a2,a2^3,a1] versus augmented [1,a2,a2^3,a1,b2]. Fit on the other two whole recordings and aggregate squared prediction error over the three held-out recordings.",
+   "statistic": "fractional pooled held-out derivative MSE reduction from adding b2 to da2",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "b2",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "a1 has a direct predictive effect on the instantaneous change of b1, conditional on b1's own state.",
+   "prediction": "Adding a1 to the recovery derivative predictor lowers pooled leave-one-recording-out derivative MSE by more than 3%.",
+   "test_plan": "Compare nested per-recording held-out derivative regressions: baseline [1,b1] versus augmented [1,b1,a1]. Fit on the other two whole recordings and aggregate squared prediction error over the three held-out recordings.",
+   "statistic": "fractional pooled held-out derivative MSE reduction from adding a1 to db1",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "a1",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.03,
+   "program": "test_edges_ep2.py",
+   "hypothesis_id": "H4",
+   "result": "Pooled LO recording derivative MSE for da2: baseline 0.0282411, with a1 0.0231189; fractional reduction 0.181375. Fold reductions: 0.161409, 0.176052, 0.205290.",
+   "value": 0.181375,
+   "alternatives": "A shared latent driver or correlated state may make a1 proxy for another cause; synchronization and finite-difference noise remain. Whole-recording holdout and conditioning on da2, da2^3, and b2 show the predictive effect generalizes across all three training runs, but do not establish intervention-level causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.03,
+   "program": "test_edges_ep2.py",
+   "hypothesis_id": "H5",
+   "result": "Pooled LO recording derivative MSE for da2: baseline 0.155582, with b2 0.0231189; fractional reduction 0.851404. Fold reductions: 0.853156, 0.851360, 0.849666.",
+   "value": 0.851404,
+   "alternatives": "b2 may proxy a correlated omitted variable, and the very large loss when omitting it reflects the recovery variable's strong role in the structured equation. Whole-recording holdout and conditioning on a2, a2^3, and a1 show robust predictive value across folds, though hidden common causes and observational identification remain possible.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.03,
+   "program": "test_edges_ep2.py",
+   "hypothesis_id": "H6",
+   "result": "Pooled LO recording derivative MSE for db1: baseline 0.0347765, with a1 0.0242723; fractional reduction 0.302048. Fold reductions: 0.316413, 0.296850, 0.292802.",
+   "value": 0.302048,
+   "alternatives": "A shared driver or correlated trajectory could make a1 a proxy, and derivative estimation is noisy. However, the nested regression conditions on b1 and generalizes to each held-out recording; this establishes predictive contribution rather than uniquely causal influence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 extended the edge evidence with independent recording-held-out nested comparisons: a1\u2192a2, b2\u2192a2, and a1\u2192b1 each improved prediction substantially and in every held-out recording. Keep the compact coupled FHN equations and fitted parameters from the episode-1 submission: they remain stable in training checks (one-step change R\u00b2 0.600, 10-step rollout R\u00b2 0.908; bounded short pushes), and no training-based alternative has been shown to improve them. Update graph ranks to put all individually supported links first, fitted-model links next, and all other pairs as unresolved candidates. Do not omit any pair because no individual non-edge test distinguished absence.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "b2 has an additional direct predictive contribution to da1 beyond da1's fitted self dynamics and the established b1 and a2 predictors.",
+   "prediction": "Adding b2 to [1,a1,a1^3,b1,a2] reduces pooled LO-recording da1 derivative MSE by more than 3%.",
+   "test_plan": "Compare nested linear regressions on finite-difference derivatives, training on two recordings and testing on the third, aggregated over all three folds; keep the same structured baseline terms and add only b2.",
+   "statistic": "fractional pooled LO derivative MSE reduction for da1 after adding b2",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "b2",
+     "target": "a1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "b1 has an additional direct predictive contribution to da2 beyond da2's fitted self dynamics and the established b2 and a1 predictors.",
+   "prediction": "Adding b1 to [1,a2,a2^3,b2,a1] reduces pooled LO-recording da2 derivative MSE by more than 3%.",
+   "test_plan": "Compare nested linear regressions on finite-difference derivatives, training on two recordings and testing on the third, aggregated over all three folds; keep the same structured baseline terms and add only b1.",
+   "statistic": "fractional pooled LO derivative MSE reduction for da2 after adding b1",
+   "op": ">",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "b1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.03,
+   "program": "test_edges_extra.py",
+   "hypothesis_id": "H7",
+   "result": "Pooled LO-recording da1 derivative MSE was 0.0229882 baseline and 0.0229889 with b2; fractional change was -0.00003060 (i.e. a 0.0031% increase), with fold reductions -0.000244, 0.0000782, 0.0000830.",
+   "value": -3.06e-05,
+   "alternatives": "The pre-registered >3% predictive gain criterion failed. Strong collinearity and noisy derivatives could hide a small contribution; this test only refutes the specified predictive-improvement threshold, not all possible causal effects. The conditional whole-recording split limits temporal leakage but does not establish an absent edge.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.03,
+   "program": "test_edges_extra.py",
+   "hypothesis_id": "H8",
+   "result": "Pooled LO-recording da2 derivative MSE was 0.0231189 baseline and 0.0231269 with b1; fractional change was -0.000346 (i.e. a 0.0346% increase), with fold reductions -0.000638, -0.000361, -0.0000422.",
+   "value": -0.000346,
+   "alternatives": "The pre-registered >3% predictive gain criterion failed. Correlation among b1, a1, a2, and b2 and noisy finite differences could mask weak effects; whole-recording folds reduce leakage but cannot prove no direct causal effect. Do not use this as a non-edge decision.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Two additional conditional screens found no >3% held-out gain from b2\u2192a1 or b1\u2192a2. Treat these as weak-ranked candidate links, not established non-edges: their failure to improve the current structured baseline does not rule out smaller effects, and correlated trajectories may obscure them. The equations are unchanged; lower only these graph scores and submit the revised evidence-ranked graph with the same stable predictor.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05629,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5632,
+   "error": "",
+   "hypothesis": "The recordings are well described by two coupled FitzHugh\u2013Nagumo-like oscillators. Each activator has a positive offset, self-linear and cubic terms, a strong negative recovery-variable term, and a positive cross-activator term; each recovery variable is approximately affine in its paired activator and itself. Whole-recording tests support b1\u2192a1 and a2\u2192a1 as direct predictive edges. Other graph entries are ranked as untested candidates rather than asserted absent. The fitted Euler model has stable training rollouts and uses the measured 0.1 time step.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.012359999999999954
+    },
+    "heldout_r2": 0.5592985725729043,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5632,
+   "error": "",
+   "hypothesis": "Four-dimensional noisy oscillator system is well described by coupled FitzHugh\u2013Nagumo-like dynamics: each activator has positive offset, linear and negative cubic self terms, inhibitory paired recovery, and positive cross-activator coupling; each recovery has affine own-state and paired-activator dynamics. Individual whole-recording held-out prediction tests support b1\u2192a1, a2\u2192a1, a1\u2192a2, b2\u2192a2, and a1\u2192b1. Other ordered pairs remain unresolved; graph scores prioritize evidence rather than declaring untested absences.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.012359999999999954
+    },
+    "heldout_r2": 0.5592985725729043,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.5632,
+   "error": "",
+   "hypothesis": "Coupled FitzHugh\u2013Nagumo-like equations remain the best-supported compact dynamical account, retaining the parameters that gave validation R\u00b2 0.5632 and strong bounded training rollouts. Supported predictive links are b1\u2192a1, a2\u2192a1, a1\u2192a2, b2\u2192a2, and a1\u2192b1. Conditional whole-recording screens found no material additional prediction gain for b2\u2192a1 or b1\u2192a2, but these are retained as low-ranked rather than declared absent; all other unresolved pairs are also listed.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 16,
+     "terms_true": 16,
+     "median_rel_error": 0.012359999999999954
+    },
+    "heldout_r2": 0.5592985725729043,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "# Episode 2 notes (final)\n\nThe episode-1 coupled FHN predictor was retained unchanged. The second-episode submission again scored validation one-step change R\u00b2 = 0.5632 (VAR(1) reference 0.314); changing graph confidence did not alter the model's prediction. Training-only check: one-step change R\u00b2 0.600, 10-step rollout R\u00b2 0.908; pushes remained bounded over 10 steps (largest move 0.37 data ranges at 1 SD and 1.50 ranges at 3 SD). The fitted equations have 16 terms across four outputs.\n\nNew conditional LO-recording derivative screens, each fit on two whole training recordings and tested on the third:\n- a1\u2192a2: adding a1 to [1,a2,a2\u00b3,b2] reduced da2 MSE 18.14%; each fold improved (16.14%, 17.61%, 20.53%).\n- b2\u2192a2: adding b2 conditional on [1,a2,a2\u00b3,a1] reduced da2 MSE 85.14%; each fold improved. This is a large robust predictive contribution.\n- a1\u2192b1: adding a1 conditional on b1 reduced db1 MSE 30.20%; each fold improved.\nTogether with episode-1 H1/H2 these support predictive links b1\u2192a1 and a2\u2192a1, plus these three additional links. These are observational predictive effects, not intervention-proven causal effects.\n\nTwo additional edge screens: adding b2 to the structured da1 predictors changed held-out MSE by -0.0031% (no improvement); adding b1 to structured da2 predictors changed it by -0.0346%. The pre-registered >3% predictive gain criteria were refuted, but they do not prove absent causal edges; graph entries remain, low-ranked. No ordered pair was omitted. Graph ranks the five tested predictive edges first, fitted-model pairs next, unresolved candidates below, and the two weak screens lowest.\n\nNext run: retain the fitted compact equations unless a training-only alternative has a clear rationale; consider testing remaining unaddressed pairs with nested, whole-recording held-out comparisons. Do not overinterpret null predictive screens in synchronized data. Graph and equations did not improve validation prediction, so further effort should prioritize identifying conditional edges rather than arbitrary coefficient tuning.\n"
+}

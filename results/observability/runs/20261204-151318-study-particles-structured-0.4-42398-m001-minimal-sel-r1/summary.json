@@ -1,0 +1,668 @@
+{
+ "run_id": "20261204-151318-study-particles-structured-0.4-42398-m001-minimal-sel-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-minimal-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_minimal_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04398,
+  "seconds": 155,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 4,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings \u00d7 4000 samples; validation 2 \u00d7 4000; dt=0.05 s. All eight state columns complete. Units are positions x1..x4 and velocities v1..v4. Train ranges: positions roughly [-1.84,1.71], velocities [-3.08,3.44]; validation ranges similar. Position lag-1 autocorrelation ~0.998\u20130.999 and velocity ~0.968\u20130.978. Position cross-correlations are noticeable and change across runs; most velocity cross-correlations at lag 1 are modest. This suggests smooth inertial dynamics with coupled positions. Report script includes per-recording lagged correlation matrices and missingness/ranges.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Acceleration of the four particles contains a shared direct dependence on other particles' positions, beyond own position and velocity.",
+   "prediction": "A pooled acceleration model with pairwise relative-position sine terms will reduce leave-one-recording-out acceleration prediction error by at least 5% versus a baseline using each particle's own position and velocity.",
+   "test_plan": "For each held-out training recording, fit least-squares acceleration regressions on the other recordings; compare baseline features [1, own x, own v] with an augmented model adding sin(x_j-x_i) for j\u2260i. Pool squared errors over held-out transitions and compute fractional reduction in MSE. Do not cross recording boundaries.",
+   "statistic": "fractional reduction in leave-one-recording-out acceleration MSE",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "test_H1.py",
+   "hypothesis_id": "H1",
+   "result": "baseline_mse=16.11934273416885; relative_sine_mse=16.077620359709172; fractional_reduction=0.0025883421643016742",
+   "value": 0.0025883421643016742,
+   "alternatives": "The failure only rules against this sine-feature augmentation relative to the simple own-state baseline. The small gain could reflect a genuinely linear interaction, a different nonlinear force law, noisy finite-difference acceleration, or misspecified baseline; thus it does not establish absence of position coupling.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Other particles' positions linearly affect each particle's acceleration, consistent with coupled spring-like forces.",
+   "prediction": "Adding the other three positions to each acceleration equation will reduce leave-one-recording-out MSE by more than 5% compared with own position and velocity alone.",
+   "test_plan": "Repeat grouped leave-one-recording-out acceleration prediction, fitting each particle equation separately, comparing [1,x_i,v_i] to [1,x1..x4,v_i]. Fractional pooled held-out MSE reduction is the statistic.",
+   "rival": "H1",
+   "statistic": "fractional reduction in leave-one-recording-out acceleration MSE",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "test_H2.py",
+   "hypothesis_id": "H2",
+   "result": "baseline_mse=16.11934273416885; all_positions_mse=16.049182506391915; fractional_reduction=0.0043525489180284375",
+   "value": 0.0043525489180284375,
+   "alternatives": "No convincing held-out gain from other positions in this linear specification. The test may miss nonlinear couplings or force differences with a richer baseline, and correlated state trajectories can make individual edges hard to distinguish. Thus only the tested linear augmentation is refuted.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's acceleration is predictably controlled by its own position and velocity (a self-restoring, damped oscillator component).",
+   "prediction": "A grouped leave-one-recording-out model using each particle's own position and velocity will reduce acceleration MSE by over 5% relative to predicting its training mean acceleration.",
+   "test_plan": "Fit a linear model [1,x_i,v_i] per particle on two recordings, evaluate on the third, rotate holdout and pool squared errors. Compare with training-fold mean predictor. No transitions cross recording boundaries.",
+   "statistic": "fractional acceleration MSE reduction relative to fold-mean predictor",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "test_H3.py",
+   "hypothesis_id": "H3",
+   "result": "mean_predictor_mse=17.172127461333414; self_linear_mse=16.11934273416885; fractional_reduction=0.06130776338197622",
+   "value": 0.06130776338197622,
+   "alternatives": "The held-out recording design guards against fitting one run's idiosyncrasies, but temporal autocorrelation leaves far fewer independent samples than transitions and the MSE gain is modest. It supports predictable own-state acceleration jointly, not separate causal identification of x versus v or a specific force law.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The self-restoring force is detectably nonlinear and benefits from a cubic position term in addition to linear self-position and damping.",
+   "prediction": "Adding x_i^3 to each self-linear acceleration model will reduce leave-one-recording-out MSE by at least 1%.",
+   "test_plan": "Grouped leave-one-recording-out CV per particle, comparing acceleration predictors [1,x_i,v_i] and [1,x_i,x_i^3,v_i]. Compute fractional pooled squared-error reduction.",
+   "parent": "H3",
+   "statistic": "fractional reduction in leave-one-recording-out acceleration MSE from cubic term",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_H4.py",
+   "hypothesis_id": "H4",
+   "result": "linear_mse=16.11934273416885; cubic_mse=12.596703699012847; fractional_reduction=0.21853490512915993",
+   "value": 0.21853490512915993,
+   "alternatives": "The grouped held-out recordings reduce direct overfit, and 22% MSE reduction is a substantial predictive increment. Acceleration estimates from adjacent velocity samples are noisy and serially dependent, so this establishes useful nonlinear prediction, not uniquely a cubic microscopic force; other correlated nonlinear basis functions could approximate it.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Cross-particle position interactions improve acceleration prediction beyond a nonlinear self-force model.",
+   "prediction": "Adding linear and cubic relative-position terms for other particles reduces grouped held-out acceleration MSE by more than 1% relative to own x, x^3 and v.",
+   "test_plan": "Per target, grouped leave-one-recording-out compare baseline [1,x_i,x_i^3,v_i] with extension adding x_j and (x_j-x_i)^3 for all j\u2260i. Pooled held-out MSE fractional reduction is the pre-registered statistic.",
+   "parent": "H4",
+   "statistic": "fractional reduction in leave-one-recording-out acceleration MSE from cross-position terms",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "The cross-position expansion reduces pooled held-out acceleration SSE by about 0.72%, below the registered 1% prediction threshold; no evidence of practically useful out-of-recording gain from these additive cross-position polynomial features.",
+   "statistic": "fractional reduction in leave-one-recording-out acceleration SSE for adding other positions' linear and cubic terms to own-x cubic/damping baseline",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "program": "test_H5.py",
+   "hypothesis_id": "H5",
+   "result": "baseline_sse 604490.6171082285; augmented_sse 600154.8701302831; fractional_reduction 0.007172562907075139",
+   "value": 0.007172562907075139,
+   "alternatives": "Thermal noise and acceleration finite-difference noise can hide weak interactions; the three held-out recordings are the unit of generalization but number only three. The tested additive polynomial basis may miss pairwise separation potentials. This rules out only a useful predictive gain from the specified other-position linear/cubic additive terms, not all causal coupling.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "A higher-order integration of the already supported self-cubic oscillator equations will predict one-step training transitions better out of recording than the Euler update used in submission #1.",
+   "claim": "RK4 integration using coefficients refit on the other two recordings reduces grouped leave-one-recording-out one-step transition SSE relative to Euler.",
+   "prediction": "Pooled fractional SSE reduction exceeds 0.001.",
+   "test_plan": "For each held-out recording, fit each particle's acceleration coefficients on the other recordings; predict one-step states with Euler and RK4 at dt=.05, and compare pooled one-step state transition SSE.",
+   "parent": "H4",
+   "statistic": "fractional reduction in pooled LO recording transition SSE, RK4 vs Euler",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "text": "RK4 gives a tiny pooled held-out transition SSE reduction (0.028%), below the pre-registered 0.1% threshold; negligible relative to the transition error.",
+   "statistic": "fractional reduction in pooled LO recording transition SSE, RK4 vs Euler",
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_H6.py",
+   "hypothesis_id": "H6",
+   "result": "euler_sse 1512.3615808571521; rk4_sse 1511.9350984781754; fractional_reduction 0.00028199762832842426",
+   "value": 0.00028199762832842426,
+   "alternatives": "Small differences may be masked by thermal noise and noisy finite-difference acceleration fitting. Three grouped folds are limited, though all 12,000 transitions are used and each fold holds out an entire recording. The test only distinguishes RK4 from Euler for this fitted model; it does not validate the model equations themselves.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "H5's screened additive cross-position polynomial expansion and the RK4 upgrade both failed their pre-registered practical-prediction thresholds. I will keep the compact self-cubic oscillator equations, revise only the numerical integrator to substepped RK4 to improve stability without materially changing short-step predictions, and rank graph edges by available evidence rather than infer global absence from these screens.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submitted the compact cubic self-oscillator model with substepped RK4 after check showed stable short-horizon rollouts (1-step mean variable R\u00b2 0.638, 10-step 0.844) and substantially reduced push excursions (3-SD largest move 2.33\u00d7 range versus 11.85\u00d7 with the prior Euler model). Submission #2 scored validation change R\u00b2 0.6202, slightly above episode-1 submission #1 (0.6188); I will not spend the final submission without a pre-registered training-only improvement.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H5",
+   "verdict": "inconclusive",
+   "reason": "A test needs a result and a verdict: supported, refuted or inconclusive."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04398,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1992750, Requested 16263. Please try again in 271ms. Visit",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6188,
+   "error": "",
+   "hypothesis": "Particles follow kinematic position updates and predominantly individual nonlinear damped oscillations: xdot_i=v_i, while vdot_i is well predicted by a cubic self-restoring force plus linear damping. Cross-particle position terms did not improve the simpler linear screening models, but interaction absence is not claimed; graph retains low-confidence cross edges.",
+   "supported_by": [
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.6020408163265306,
+    "terms": {
+     "precision": 0.8,
+     "recall": 0.7272727272727273,
+     "terms_found": 20,
+     "terms_true": 22,
+     "median_rel_error": 0.011778537978849073
+    },
+    "heldout_r2": 0.6179832754562384,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.6202,
+   "error": "",
+   "hypothesis": "Each particle behaves predominantly as an independent damped cubic self-oscillator: xdot_i=v_i and vdot_i=c0_i+c1_i*x_i+c3_i*x_i^3+c4_i*v_i. Grouped recording tests support predictable self-restoring/damped dynamics and a useful cubic term (H3, H4). The additive cross-position screening (H5) and RK4-vs-Euler CV comparison (H6) did not meet their practical gain criteria, which is evidence against those specific prediction improvements but does not prove all cross-particle causal effects absent. model.py uses substepped RK4 for stable one-step integration; the graph retains untested pairs at intermediate confidence.",
+   "supported_by": [
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.6020408163265306,
+    "terms": {
+     "precision": 0.8,
+     "recall": 0.7272727272727273,
+     "terms_found": 20,
+     "terms_true": 22,
+     "median_rel_error": 0.011778537978849073
+    },
+    "heldout_r2": 0.6191234916928312,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 1 carryover\n\n- Data: 3 train runs and 2 validation runs, each 4000 points; dt=0.05 s; 8 columns x1..x4,v1..v4, no missing values. Treat recordings independently.\n- Validated hypotheses: H3 (self x,v linear acceleration improves grouped-recording CV over a mean predictor by 6.13%, modest) and H4 (adding self x^3 reduces held-out acceleration MSE by 21.85%). H1 (sine pair interactions versus own x,v) and H2 (other linear x positions versus own x,v) failed their prediction thresholds; these do NOT establish no coupling.\n- Fitted equations used for submission: xdot_i=v_i. vdot_i=c0+c1*x_i+c3*x_i^3+c4*v_i; approximate coefficients: (i=1) [-.0129,3.7193,-3.9623,-.5362], (2) [-.0623,3.4481,-3.8364,-.5360], (3) [-.1015,3.3854,-3.8781,-.5854], (4) [-.0698,3.8054,-4.0063,-.5789]. Check equations.json for exact values.\n- Submission #1: validation one-step change R\u00b2 0.6188 versus VAR(1) reference 0.5231. No check() was run due to episode budget.\n- Next episode agenda: first inspect the rendered notebook/submission feedback; consider using the remaining submission to compare alternative nonlinear force laws / interaction terms only after grouped cross-validation, and run `check` on any candidate before submitting. H5 (cross-position linear+cubic terms against a self-cubic baseline) was registered but never tested. Do not treat cross-edge absence as established. Investigate robust derivative smoothing / force-fitting and assess model stability.\n"
+}

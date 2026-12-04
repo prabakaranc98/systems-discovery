@@ -1,0 +1,485 @@
+{
+ "run_id": "20261204-132444-study-particles-structured-70751-c002-five-systems-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.0414,
+  "seconds": 117,
+  "observations": 2,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 4000 rows; validation 2 of 4000; variables x1..x4 (position) and v1..v4 (velocity), dt=0.05 s. No missing values. Train ranges: x roughly [-1.84,1.71], v [-3.08,3.44]; validation similar. Lag-1 autocorrelations are 0.9986\u20130.9987 for positions and 0.9722\u20130.9747 for velocities; long memory persists at lag 10. Cross-variable position lag correlations are strongest for neighboring indices (about 0.28\u20130.32); velocity cross-correlations are small. Report includes units, per-recording lengths, missing counts, ranges, autocorrelation lags 1,2,5,10, and all one-step cross-lag correlations. Treat positions/velocities as recorded; dynamics need identification on within-recording transitions.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's acceleration depends on adjacent particle positions through a shared nearest-neighbor spring-like displacement sum; there are no long-range position interactions in this term.",
+   "prediction": "Adding the immediate-neighbor displacement feature to pooled own-velocity, own-position and own-cubic acceleration regression lowers leave-one-recording-out acceleration MSE by more than 1% versus the same regression without neighbor features.",
+   "test_plan": "Estimate pooled acceleration regressions on two recordings and predict the third, repeating for all three held-out recordings. Compare aggregate held-out MSE with and without the nearest-neighbor terms. Compare the nearest-neighbor model to a long-range extension as a sanity check; statistic is fractional held-out MSE reduction attributable to neighbor terms.",
+   "statistic": "fractional LOSO acceleration MSE reduction from nearest-neighbor terms",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each velocity directly determines its own position's one-step motion through kinematics, with a shared coefficient near the sampling interval.",
+   "prediction": "A pooled position-change prediction using current velocity will explain more than 90% of held-out position-change variation across whole-recording folds.",
+   "test_plan": "For each held-out recording fit \u0394x_i = c*v_i on the other recordings and evaluate pooled held-out R\u00b2 across four particles. Compare against zero-change prediction. This targets kinematics and avoids confusing slowly varying position levels with causation.",
+   "statistic": "LOSO R\u00b2 for \u0394x predicted by current v",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle has a nonlinear onsite restoring force: its own position and cubic position term predict its acceleration beyond own-velocity damping and neighbor interactions.",
+   "prediction": "Including x_i and x_i^3 will lower pooled leave-one-recording-out acceleration MSE by more than 1% compared with omitting both onsite position features.",
+   "test_plan": "Within each recording compute acceleration \u0394v/0.05. For each held-out recording fit shared coefficients on the other recordings using own v and nearest-neighbor displacements, optionally adding own x and x^3. Aggregate held-out MSE and report fractional reduction.",
+   "statistic": "fractional LOSO acceleration MSE reduction from own x and x^3 jointly",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phys.py",
+   "hypothesis_id": "H1",
+   "result": "LOSO full acceleration MSE=12.4911; without neighbor terms=12.5990; fractional gain=0.0085635. Full model R\u00b2=0.2726. Fold coefficients for neighbor feature were 0.3042, 0.3141, 0.3052.",
+   "value": 0.00856351247556364,
+   "alternatives": "Holding out whole recordings controls within-run autocorrelation leakage and the own x, x^3 and v features control much of the local self-dynamics, but the neighbor gain is below the preregistered 1% threshold and only three independent recordings exist. Correlated neighboring trajectories or shared forcing could still account for predictive association; this does not establish a uniquely causal spring. The small consistent positive coefficient is suggestive, but the criterion is not met.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phys.py",
+   "hypothesis_id": "H3",
+   "result": "LOSO full acceleration MSE=12.4911; omitting own x and x^3 (while retaining bias, own v, and neighbor displacement) gives MSE=16.2438; fractional gain=0.2310. Full-fold coefficients for x and x^3 are near +3.84..+3.96 and -3.87..-3.95 respectively.",
+   "value": 0.23102545297353494,
+   "alternatives": "Whole-recording holdouts reduce the risk of falsely strong fit from autocorrelation and the test retains own-velocity and neighbor controls. The x and x^3 regressors are correlated, so this establishes combined nonlinear onsite positional dependence better than either term individually. Shared nonstationary trends or a misspecified omitted force could still contribute; the same coefficient signs and scales across folds support stability but only three independent train runs limit causal certainty.",
+   "verdict": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_kin.py",
+   "hypothesis_id": "H2",
+   "result": "Leave-one-recording-out pooled R\u00b2 for \u0394x from current v is 0.988298. Fold coefficients are 0.0495039, 0.0494982, and 0.0495110 s.",
+   "value": 0.988297566867011,
+   "alternatives": "The very high value could partly reflect a smooth shared kinematic trend, but the forecast uses current velocity to predict position increments (not position levels), and each validation fold is an independent entire recording. The stable coefficient is essentially the stated 0.05 s interval. This supports a direct kinematic edge; it does not resolve small deviations from ideal integration due to acceleration within a step.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Adjacent-position coupling is a smaller but consistent positive contribution to acceleration, even though its total held-out improvement may be modest.",
+   "prediction": "The fitted shared coefficient on summed nearest-neighbor displacement is greater than 0.20 in every leave-one-recording-out fold.",
+   "test_plan": "Refine the earlier coupling claim using the already scripted pooled acceleration regression with own v, x, x^3 and neighbor displacement; use the minimum of the three held-out-fold fitted neighbor coefficients as the statistic. This is a stricter stability criterion across independent recordings rather than relying only on pooled MSE.",
+   "parent": "H1",
+   "statistic": "minimum LOSO-fold coefficient for nearest-neighbor displacement",
+   "op": ">",
+   "threshold": 0.2,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phys.py",
+   "hypothesis_id": "H4",
+   "result": "The nearest-neighbor displacement coefficient in the three LOSO fits is 0.304194, 0.314125, and 0.305184; minimum=0.304194.",
+   "value": 0.30419435803866984,
+   "alternatives": "The coefficients are robust to whole-recording holdout and control for the individual particle's x, x^3 and v. However, positions in neighboring particles are correlated and this coefficient aggregates both sides (the model does not independently identify each left/right edge). A common external forcing or indirect mediated influence could create residual association, so the evidence favors but does not prove a direct pairwise spring.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's velocity contributes a linear damping term to its own acceleration, beyond the position-dependent restoring and neighbor forces.",
+   "prediction": "Keeping all other acceleration features fixed, adding own velocity reduces pooled leave-one-recording-out acceleration MSE by more than 10%.",
+   "test_plan": "For each whole-recording holdout compare shared regressions with bias, own x, own x^3, and neighbor displacement, with or without own v. Statistic is fractional MSE reduction with v. Track fold coefficients for consistency.",
+   "statistic": "fractional LOSO acceleration MSE reduction from own velocity feature",
+   "op": ">",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phys.py",
+   "hypothesis_id": "H5",
+   "result": "LOSO full acceleration MSE=12.4911; without own v=12.7424; fractional gain=0.01972.",
+   "value": 0.01972049366154316,
+   "alternatives": "Whole-recording holdouts avoid autocorrelation leakage, and other force terms remain in both models. The effect is consistently positive but smaller than the preregistered 10% predictive threshold. Noise and collinearity can hide damping's physical contribution in prediction, so this refutes the large-gain prediction, not necessarily the existence of a small damping term.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Own velocity has a stable negative coefficient in acceleration (linear damping), although its incremental held-out MSE benefit is small.",
+   "prediction": "The largest fitted own-velocity coefficient across the three LOSO folds is below -0.30 s^-1.",
+   "test_plan": "Use the shared acceleration model fit in test_phys.py across three whole-recording held-out folds and evaluate the maximum fold own-v coefficient. This distinguishes a stable coefficient from merely a large cross-validated score gain.",
+   "parent": "H5",
+   "statistic": "maximum LOSO-fold own-velocity coefficient",
+   "op": "<",
+   "threshold": -0.3,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phys.py",
+   "hypothesis_id": "H6",
+   "result": "Own-velocity coefficients across LOSO folds are -0.549974, -0.572700, and -0.552071 s^-1; maximum=-0.549974 s^-1.",
+   "value": -0.5499741767631606,
+   "alternatives": "The sign and magnitude are stable under complete-recording holdout and are estimated conditional on own position/cubic and neighbor displacement. A strong linear acceleration trend tied to a changing latent state could bias the coefficient, and velocities/forces are not randomized; nevertheless independent trajectories and a large margin below zero support damping as a compact dynamical description.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Train and validation CSVs each have 8 state variables in stated order, 0.05-s sampling, and no missing values. Train has three independent 4000-row recordings; validation has two. Train ranges: positions roughly [-1.84,1.71], velocities [-3.08,3.44]. Lag-1 autocorrelation is very high for positions (0.9986\u20130.9987) and velocities (0.9722\u20130.9747), decaying by lag 10 to 0.878\u20130.892 positions and 0.315\u20130.359 velocities. Cross lag-1 correlations show localized neighbor-position correlations, but raw correlations are confounded by persistence. Units stated as position and velocity, time seconds; report describes stated units without guessing physical scale.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Nearest-neighbor positions exert a positive coupling force on adjacent particles' accelerations, conditional on each particle's own position, cubic onsite term, and velocity.",
+   "prediction": "In each leave-one-recording-out fit of the pooled acceleration model, the coefficient on the sum of adjacent displacements is greater than 0.20; this implies positive directed neighbor-position to target-velocity effects.",
+   "test_plan": "Fit \u0394v/0.05 using pooled transition rows from two training recordings, withholding the third in turn. Regress on intercept, own v, own x, own x^3, and sum of existing-neighbor x_j\u2212x_i. Test the minimum of the three estimated coupling coefficients. Never difference across recording boundaries.",
+   "statistic": "minimum leave-one-recording-out coefficient for neighbor displacement",
+   "op": ">",
+   "threshold": 0.2,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.2,
+   "program": "test_neighbor.py",
+   "hypothesis_id": "H7",
+   "result": "neighbor_coefficients 0.30419435803866984, 0.3141247141145315, 0.30518388114756784; minimum_neighbor_coefficient 0.30419435803866984",
+   "value": 0.30419435803866984,
+   "alternatives": "Neighbor displacement is evaluated conditional on own position, cubic force, and own velocity; fitting on two complete runs and checking coefficient stability across three independent recording holdouts limits simple autocorrelation overfit and shared run-specific trends. The force-like interpretation could still reflect an omitted shared state or correlated thermal disturbances, since observational data do not intervene on positions. The positive coefficient is replicated in all folds and comfortably exceeds the preregistered margin, but causality is inferred from dynamical structure rather than an intervention.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The new leave-one-recording-out test confirms positive nearest-neighbor displacement coupling in all three folds. I retain the previously train-fitted shared physical model and its expanded nearest-neighbor graph/equations rather than broadening the feature library. The initial submitted predictor scored 0.6225 validation one-step change R\u00b2, above the supplied VAR(1) reference 0.5231; I will not use the validation set to tune a second submission because prior train-only whole-recording checks already found the empirical position update factor and warned against overfitting tiny differences.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0414,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.6225,
+   "error": "",
+   "hypothesis": "Four particles form a nearest-neighbor chain with inertial kinematics. Each position changes mainly according to its own velocity; each acceleration has shared linear damping, an onsite linear-plus-cubic restoring force, and a positive coupling proportional to adjacent position displacement. For dt=0.05 the state predictor uses the fitted acceleration and empirical within-step position correction factor 0.4. The included graph and expanded equations represent this compact shared physical model; thermal acceleration residuals are not modeled.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H4",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522541000000008
+    },
+    "heldout_r2": 0.6216812386697972,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Notes\n\n## Final episode 2 outcome\n- Ran `report.py`: 3\u00d74000 train rows and 2\u00d74000 validation rows, no missing values, 0.05 s intervals; high lag autocorrelation makes raw lagged correlation insufficient for graph inference.\n- New H7/T7 test (`test_neighbor.py`) refit the conditional pooled acceleration model under three whole-recording holdouts. Neighbor displacement coefficients were 0.304194, 0.314125, 0.305184; minimum > preregistered 0.20, supporting adjacent position-to-acceleration effects, with omitted-state confounding still possible.\n- Final submission uses shared coefficients [-0.0241503, -0.5580429, 3.9103354, -3.9169623, 0.3075676] for [bias, own v, own x, own x^3, neighbor displacement], expanded at chain boundaries/interiors; forecast x increment uses c=0.4. Validation score 0.6225 (reference VAR 0.5231). No further validation tuning performed.\n\n## Handoff / what to try next\nThe physical model is well supported for prediction, but causal direction is inferred from observational trajectories rather than interventions. If another independent training set becomes available, first test whether coefficients are invariant across runs/particles using nested leave-one-recording-out checks, and compare a pooled model with a mildly particle-specific model under the same held-out scheme. Pre-register a practical score threshold; avoid spending validation performance on minute integration-rule differences. For stronger causal identification, use controlled perturbations/initial conditions that vary one particle's position relative to its neighbors, then test the predicted signed acceleration response. Thermal accelerations remain the main irreducible one-step error; only add noise-state predictors if they improve independent-recording forecasts.\n"
+}

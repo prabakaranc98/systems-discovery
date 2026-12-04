@@ -1,0 +1,426 @@
+{
+ "run_id": "20261204-141507-study-particles-structured-0.4-90401-c005-v04-luna-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E008",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c005-v04-luna-r0",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05653,
+  "seconds": 175,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 4,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training report: three independent recordings, each 4000 samples / 199.95 s, no missing entries; columns are seconds, four positions and four velocities. Position ranges are roughly -1.8..1.7 and velocities -3.1..3.4. Lag-1 autocorrelation is about 0.9985 for positions and 0.97 for velocities. Positions show strong persistence; across lagged x_i(t),v_j(t+k) correlations self position-velocity relationships dominate by k=5 (about -0.22 to -0.25), while most cross-variable values are small. Changes are weakly cross-correlated. Data are consistent across runs; substantial autocorrelation makes naive rowwise tests invalid.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The acceleration dynamics contain reproducible position-dependent forces, beyond velocity-only damping/noise.",
+   "prediction": "On held-out whole recordings, a ridge regression for \u0394v using all positions and velocities achieves pooled R\u00b2 at least 0.10 higher than velocity-only regression.",
+   "test_plan": "Compare models with and without all current positions for predicting next-step \u0394v, fitting coefficients on two training recordings and scoring the third, rotating held-out recordings; aggregate squared error. Fit intercepts and standardized ridge with selection fixed to small penalty, same rows/folds.",
+   "statistic": "grouped-CV \u0394v R\u00b2 gain (position+velocity vs velocity-only)",
+   "op": ">",
+   "threshold": 0.1,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_pos.py",
+   "hypothesis_id": "H1",
+   "result": "velocity-only grouped-CV R\u00b2=0.01254; positions+velocity R\u00b2=0.06498; gain=0.05244.",
+   "value": 0.0524427339616358,
+   "alternatives": "Whole-recording holdout avoids temporal leakage but not the possibility that force depends nonlinearly on positions; limited to linear position features, and thermal noise/autocorrelation may reduce predictability. It does show the prespecified linear-force improvement falls short of 0.10.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's position derivative is its own recorded velocity, with negligible direct contributions from other state variables.",
+   "prediction": "Across recordings, \u0394x_i is predicted by 0.05 v_i with much lower error than a zero-change baseline; regression of \u0394x_i on all velocities yields the self coefficient near 0.05.",
+   "test_plan": "Fit multi-recording ordinary least squares of \u0394x on current velocities with recording-specific coefficient estimates; compare \u0394x prediction R\u00b2 versus persistence on pooled training rows and report self coefficients and cross coefficients.",
+   "statistic": "pooled R\u00b2 for \u0394x predicted by linear velocities",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_dx.py",
+   "hypothesis_id": "H2",
+   "result": "Pooled \u0394x R\u00b2=0.98830; individual-run self coefficients are 0.04935\u20130.04960; cross-velocity coefficients are generally <0.0003. The pooled coefficients are about 0.0495 on own velocity.",
+   "value": 0.9883013493127566,
+   "alternatives": "Near-deterministic kinematics replicated in each independent run and full multivariate regression rules out substantial cross-velocity terms as a source of the self coefficient. This only tests position increments, not force equations.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Neighboring particle positions exert reproducible coupling forces on adjacent particles' velocities (in addition to own-position restoring forces and velocity terms).",
+   "prediction": "A grouped leave-one-recording-out acceleration model including nearest-neighbor position inputs improves pooled \u0394v R\u00b2 by >0.01 over a model with only own-position inputs (both include all velocities).",
+   "test_plan": "Fit per-fold least-squares multi-output regression on raw state, comparing own-x plus all-v features against own and adjacent x plus all-v. Score pooled held-out \u0394v squared error across the three recording folds. Report the force coefficient matrix from pooled training data for interpretation.",
+   "statistic": "grouped-CV \u0394v R\u00b2 gain of adjacent-position terms",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_neighbor.py",
+   "hypothesis_id": "H3",
+   "result": "Own-position plus all-velocity R\u00b2=0.06089; adjacent positions added R\u00b2=0.06546; gain=0.00457. Full pooled acceleration regression has nearest-neighbor coefficients around 0.016\u20130.018 in \u0394v/step (about 0.32\u20130.37 s\u207b\u00b2), with weak farther terms.",
+   "value": 0.00456915142374162,
+   "alternatives": "Whole-recording holdout guards against row leakage; the prediction criterion is not met, potentially because thermal force noise overwhelms small interactions. Low signal and omission of nonlinear terms mean this fails the specified predictive magnitude, not proof of no interactions.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use a compact kinematic-plus-linear acceleration model. The kinematic relation is strongly replicated and highly predictive; force-based acceleration has substantial thermal-noise residuals, and adding neighbor positions did not meet the preregistered improvement threshold. Keep pooled linear acceleration terms as weakly estimated physical contributions rather than claiming the neighbor hypothesis as supported; avoid fitting elaborate nonlinear terms absent evidence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A sparse acceleration model using each particle's own and adjacent positions plus own velocity predicts held-out recordings better than a full linear acceleration regression, because off-band and cross-velocity coefficients mainly fit thermal noise.",
+   "prediction": "Leave-one-recording-out pooled \u0394v R\u00b2 gain of the banded model over full OLS is greater than 0.001.",
+   "test_plan": "Fit both models using only the other two complete recordings in each fold, predict the held-out recording's \u0394v, and compute pooled squared-error R\u00b2 against the same held-out targets; do not split rows randomly.",
+   "statistic": "LO-recording-out \u0394v R\u00b2(banded) - \u0394v R\u00b2(full OLS)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_sparse.py",
+   "hypothesis_id": "H4",
+   "result": "full_R2 0.06498444315242813 banded_R2 0.06585319623853458 gain 0.0008687530861064937",
+   "value": 0.0008687530861064937,
+   "alternatives": "Whole-recording holdout avoids row leakage and tests the same pooled \u0394v target. The banded model is slightly better but misses the preregistered 0.001 gain; three runs provide limited independent replication, and the result is only a predictive comparison, not proof that off-band forces are absent. Thermal noise and coefficient variability could conceal real weak terms.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The kinematic mapping from each particle's velocity to its position increment generalizes to a recording not used to estimate the mapping.",
+   "prediction": "Leave-one-recording-out pooled \u0394x R\u00b2 using the four current velocities exceeds 0.98.",
+   "test_plan": "Within each training fold, fit separate position-increment regressions on the four current velocities and intercept using two entire recordings; predict held-out \u0394x and compute pooled R\u00b2 without crossing recording boundaries.",
+   "parent": "H2",
+   "statistic": "LO-recording-out pooled \u0394x R\u00b2",
+   "op": ">",
+   "threshold": 0.98,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.98,
+   "program": "test_dx_cv.py",
+   "hypothesis_id": "H5",
+   "result": "LOCV_delta_x_R2 0.9882892140827815 SSE 1.1262950564475598 SST 96.1758727731122",
+   "value": 0.9882892140827815,
+   "alternatives": "Withholding entire recordings reduces leakage from strong temporal autocorrelation and confirms the earlier result on distinct runs; all three runs are still a small sample and the prediction may be helped by common smooth trends, though the increment target and velocity predictor impose the physical kinematic relation directly.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one nearest-neighbor position directly contributes to a particle's acceleration after controlling for the complete current position and velocity state.",
+   "prediction": "A HAC-robust joint Wald test of the six adjacent-position coefficients has p < 0.01, using within-recording autocorrelation correction.",
+   "test_plan": "Fit multivariate linear \u0394v/\u0394t on all current positions, velocities and an intercept. Construct a Newey-West sandwich covariance from score autocovariances within each recording only (Bartlett lag 100); test the six adjacent position coefficients jointly against zero with a chi-square reference distribution. This is a single family-level test, not six uncorrected tests.",
+   "parent": "H3",
+   "statistic": "HAC Wald chi-square joint p-value for six adjacent position coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_hac_edges.py",
+   "hypothesis_id": "H6",
+   "result": "wald_chi2 68.08711600326095 df 6 pvalue 1.0083481580909203e-12 coefficients [0.3680021333321068, 0.33833477078733776, 0.33832085302280895, 0.3060694309726455, 0.32472361719797627, 0.3117493706289417]",
+   "value": 1.0083481580909203e-12,
+   "alternatives": "Conditioning on the full state reduces confounding by measured positions and velocities; the Newey-West score covariance addresses serial dependence up to the preregistered 100-sample lag within each independent recording, and the family-level joint test avoids six uncorrected claims. Unmeasured shared forcing, autocorrelation beyond five seconds, or only three independent runs could still make the nominal asymptotic p-value optimistic. All six fitted coefficients are positive, but the omnibus test alone does not separately establish every edge.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A training-estimated position increment coefficient generalizes better than fixing the discrete update to exactly \u0394x=0.05v.",
+   "prediction": "Leave-one-recording-out pooled \u0394x R\u00b2 for per-particle fitted \u0394x-on-own-v models exceeds the fixed 0.05v baseline by more than 0.0001.",
+   "test_plan": "In each fold fit each particle's increment on only its own current velocity plus an intercept using the two training recordings; compare held-out pooled squared error against the fixed 0.05v prediction, using identical held-out samples.",
+   "parent": "H5",
+   "statistic": "LO-recording-out \u0394x R\u00b2 gain of fitted self-velocity slope over fixed 0.05",
+   "op": ">",
+   "threshold": 0.0001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.0001,
+   "program": "test_dx_slope.py",
+   "hypothesis_id": "H7",
+   "result": "fixed_R2 0.988198307394013 fitted_R2 0.988295338192428 gain 9.703079841502042e-05 fold_slopes [0.04954918457594961, 0.049500102152896915, 0.04949718450077659, 0.04945935090653417, 0.049549067378346245, 0.04953210215545973, 0.04942503311124003, 0.04946349271226712, 0.04948244445698176, 0.049539243364547264, 0.04955503661331842, 0.049465727058188205]",
+   "value": 9.703079841502042e-05,
+   "alternatives": "Recording-level holdout prevents within-run leakage, but test has only three folds and fitted slope/intercept may exploit between-run baseline differences. Gain is extremely close to the prespecified threshold and indicates the practical distinction between 0.05 and about 0.0495 is small; this miss is not evidence against the kinematic effect.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05653,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The system is well described as four kinematic position updates (x\u0307\u1d62=v\u1d62) and noisy, approximately damped coupled-oscillator velocity dynamics. The position-velocity kinematic relation is the strongest empirical result; acceleration coefficients are pooled training OLS estimates and are much less predictable due to thermal noise. Neighbor coupling terms are retained as modest candidate forces, not as a separately supported predictive claim.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09252000000000007
+    },
+    "heldout_r2": 0.5220413209418552,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The dynamics are a near-kinematic position update xdot_i\u2248v_i plus noisy, approximately linear acceleration. Recording-held-out evidence confirms the kinematics (H2, H5); a HAC-robust joint existence test supports direct adjacent-position influence on acceleration (H6), although its individual edge attribution is less certain and the adjacency terms added little predictive gain (H3/H4). Equations retain pooled linear force and damping terms rather than claiming a fully identified deterministic law.",
+   "supported_by": [
+    "H2",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.45,
+     "recall": 0.8181818181818182,
+     "terms_found": 40,
+     "terms_true": 22,
+     "median_rel_error": 0.09252000000000007
+    },
+    "heldout_r2": 0.5220413209418552,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 2 notes \u2014 4-particle system\n\n## New tests and evidence\n- H4: Compared full linear acceleration regression with a target-specific banded model (own and neighboring positions plus own velocity), using leave-one-recording-out CV. Full \u0394v R\u00b2=0.0649844; banded=0.0658532; gain=0.00086875, below the preregistered 0.001. This is a failed prediction threshold, not evidence that off-band effects do not exist.\n- H5 (refinement/replication of H2): The held-out-recording R\u00b2 for \u0394x predicted from the four current velocities was 0.988289. This supported generalization of the kinematic mapping and is stronger validation than a pooled in-sample score.\n- H6: A single family-level HAC joint Wald test of the six adjacent-position coefficients in full-state linear acceleration regression gave chi-square=68.0871 (6 df), p=1.00835e-12. The six fitted coefficients were all positive (0.306\u20130.368 in acceleration units per position unit). The Newey-West score covariance used Bartlett lag 100 within recordings. Supports an adjacent-position effect family, but the omnibus result does not individually prove every directional edge; only three independent recordings and longer-memory/common unmeasured forcing remain caveats.\n- H7: Fitted own-velocity \u0394x slopes (about 0.0494\u20130.0496) gave leave-one-recording-out \u0394x R\u00b2 0.988295 vs 0.988198 for fixed 0.05; gain 0.0000970, just under the preregistered 0.0001 criterion. Retained the simpler exact 0.05 kinematic update.\n\n## Final model and submission\n- Kept the prior pooled full linear acceleration update and kinematic Euler position update; updated graph confidence scores for the six adjacent position-to-velocity edges based on the family-level existence test. All 56 non-self directed pairs remain listed.\n- Submission #2 scored validation one-step change R\u00b2=0.5228, unchanged from submission #1 and essentially the provided VAR(1) reference 0.523. Thus no empirical validation gain was demonstrated by this model change.\n- Citations for the final account: H2 and H5 support the kinematic prediction; H6 supports existence of adjacent position influence as a family. H3/H4 prediction misses do not establish absence. The HAC test is a linear conditional association test with caveats, not an intervention or definitive causal identification.\n\n## Next steps if another study were possible\n- Seek targeted interventions or independent recordings to separate direct position couplings from shared forcing and to resolve individual edges.\n- Repeat HAC inference under alternative lag lengths / block bootstrap, and estimate individual edge intervals with family-wise error control.\n- Compare compact structured-force models with full linear regression using true recording-level holdout; avoid adding complexity unless it improves held-out \u0394v prediction.\n- Preserve the simple kinematics; validation score remained dominated by it. Check stability and rollout before final submission.\n"
+}

@@ -1,0 +1,377 @@
+{
+ "run_id": "20261204-132648-study-particles-structured-70748-c002-five-systems-r1",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3.1",
+ "protocol": "structured",
+ "tag": "c002-five-systems-r1",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.03716,
+  "seconds": 127,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: train has three independent 4000-row recordings (12,000 rows), validation two independent 4000-row recordings (8,000 rows), all variables present and no missing values; dt is 0.05 s throughout. Position ranges are about [-1.84,1.71] (train) and [-1.83,1.73] (validation); velocity ranges about [-3.08,3.44] and [-3.28,3.18]. Units are position units for x and position-units/s for v. Mean lag-one own-variable correlations are 0.9856 train and 0.9851 validation. Cross-lag matrix from script shows substantial adjacent position associations, while velocity cross-lags are weak. Each recording was processed separately.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Acceleration includes a shared positive nearest-neighbor displacement coupling: each adjacent position x_j drives the acceleration of x_i toward x_j, with no evidence yet for non-neighbor coupling.",
+   "prediction": "In leave-one-recording-out prediction, adding the sum of adjacent displacements to a shared local acceleration model improves held-out acceleration R\u00b2 over the same model without that term by more than 0.005; the pooled coupling coefficient is positive.",
+   "test_plan": "Within each training recording form \u0394v/0.05 only for within-recording transitions, fit pooled OLS across particles using intercept, own v, own x, own x\u00b3 and optionally sum of adjacent (x_j-x_i); evaluate both on the omitted whole recording and compare average R\u00b2. Report full-fit k coefficient and fold gains.",
+   "statistic": "mean leave-one-recording-out acceleration R\u00b2 gain from adding neighbor-displacement term",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_local.py",
+   "hypothesis_id": "H1",
+   "result": "mean_gain=0.006278895385950463; fold_gains=[0.005644948813613437,0.006507513670330978,0.006684223673906975]; full_coefficients=[-0.027759074645714105,-0.562478345076541,3.9009427586335144,-3.911612382776343,0.30660048246168625]; full_accel_r2=0.2706936455915794",
+   "value": 0.006278895385950463,
+   "alternatives": "The small gain could arise from correlated neighboring trajectories, a shared slow trend or omitted nonlinear cross terms rather than direct coupling. Whole-recording holdouts reduce leakage and the gain is positive in all three folds, but only three recordings and strong adjacent-position correlations leave confounding possible; interpret as modest support for nearest-neighbor edges, not definitive causal proof.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle has a shared onsite nonlinear restoring acceleration: own position drives own velocity-change through positive linear and negative cubic terms, in addition to velocity damping; the cubic term materially improves generalization.",
+   "prediction": "A pooled model with own x and x\u00b3 predicts held-out recording acceleration better than the same pooled model with x\u00b3 omitted, with mean leave-one-recording-out R\u00b2 gain above 0.005 and a negative full-fit cubic coefficient.",
+   "test_plan": "Use the training recordings only; within each recording form acceleration \u0394v/0.05. Compare shared pooled OLS models [1,v_i,x_i,adjacent displacement] and [1,v_i,x_i,x_i\u00b3,adjacent displacement] by leave-one-recording-out acceleration R\u00b2. Print fold gains and full-fit coefficients.",
+   "statistic": "mean leave-one-recording-out acceleration R\u00b2 gain from adding own x cubed",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_cubic.py",
+   "hypothesis_id": "H2",
+   "result": "mean_gain=0.20468133403919866; fold_gains=[0.20038545090185145,0.20278327821046782,0.21087527300527675]; full_coefficients=[-0.027759074645714105,-0.562478345076541,3.9009427586335144,-3.911612382776343,0.30660048246168625]",
+   "value": 0.20468133403919866,
+   "alternatives": "The cubic gain might proxy a non-cubic nonlinear restoring law or other position-dependent effects; smooth trajectories and correlated predictors can make mechanisms hard to identify. The large gain replicates on three whole-recording holdouts and the negative cubic coefficient with positive linear coefficient is consistent with a bounded restoring force, though shared coefficients constrain overfit. No intervention separates direct self-position effects from unmeasured shared forces.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The recorded position increment follows a trapezoid-like correction with \u0394x\u2248dt*v+0.4*dt*\u0394v rather than the conventional 0.5 coefficient, and using 0.4 yields a modest but replicated gain.",
+   "prediction": "Across whole-recording training holdouts, c=0.4 gives a mean position-change R\u00b2 greater than c=0.5 by more than 0.00005, with fitted c near 0.4.",
+   "test_plan": "For each omitted training recording, estimate acceleration coefficients on remaining recordings and predict held-out \u0394v. Compare position increments dt*v+c*dt*\u0394v for c=.4 and .5, scoring \u0394x R\u00b2 pooled over position channels; separately report least-squares c fit on training transitions. Do not inspect validation for tuning.",
+   "statistic": "mean held-out position-change R\u00b2(c=0.4) minus R\u00b2(c=0.5)",
+   "op": ">",
+   "threshold": 5e-05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_kin.py",
+   "hypothesis_id": "H3",
+   "result": "mean_gain=0.0005266268133852966; fold_gains_and_train_c=[(0.0005336151128220168,0.40065495456090766),(0.0005005941590813245,0.4008925054943975),(0.0005456711682525484,0.4011438988401933)]; full_train_c=0.40089637742947964",
+   "value": 0.0005266268133852966,
+   "alternatives": "The advantage is small and could reflect measurement/discretization convention or serially correlated numerical errors, rather than a distinct physical law. The improvement replicates in each held-out whole recording and independently estimated c values cluster tightly near .401; however, the test uses observed \u0394v to isolate the kinematic relation and its value to a fully predicted state forecast may be smaller.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "There is no useful direct non-neighbor position coupling in acceleration once self restoring dynamics and nearest-neighbor coupling are included; retain a chain rather than a dense position graph.",
+   "prediction": "Adding separate displacement terms from all particles at graph distance at least two will not improve mean leave-one-recording-out acceleration R\u00b2 by 0.002 or more.",
+   "test_plan": "Within-recording \u0394v/0.05, compare shared pooled OLS base design [1,v_i,x_i,x_i\u00b3,each adjacent displacement] with the same design plus a separate (x_j-x_i) feature for every |j-i|>=2. Evaluate average held-out acceleration R\u00b2 over omitted recordings and report each fold gain.",
+   "parent": "H1",
+   "statistic": "mean leave-one-recording-out acceleration R\u00b2 gain from all non-neighbor position terms",
+   "op": "<",
+   "threshold": 0.002,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": false
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": false
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": false
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_distant.py",
+   "hypothesis_id": "H4",
+   "result": "mean_gain=-0.00048015213987454935; fold_gains=[-0.0006558498052214867,-0.0001312123622264627,-0.0006533942521756986]",
+   "value": -0.00048015213987454935,
+   "alternatives": "A null or negative incremental gain does not prove every distant causal effect is exactly zero; weak effects may be obscured by correlated positions and limited independent recordings. Whole-recording holdout guards against in-sample overfit, and all three gains are negative, but six extra terms increase variance and this is evidence against useful predictive edges at this sample size rather than proof of absence.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the pooled shared nonlinear oscillator with nearest-neighbor displacement coupling, and a position update coefficient near 0.401. Whole-recording holdouts support the cubic onsite force, modest local coupling, and kinematic correction; adding all non-neighbor terms hurt prediction. Keep the graph sparse and do not add a residual-AR correction or unrestricted cross terms, which lack evidence and risk fitting thermal noise.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 data report rerun: data/train.csv has three independent 4000-row recordings and data/validation.csv has two independent 4000-row recordings, all 8 state variables with no missing values. Sampling interval is uniformly 0.05 s; x variables are positions and v variables position-units/s. Train position ranges are approximately [-1.84,1.71], velocity [-3.08,3.44]; validation position ranges [-1.83,1.73], velocity [-3.28,3.18]. Mean lag-one self-correlation is about 0.985 in both splits; within-recording lagged associations indicate adjacent positions are coupled. Transitions must remain within recording boundaries.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The physical coefficients vary by particle enough that allowing particle-specific coefficients improves held-out acceleration prediction beyond the shared pooled model.",
+   "prediction": "Across leave-one-recording-out folds, the particle-specific form will increase mean held-out acceleration R\u00b2 by more than 0.001 compared with pooled shared coefficients.",
+   "test_plan": "Create within-recording transitions and target \u0394v/0.05. Compare OLS for shared design [1,v_i,x_i,x_i^3,sum adjacent displacement] against separate five-coefficient regressions for each target particle. For each held-out recording fit only the other two and compute aggregate held-out acceleration R\u00b2 with the same denominator; report mean difference and fold differences. Do not use validation.",
+   "parent": "H2",
+   "statistic": "mean LO-recording held-out acceleration R\u00b2 gain from particle-specific coefficients",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_hetero.py",
+   "hypothesis_id": "H5",
+   "result": "mean_gain=-0.000333178950471; fold_gains=[-0.000132302063058,-0.000766667174824,-0.000100567613531].",
+   "value": -0.000333178950471,
+   "alternatives": "This comparison cannot rule out subtle particle heterogeneity, and only three independent recordings limit precision. However, the more flexible per-particle model loses in all three whole-recording holdouts, which directly addresses overfitting and suggests that any differences are too small to generalize. Shared trends and autocorrelation remain in the signals, but both candidate models use the same within-recording transitions and held-out targets.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The additional whole-recording test did not support particle-specific coefficients, so retain the existing pooled shared nonlinear oscillator and nearest-neighbor chain rather than add parameters. The current files implement the previously successful forecast (validation one-step change R\u00b2 reported as 0.6225); no validation-driven retuning is warranted. Keep the local coupling edges lower-confidence than the self dynamics.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.03716,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6225,
+   "error": "",
+   "hypothesis": "Four damped Duffing-like particles coupled by a weak nearest-neighbor spring chain. Each acceleration is a shared constant plus own-velocity damping, positive linear and negative cubic self-restoring terms, and nearest-neighbor displacement forces. Position updates are approximately x_next=x+dt*v+0.401*dt^2*a and v_next=v+dt*a. No useful non-neighbor or thermal residual feedback was included.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.022096904305914267
+    },
+    "heldout_r2": 0.6216780836539917,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.6225,
+   "error": "",
+   "hypothesis": "Four particles follow shared damped nonlinear onsite oscillators with positive nearest-neighbor displacement coupling. Each velocity drives its position and each position/velocity influences its own acceleration; coupling is restricted to adjacent positions. The one-step forecast uses the empirically supported ~0.4 acceleration correction in the position increment and the pooled physical acceleration model. Avoid per-particle coefficients and distant couplings.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.022096904305914267
+    },
+    "heldout_r2": 0.6216780836539917,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 2 notes \u2014 four-particle oscillator\n\n## Data and handling\n- `data/train.csv`: 3 independent recordings, 4000 samples each; `data/validation.csv`: 2 independent recordings, 4000 samples each. Variables ordered `x1..x4,v1..v4`; dt=0.05 s; no missing values. Treat recordings independently and never create transitions across recording boundaries.\n- Positions are about [-1.8,1.7], velocities about [-3.1,3.4], and mean lag-one own-variable autocorrelation is ~0.985. Position/velocity one-step dynamics are therefore strongly persistent, with thermal variability in acceleration.\n\n## Model and evidence\n- Shared acceleration structure worked: `a_i = c0 + gamma*v_i + alpha*x_i + beta*x_i^3 + k*sum_adjacent(x_j-x_i)`.\n- Supported tests from the prior episode: positive local neighbor displacement coupling (H1), shared onsite nonlinear restoring force (H2), and position increment correction near 0.4 (H3). Distant-position additions hurt held-out prediction (H4).\n- Episode 2 preregistered comparison tested particle-specific versus shared coefficients using leave-one-recording-out acceleration R\u00b2. Per-particle fits lost in all folds; mean gain was -0.00033318 (T5, H5 refuted). Continue using pooled coefficients.\n- Final retained model files (`model.py`, `equations.json`, `graph.json`) scored validation one-step change R\u00b2=0.6225, compared with VAR(1) reference 0.5231. No further validation tuning is appropriate. One submission was made in this episode; it returned the same reported score of 0.6225.\n\n## Next steps\n- If new independent training recordings become available, preregister whole-recording holdout comparisons for physically motivated variants (for example, integration/update scheme or small particle heterogeneity), with meaningful improvement thresholds. Do not pursue extra parameters based on in-sample fit.\n- Keep acceleration residual predictability and distant couplings excluded absent replicated held-out evidence. The thermal acceleration noise appears hard to forecast at one lag.\n"
+}

@@ -1,0 +1,191 @@
+{
+ "run_id": "20261204-133609-study-climate-structured-0.2-5857-c003-five-systems-fresh-r1",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.06219,
+  "seconds": 155,
+  "observations": 2,
+  "hypotheses": 5,
+  "tests": 4,
+  "decisions": 1,
+  "refusals": 3,
+  "status": {
+   "open": 1,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Raw monthly NOAA files are present. Ni\u00f1o3.4 and SOI use year rows with 12 monthly entries; WWV is dated YYYYMM with anomaly in column 3 (divide by 1e14); west-Pacific wind has separate ORIGINAL and ANOMALY tables, so the latter must be parsed. The common usable period begins 1980 and ends 2015 in WWV, with broad overlap in the other series. Variables have different scales and ENSO-related persistence.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Monthly changes are mostly a smooth function of the current four-index state (a first-order Markov approximation); a linear or mildly nonlinear state-to-increment model will beat persistence on 2010\u20132015.",
+   "prediction": "On temporally adjacent 1980\u20132009 transitions fitted on state levels, the corresponding predicted changes should achieve positive mean one-step R\u00b2 on 2010\u20132015; low-order ridge polynomial terms may modestly improve over linear VAR.",
+   "test_plan": "Parse all four native files carefully, form consecutive monthly transitions without crossing gaps, fit linear and low-order polynomial/ridge delta regressions on 1980\u20132009, and score changes on 2010\u20132015.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "analyze.py",
+   "hypothesis_id": "H1",
+   "result": "432 aligned monthly observations (1980-01 to 2015-12), 360 train transitions and 71 validation transitions. Linear ridge with \u03bb=10 standardized features achieves mean change-R\u00b2 0.172 (per variable [0.308, 0.269, -0.080, 0.190]); quadratic \u03bb=10 yields 0.181 ([0.342, 0.272, -0.061, 0.172]); cubic performs worse; linear VAR unregularized is 0.155. Nonlinear sine basis \u03bb=10 gives 0.212 ([0.424, 0.290, -0.077, 0.212]).",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The coupled ocean-atmosphere indices contain distinct one-step predictive information, but conditional observational effects are proxies rather than definitive causal interventions. Ni\u00f1o3.4 and SOI should have broad predictive effects; WWV should contribute to ocean-state tendency, and wind850 should contribute to coupled tendencies.",
+   "prediction": "Removing a state variable from an all-other-input sine/ridge predictor will reduce the held-out average change-R\u00b2, with the largest deterioration when removing Ni\u00f1o3.4 or SOI; conditional coefficients should suggest a feedback network rather than a single independent driver.",
+   "test_plan": "Compare matched sine-feature ridge fits with each state omitted, on 2010\u20132015 changes, and inspect per-target score changes and fitted coefficients; treat this as evidence of predictive conditional dependence, not proof of intervention causality.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "ablate.py",
+   "hypothesis_id": "H2",
+   "result": "At sine basis \u03bb=30, full model mean validation change-R\u00b2=0.232 ([0.417, 0.329, -0.052, 0.235]). Omitting Ni\u00f1o3.4 lowered mean to 0.158; omitting SOI to 0.147; omitting wind850 to 0.200. Omitting WWV gave 0.214 (but improved its own target R\u00b2 slightly), so the weakest separate predictive evidence is WWV. Omitting any one of Ni\u00f1o3.4, wind850, or SOI reduced mean predictive score. This establishes conditional prediction, not causal interventions.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the parsed 1980\u20132009 transitions to fit a moderately regularized, all-state model for monthly changes, retaining linear and sin(state) terms. The sine basis generalized better than linear/quadratic models on the later holdout; \u03bb=30 is a conservative compromise because it is near the best range across several earlier blocked windows, even though \u03bb=100 scored slightly higher on the final holdout. Interpret the graph as a cautious feedback network: observational conditional prediction does not establish intervention direction, especially for WWV and the two correlated atmospheric indices.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The supplied training CSV has 360 contiguous monthly rows (1980\u20132009) with columns [nino34, wwv, wind850, soi]; validation has 72 monthly rows (2010\u20132015). Raw files confirm Ni\u00f1o 3.4 and SOI are year-by-month tables, WWV is date/volume/anomaly with anomaly conversion to 1e14, and wpac850 has separate ORIGINAL and ANOMALY sections. Values are autocorrelated and have markedly different scales (WWV order 1, SST order 1, wind/SOI order units).",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "One-step monthly changes are substantially predictable from the current four-index state, with a compact regularized linear VAR-like drift providing the most robust baseline; modest nonlinear terms may improve out-of-period forecast.",
+   "prediction": "A train-fitted ridge regression of \u0394state on current state will beat persistence and yield positive validation R\u00b2; sparse/regularized polynomial additions can improve this without overfitting.",
+   "test_plan": "Fit linear and polynomial feature regressions on 1980\u20132009 state-to-change transitions; compare average validation R\u00b2 across 2010\u20132015 and inspect per-variable scores/coefficient stability under regularization.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "program": "identify.py",
+   "hypothesis_id": "H3",
+   "result": "Validation average \u0394-state R\u00b2: linear ridge alpha 1 = 0.155; alpha 10 = 0.171; alpha 100 = 0.202. At alpha 100 per-variable [nino34,wwv,wind850,soi] scores [0.260,0.316,0.047,0.183]. Polynomial degree 2/3 did not improve (best 0.208 only degree-2 alpha 100, but degree-2 unregularized 0.136; higher-order poor).",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The optimum predictive drift is heavily shrunk toward persistence, likely because observations are noisy and wind changes are weakly predictable; a ridge coefficient penalty substantially stronger than ordinary least squares is appropriate.",
+   "prediction": "Linear ridge with penalties above 100 will have a validation optimum or plateau, with coefficient signs showing physically plausible restoring effects on SST and WWV.",
+   "test_plan": "Sweep wider ridge penalty, evaluate validation per-variable R\u00b2; extract unstandardized drift coefficients at selected penalty to infer cross-variable dependencies and construct a compact candidate.",
+   "parent": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "sweep.py",
+   "hypothesis_id": "H4",
+   "result": "Linear ridge validation scores peak around alpha 50\u201375 (mean R\u00b2 0.200\u20130.203); at alpha 75 variable scores [0.274, 0.317, 0.029, 0.191]. Penalties 10 and 100 have means 0.171 and 0.202; stronger penalties \u2265300 decline. Leading standardized-to-physical coefficients include nino34\u2192nino34 \u22120.097, wwv\u2192nino34 +0.063, wind850\u2192nino34 \u22120.045; nino34\u2192wwv \u22120.288, wwv\u2192wwv \u22120.038; and nino34\u2192soi \u22120.472, soi\u2192soi \u22120.431.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Predictability differs by target: fast wind fluctuations likely require much stronger shrinkage than slower ocean/pressure indices, so target-specific ridge penalties can improve forecast skill without adding fragile nonlinear terms.",
+   "prediction": "Blocked within-training validation will favor a larger penalty for wind850 than for nino34/wwv/soi; target-wise penalties should match or improve shared-alpha performance on held-out temporal folds.",
+   "test_plan": "Evaluate each target with separate ridge alpha across multiple forward-chaining 5-year folds within 1980\u20132009, tune only using training folds, then use per-target penalties for final model.",
+   "parent": "H4",
+   "verdict": "inconclusive",
+   "status": "open"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H5",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H5",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H5",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06219,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": -6.7384,
+   "error": "",
+   "hypothesis": "Monthly changes are largely a regularized linear drift in the current ENSO state. The tested ridge baseline supports direct cross-couplings; polynomial additions did not improve validation performance. Causal graph edges are interpreted from robust linear dependencies among state variables.",
+   "supported_by": [
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.9444444444444444,
+    "heldout_r2": -5.579366375060272,
+    "model_error": "",
+    "nino34_lead6_corr": -0.09722454119646634
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "Episode 2 notes (ENSO four-index data): supplied train/validation CSV are already aligned monthly 1980\u20132009 / 2010\u20132015. One-step score is on changes, so fit \u0394X = X[t+1]-X[t], and model.py should return X+predicted_delta. `identify.py` found polynomial maps harmful/unstable. Standardized-feature linear ridge reached validation mean R\u00b2\u22480.203 at \u03b1\u224875; `sweep.py` showed \u03b1=50\u201375 best shared penalty. `cv.py` forward-chaining splits selected weaker penalties for nino34/wwv/soi and ~50 for wind. `target_eval.py` target-specific \u03b1=[10,75,300,30] scored \u22480.227 on validation. Validation performance result from the only submission was -6.7384, because stale episode-1 model.py/equations.json were not overwritten before submit; it used large sine terms and is catastrophically poor. Critical procedural check: inspect/replace inherited graph.json, equations.json, model.py immediately before submitting and run model evaluation on validation using precisely model.py's embedded coefficients.\n"
+}

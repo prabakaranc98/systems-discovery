@@ -1,0 +1,178 @@
+{
+ "run_id": "20261204-133528-study-biology-structured-0.2-5859-c003-five-systems-fresh-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.2",
+ "protocol": "structured-0.2",
+ "tag": "c003-five-systems-fresh-r1",
+ "playbook_mode": "none",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.0658,
+  "seconds": 188,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 2,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 separate 21-point recordings (63 rows), validation 1 recording of 21 points. Variables G1\u2013G10, sampled every 50; values are bounded around [0,1]. Small dataset, with perturbation switching at t=500 per task description, so transitions must be kept within recording and treatment phase considered.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The trajectories are dominated by noisy, weak changes around gene-specific expression set points; any useful one-step signal is primarily smooth self-dependent mean reversion, rather than a well-identified dense cross-gene network.",
+   "prediction": "A pooled low-complexity regression of \u0394G_i on G_i (possibly with a shared intercept) will achieve better leave-one-recording-out change R\u00b2 than persistence and a dense multivariate regression; coefficients should be more stable across held-out recordings.",
+   "test_plan": "Fit persistence, pooled constant-drift, diagonal self-state linear, and ridge multivariate \u0394-on-state models using transitions pooled across recordings. Evaluate strictly leave-one-recording-out R\u00b2 for each and inspect coefficients/stability.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "cv_models.py",
+   "hypothesis_id": "H1",
+   "result": "Leave-one-recording-out mean change R\u00b2: persistence 0; constant-drift -0.001; diagonal \u0394~own-state -0.383; full linear ridge ranged from -1.65 (\u03bb=.01) to +0.014 (\u03bb=100; effectively near-constant). High shrinkage is the only model close to persistence; gene-wise coefficients are unstable, and no predictive self-dependence emerged robustly.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The cross-recording tests did not support a stable state-dependent change law; dense VAR was especially harmful. I will separately test whether the known t=500 perturbation release creates exogenous, recording-specific jumps, then prioritize a high-shrinkage predictor that avoids fabricating edges from these three trajectories.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Removal of perturbations at t=500 induces large exogenous changes in some genes, with identity and direction varying by recording; these changes are not a common, state-only coupling pattern identifiable from three trajectories.",
+   "prediction": "For training recordings, the transition from t=500 to 550 should have larger changes for selected variables than typical transitions, while affected genes differ across recordings; release jump patterns should not be summarized by a stable dense coefficient matrix.",
+   "test_plan": "Compare \u0394 magnitudes at all transitions with start time 500 against remaining transitions, report per-recording vectors and whether genes with large t=500 changes overlap.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "interventions.py",
+   "hypothesis_id": "H2",
+   "result": "Training t=500\u2192550 transition row norms were 0.472, 0.525 and 0.608 versus median norm 0.256 for other transitions; mean absolute change was 1.65\u00d7 typical. Gene patterns varied: largest change was G5 in recording 0, G7 in 1, G8 in 2 (G1 also rose in all three). Thus large release-associated changes are not a single shared target signature.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Dataset has 3 training recordings and one validation recording, each 21 states at 50-unit intervals. Training trajectories show differing large expression excursions (notably G1/G5/G8), while endpoint/start differences are modest and within-recording changes are noisy. Changes should be constructed within recordings; t=500 is intervention release and state-only prediction cannot identify time explicitly. Previous episode's ridge predictor scored 0.0409 validation R\u00b2, but no causal edges were established.",
+   "program": "diag_data.py",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Most predictable state-dependent change signal is target-specific (self-state or low-complexity response), while a dense cross-gene VAR fit is dominated by noise given only 60 training transitions.",
+   "prediction": "Leave-one-recording-out and validation change R\u00b2 for diagonal or strongly regularized low-complexity models will be at least as good as an unregularized dense linear model; excluding t=500 release transition may improve estimates.",
+   "test_plan": "Compare per-recording held-out R\u00b2 for constant drift, diagonal linear, and dense ridge models across penalties, plus validation score, and report full vs release transition effects.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "program": "explore2.py",
+   "hypothesis_id": "H1",
+   "result": "Leave-one-recording-out confirmed dense/diagonal unregularized models fail badly (mean CV R\u00b2 roughly -0.38 to -1.6); very strong dense ridge (\u03bb=500) gives only ~0.03 CV / ~0.041 validation. Omitting t=500 release transition slightly degrades the full ridge validation score (~0.037); quadratic features remain substantially worse even under strong shrinkage. Release jumps are large and recording-specific (validation +0.56 G7, +0.45 G8, +0.31 G9), so generic state-only prediction cannot know release timing.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Gene-specific ridge penalties with a zero-centered change prior and excluding the known release transition from fitting yield better one-step prediction than one global ridge penalty; most of the gain may come from a few genes with repeatable state dependence.",
+   "prediction": "A penalty vector chosen by leave-one-recording-out (lower penalties for G3/G4/G10, high shrinkage for noisy targets) should raise held-out mean R\u00b2 over a single \u03bb, and setting the change intercept close to zero should not hurt.",
+   "test_plan": "Evaluate the fixed per-target penalty vector on leave-one-recording-out folds while excluding t=500 only from fit, and validation; compare with global \u03bb=500.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "customridge.py",
+   "hypothesis_id": "H2",
+   "result": "With training transitions at t=500 omitted and target penalties [200,200,30,30,5000,200,300,300,5000,30], leave-one-recording-out mean R\u00b2 was 0.053 (per-target [0.012,0.063,0.198,0.079,0.003,-0.131,0.024,0.036,0.005,0.242]), vs ~0.023 for global \u03bb=500 with release omitted. Validation mean R\u00b2 was 0.116 (per-target [0.038,0.052,0.630,0.114,0.005,0.030,0.026,0.035,0.007,0.224]) using intercept scale 0; intercept scales 0.25 and 0.5 were similar. Improvement is concentrated in G3/G4/G10; G5/G6/G9 get essentially zero state-dependent prediction.",
+   "verdict": "supported"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0658,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0409,
+   "error": "",
+   "hypothesis": "A state-only predictive account is weakly identified from three short, differently perturbed recordings. I use a strongly ridge-shrunk linear change predictor to remain near persistence, and leave the causal graph empty because cross-recording tests did not support reliable direct edges. Abrupt, gene-specific perturbation-release changes near t=500 are not represented as state-only causal effects.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": -0.08047711153170653,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": -25.3154,
+   "error": "",
+   "hypothesis": "A state-only, strongly regularized linear change model with per-target penalties captures weak predictable tendencies. The training set is too small and noisy to support a confident causal graph; the listed graph edges are provisional large predictive coefficients, not established causal effects. The equation/model fit omits the t=500 release transition because release is unobserved by predict(X).",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6342222222222222,
+    "heldout_r2": -46.13183704046884,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "Episode 1 summary: Leave-one-recording-out diagnostics were essential. Persistence beat unregularized self-state and dense VAR-like regressions; a full linear ridge with very strong shrinkage (lambda 500 on standardized state features) gave validation one-step change R\u00b2 0.0409. Exact zero-drift persistence remains a good baseline. Train recordings had large, inconsistent jumps at the t=500 release transition, limiting what a state-only model can predict. For a follow-up submission, test sparse/diagonal shrinkage or nonlinear state features only if they improve leave-one-recording-out scores; avoid trying to fit event time, since predict(X) does not receive t. Current causal edges are not established.\n"
+}

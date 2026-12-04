@@ -1,0 +1,220 @@
+{
+ "run_id": "20261204-153338-study-lorenz3-structured-0.4-32495-m001-root-test-r0",
+ "kind": "study",
+ "system": "lorenz3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-root-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.0465,
+  "seconds": 156,
+  "observations": 1,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 3 independent recordings \u00d7 2500 samples (t=0..49.98, dt=.02); validation has 2 \u00d7 2500. z1,z2,z3 are dimensionless, no missing values. State ranges are about z1 [-18,18], z2 [-24,24], z3 [6,45]. State lag-1 autocorrelations are .994,.989,.983; change lag-1 autocorrelations are about .967,.953,.962. Pooled one-step state correlations show z1\u2194z2 strong (.82/.93), whereas z3-to-z1,z2 correlations are weak (around -0.02 train); contemporaneous z1,z2 correlation .879. Suggests smooth nonlinear dynamics, with autocorrelation making raw lag correlations insufficient to establish causality.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The cross-variable causal structure follows Lorenz-like interactions: z2 drives z1; z1 and z3 drive z2; and z1 and z2 jointly drive z3 (the latter two through products).",
+   "prediction": "In a sparse quadratic derivative model, coefficients on z2\u2192dz1, z1\u2192dz2, z1*z3\u2192dz2, z1*z2\u2192dz3 are positive, positive, negative, positive respectively, with block-bootstrap 95% intervals excluding zero.",
+   "test_plan": "Smooth each training recording with a 9-sample cubic Savitzky-Golay filter, estimate derivatives with the same local polynomial, regress the full quadratic library, and moving-block-bootstrap aligned feature/derivative samples (100-sample blocks). Report the minimum sign-oriented 95% percentile confidence bound over the four asserted coefficients; rule out existence only if that bound is nonpositive. The smoothed model uses quadratic controls to reduce omitted-variable confounding; blocks preserve serial dependence, but shared model misspecification remains possible.",
+   "statistic": "minimum sign-oriented 95% moving-block-bootstrap CI bound for coefficients [z2 in dz1, z1 in dz2, z1*z3 in dz2, z1*z2 in dz3]",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    },
+    {
+     "source": "z2",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "h1_test.py",
+   "hypothesis_id": "H1",
+   "result": "Sign-oriented coefficients [z2\u2192dz1, z1\u2192dz2, \u2212z1*z3\u2192dz2, z1*z2\u2192dz3] were [9.75796, 28.29089, 1.01496, 1.02048]. Block-bootstrap 95% intervals were [[9.68009,9.85063],[28.13665,28.44324],[1.01084,1.01912],[1.01020,1.03335]]. Minimum lower bound 1.0101987834099238.",
+   "value": 1.0101987834099238,
+   "alternatives": "Strong serial dependence could make ordinary regression intervals too narrow; the moving-block bootstrap preserves 100-sample blocks within recordings. Shared trends or correlated states could still mimic effects, but simultaneous quadratic terms and very stable signs across long independent runs reduce that concern. Model misspecification or smoothing can still bias coefficients, so this supports the interactions under the fitted quadratic model, not uniquely an intervention-based causal interpretation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dynamics are the classical Lorenz flow, approximately dz1/dt=10(z2-z1), dz2/dt=z1(28-z3)-z2, dz3/dt=z1*z2-(8/3)z3; integrating it with RK4 at dt=.02 predicts held-out one-step changes accurately.",
+   "prediction": "Using fixed canonical parameters without fitting the held-out trajectory, the minimum per-variable one-step change R\u00b2 across the three training recordings exceeds 0.99.",
+   "test_plan": "Implement the canonical Lorenz vector field and RK4 one-step integration at .02, then calculate change R\u00b2 separately for each complete training recording. This is a stringent out-of-run prediction test; it does not use validation data. Compare against no-change implicit reference R\u00b2=0.",
+   "parent": "H1",
+   "statistic": "minimum per-variable one-step change R\u00b2 across training recordings under canonical Lorenz RK4",
+   "op": ">",
+   "threshold": 0.99,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.99,
+   "program": "compare_lorenz.py",
+   "hypothesis_id": "H2",
+   "result": "Per-recording per-variable change R\u00b2 (z1,z2,z3) was: recording 0 [0.994199,0.996996,0.997851], recording 1 [0.994099,0.996888,0.997878], recording 2 [0.993890,0.996749,0.997788]. Minimum 0.99389.",
+   "value": 0.99389,
+   "alternatives": "The states have strong temporal smoothness and measurements may be noisy, so raw persistence can appear good; however the score is for changes, the no-change reference is R\u00b2=0, and the held-out runs exhibit high nontrivial changes. The parameters were fixed canonical values, not estimated on the test recording, reducing overfit risk. This does not independently identify the graph because equations are fixed by the candidate model.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The block-bootstrap quadratic regression and an independent fixed-parameter RK4 test both support a compact classical Lorenz model, so I will submit the canonical sparse equations rather than retain noisy extra polynomial terms. I did not validate the absence of z3\u2192z1; the graph will include that pair with low confidence rather than falsely omit an untested edge. Fine one-step accuracy is strong, but chaos and measurement noise make multi-step rollout/stability checks important.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Screen the only unaddressed ordered pair, z3\u2192z1, for out-of-recording predictive contribution without equating prediction with a causal edge.",
+   "claim": "Adding z3-containing linear/quadratic terms to a smooth-derivative model for dz1 predicts a previously held-out training recording better than a model using only z1,z2 polynomial terms.",
+   "prediction": "The expanded model's held-out mean squared derivative error is reduced by more than 2% relative to the restricted model.",
+   "test_plan": "Fit both nested degree-2 polynomial models on two training recordings after 9-point cubic Savitzky-Golay smoothing and derivative estimation; evaluate on the third recording not used for fitting. Use contiguous 100-sample block bootstrap of the per-sample relative squared-error reduction to quantify uncertainty. This is a prediction screen, not by itself evidence of a direct causal edge.",
+   "statistic": "held-out relative MSE reduction from z3-containing terms",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "Nested polynomial prediction screen for z3 terms in dz1.",
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_z3_to_z1.py",
+   "hypothesis_id": "H3",
+   "result": "Held-out relative MSE reduction=0.0726141626; restricted/expanded MSE=4.1847334395/3.8808625256; 95% moving-block bootstrap interval [0.0491649736, 0.1083799283].",
+   "value": 0.0726141626,
+   "alternatives": "Using a separate recording for evaluation limits ordinary in-sample overfit and the moving-block bootstrap preserves short-range autocorrelation, but it does not establish a direct causal z3\u2192z1 effect: shared attractor geometry can make z3 a proxy for omitted dynamics, and smoothing/derivative error or misspecified degree-2 models may leave residual predictive structure. Treat this as a predictive screen only; do not promote the pair to a supported causal edge without an identification/absence test.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the compact canonical Lorenz equations and RK4 predictor after the truth-free check found strong one- and ten-step training performance and reasonable pushed-state behavior. The new z3-containing polynomial screen improved held-out prediction for dz1, so raise z3\u2192z1 from an almost-null score to a low intermediate graph score, but do not treat the gain as causal identification: the other five cross-links remain much better supported by H1 and the canonical model. Keep all six ordered pairs listed because absence of z3\u2192z1 was not established.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0465,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.9963,
+   "error": "",
+   "hypothesis": "The main system is well described by the classical Lorenz vector field at dt=0.02: z2\u2192z1; z1,z3\u2192z2; z1,z2\u2192z3. Canonical Lorenz RK4 predicts training-record changes extremely well. A held-out polynomial screen found that z3-containing terms improve dz1 prediction, but this does not distinguish direct causation from attractor correlation or model/derivative misspecification, so z3\u2192z1 is included only with low confidence rather than asserted absent.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 7,
+     "terms_true": 7,
+     "median_rel_error": 0.0
+    },
+    "heldout_r2": 0.9963058105507296,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.4848700123088281
+ },
+ "notes": "Episode 1: data are clean, three training runs and two validation runs of 2500 samples each at dt=.02. State/change autocorrelations are high, so raw lag correlations alone are not causal evidence. 9-point cubic Savitzky-Golay smoothing plus derivatives, quadratic regression, and a moving-block bootstrap (100 sample blocks) gave stable nonzero coefficients for the main cross interactions. Fixed-parameter RK4 was a strong held-out one-step check (training per-variable change R2 minimum ~.9939). The compact canonical Lorenz equations are in equations.json and RK4 in model.py. `check` reported mean one-step change R2 .996; 10-step .999; pushed states move as far as 1.31 data ranges, a reminder that chaotic systems are sensitive. Graph keeps z3->z1 at low confidence because no valid absence/equivalence test established it. Submission was not completed in episode 1; do that first in episode 2, then inspect validation R2 only as permitted feedback. Try a block-bootstrap equivalence or held-out screening test for z3->z1 before deciding whether it should be omitted. Avoid allowing self-links in the graph format (check indicated six ordered pairs for three variables).\n\nEpisode 2 completion: retained the canonical Lorenz ODE/RK4 implementation and submitted it (submission #1; validation one-step change R\u00b2 = 0.9963, above the VAR(1) reference 0.4849). Truth-free check: mean change R\u00b2 0.996 at one step and 0.999 at 10 steps; 3-SD pushes moved at most 1.31 data ranges in 10 steps. Screened the previously unaddressed z3\u2192z1 pair with nested quadratic derivative models: z3-containing terms reduced held-out-recording MSE 7.26% (block bootstrap 95% interval 4.92\u201310.84%). This is predictive evidence only, potentially due to attractor geometry or model/derivative error, and does not establish a direct edge. The graph retains all six pairs; z3\u2192z1 is low confidence (0.30), not omitted.\n"
+}

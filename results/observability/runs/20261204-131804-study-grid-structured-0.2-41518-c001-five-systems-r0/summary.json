@@ -1,0 +1,200 @@
+{
+ "run_id": "20261204-131804-study-grid-structured-0.2-41518-c001-five-systems-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2",
+ "protocol": "structured-0.2",
+ "tag": "c001-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04352,
+  "seconds": 119,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 separate recordings of 4000 rows each; validation has 2 recordings of 4000 each. Variables are five frequencies and four relative phases, sampled at 0.05 s. Prior playbook for this system reports phase derivative dphi_i=w_i-w1, and sparse undirected swing coupling edges 1-2, 1-5, 2-3, 2-4, 3-4, 4-5, damping near -0.5 and edge coefficients near 2; prior combined validation score about 0.5883. I will verify current data and refit using grouped differences, not crossing recording boundaries.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "For i=2..5, the phase angle derivative is w_i-w1 (relative to bus 1), so one-step phase changes should be accurately predicted from endpoint frequencies.",
+   "prediction": "Grouped finite-difference regression of \u0394phi_i/0.05 on w_i-w1 will have near-unit slope, near-zero intercept, and high held-out R\u00b2; trapezoidal frequency averaging may further improve one-step phase prediction.",
+   "test_plan": "Compute within-recording transitions and compare left-endpoint and trapezoidal phase predictions on validation.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Frequency dynamics follow a damped swing equation with self-damping and sparse reciprocal sine coupling: dw_i = constant_i - damping_i*w_i + sum_j K_ij sin(theta_j-theta_i), with theta_1=0 and an undirected sparse graph.",
+   "prediction": "Bus-local sparse fits will identify reciprocal, similarly positive coefficients for edges 1-2, 1-5, 2-3, 2-4, 3-4, 4-5, and a fitted parsimonious symmetric swing model will predict validation frequency changes competitively with a VAR.",
+   "test_plan": "Build pooled within-recording finite differences; fit candidate neighbor sine terms per bus and then a joint shared symmetric edge model for the proposed topology; evaluate validation changes and compare a VAR baseline.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "analyze.py",
+   "hypothesis_id": "H1",
+   "result": "Grouped transition fit on train gives phase slopes 0.9908\u20130.9923 and intercepts under 2.8e-4. Validation left-endpoint phase derivative R\u00b2 per phase = 0.9897, 0.9890, 0.9890, 0.9886; trapezoidal integration raises these to 0.9924, 0.9904, 0.9910, 0.9908.",
+   "verdict": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "analyze.py",
+   "hypothesis_id": "H2",
+   "result": "Bus-local fits show reciprocal edge sine coefficients near zero on absent pairs and near 1.82\u20132.08 on proposed edges. Joint symmetric fit gives edge coefficients [1.959, 2.019, 2.031, 1.911, 1.931, 2.027] in edge order (1-2,1-5,2-3,2-4,3-4,4-5), and self coefficients [-0.497,-0.555,-0.486,-0.513,-0.497]. Per-frequency validation change R\u00b2=[0.201,0.351,0.248,0.319,0.211], per-phase (trapezoid)=[0.992,0.990,0.991,0.991]. Mean per-variable R\u00b2=0.589; linear VAR average per-variable R\u00b2=0.588 (global pooled R\u00b2 values are lower due to different variable scales).",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The data strongly reproduce the playbook's relative-phase and symmetric sparse swing dynamics. Use the six reciprocal edges and fitted shared coefficients, with bus-specific biases/damping. Implement trapezoidal phase integration because it improved held-out phase R\u00b2. Ignore the lower pooled R\u00b2 in the diagnostic script: the task score averages R\u00b2 by variable, which gives about 0.589 vs 0.588 for VAR.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Current episode data contains 3 independent training recordings and 2 validation recordings, each 4000 samples at 0.05 s. The variables and state ranges match the power-network setup; frequency SDs are about 0.34\u20130.39 and phase SDs about 0.22\u20130.27. The workspace carries a prior swing-model fit and playbook, but I will independently check whether residual temporal structure or a discrete-time correction improves one-step prediction over that physics model and a VAR.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The sparse swing model is correct structurally, but one-step frequency-increment predictability may improve by adding empirically estimated discrete-time corrections or past-state information (for example, autocorrelated load disturbances).",
+   "prediction": "Across leave-one-training-recording-out folds, a regularized model augmented with lagged states or flexible nonlinear terms will improve average per-variable change R\u00b2 over the swing-only predictor, without materially degrading phase predictions.",
+   "test_plan": "Fit grouped transitions and compare physics swing, VAR(1), and regularized augmented models on held-out whole recordings; report variable-wise and mean R\u00b2 and inspect residual lag correlations.",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "program": "cv.py",
+   "hypothesis_id": "H3",
+   "result": "Leave-one-recording-out mean per-variable change R\u00b2: VAR(1) 0.5676\u20130.5912 (folds 0.5912, 0.5874, 0.5676); adding all pairwise sine terms, quadratic/sine terms, or the previous one-step increment did not improve consistently (best fold means 0.5916, 0.5878, 0.5676; lag-augmented models were slightly worse in every fold). Phase scores remained ~0.989\u20130.993. Thus there is no robust CV evidence that lagged increments or flexible terms improve on a linear predictor.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The grid follows swing equations: each frequency derivative is a bus-specific bias and self-damping plus reciprocal sinusoidal flows on a sparse undirected line graph; relative phase rates are w_i-w_1. The six edges reported in the playbook are the true topology.",
+   "prediction": "Grouped finite-difference regressions will recover approximately equal positive sine coefficients at reciprocal endpoints for edges (1-2,1-5,2-3,2-4,3-4,4-5), near-zero coefficients for other pairs, and phase slopes near one on w_i-w_1.",
+   "test_plan": "Run the workspace analysis on the current data, comparing bus-local edge estimates, shared symmetric edge fit, and held-out phase and one-step predictions; use only within-recording transitions.",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "analyze.py",
+   "hypothesis_id": "H4",
+   "result": "Current data replicate relative-phase slopes 0.9908\u20130.9923; held-out left-endpoint phase derivative R\u00b2 0.9886\u20130.9897. Bus-local frequency regressions recover reciprocal pair coefficients ~1.85\u20132.08 on (1-2,1-5,2-3,2-4,3-4,4-5), while absent pairs are near zero. Shared fit gives biases [1.471,-0.476,-0.507,0.981,-1.524], damping [-0.497,-0.555,-0.486,-0.513,-0.497] and edge couplings [1.959,2.019,2.031,1.911,1.931,2.027]. Trapezoidal phase updates score ~0.990\u20130.992 on validation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the parsimonious six-edge swing model and trapezoidal phase update already encoded in the submission files. Current grouped fits independently reproduce reciprocal coupling, near -0.5 damping, bus-specific bias, and near-unit relative phase kinematics. Cross-validation did not support lagged-load or flexible corrections; the small physics advantage over VAR is consistent across several frequencies. No extra model complexity is justified.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H4",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "spent_usd": 0.04352,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5883,
+   "error": "",
+   "hypothesis": "Five-bus damped swing dynamics with relative phases theta1=0 and theta_i=phi_i. Frequency derivatives have bus-specific constant and damping plus reciprocal sine coupling on the sparse undirected bus graph {(1,2),(1,5),(2,3),(2,4),(3,4),(4,5)}. Relative phase derivatives are dphi_i/dt=w_i-w1. The submitted model uses trapezoidal integration for phases.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.014904726666666646
+    },
+    "heldout_r2": 0.5756854607200355,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.5883,
+   "error": "",
+   "hypothesis": "Each bus frequency follows a biased swing equation with self-damping and reciprocal sinusoidal phase-difference coupling over undirected edges (1-2, 1-5, 2-3, 2-4, 3-4, 4-5); each relative phase evolves as w_i-w1. One-step prediction uses explicit frequency updates and trapezoidal phase integration.",
+   "supported_by": [
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.014904726666666646
+    },
+    "heldout_r2": 0.5756854607200355,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Notes for later episodes\n\nFresh validation confirmed the grid playbook: grouped transitions, theta1=0, sparse reciprocal sine coupling on edges 1-2, 1-5, 2-3, 2-4, 3-4, 4-5. Refit coefficients from this dataset are in `analyze.py` / submitted files; phase trapezoidal integration is beneficial. Result is 0.5883 mean-per-variable one-step change R\u00b2.\n\nImportant graph format insight: `graph.json` needs edges among available variables (`w*`, `phi*`), not bus names. Coupling is represented by phase-angle variables as parents of the endpoint frequency variables; also include frequency self damping and frequency-to-relative-phase kinematics. Avoid cross-recording differences and don't judge total fit using pooled-scale R\u00b2; average R\u00b2 by variable.\n\nFinal revalidation: Grouped leave-one-recording-out tests of VAR, sine-augmented, polynomial/sine, and prior-increment models did not show a robust benefit from lagged/noisy-load corrections. Continue to prefer the sparse shared swing equations and trapezoidal phase integration. Latest submission: validation one-step mean per-variable R\u00b2 0.5883 versus 0.5880 VAR; no second submission appeared warranted.\n"
+}

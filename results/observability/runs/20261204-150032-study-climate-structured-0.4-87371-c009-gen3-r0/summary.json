@@ -1,0 +1,251 @@
+{
+ "run_id": "20261204-150032-study-climate-structured-0.4-87371-c009-gen3-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r0",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.0566,
+  "seconds": 145,
+  "observations": 1,
+  "hypotheses": 2,
+  "tests": 2,
+  "decisions": 2,
+  "refusals": 8,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "report.py output (run immediately before recording):\ncleaning: parsed year/month layouts; NOAA sentinels <= -90 set missing; WWV anomaly column / 1e14; wind ANOMALY section only; aligned exact year-month; no interpolation; no boundary differencing\nperiod=1980-01..2009-12 monthly; expected=360; aligned rows= 360\nnino34: unit=degC; n=360 missing=0 range=[-2.0800,2.4200] mean=0.0127\nwwv: unit=1e14 m^3; n=360 missing=0 range=[-4.7369,3.1171] mean=0.0595\nwind850: unit=m/s; n=360 missing=0 range=[-3.1000,2.5000] mean=-0.0653\nsoi: unit=SOI index (dimensionless); n=360 missing=0 range=[-6.0000,4.4000] mean=-0.0567\nautocorr lag1 nino34: n=359 r=0.94487\nautocorr lag1 wwv: n=359 r=0.94644\nautocorr lag1 wind850: n=359 r=0.67686\nautocorr lag1 soi: n=359 r=0.65744\nlagged correlations: source at t- lag -> target at t, lag= 1\n nino34->nino34: n=359 r=0.9449\n nino34->wwv: n=359 r=0.0203\n nino34->wind850: n=359 r=-0.5550\n nino34->soi: n=359 r=-0.7200\n wwv->nino34: n=359 r=0.3178\n wwv->wwv: n=359 r=0.9464\n wwv->wind850: n=359 r=-0.3843\n wwv->soi: n=359 r=-0.1751\n wind850->nino34: n=359 r=-0.6453\n wind850->wwv: n=359 r=-0.3222\n wind850->wind850: n=359 r=0.6769\n wind850->soi: n=359 r=0.5338\n soi->nino3",
+   "claim": "The 1980-2009 monthly alignments are complete after native-format parsing and sentinel cleaning; series are persistent and cross-correlated. Report script execution documented in the program field.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional predictive effect: prior WWV improves prediction of next-month Ni\u00f1o3.4 change beyond the histories of all four indices (linear 3-month history controls), for the 1995-2009 confirmation interval. This is not an identified intervention effect.",
+   "prediction": "Out-of-sample MSE improvement (baseline MSE minus augmented MSE, divided by baseline MSE) is positive, with 12-month moving-block bootstrap 95% lower bound > 0.01.",
+   "test_plan": "Use months 1980-1994 only to estimate both linear models; reserve 1995-2009 for confirmation. Target is monthly change; baseline contains lags 1-3 of all variables, augmented model adds no terms (instead retains the source lags which are already included?) Wait compare base omitting WWV history vs augmented full history; control all other variables and Ni\u00f1o history. Compute test-period paired squared-error improvement and stationary? circular moving block bootstrap length 12, 2000 resamples, seed 17. Threshold addresses test-period prediction value; chronological split limits selection. Claim is predictive conditional association; observational controls cannot rule out confounding.",
+   "statistic": "95% block-bootstrap lower bound of relative test MSE improvement",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "alternatives": "Persistence/lagged autocorrelation are controlled by the target and all-variable lag histories; block bootstrap addresses serial dependence approximately. Common causes, contemporaneous effects, linear misspecification, 30-year sample limitations remain; it does not identify intervention causation.",
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "text": "pairtest.py output immediately rerun: target=nino34 source=wwv controls=3 monthly lags of other 3 variables; train=1980-1994 confirm=1995-2009; n_train=177 n_test=180 base_mse=0.06687804 augmented_mse=0.05766753 relative_improvement=0.137721 block_bootstrap_95=[0.070418,0.206584]; value=0.070418",
+   "op": ">",
+   "threshold": 0.01,
+   "program": "pairtest.py",
+   "hypothesis_id": "H1",
+   "result": "relative MSE improvement 0.137721; block bootstrap interval [0.070418,0.206584]",
+   "value": 0.070418,
+   "alternatives": "Observed lag histories control persistence and measured confounding; paired 12-month block resampling partly addresses serial dependence. A single split and linear specification leave regime shifts, unobserved confounding, trends and contemporaneous coupling; evidence is predictive, not intervention causal.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "After the positive temporal holdout result for WWV\u2192Ni\u00f1o3.4 (H1), prioritize individually specified, lagged prediction tests in the wind/SOI coupling branch rather than interpreting the lag-correlation table as causality. Retain the interpretation as conditional prediction only; reserve 1995-2009 from fitting.",
+   "op": ">",
+   "threshold": 0,
+   "program": "lab record: O1 and T1; decision to prioritize additional directional lagged tests",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional predictive effect: prior west-Pacific wind850 improves next-month Ni\u00f1o3.4 change predictions beyond the 3-month histories of Ni\u00f1o3.4, WWV and SOI in the reserved 1995-2009 period.",
+   "prediction": "Relative test MSE improvement has a 12-month block-bootstrap 95% lower bound > 0.01.",
+   "test_plan": "Estimate base (all three control-index histories) and augmented (plus wind850 history) models on 1980-1994 only. Confirm paired squared-error improvement on 1995-2009; 2000 circular 12-month block bootstrap resamples, seed 17. This is a selected physical-direction test, not causal identification.",
+   "rival": "H1",
+   "statistic": "95% block-bootstrap lower bound of relative test MSE improvement",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "alternatives": "The controls include measured persistence and competing indices; block bootstrap partly addresses autocorrelation. Unmeasured drivers, contemporaneous interactions, sample selection (we are testing a limited chosen set), nonstationarity and model misspecification remain, and no intervention is performed.",
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "text": "H2 test stdout:\ntarget=nino34 source=wind850 controls=3 monthly lags of other 3 variables; train=1980-1994 confirm=1995-2009\nn_train=177 n_test=180 base_mse=0.05637647 augmented_mse=0.05766753 relative_improvement=-0.022901 block_bootstrap_95=[-0.112553,0.057422]\nvalue=-0.112553\nThe registered lower bound criterion > 0.01 fails. Refuted only for >1% conditional predictive usefulness.",
+   "statistic": "95% block-bootstrap lower bound of relative test MSE improvement",
+   "op": "<",
+   "threshold": 0.01,
+   "program": "h2_confirmation.py",
+   "hypothesis_id": "H2",
+   "result": "n_train=177 n_test=180 base_mse=0.05637647 augmented_mse=0.05766753 relative_improvement=-0.022901 block_bootstrap_95=[-0.112553,0.057422]; value=-0.112553",
+   "value": -0.112553,
+   "alternatives": "The measured histories and paired 12-month block resampling address conditional prediction and some serial dependence. Single chronology, nonstationarity, finite sample, selection, misspecification, latent common drivers and contemporaneous coupling remain. This is neither absence/equivalence nor intervention evidence.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 revisited H2 first as required. Its preregistered linear 3-lag predictive usefulness criterion was refuted; do not label wind850\u2192nino34 absent/causally null. Keep WWV\u2192Ni\u00f1o as the only individually supported conditional predictive edge. Existing VAR(1)-style candidate and broad graph are provisional; prioritize a training-only diagnostic before final submission; do not claim causal graph from fitted coefficients.",
+   "op": ">",
+   "threshold": 0,
+   "program": "Episode-2 evidence audit: H1, T2/H2 and existing build.py/model.py",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "supported",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "Protocol: re-running pairtest.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "Protocol: re-running pairtest.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "Protocol: re-running h2_confirmation.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "Protocol: re-running h2_confirmation.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.0566,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0921,
+   "error": "",
+   "hypothesis": "The recorded ENSO indices are strongly persistent and cross-correlated (O1). The only individually tested directional claim carried forward is that WWV lags add held-out predictive information for next-month Ni\u00f1o3.4 changes beyond other observed index histories (H1/T1). This is conditional predictive evidence only\u2014not identified intervention causation. All other graph pairs are included provisionally and ranked by screening, not verified effects. The submitted equations are a fitted one-step linear VAR, not established physical/causal laws; rollout and push behavior have not been checked.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.8333333333333334,
+    "heldout_r2": 0.05366012706391765,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5395879081046573
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0921,
+   "error": "",
+   "hypothesis": "The evidence supports WWV as a conditional predictive input for next-month Ni\u00f1o3.4 change on the specified temporal confirmation split (H1), but does not identify an intervention effect. The registered >1% incremental prediction claim for wind850\u2192Ni\u00f1o3.4 failed (H2/T2); this is not evidence of no physical effect. All other directed relations are provisional observational rankings, not verified causal edges. Equations are a low-order fitted predictor, not established governing laws; limited training-only rollout/push behavior remains unchecked. The model is a VAR-like candidate and its prior validation R\u00b2 was 0.0921, below the reference VAR(1) 0.155.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.8333333333333334,
+    "heldout_r2": 0.05366012706391765,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5395879081046573
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 2 \u2192 next run handoff\n\n## Evidence table\n| Candidate | Evidence / design | Claim type | Status | Remaining rival / next action |\n|---|---|---|---|---|\n| wwv \u2192 nino34 | H1, T1: three monthly lags, model fit 1980\u201394, confirmation 1995\u20132009, paired 12-month block bootstrap; conditional relative test MSE reduction 0.1377; 95% interval [0.0704, 0.2066]. | Conditional prediction only | Supported; not an intervention/causal identification | Shared latent ENSO state, nonstationarity, split/model dependence, unmeasured confounding. Replicate on independent recording/split or method. |\n| wind850 \u2192 nino34 | H2/T2: same three-lag predictor and chronological confirmation. Base MSE 0.05637647; augmented MSE 0.05766753; relative improvement -0.022901; bootstrap interval [-0.112553, 0.057422]. | Prediction usefulness | Refuted only for registered lower-bound > 0.01 claim; no evidence of absence | Could have other lag, nonlinear, contemporaneous or intervention effects. Do not call absent. |\n| Other 10 directed pairs | Lagged correlations / VAR coefficients are screens only. | Association / provisional prediction | Untested individually | Test a preregistered class or chosen pair with split held out; control multiplicity and serial dependence. |\n\n## Episode 2 execution\n- Revisited unresolved H2 as the first analysis branch. Its exact script `h2_confirmation.py` now runs with no arguments, avoiding recorder reproducibility problems. A failed usefulness threshold does not establish equivalence or no causal effect.\n- Episode-1 H1 remains the sole supported individual claim. It is conditional predictive association, not a causal edge.\n- No check was run this episode due to the episode step limit; model rollout, pushed stability, term count, and graph coverage remain unverified. Existing `model.py`/equations are fitted VAR-like candidates, not laws.\n- Submission #2 cites only H1. Validation one-step R\u00b2 was 0.0921, unchanged from submission #1 and below the stated VAR(1) reference 0.155. Do not treat validation score as evidence for any edge.\n- Graph currently ranks wwv\u2192nino34 highest but the inherited provisional ordering gives wind850\u2192nino34 an overly high second score despite H2; revise the graph ranking next run. Keep all directed pairs ranked, distinguish support from screening, and avoid omission interpreted as tested absence.\n\n## Next actions\n1. Run training-only `check` early; inspect rollout and push failures; repair a consequential failure and recheck if possible.\n2. Improve prediction over the VAR(1) benchmark with a low-complexity regularized model, but do not overfit validation or infer causal edges from fitted terms.\n3. Independently replicate H1 if new recordings/splits are available; otherwise test a preregistered rival or unexamined pair using a reserved confirmation interval.\n4. Preserve the complete native data report and never difference across recording boundaries.\n5. Audit all graph rankings against the evidence table before submitting. H2 is a failed usefulness claim, not a verified absence.\n"
+}

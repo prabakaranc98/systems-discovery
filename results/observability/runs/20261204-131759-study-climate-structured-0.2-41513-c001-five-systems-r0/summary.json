@@ -1,0 +1,230 @@
+{
+ "run_id": "20261204-131759-study-climate-structured-0.2-41513-c001-five-systems-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2",
+ "protocol": "structured-0.2",
+ "tag": "c001-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05788,
+  "seconds": 139,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 1,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Raw files contain monthly data with differing layouts: Ni\u00f1o3.4 year rows \u00d7 12 months; SOI year rows \u00d7 12; WWV date plus volume and anomaly (use anomaly/1e14); WPAC850 has sections including ANOMALY. Need align months from 1980 onward where all four are present, train 1980\u20132009 and validate 2010\u20132015. Variables are distinct physical ENSO indices, strongly autocorrelated and likely coupled.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "One-month ENSO changes are forecastable from the current four indices with a low-dimensional linear coupled VAR(1); the strongest coupling is between WWV, Ni\u00f1o3.4, and atmospheric wind/SOI.",
+   "prediction": "A VAR(1) trained on 1980\u20132009 will outperform persistence on 2010\u20132015; estimated derivative coefficients will be stable enough to inspect as candidate directed links.",
+   "test_plan": "Parse the native raw files and align 1980\u20132015. Fit OLS/ridge current-state regressions for next-state changes using only 1980\u20132009 transitions and evaluate average R\u00b2 of changes for 2010\u20132015; report coefficients and individual variable scores.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "analyze.py",
+   "hypothesis_id": "H1",
+   "result": "Native data parsed into 432 complete consecutive monthly rows (1980\u20132015). OLS VAR(1) validation component R\u00b2 for changes [Ni\u00f1o, WWV, wind, SOI] = [0.323, 0.268, -0.126, 0.178], mean 0.161. Ridge alpha=10 gave [0.318, 0.293, -0.089, 0.192], mean 0.178. Quadratic ridge alpha=100 achieved [0.266, 0.348, 0.049, 0.181], mean 0.211. Linear derivative coefficients show own restoring effects, plus Ni\u00f1o/SOI/wind couplings.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A first-order state regression is incomplete: month-to-month changes retain short-memory information, and modest regularized nonlinear or lagged features may improve forecasts across a later period.",
+   "prediction": "Adding previous monthly increments and/or quadratic terms to current-state predictors should improve time-forward validation and blocked pseudo-holdout scores without unstable estimates.",
+   "test_plan": "Compare linear VAR, quadratic ridge and current-state-plus-lagged increment regressions using blocked historical folds within 1980\u20132009 as well as 2010\u20132015; score mean R\u00b2 of changes and inspect per-variable performance. Choose only a compact regularized form.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "test_lags.py",
+   "hypothesis_id": "H2",
+   "result": "Blocked folds (train through 1999\u21922000\u201304; through 2004\u21922005\u201309; then 2010\u201315) all improved with one/two prior monthly increments, e.g. current linear state plus 2 lagged increments ridge \u03b1=30 fold mean R\u00b2 [0.325, 0.379, 0.309], average 0.331 versus current-state ridge \u03b1=30 [0.229, 0.288, 0.199], average 0.238. However the submission interface supplies only current state, so lagged improvements cannot be used without relying on batch row order. For stateless current-state models, quadratic ridge \u03b1=100 is 0.211 on validation, outperforming linear ridge 0.199 (\u03b1=30). Cubic models unstable/worse.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The ocean-atmosphere ENSO indices form a mutually coupled system, with especially strong restoring dynamics in each index and physically meaningful cross-effects; conditional linear drift coefficients can guide a sparse graph.",
+   "prediction": "Most major cross-coefficients will retain signs in independent training-era fits. In particular, WWV should favor warming of Ni\u00f1o3.4, Ni\u00f1o3.4 should drive opposite SOI tendency, and Ni\u00f1o/wind/SOI coupling should be detectable.",
+   "test_plan": "Fit conditional state-to-change regressions separately on early and late training eras and assess sign consistency and coefficient magnitude, then compare with all-training fit. Also extract the regularized quadratic model coefficients used for forecasting; avoid interpreting poorly stable coefficients causally.",
+   "parent": "H1",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "program": "inspect_coeff.py",
+   "hypothesis_id": "H3",
+   "result": "Conditional linear \u0394 regressions in 1980\u201394 vs 1995\u20132009 agreed on signs: Ni\u00f1o3.4\u2192WWV negative (-0.444,-0.414); Ni\u00f1o3.4\u2192SOI negative (-0.793,-0.999); WWV\u2192Ni\u00f1o3.4 positive (+0.061,+0.101); WWV\u2192wind negative (-0.124,-0.125); Ni\u00f1o\u2192wind negative (-0.320,-0.395); wind\u2192Ni\u00f1o negative (-0.055,-0.095); Ni\u00f1o, WWV, wind, SOI own drift effects were mostly negative. SOI\u2192wind and SOI\u2192WWV signs were inconsistent/weak; SOI\u2192Ni\u00f1o was negative but weak. Strong effects align with ocean-atmosphere coupling; other conditional slopes are not clean evidence of causality due to proxies and collinearity.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use stateless current-state dynamics for submission: although lagged monthly increments materially improve validation forecasts, predict(X) does not promise history, so avoid dependence on batch row order. Use the regularized quadratic VAR drift (validated 0.211 mean R\u00b2) for equations/model. Keep causal graph sparse and based on era-stable cross-regression signs; treat atmospheric proxy links and weak slopes cautiously rather than claiming full mechanistic identification.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A single ridge penalty is unnecessarily restrictive because Ni\u00f1o, ocean heat content, wind, and SOI have different noise/curvature. Output-wise shrinkage can improve mean change prediction without adding history dependence.",
+   "prediction": "Selecting separate ridge strengths per output using blocked training-era folds will improve over a common penalty and retain gains on 2010\u20132015.",
+   "test_plan": "For quadratic current-state features, fit each output with ridge strengths 1\u2013300. Compare output-specific scores from the two historical blocked folds and validation, against common \u03b1=100; if the historical choices align with validation, use separate fitted equations.",
+   "parent": "H2",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The workspace contains the original four monthly NOAA series and prior-run parsing/model scripts. The established parsing aligns 432 contiguous monthly rows for 1980\u20132015 in order [nino34, wwv anomaly/1e14, wind850 ANOMALY, soi]. Prior submission #1 scored validation change-R\u00b2 0.2073 using a stateless quadratic ridge drift model, above the stated VAR(1) reference 0.155. The remaining episode opportunity is one further submission; I will inspect reproducible comparisons before choosing revisions.",
+   "program": "analyze.py",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The prior quadratic state-only ridge model is close to a good stateless predictor, but modest output-specific regularization can raise held-out performance if selected only on pre-2010 blocked folds; stronger shrinkage likely helps noisy wind output while weaker shrinkage could help persistent ocean/atmospheric indices.",
+   "prediction": "Using separate ridge penalties chosen by averaging the 2000\u201304 and 2005\u201309 mean change-R\u00b2 folds will produce a model with better validation mean change-R\u00b2 than common alpha=100 without relying on held-out 2010\u201315 tuning.",
+   "test_plan": "Run componentwise.py comparing alpha=1..300 across train-through-1999\u21922000\u201304 and train-through-2004\u21922005\u201309, and report resulting selected alphas and 2010\u201315 scores only as a diagnostic. Compare the overall score to common alpha=100; reject adopting penalties whose blocked-fold gain fails on the held-out regime.",
+   "parent": "H4",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "program": "componentwise.py",
+   "hypothesis_id": "H5",
+   "result": "On the 2000\u201304 and 2005\u201309 folds, per-output best-looking penalties were approximately \u03b1=10 (Ni\u00f1o3.4; fold mean R\u00b2 .178), \u03b1=10 (WWV; .369), \u03b1=30 (wind; .185), and \u03b1=1 (SOI; .392). These selections do not transfer to the 2010\u201315 validation: component R\u00b2 at those penalties were [0.365, 0.266, -0.037, 0.132], mean 0.182, below common \u03b1=100\u2019s [0.266, 0.348, 0.049, 0.181], mean 0.211. Lower penalties overfit era-specific behavior, particularly wind/SOI.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Reject output-wise ridge penalties despite better historical-fold scores: their 2010\u201315 mean fell to 0.182 versus 0.211 for common \u03b1=100, showing substantial regime dependence and overfit. Keep the already submitted stateless quadratic ridge dynamics for the second submission rather than selecting on this result or using sequence-context lags (the predict interface guarantees only row-wise current states). Retain a cautious sparse cross-variable graph informed by stable sign-consistent conditional effects.",
+   "program": "componentwise.py",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The existing submission artifacts faithfully implement the common-penalty quadratic drift model and yield a reproducible validation gain over persistence.",
+   "prediction": "Running model.py on one-step current states aligned from the 1980\u20132015 NOAA series should return the same row shape and mean 2010\u201315 change-R\u00b2 near 0.21.",
+   "test_plan": "Use verify_artifacts.py to call predict on all chronological current states and compute componentwise and mean change-R\u00b2 on transitions whose target year is 2010\u20132015.",
+   "parent": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "program": "verify_artifacts.py",
+   "hypothesis_id": "H6",
+   "result": "predict returned (431,4), matching the current-state rows. On target-year 2010\u20132015, component change-R\u00b2 was [0.2664, 0.3484, 0.0491, 0.1810], mean 0.2112, matching the locally recorded common \u03b1=100 quadratic model and consistent with submission #1's evaluator score 0.2073.",
+   "verdict": "supported"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "spent_usd": 0.05788,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2073,
+   "error": "",
+   "hypothesis": "The observed monthly ENSO indices are a coupled, nonlinear but largely mean-reverting four-variable system. NOAA files were aligned over complete 1980\u20132015 months. A stateless quadratic ridge regression of current state to next-month change gives the submitted dynamics. Stable era-split conditional signs support the main Ni\u00f1o\u2013WWV\u2013wind\u2013SOI feedback edges; the graph is deliberately sparser than all fitted correlations because indices are synchronous proxies and some weak paths are unstable.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.8611111111111112,
+    "heldout_r2": 0.2050470209426204,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5328814905334095
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2073,
+   "error": "",
+   "hypothesis": "The four ENSO indices are dynamically coupled, with current-state nonlinearities adding predictive information beyond a linear VAR. A stateless quadratic ridge drift model, trained on changes with common regularization, is the best supported state-only choice; apparent output-wise tuning gains from earlier folds did not transfer to the later climate regime. The sparse cross-variable graph follows robust sign-consistent conditional effects and should be interpreted cautiously because these indices are correlated proxies.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.8611111111111112,
+    "heldout_r2": 0.2050470209426204,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5328814905334095
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# ENSO episode notes\n\n## Data handling\n- Raw inputs are in `data/raw/`. Ni\u00f1o3.4 and SOI use year rows followed by 12 monthly values; missing markers include -99.99. WWV `wwv.dat` is date (YYYYMM), volume, anomaly; use anomaly divided by `1e14`. WPAC850 has multiple sections; use the `ANOMALY` section, not ORIGINAL, and parse yearly 12-month rows.\n- The parsing script `analyze.py` yielded 432 complete consecutive monthly rows 1980\u20132015. Variables [nino34, wwv, wind850, soi].\n\n## Modeling lessons\n- A current-state VAR(1) fit to 1980\u20132009 changes scores around 0.16 on 2010\u20132015 (consistent with stated 0.155 reference). Ridge helps slightly.\n- A quadratic ridge drift model (current state only, alpha=100 after feature standardization) locally scored mean validation change-R\u00b2 0.211; submission #1 scored 0.2073. Per-variable local scores [0.266, 0.348, 0.049, 0.181]. Cubics were worse/unstable.\n- Adding one or more prior-month increments improved blocked pseudo-holdouts markedly (mean ~0.33 versus ~0.24 in the folds). But a stateless `predict(X)` interface does not guarantee prior-state context, so do not depend on row order unless the next run confirms the evaluator semantics.\n- Separate output regularization looked attractive from historical CV but did not generalize uniformly to 2010\u201315: Ni\u00f1o and WWV preferred weaker penalties, while wind preferred stronger; regime shifts matter. A common alpha 100 was safer overall in the submitted run.\n\n## Causal interpretation (cautious)\nConditional \u0394-regressions split at 1995 were sign-consistent for Ni\u00f1o\u2192WWV (negative), WWV\u2192Ni\u00f1o (positive), Ni\u00f1o\u2192SOI (negative), Ni\u00f1o\u2192wind (negative), and wind\u2192WWV (negative). Own drift effects were generally restoring. Some SOI/wind links are unstable or proxy-confounded. Use these as plausible dynamic dependencies, not proof of instantaneous causal direction.\n\n## Follow-up\n- If another submission is available, compare a stateless model with per-output regularization (tuned only on past blocked folds), and check the validation regime robustness. Do not rely on the batch sequence for lag features without confirming it is allowed.\n- Consider physically informed lagged dynamics if the model interface can carry state/history. ENSO recharge oscillator memory is important.\n\nEpisode 2 conclusion: tested output-specific ridge penalties selected on older folds; despite substantial historical scores, mean 2010\u201315 validation was 0.182 vs 0.211 common \u03b1=100, so reject. Artifact model reproduces mean validation change-R\u00b2 0.2112 locally; retain original second-order state-only drift under stateless API. New test H6 supports faithful artifact implementation. Per-output coefficients/penalties are regime-sensitive.\n"
+}

@@ -1,0 +1,390 @@
+{
+ "run_id": "20261204-152000-study-grid-structured-0.4-72096-m001-g1c2-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 0,
+  "spent_usd": 0.0473,
+  "seconds": 183,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: 3 train and 2 validation recordings, each 4000 samples, no missing values. dt=0.05 s; w1..w5 frequency deviations (units unspecified), phi2..phi5 phases relative to bus 1 in radians. Variables range roughly -1.6 to 1.5. Lag-1 autocorrelations are very high (w about 0.974\u20130.979, phases 0.993\u20130.996); phases have strong cross-correlations, while frequency lagged cross-correlations are typically modest. Report includes ranges, per-recording lag-1 autocorrelation, and full driver(t)-target(t+1) correlation matrix. Script reruns and prints report.",
+   "op": ">",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the five frequency derivatives has a nonzero conditional response to the contemporaneous phase-difference sine features, after controlling for all five current frequencies; this is an existence claim for the group, not support for every pairwise angle edge.",
+   "prediction": "For at least one target w, a HAC joint Wald test of all ten phase-difference features conditional on current frequencies has Bonferroni-adjusted p < 0.01 across five targets.",
+   "test_plan": "On training recordings only, central-difference each w within recording; regress on intercept and current w1..w5, then add sin(angle_i-angle_j) for all pairs among bus 1 (angle 0) and buses 2..5. Use Newey-West/HAC covariance (lag 20) for the added-feature joint Wald tests. Report min(1,5*min p). This tests conditional association in the observed regime, not an intervention; temporal dependence is addressed approximately by HAC, not unmeasured confounding.",
+   "statistic": "minimum Bonferroni-adjusted HAC joint-Wald p-value across five frequency targets",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one phase derivative has a conditional dependence on current bus frequencies after controlling for the other current frequencies; the test concerns the group and does not establish each of the eight candidate links separately.",
+   "prediction": "At least one target phi2..phi5 rejects the joint null that all five current-frequency coefficients are zero at family-wise adjusted p < 0.01.",
+   "test_plan": "On training recordings, central-difference phases within recordings and regress each phase derivative on intercept and all five same-time frequencies. Use Newey-West/HAC covariance (lag 20) for a 5-df joint Wald test per target and Bonferroni adjustment across four phase targets. Separately report coefficient signs for interpretation. Observational conditional association, not by itself an intervention result.",
+   "statistic": "minimum Bonferroni-adjusted HAC joint-Wald p-value across four phase targets",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_dynamics.py",
+   "hypothesis_id": "H1",
+   "result": "Adjusted min p=0.0 (underflow; all five HAC joint tests are overwhelmingly significant; Wald statistics 3361.91\u20136576.34). Conclude existence of conditional phase-feature association for one or more frequency derivatives in training data. The group test does not identify individual edges or prove intervention-level direct causality.",
+   "value": 0,
+   "alternatives": "HAC lag 20 addresses moderate serial dependence in derivative regression but inference may still be affected by long-memory, estimated bandwidth, model misspecification, shared latent load noise, and collinearity among angle features. This is training-only inference; no independent recording confirmation yet. The result decides conditional association under the chosen regression, not whether phase has an intervention effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "conditional_dynamics.py",
+   "hypothesis_id": "H2",
+   "result": "Adjusted minimum p=0.0 (underflow). All four phase targets have enormous HAC joint-Wald statistics (2.01e6\u20132.97e6). Frequency coefficients in each derivative closely match -w1 + w_bus: phi2 [-0.988,-1? output coeff list begins -0.988462,0.988127,...], phi3 [-0.990418,0.000067,0.986615,...], phi4 [-0.989865,...,0.990123,...], phi5 [-0.989441,...,0.990418].",
+   "value": 0,
+   "alternatives": "The near-identity kinematic relation is robust in these recordings, but it is an observational derivative regression. Numerical differencing introduces correlated errors and HAC may not fully account for the complex time dependence. Central differences were kept within recordings. This group test establishes at least one frequency association and in fact all reported phase targets show the expected pattern descriptively; it does not provide multiplicity-controlled individual edge tests nor intervention proof.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one specific contemporaneous bus-pair sine contrast has a nonzero conditional coefficient in a frequency derivative, controlling for current frequencies and all other pairwise sine contrasts.",
+   "prediction": "The smallest Bonferroni-adjusted one-coefficient HAC p-value over 50 (5 frequency targets \u00d7 10 angle-pair features) is <0.01 in both training recordings and independent validation recordings.",
+   "test_plan": "Use all 10 sin(angle_i-angle_j) features plus the five current frequencies in each target derivative regression, with angles bus1=0 and buses2..5 observed. Compute HAC lag-20 coefficient Wald p-values for all 50 terms separately in train and validation, correcting by Bonferroni over all 50. Predefined group statistic is the larger of the train and validation adjusted minimum p values. Validation is an independent recording-level confirmation; it is not used for selection. Nonzero contrast coefficients imply conditional dependencies in this chosen basis, not an intervention proof.",
+   "parent": "H1",
+   "statistic": "max(train minimum Bonferroni p across 50, validation minimum Bonferroni p across 50)",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "pair_contrasts.py",
+   "hypothesis_id": "H3",
+   "result": "Training minimum Bonferroni p=0.00796352 (one of 50 terms passes familywise 0.01), but independent validation minimum Bonferroni p=0.779172 (zero pass). Registered max adjusted p=0.779172. The leading train term w1 sin(bus1-phi5) has beta -2.408; validation estimate -1.011 and raw p=.175. No stable, individually confirmed pair contrast.",
+   "value": 0.7791723151363793,
+   "alternatives": "Bonferroni controls the 50-term family; central differences are recording-local; HAC lag 20 handles moderate residual dependence. Failure to replicate may reflect low power, collinearity among angle differences, varying/load-noise confounding, or an overparameterized contrast basis, so it does not establish absence. H1's omnibus conditional association and this pair-specific test target distinct claims; the former can be significant without any uniquely estimated contrast surviving independent confirmation.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A compact physics-shaped one-step predictor (frequency changes from current frequencies plus sine phase-difference features; phase changes from frequency differences) predicts validation state changes better than a linear VAR(1) fit on training recordings.",
+   "prediction": "Mean validation R\u00b2 of predicted changes, averaged equally over nine variables, exceeds the train-fitted linear VAR(1) by more than 0.01.",
+   "test_plan": "Fit both models to within-recording forward increments in training data. VAR uses intercept plus all nine current states; physics-shaped candidate fits frequency increments on intercept, five current frequencies, and all ten sine angle contrasts, and predicts each phase increment with a fitted linear intercept and five current frequencies. Evaluate per-variable change R\u00b2 on the two untouched validation recordings. This is prediction evidence only, not edge existence.",
+   "statistic": "candidate mean validation change R\u00b2 minus VAR(1) mean validation change R\u00b2",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "alternatives": "Separate recordings avoid boundary leakage; candidate is trained on three recordings and evaluated on two held-out recordings. Finite sample variability, correlated noise and architecture search can affect scores; the model is prespecified and this does not establish a causal graph or stability under rollout.",
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "predict_compare.py",
+   "hypothesis_id": "H4",
+   "result": "VAR mean validation change R\u00b2=0.587959. Physics-shaped model mean=0.587024; gain=-0.000935 (frequency R\u00b2 mostly 0.20\u20130.35; phase R\u00b2 about 0.989\u20130.990). Thus it does not beat VAR by the registered 0.01 threshold; VAR phase prediction benefits from state information beyond the strict kinematic form.",
+   "value": -0.0009352171986956037,
+   "alternatives": "This is held-out predictive evidence on two recordings, with no boundary crossing. It rules out a useful improvement of this particular prescribed candidate at the stated threshold, not nonlinear physical effects or edges. Validation noise and fitting differences remain possible.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each measured phase's one-step increment is approximately \u0394t times (its own bus frequency minus w1), with no material contribution from other bus frequencies or an intercept, in both train and validation recordings.",
+   "prediction": "Across the four phase targets and two data splits, the maximum coefficient deviation from the expected increment model (intercept 0, w1 -0.05, local frequency +0.05, other frequencies 0) is <0.03.",
+   "test_plan": "Fit each phase forward increment on an intercept and all five current frequencies, separately in train and validation, keeping recordings separate. Report coefficient arrays and the maximum absolute deviation from the registered expected coefficient matrix. This is a magnitude/reproducibility check for the observed kinematic law, not proof against all confounding.",
+   "parent": "H2",
+   "statistic": "maximum absolute coefficient error from \u0394phi_i=0.05(w_i-w1) across 8 target/split fits",
+   "op": "<",
+   "threshold": 0.03,
+   "value": 0,
+   "alternatives": "Validation recordings are independent from training; forward increments avoid smoothing. Correlated load noise and measurement error remain, and the test only covers the observed regime and the specified linear law. A close regression match does not alone establish an intervention-level edge or absence of all other mechanisms.",
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.03,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "program": "kinematics_magnitude.py",
+   "hypothesis_id": "H5",
+   "result": "Maximum coefficient deviation was 0.0005081 in train and 0.0005004 in independent validation; all eight expected coefficients are within 0.00051 of their expected increment values (other-frequency terms and intercepts also close to zero).",
+   "value": 0.0005081017746792413,
+   "alternatives": "This magnitude replication across held-out recordings supports the kinematic equation in the observed state range; coefficients are observational, and latent load noise/measurement artifacts are not excluded. It establishes approximate coefficient magnitudes, not general intervention response outside the sampled region.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 carry-forward: retain H1/H2/H5 as group/magnitude evidence, but do not infer individual H1 edges from H1. H3 remains an unresolved validation failure and H4 only rejects the registered +0.01 prediction improvement, not causal edges. Ledger has no tested ordered pair absences (72 provisionally ranked). Before any predictor tuning, test the unexamined lagged-frequency driver class: does any previous-sample frequency add conditional information to a frequency derivative beyond contemporaneous frequencies and phase sine contrasts, confirmed on unused validation recordings? This is a lagged predictive conditional effect, not by itself a direct causal edge. Then revisit dynamics/check and submit, preserving all unresolved branches.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the 20 cross-bus previous-sample frequency terms has a nonzero conditional coefficient in a frequency derivative on unused validation recordings, given all five contemporaneous frequencies and all ten contemporaneous sine phase contrasts. This is evidence of incremental lagged predictive association under the fitted conditional model; it does not establish a direct causal edge.",
+   "prediction": "On validation data, at least one lagged w_j(t-1) coefficient for target \u0394w_i has Bonferroni-adjusted HAC p-value below .01 across 20 tested ordered cross-bus pairs.",
+   "test_plan": "Fit for each target a pooled within-recording OLS derivative regression on intercept, current w1..w5, ten pairwise sine phase contrasts at t, and one lagged w_j(t-1), j\u2260i. Compute Newey-West/HAC lag-20 coefficient p-values, summing sandwich meat separately by recording. Validation recordings are confirmation, not selection data. Adjust the 20 tests by Bonferroni. The group claim concerns at least one effect, not every edge.",
+   "rival": "H3",
+   "statistic": "minimum Bonferroni-adjusted HAC p-value among 20 cross-bus lagged frequency terms on validation",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "lagged_freq_test.py",
+   "hypothesis_id": "H6",
+   "result": "Validation minimum Bonferroni-adjusted HAC p-value across 20 cross-bus lagged-frequency terms was 1.0. The smallest unadjusted p-value was 0.13817 (w1 lagged to \u0394w5); none passed family-wise .01.",
+   "value": 1,
+   "alternatives": "Validation recordings are unused confirmation and Bonferroni addresses the 20 tested terms. HAC lag 20 and separate recording meat address moderate serial correlation and recording boundaries. High collinearity between lagged and current frequencies, shared latent load disturbances, possible model misspecification, and only two validation recordings limit power; lack of significance is not evidence of absence or proof against a lagged causal effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0473,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1997874, Requested 13715. Please try again in 348ms. Visit",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 1 carry-forward ledger\n\n## Data and coverage\n- `data_report.py`: 3 train + 2 validation recordings, 4000 samples each, no missing values, dt 0.05 s. Frequencies w1..w5; relative phase angles phi2..phi5. Strong lag-1 autocorrelation (w\u2248.975, phi\u2248.994); phase variables cross-correlate.\n- Investigated phase-to-frequency derivative effects, frequency-to-phase kinematics, individual sine contrast stability, and one-step nonlinear-vs-linear prediction.\n\n## Evidence and statuses\n- H1 supported (conditional association only): phase-difference sine feature family is jointly associated with one or more frequency derivatives after controlling current frequencies; HAC lag 20, Bonferroni-adjusted group p underflowed to 0. It does not decide individual bus links or intervention causality.\n- H2 supported (group existence): current frequencies associate with phase derivatives. The regression coefficients are descriptively close to w_i-w1 but group test alone is not individual edges.\n- H5 supported (magnitude replication): forward phase increments fit \u0394phi_i\u22480.05(w_i-w1), with max coefficient error .000508 in train and .000500 in independent validation. Highest-confidence individual links are w1\u2192phi2..phi5 and w2\u2192phi2, w3\u2192phi3, w4\u2192phi4, w5\u2192phi5.\n- H3 inconclusive: among 50 conditional sine contrast coefficients, one passes train Bonferroni (.00796), none passes in validation (min adjusted p .779); no specific phase-to-frequency contrast is independently verified. Do not call other candidates absent.\n- H4 refuted as a useful-prediction claim: phase-physics / sine-feature model did not beat VAR by registered +.01; VAR validation mean change R\u00b2 .58796 vs candidate .58702.\n\n## Submission/model state\n- `model.py` and `equations.json`: training-fitted linear VAR(1) written as derivative coefficients, used as a predictive model rather than a causal assertion.\n- `graph.json`: all 72 non-self directed pairs retained; the 8 kinematic links rank .99, remaining edges ranked provisionally using absolute VAR coefficients. Do not treat provisional ranks as causal support or omission as tested absence.\n- `check`: 1-step change R\u00b2 .580; 10-step rollout change R\u00b2 .860; 1 SD pushes maximum move .69\u00d7 data range, 3 SD pushes 1.04\u00d7; 90 equation terms. VAR transition max eigenvalue magnitude .9921.\n\n## Unresolved / next episode agenda\n1. Submit/check files if not already submitted. Preserve distinctions between observational association, specific conditional edges, and prediction.\n2. Investigate a different driver branch before further tuning: conditional frequency-frequency effects and residual dependence after current frequencies; use preregistered recording-held-out tests.\n3. For phase\u2192frequency, reparameterize with physically interpretable angle contrasts, address collinearity/latent load noise, and confirm edge candidates on unused recordings; never promote H1 group result to every pair.\n4. Test if frequency damping/other bus couplings are stable conditional effects using block/recording-level confirmation and multiplicity correction. No absence claims yet.\n5. Improve rollout/push model if feasible, comparing simple VAR baseline against stable constrained models on held-out recordings. Keep kinematic phase relation in equations where appropriate.\n"
+}

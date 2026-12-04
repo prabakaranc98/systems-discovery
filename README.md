@@ -63,6 +63,18 @@ The identified systems, simulated and scored against baselines:
 - **biology:** no knockout effect predicted at all (a curve fit, not a mechanism);
 - **EV:** the one-step fit is mostly persistence.
 
+## How a study explores: hypothesis trees
+
+Each study's hypotheses as a tree: the question at the top, refinements under their parent. Numbers are the order the agent made them; filled means supported, open means refuted, a square is episode 2, and a green ring means its edge claims were true.
+
+![Hypothesis trees](results/figures/hypothesis_trees.svg)
+
+- **EV:** 9 hypotheses in 5 independent roots, 4 never tested. The agent proposes combinations faster than it settles them.
+- **Biology:** one deep chain of prediction hypotheses that never tests an edge.
+- **Grid:** two roots, refined into tested claims that were true.
+
+Without a defined traversal, cost grows with every branch. The policy (finish before branching, decide the most uncertain first, deepen only on surprise, a budget per branch; and successive halving for the meta-search) is in [docs/SEARCH.md §5](docs/SEARCH.md#5-traversal-how-to-spend-a-budget-on-a-tree).
+
 ## How far to trust it
 
 | Check | What it tests | Result so far |
@@ -102,6 +114,8 @@ Improvement happens at three levels, each measured:
 | [results/DASHBOARD.md](results/DASHBOARD.md) | All studies: progress across conditions, outcomes against baselines, prediction against intervention, reasoning quality, episode over episode, one study turn by turn | `csd dashboard` |
 | [results/solutions/](results/solutions/) | What a campaign found: the identified graphs against the truth, the identified systems simulated against baselines, each study's path through its hypothesis tree, every equation term | `csd solutions --campaign …` |
 | [results/SYSTEMS.md](results/SYSTEMS.md) | The systems: definitions, true graphs, a first look at the data | `csd systems` |
+| [results/OBSERVABILITY.md](results/OBSERVABILITY.md) | **Everything recorded, at every level:** one event log (about 15,700 events) from single tool calls through turns, studies, campaigns, analyst calls and search decisions, plus every study's raw trace, in git; schema and example queries | `csd observe` |
+| [docs/PROGRAM.md](docs/PROGRAM.md) | **The ongoing programme:** four tracks (hard and messy; lean; trace-driven improvement; references), the guards against leakage and overfitting, the unit of work, a costed backlog, a reading map | by hand |
 | [docs/PROCESS.md](docs/PROCESS.md) | **How an experiment is run:** free checks first (power, headroom, mechanics, pilot), then a budgeted run within the project cap; where the first $19 went; what the next dollar is for | by hand |
 | [docs/TASKS.md](docs/TASKS.md) | **Any task is a file:** a CSV of recordings or equations to simulate, with optional truth; `csd task new`, `csd task lint` | by hand |
 | [results/studies/TRACES.md](results/studies/TRACES.md) | How the loop behaves: continuity between episodes, where calls go, refusals, checks | `csd traces` |
@@ -282,16 +296,17 @@ Each run writes its record, trace, assessment and figures automatically. Other c
 | At scale | _Yours to write._ |
 | Done when | Held-out and transfer numbers against the tuned baseline; the winning program read and every change ablated; post-mortem written |
 
-## Sprint
+## Programme
 
-| Phase | Plan | Status |
-|---|---|---|
-| Explore (~6h) | Read AutoCause, CausalRivers, AutoDiscoLS; harness; tier 0 | Harness and tier 0 done (E001–E003); reading not started |
-| Understand (~14h) | Tier 1; guardrails; stronger-model arm; CausalRivers | Next |
-| Distill (+2h) | Executive summary, figures | |
-| Post-mortem (+1h) | | |
+An ongoing programme, not a sprint ([docs/PROGRAM.md](docs/PROGRAM.md)). It has four tracks:
+- **A. Hard and messy:** hidden variables, little data, real data. The weakest cases now, so the most room to improve.
+- **B. Lean:** keep only what earns its keep, by ablation.
+- **C. Trace-driven improvement:** the meta-loop, judged on systems it never tuned on.
+- **D. References:** a reading map, each work marked read or unread.
 
-## Executive summary (your words, at the end of the sprint)
+Every unit is one question, one change, one evaluation and one decision, with free checks first ([PROCESS.md](docs/PROCESS.md)). A guard list keeps it free of leakage and overfitting. The backlog is ordered and costed.
+
+## Executive summary (your words, at each milestone)
 
 _Not yet._
 

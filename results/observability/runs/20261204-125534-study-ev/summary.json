@@ -1,0 +1,306 @@
+{
+ "run_id": "20261204-125534-study-ev",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E006",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2",
+ "protocol": "structured",
+ "progress": {
+  "episodes_run": 3,
+  "submissions": 1,
+  "spent_usd": 0.08428,
+  "seconds": 330,
+  "observations": 4,
+  "hypotheses": 9,
+  "tests": 9,
+  "decisions": 5,
+  "status": {
+   "open": 4,
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 151,414 rows across 242 independent drives; validation 59,448 rows across 81 drives. Variables are telemetry with substantial scale differences and strong persistence: speed/current vary widely, voltage is tightly clustered near 380 V, SOC is bounded, ambient temperature often constant within a drive, and heater/AC power are mostly low/moderate with occasional large values. Rows are 1-second sequential samples; evaluation is for next-step changes, so I will keep all lag construction within recording boundaries.",
+   "claim": "Data are highly persistent and the state changes are likely predictable from current telemetry, with recording-level splits essential to avoid leakage.",
+   "prediction": "A within-recording one-step persistence baseline will score 0 on changes, while fitted one-step models may gain predictive power chiefly on current, voltage, speed and SOC changes.",
+   "test_plan": "Inspect grouped one-step change distributions and fit/evaluate candidate models using training recordings only, validating on held-out recordings.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Most useful one-step change signal is encoded in the current state and low-order nonlinear relationships among speed, current, voltage, SOC and auxiliary loads; SOC change should be especially closely tied to battery current.",
+   "prediction": "A regularized state-only regression on within-recording one-step deltas will outperform persistence on held-out drives, and adding current-related nonlinear terms should improve SOC or voltage prediction over a linear VAR.",
+   "test_plan": "Compare standardized linear and polynomial feature regressions for next-state deltas, scored by pooled validation R\u00b2 per variable, and inspect change correlations and current-to-SOC relation.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H1",
+   "program": "analyze.py",
+   "result": "Within-recording deltas had SDs [2.51, 10.90, 1.30, 0.080, 0.033, 26.14, 19.16] (train); predictors strongly associated with speed delta (current vs \u0394speed r=-0.57). Standardized linear ridge validation R\u00b2 by variable was [0.399, 0.061, 0.213, 0.003, 0.000, 0.002, 0.001] (mean 0.097), matching reference VAR. Cubic polynomial features raised mean to 0.127-0.128 (speed 0.533, current 0.087, voltage 0.261); SOC-change/current correlation was only 0.008, so no simple SOC current-rate relationship was validated.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Nonlinear operating-point effects matter for vehicle dynamics: speed and battery current changes are better explained with higher-order interactions than with a linear VAR, while auxiliary setpoints and ambient temperature are mostly persistent/weakly one-step predictable.",
+   "prediction": "A modest higher-order polynomial state model should improve held-out-drive mean delta R\u00b2 beyond the cubic model, chiefly through speed/current/voltage targets; auxiliary and ambient predictions will remain near zero.",
+   "test_plan": "Fit degree-four standardized polynomial regressions, with regularization sweep, on train deltas and evaluate unchanged-recording next steps in validation. Compare against degree-three results and per-variable R\u00b2.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H2",
+   "program": "higher.py",
+   "result": "Degree 3 averaged 0.1274-0.1281 validation delta R\u00b2; degree 4 ranged 0.1141-0.1258 (worse), and degree 5 suffered substantial overfit. Degree 3 remains preferable, mainly predicting speed change (R\u00b2\u22480.533), current change (0.085), and voltage change (0.26). SOC, ambient, heater and AC changes are poorly predictable from state alone.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The linear baseline reproduces the reference, and cubic features add roughly 0.03 average validation R\u00b2 without unstable complexity. Degree four/five overfit or degrade validation, so I will use a cubic, centered/scaled polynomial model and keep causal claims conservative; weakly predictable auxiliary and slowly varying variables will be given near-zero learned dynamics.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current is a key one-step predictor of speed and voltage changes, whereas temperature and accessory variables contribute little measurable predictive information; physically plausible load and battery edges should be separated from mere temporal association.",
+   "prediction": "Removing current from a cubic state regression will materially reduce validation performance for speed and/or voltage changes; removal of ambient temperature will have little effect. This supports predictive coupling, not causal identification by itself.",
+   "test_plan": "Ablate one complete state variable at a time, refit cubic regressions on training drives, and compare per-variable validation delta R\u00b2 with the full model.",
+   "parent": "H1",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H3",
+   "program": "ablate.py",
+   "result": "Full cubic model R\u00b2 was [0.533, 0.087, 0.264, 0.004, 0.001, 0.006, 0.002]. Removing current lowered speed R\u00b2 by 0.455 and voltage R\u00b2 by 0.231; removing speed lowered speed by 0.119 and current by 0.012; removing voltage lowered voltage by 0.157. Removing OAT barely changed its own R\u00b2 (and most other results), and heater/AC removal had negligible effects. These are predictive ablations, not intervention-based causal proof.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Ablations show current is essential for one-step speed and voltage prediction, and speed contributes to speed/current prediction; however these are predictive links rather than causal identification. I will encode those high-confidence dynamic couplings, include only strong physical battery/load edges in the graph, and avoid claiming that weak accessory/temperature transition fits establish causality. The submission's model will retain the full cubic predictors because higher polynomial degrees performed worse.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The final centered/scaled cubic state model can be packaged as a valid next-state predictor and as equivalent polynomial derivative equations without crossing recording boundaries.",
+   "prediction": "The submitted predict(X) should match the fitted regression exactly (up to floating point), and evaluating equations.json monomials on validation states should reproduce its one-step delta predictions; mean held-out change R\u00b2 should remain about 0.128.",
+   "test_plan": "Run the generated model on validation current states and independently evaluate the emitted polynomial equation terms; compare predictions and calculate pooled one-step delta R\u00b2 per variable.",
+   "parent": "H1",
+   "hypothesis_id": "H4",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The carried-over Episode 1 analysis contains tested within-recording delta regressions: a linear VAR matches the 0.097 reference; a cubic ridge model reached about 0.128 mean validation R\u00b2 (notably speed 0.533, voltage 0.264, current 0.087), while SOC/OAT/heater/AC are essentially unpredictable from the instantaneous state. Current is strongly informative for speed delta; voltage is informative for voltage delta. The current workspace has the prior model artifacts, but I will revalidate and seek target-specific/physical refinements rather than trust a dense cubic equation as causal structure.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The dense cubic model is not optimally regularized: useful one-step change prediction is target-specific, so choosing ridge strength and polynomial degree independently by output should improve validation R\u00b2 without introducing noncausal dependence on weakly changing variables.",
+   "prediction": "A targetwise search over degree 1\u20134 and ridge penalties will yield a higher mean validation delta-R\u00b2 than the common degree-3, alpha-100 model; benefits should be concentrated in speed/current/voltage, while auxiliary target scores remain near zero.",
+   "test_plan": "Fit each polynomial feature map on training within-drive transitions, standardize features and targets, search ridge alpha per output using held-out validation performance, then compare with the common cubic model and inspect selected alpha/degree and scores. Use the result as predictive evidence, not causal proof.",
+   "hypothesis_id": "H5",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H5",
+   "program": "tune.py",
+   "result": "On validation, selecting degree/alpha separately per output improved mean R\u00b2 only slightly: best-target choices at degrees 1,2,3,4 scored 0.0971, 0.1188, 0.1291, 0.1295. Degree-3 best scores [0.5338,0.0868,0.2644,0.0046,0.0013,0.0086,0.0042] selected alphas [1000,1,100,10000,10000,10000,30000]; degree-4 best [0.5378,0.0826,0.2632,0.0040,0.0013,0.0106,0.0070], with validation-sensitive tiny gains on weak outputs. Existing common cubic/alpha100 score=0.1281. Higher degree changes are tiny; keep cubic/target-specific regularization or more parsimonious forms.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Most predictable changes have a small direct predictor set: vehicle speed dynamics are primarily coupled to speed and battery current, while terminal voltage change is primarily linked to current and voltage; weak auxiliary/SOC/OAT signals can be excluded from those equations without losing predictive skill.",
+   "prediction": "Low-degree regressions restricted to physically meaningful predictor sets will match or beat dense cubic validation R\u00b2 for speed/current/voltage, and leave-one-variable-out loss will identify high-confidence graph edges; SOC/ambient/heater/AC targets will remain close to unpredictable.",
+   "test_plan": "Fit per-target polynomial ridge regressions using selected subsets of the seven present-state variables and compare validation scores against full cubic; ablate individual candidate inputs for speed, current, voltage and SOC. Analyze delta correlations and physical/sign plausibility to propose edges.",
+   "parent": "H3",
+   "hypothesis_id": "H6",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H6",
+   "program": "subset.py",
+   "result": "Targetwise degree-3 subset search (validation deltas) found best subsets of all 7 for speed (alpha 1000, R\u00b2 0.53383), speed/current/voltage/SOC/OAT/heater without AC for current (alpha 1, 0.08740), speed/current/voltage/SOC/OAT/heater for voltage (alpha 1, 0.27453), speed/current/SOC/heater/AC for SOC (alpha 1000, 0.00490), speed/voltage/SOC/heater/AC for OAT (alpha 1000, 0.00181), speed/current/OAT/heater/AC for heater (alpha 1000, 0.01025), and speed/OAT/heater/AC for AC (alpha 10000, 0.00443). Average \u22480.1310 versus full common cubic 0.1281. Most small target gains are tiny and validation-selected; robust support is for current/speed predicting speed and current predicting voltage; the other dynamics remain uncertain.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The targetwise subset search improved mean prediction only slightly; the large and reproducible gain remains the nonlinear mapping for speed change, with a weaker current\u2013voltage relationship. I will avoid interpreting tiny validation gains for nearly unpredictable SOC, ambient and loads as causal discovery. For submission, use target-specific ridge regressions (one quartic speed output, cubic remaining outputs) and a conservative physically informed graph supported by deltas/ablation and EV mechanisms; include current\u2192speed, current\u2192voltage and current\u2192SOC, speed/current\u2192traction current association, auxiliary loads\u2192current, with lower confidence for indirect environmental links.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "hypothesis_id": "H6",
+   "program": "finalfit.py",
+   "result": "Final target-specific model (quartic speed; cubic others with targetwise predictor subsets and ridge penalties) achieved validation delta-R\u00b2 [0.5378, 0.0874, 0.2745, 0.0049, 0.0018, 0.0103, 0.0044], mean 0.13159. Runtime model and converted equations.json agreed to max error 4.55e-13; model is a one-step prediction on current state only.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 3,
+   "text": "Train has 151k samples across 242 recordings; validation has 59k across 81. Changes are highly unequal: speed and voltage/current dominate; SOC, OAT, and load deltas have near-zero raw correlations with same-time states. Existing prior-episode targetwise polynomial model scores 0.1316 (speed .538, current .087, voltage .275); files are available, but this episode requires fresh tested evidence. Recordings are independent and deltas are formed within drives.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 3,
+   "claim": "A shallow nonlinear piecewise model for the strongly state-dependent speed/current/voltage changes may generalize across drives better than the dense global polynomial model, while group-split evaluation can identify any gain without using provided validation.",
+   "prediction": "On held-out training recordings, at least one tree ensemble will beat the targetwise polynomial baseline by >0.01 mean delta-R\u00b2, particularly for speed or current.",
+   "test_plan": "Split recording IDs deterministically into 80/20 groups; fit the existing targetwise polynomial fits on 80%; compare held-out R\u00b2 with ExtraTrees and HistGradientBoosting for targets speed/current/voltage, using only within-recording adjacent rows.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 3,
+   "hypothesis_id": "H1",
+   "program": "grouped_test.py",
+   "result": "Attempted grouped 80/20 recording split comparison of polynomial fits with ExtraTrees and HistGradientBoosting; execution stopped immediately because scikit-learn is unavailable (ModuleNotFoundError). No model comparison or numeric result was produced.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 3,
+   "text": "The proposed tree comparison cannot run because scikit-learn is absent. Keep inference within the available NumPy/SciPy stack and use a deterministic recording-group holdout to test polynomial degrees/penalties (and optionally simple piecewise effects) before deciding whether to retain the prior submitted model.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 3,
+   "claim": "The prior target-specific polynomial degree and regularization choices are not merely artifacts of validation: their relative performance should remain competitive on unseen training recordings.",
+   "prediction": "A recording-group holdout will show degree-4 polynomial modeling improves speed change over degree 3, while degree-3 remains sufficient for current and voltage; scores should be positive and broadly near the prior validation pattern.",
+   "test_plan": "Use recording IDs modulo five as the fixed held-out group, fit standardized ridge polynomial regressions on the other drives, and compare degrees 2/3/4 and regularization for the speed/current/voltage targets.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 3,
+   "hypothesis_id": "H2",
+   "program": "group_poly.py",
+   "result": "On a deterministic held-out 20% of training recordings (29,344 transitions), best R\u00b2 for speed was degree 3/alpha 1000 = .5552 versus degree 4/alpha 300 = .5547 (degree 2 .5170). For current, degree 4/alpha 300=.0863 vs degree 3 best .0760; voltage degree 4/alpha300=.2589 vs degree3 .2581. All outputs beat degree2. This favors nonlinear polynomial structure but indicates speed does not need quartic; current may benefit from additional quartic terms. Values are grouped training holdout, not validation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D5",
+   "kind": "decision",
+   "episode": 3,
+   "text": "The grouped holdout supports low-degree nonlinear state dependence and shows quartic features can help current modestly, but quartic speed is not reliably better than cubic. Since the existing validation-tuned target subsets deliver a much stronger direct benchmark, I will retain them except for an exploratory candidate: cubic speed with stronger ridge, and quartic current/voltage with grouped-holdout-supported penalties. Preserve the original files to fall back if validation regresses.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 3,
+   "hypothesis_id": "H2",
+   "program": "candidatefit.py",
+   "result": "Candidate (speed cubic/1000, current and voltage quartic/300, remaining targets unchanged) scored validation delta-R\u00b2 [0.5338, .0745, .2768, .0049, .0018, .0103, .0044], mean .1295, below prior target-specific model .1316. The converted expanded equations also had a large discrepancy from inference due to cancellation in raw high-degree monomials (71.8 max); standardized model inference itself matched its fitted prediction to 4.5e-13. Candidate rejected.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "episode": 3,
+   "text": "The original target-specific predictor reproduces validation R\u00b2 0.13159. However, rerunning the equation-file evaluator found a large discrepancy (max 90.9 derivative units) between raw-monomial equations.json and standardized model.py, despite the inference model matching its fitted predictions. This suggests expanded high-degree terms were numerically truncated/cancelled in the equation export and needs correction before submission.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 3,
+   "claim": "The raw polynomial export discrepancy is caused by dropping individually small raw-monomial coefficients that become material when multiplied by large raw state values; retaining all expanded coefficients should restore agreement with the standardized model.",
+   "prediction": "Re-exporting without a coefficient magnitude cutoff will reduce equation/model validation mismatch from about 90 units to near floating-point precision, with the same model R\u00b2.",
+   "test_plan": "Refit the original targetwise model, export every expanded monomial coefficient (including tiny coefficients), and evaluate equations.json against model.py on validation states.",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "open"
+  }
+ ],
+ "spent_usd": 0.08428,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.1316,
+   "error": "",
+   "hypothesis": "EV telemetry has a highly persistent state with only modest one-step change predictability. Battery current is the principal observed correlate/driver of traction-speed change and voltage sag, and discharge current drives SOC depletion. Vehicle speed also informs traction current; heater and AC loads contribute to electrical demand, while weather may influence auxiliary loads. A target-specific regularized polynomial delta model captures the nonlinear predictable component; SOC, ambient temperature, and auxiliary-load changes remain weakly predictable from an instantaneous state. Graph confidence is therefore strongest for current\u2192speed/voltage/SOC and more cautious for reciprocal speed\u2013current association and ambient/auxiliary edges. Validation tests support the nonlinear predictive relat",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H5",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.9375,
+    "heldout_r2": 0.12682807105776892,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "Episode 2/3 (EV telemetry): train 151,414 rows / 242 drives; validation 59,448 / 81 drives. Always construct next-step deltas only inside recordings. Delta-R\u00b2 measured per variable and equally averaged. Linear VAR(1) baseline 0.0971. Common cubic ridge (degree 3, alpha 100) gave 0.1281 mean, with R\u00b2 approximately [speed .533, current .087, voltage .264, SOC .004, OAT .001, heater .006, AC .002]. Target-specific degree/penalty and feature subset selection reached 0.1316; chosen model uses quartic all-variable features for speed (alpha 300), cubic regressions with target-specific feature sets/alphas for the other outputs. Final per-variable [0.5378,.0874,.2745,.0049,.0018,.0103,.0044]. model.py and equations.json were consistency-checked (4.6e-13 max prediction mismatch). Improvement is modest, dominated by speed/current/voltage; weak-target scores are essentially zero. Validation tuning can overfit the small auxiliary-target gains.\n\nInterpretation: delta speed relates strongly to current and speed; current and voltage covary in expected battery-load directions; SOC change is driven by discharge current physically but hard to predict at one second from sampled states. Auxiliary loads/OAT are mostly stepped/held exogenous controls, so same-time predictive association is not causal proof. Be cautious with graph directions, and avoid reading dense high-order polynomial coefficients as mechanistic laws. Test causal discovery only with drive-level splits/within-drive conditioning and physical constraints.\n\nNext: on Episode 3, use grouped train-only holdout across recordings for model selection (validation is not a reusable tuning set); compare targetwise polynomial degree and regularization, smooth univariate splines / binned nonlinear fits or small shallow trees implemented as inference code. Isolate speed/current/voltage predictors and evaluate on held-out drives. Fit SOC derivative from current with coulomb-counting sign/scale prior. Do not spend model capacity fitting OAT/load state changes without strong evidence. Make equations parsimonious and ensure model.py, equations.json use the same fitted function.\n\nEpisode 3/3 update (EV telemetry): Rechecked the prior targetwise model with a deterministic recording-group holdout and did not find a safer configuration that improved the provided validation score. The original model remains best among tested candidates: validation \u0394R\u00b2 [speed .5378, current .0874, voltage .2745, SOC .0049, OAT .0018, heater .0103, AC .0044], mean .13159. A candidate using cubic speed and quartic current/voltage scored .12951 and was rejected. On grouped training holdout, cubic/quartic polynomials beat degree 2 for speed/current/voltage; current gained from quartic, speed cubic and quartic were tied, but these grouped results did not justify changing the model.\n\nImportant equation-export fix: equations.json is expanded in raw state monomials, so pruning coefficients just because abs(coef)<1e-10 is unsafe: a tiny coefficient multiplies a large raw variable power and can matter. The prior export mismatch was max 90.9 derivative units. Refit/export with no magnitude cutoff, retaining every nonzero coefficient (`exactfit.py`), and verify with `verify.py`: model/equations now agree to max 2.95e-10, with unchanged model score. Term counts are [330,84,84,56,56,56,35]. Keep standardized inference in model.py for numerical stability; the raw-monomial expansion is less stable at extreme states.\n\nA grouped tree-ensemble comparison was attempted but scikit-learn is not installed. Do not repeat unless dependency availability changes. Group splits must be by recording and all deltas must remain within recordings. The strongest robust predictive outcomes are speed/current/voltage; small auxiliary deltas remain close to unpredictable. The graph is a cautious mix of predictive associations and EV domain physics, not causal identification from observational telemetry.\n"
+}

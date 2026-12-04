@@ -1,0 +1,261 @@
+{
+ "run_id": "20261204-150035-study-ev-structured-0.4-87375-c009-gen3-r1",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r1",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06365,
+  "seconds": 191,
+  "observations": 1,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 3,
+  "refusals": 4,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "FILE data/train.csv rows 151414 recordings 242 length min/median/max {'min': 181.0, 'median': 525.0, 'max': 4116.0}\nCLEANING: CSV used as supplied, sorted recording,t, no imputation; cross-recording transitions excluded\nRANGE speed_kmh km/h 0.0 132.08 missing 0\nRANGE current_a A (negative=discharge) -250.5 113.5 missing 0\nRANGE voltage_v V 345.5 395.5 missing 0\nRANGE soc_pct % 9.63415 100.0 missing 0\nRANGE oat_c \u00b0C -15.5 36.0 missing 0\nRANGE heater_w W 0.0 4250.0 missing 0\nRANGE ac_w W 0.0 3100.0 missing 0\nLAG1 autocorrelation mean recording-wise speed_kmh=0.9927 current_a=0.9052 voltage_v=0.9221 soc_pct=0.9959 oat_c=0.9887 heater_w=0.9852 ac_w=0.9852\nLAGGED corr x[t] vs delta y[t+1], mean recording-wise, row-source col-target\nspeed_kmh -0.0616 0.1933 0.0931 -0.0326 0.0061 0.0285 0.0288\ncurrent_a -0.5964 -0.2132 0.2707 -0.0092 -0.0039 -0.0041 -0.0072\nvoltage_v -0.2168 -0.2908 -0.1937 0.0094 -0.0056 -0.0126 -0.0135\nsoc_pct 0.0026 0.0111 0.0030 -0.0341 -0.0113 -0.0031 -0.0019\noat_c -0.0039 0.0022 -0.0005 -0.0065 -0.0779 0.0027 0.0015\nheater_w -0.0382 0.0029 0.0072 -0.0156 -0.0158 -0.0959 -0.0122\nac_w -0.0268 0.0012 0.0029 -0.0042 -0.0134 -0.0086 -0.0848\nFILE data/validation.csv rows ",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Adding battery current at time t improves prediction of voltage change at t+1 beyond a linear model using all the other recorded state variables. This is a conditional predictive association, not an identified intervention effect.",
+   "prediction": "On recordings reserved by id modulo 4 == 3, the full model with current will have lower per-recording mean squared error than the model excluding current; the recording-bootstrap 95% lower bound of normalized MSE gain will be positive.",
+   "test_plan": "Use training data only; sort and keep within-recording transitions. Fit OLS on IDs with recording mod 4 != 3. Predict held-out IDs mod 4 == 3. For each held-out recording compare squared errors from models for delta voltage: full linear levels of all seven states vs baseline linear levels of the six remaining states. Statistic is 2.5th percentile of 10,000 deterministic recording-level bootstrap resamples of mean (baseline MSE - full MSE) / pooled baseline MSE; compare with zero. This assesses conditional linear predictive usefulness, controls recorded covariates but not latent driving context; no causal interpretation.",
+   "statistic": "2.5th percentile of recording-bootstrap normalized mean per-recording MSE gain",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "182 training-fit recordings; 60 confirmation recordings (43,418 transitions). Baseline MSE 1.7314564; full model MSE 1.3957871; normalized gain 0.1938653. Recording-bootstrap 95% interval [0.1462152, 0.2496936].",
+   "value": 0.14621522858162425,
+   "alternatives": "Recording-level bootstrap handles dependence within a drive and uncertainty across drives; holding out whole recordings limits temporal leakage/overfit. Current is measured alongside speed and other recorded state controls, but unmeasured driving demand and feedback can confound this prediction; linear model misspecification and clustering of data across recordings remain possible. Strong positive conditional predictive usefulness does not identify an intervention effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Speed at time t adds conditional linear predictive information about battery-current change at t+1, beyond the other six recorded state variables. This is a predictive association, not an identified causal effect of speed.",
+   "prediction": "On whole training recordings reserved by id mod 4 == 3, adding speed to an OLS model for delta current reduces per-recording MSE; its recording-bootstrap 95% lower bound for normalized gain is positive.",
+   "test_plan": "Train on recordings id mod 4 != 3, confirm on unused recordings id mod 4 == 3. Compare models for delta current using all state levels versus same model omitting speed. Compute per-confirmation-recording gain and deterministic 10,000-resample recording bootstrap; statistic is 2.5th percentile normalized by mean baseline MSE, threshold zero. Recorded states are controls; the result remains observational and does not identify manipulation of speed.",
+   "statistic": "2.5th percentile of recording-bootstrap normalized mean per-recording MSE gain",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "182 training-fit recordings; 60 confirmation recordings. Baseline MSE 117.6681704, full MSE 117.5877725; normalized gain 0.0006833. Recording-bootstrap 95% interval [-0.0009981, 0.0020202].",
+   "value": -0.0009981382118117949,
+   "alternatives": "Whole recordings are held out and resampled, addressing temporal dependence and recording-to-recording variation. The interval spans zero, so this is inconclusive about predictive usefulness rather than evidence of absence; controls do not remove latent demand/feedback, and linear effects may be misspecified. This test does not identify causation.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The episode-1 unresolved speed/current rival is nonlinear rather than adequately represented by one linear speed term: adding a quadratic and cubic speed basis to a model for next-second current change improves held-out-recording prediction beyond the other six recorded state variables. This is a predictive claim, not an intervention effect; all nonlinear terms are tested jointly as one fixed model comparison.",
+   "prediction": "On training recordings with recording id mod 4 == 3 reserved for confirmation, the recording-bootstrap 95% lower percentile bound for normalized per-recording MSE gain of the nonlinear-speed model over the model omitting speed will exceed zero.",
+   "test_plan": "Fit on recordings id mod 4 != 3. Baseline OLS predicts delta current using six variables except speed. Comparison OLS uses those six controls plus standardized speed, speed-squared and speed-cubed basis, with basis scaling estimated only on training transitions. Compare predictions on the reserved whole recordings. Compute 10,000 deterministic recording-level bootstrap draws of mean per-recording MSE gain divided by mean baseline MSE; statistic is its 2.5th percentile, threshold 0. A positive result only establishes held-out predictive usefulness; latent driving demand and feedback remain possible explanations. This is one predeclared joint model, no further candidate selection on confirmation outcomes.",
+   "parent": "H2",
+   "statistic": "2.5th percentile of recording-bootstrap normalized mean per-recording MSE gain",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "182 fit recordings, 60 confirmation recordings, 43,418 confirmation transitions. Baseline MSE 117.6681704; nonlinear-speed MSE 116.4039492; normalized gain 0.01074395. Recording-bootstrap 95% interval [0.00525376, 0.01538138]; registered lower percentile statistic 0.00525376. The script also prints all per-recording gains.",
+   "value": 0.0052537628670009376,
+   "alternatives": "Whole-recording holdout and recording bootstrap address serial dependence within a drive and variation across drives; only this fixed nonlinear model was assessed. Because speed/current candidates and the split were previously examined, selection reuse and chance structure remain possible. Adjustment for the other observed levels does not control latent driver demand, road load or feedback and does not identify a speed intervention. Polynomial misspecification and the small number of confirmation drives remain limitations.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 begins by testing the unresolved H2 nonlinear-speed rival rather than re-screening the already reported data. H3/T3 supports a held-out predictive gain from joint polynomial speed terms, but this is not a causal edge. Next I will audit the existing linear candidate with the training-only consequence check before deciding whether a targeted revision is warranted. H1's latent-load/feedback rival and the remaining untested pairs are unresolved; do not convert predictive support into causal identification.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The baseline candidate's truth-free check shows good multi-step diagnostic behavior (1-step change R\u00b2 0.100; 10-step 0.124), bounded but nontrivial pushes (largest move 0.41 and 0.63 data ranges after 10 steps at 1/3 SD), all 56 equation terms and full 42-pair graph coverage. No glaring stability failure; a targeted revision is nevertheless justified by H3/T3's held-out nonlinear speed improvement. I will add a cubic speed basis only to the current-change equation and recheck, while keeping the other equations unchanged. This check is not intervention evidence.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "First targeted cubic revision exposed a consequential pushed-state failure: 3-SD push over 10 steps moved 5.02 data ranges, despite acceptable 1-SD push, rollout and full graph coverage. The fitted cubic extrapolated poorly. I replaced it with a quadratic-only fit for current change (no added validation selection) and rechecked: the 10-step rollout returned to R\u00b2 0.124, 1/3-SD push movements 0.41/0.63 data ranges, with 57 terms and 42/42 pairs. This repair avoids the severe cubic push pathology; it does not verify real intervention responses. I retain the supported nonlinear predictive evidence H3, but current candidate uses the safer quadratic approximation. Remaining unresolved: causal confounding for H1/H3, H2's linear usefulness inconclusive, and all other individual pairs unverified.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06365,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0971,
+   "error": "",
+   "hypothesis": "A fitted linear next-state model is a predictive candidate, not a causal mechanism. The only individually supported edge-like claim is that current_a improves held-out-drive prediction of voltage_v change conditional on the other recorded state variables (H1); observational confounding remains, so this is not an identified intervention effect. Other directed pairs are provisionally ranked using lagged-change screens; no pair is verified absent. H2 speed_kmh -> current_a was inconclusive. The model has not been checked for rollout or pushed stability in this episode; nonlinear/long-run dynamics remain unresolved.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.4375,
+    "heldout_r2": 0.09333339710029762,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.097,
+   "error": "",
+   "hypothesis": "The recorded telemetry supports conditional predictive usefulness of current_a for next-step voltage change (H1) and held-out predictive usefulness of a joint nonlinear speed basis for next-step current change (H3); it does not identify intervention effects. The simple linear speed test H2 was inconclusive, and other pairs are unverified. graph.json ranks every ordered pair using descriptive screens with H1/H3 given high priority; inclusion and scores should not be read as causal verification. equations/model use a stable quadratic current-change refinement after the cubic candidate failed the 3-SD push diagnostic; the repaired model passed the training-only rollout and push check, which is diagnostic rather than causal evidence.",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.4375,
+    "heldout_r2": 0.09336288485901578,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "train drives / 43,418 transitions. Baseline MSE 117.66817; nonlinear model MSE 116.40395; normalized gain 0.010744, recording-bootstrap 95% interval [0.005254, 0.015381]. | Supported as predictive usefulness of this fixed nonlinear model comparison, not a causal effect. | The pair was selected and the same reserved drives had already been examined for the linear test; candidate/split reuse weakens confirmatory interpretation. Recorded controls do not remove latent driver demand, road load, or feedback. |\n| Other ordered pairs | O1 descriptive report and graph screen; no individual confirmation tests. | Untested; no absence claims established. | Lagged correlations can reflect persistence, shared trends, and common causes. |\n\n## Data/report handoff\n\n- O1 is the existing `report.py`; do not redo it. It uses the supplied CSV, sorts by recording/time, imputes nothing, and excludes transitions across recording boundaries. Training data: 151,414 rows in 242 drives, lengths 181 / 525 / 4,116 (min/median/max). The report covered ranges, units, missingness, autocorrelation and lagged correlations; the rendered brief only retained the speed range explicitly. No validation result was used to test a hypothesis.\n- Variables, in order: `speed_kmh`, `current_a`, `voltage_v`, `soc_pct`, `oat_c`, `heater_w`, `ac_w`. Time step 1 s. Current is negative on discharge.\n- `test_h3.py` is standalone/reproducible and prints the per-recording gains as well as the registered statistic. It reuses the same reserved drives used for the earlier H2 test; treat H3 as a promising conditional predictive result, not a fresh independent replication or an identified causal relation.\n\n## Candidate model and checks\n\n- Episode-1 model was a linear OLS level-to-increment model (`build.py`); it included all 42 off-diagonal graph pairs, ranked by descriptive lagged correlation. Only H1 was individually tested then. Scores and edge inclusion are not causal verification.\n- Baseline `check`: 1-step change R\u00b2 0.100; 10-step 0.124; push movement 0.41 and 0.63 data ranges at 1/3 SD; 56 equation terms; 42/42 pairs.\n- A cubic-speed revision of the current-change equation failed the 3-SD push check (5.02 data ranges over 10 steps), although 1-SD push was 0.37 ranges. This is an extrapolation/stability warning, not evidence about real intervention behavior.\n- Targeted quadratic-only revision (`revise_quadratic.py`) rechecked successfully: 1-step R\u00b2 0.100; 10-step 0.124; 1/3-SD pushes 0.41/0.63 ranges; 57 terms; 42/42 pairs. Keep the distinction clear: H3 tested a quadratic+cubic predictive model; the submitted candidate uses quadratic only as a safer approximation. The check tests model behavior on training data, not causal truth.\n- Submission #1 (episode 1) validation one-step R\u00b2 0.0971. Submission #2 (episode 2) score 0.0970, compared with the stated VAR(1) reference 0.0971. Validation score is prediction-only and did not confirm any claim.\n\n## Next run\n\n1. First use the Strategy section of `playbook.md`; do not restart the study or repeat O1.\n2. Start by revisiting a rival or unexamined pair/class. For H1, a useful next question is robustness to load/demand proxies or a second independent whole-drive confirmation. Observational controls still do not establish intervention causality.\n3. If investigating H3, use new confirmation recordings if possible and pre-register a meaningful comparison; do not reuse the same candidate/split and call it independent confirmation. Consider time lags and nonlinear alternatives only with selection separated from confirmation.\n4. Audit all individual graph claims. H1/H3 support conditional predictive claims only; H2 remains inconclusive; all other pairs remain untested. Do not omit any pair as an established absence.\n5. Keep checking rollout and both 1/3-SD pushes after any model change. Avoid the cubic extrapolation pathology unless a principled bounded/stable representation is tested. Track terms, graph coverage, and model/equation agreement.\n"
+}

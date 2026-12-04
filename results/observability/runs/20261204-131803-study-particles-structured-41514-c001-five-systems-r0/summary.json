@@ -1,0 +1,473 @@
+{
+ "run_id": "20261204-131803-study-particles-structured-41514-c001-five-systems-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.3",
+ "protocol": "structured",
+ "tag": "c001-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.06073,
+  "seconds": 155,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Report of data/train.csv and data/validation.csv: 3 independent training recordings and 2 validation recordings, each 4000 rows at uniform dt=0.05 s over t=0..199.95 s; variables x1..x4 (positions) and v1..v4 (velocities), units as supplied (position and position/s). No missing values. Position ranges are roughly -1.84..1.73 (train) and -1.83..1.73 (validation); velocities roughly -3.08..3.44 and -3.28..3.16. Lag-1 autocorrelations are very high for positions (~0.998) and velocities (~0.97); lagged cross-correlations show neighboring positions correlated and no dominant large cross-variable velocity correlation. The report script prints per-recording ranges, means, missing counts, ACF1 and full lag-one source-to-next-target correlation matrices.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The four particles share a local damped nonlinear oscillator law: a_i=c0+gamma*v_i+alpha*x_i+beta*x_i^3+k*sum_{j adjacent to i}(x_j-x_i), with the adjacent chain 1-2-3-4. The claimed graph edges are v_i\u2192x_i, v_i\u2192v_i, x_i\u2192v_i, and nearest-neighbor x_j\u2192v_i.",
+   "prediction": "When coefficients are fit on two whole training recordings and evaluated on the omitted third, the pooled equation will explain a substantial positive fraction of acceleration variation (mean across omitted recordings R\u00b2 > 0.20); the fitted shared coefficients should retain damping and restoring/coupling signs.",
+   "test_plan": "Compute accelerations only within each recording as (v[t+1]-v[t])/dt. Pool particle observations in two recordings to estimate a shared least-squares model on [1,v_i,x_i,x_i^3,neighbor displacement sum], then evaluate R\u00b2 on the completely held-out recording; rotate each recording as holdout. Print each and mean R\u00b2 and coefficients.",
+   "statistic": "mean leave-one-recording-out acceleration R2",
+   "op": ">",
+   "threshold": 0.2,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    },
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Leave-one-recording-out acceleration R\u00b2: 0.267758, 0.273320, 0.276625; mean_R2=0.272567. Coefficients [constant, damping, linear position, cubic position, nearest-neighbor displacement] were respectively [-0.03305,-0.54997,3.92461,-3.93537,0.30419], [-0.01659,-0.57270,3.96491,-3.94647,0.31412], [-0.02115,-0.55207,3.84278,-3.86956,0.30518].",
+   "value": 0.27256743492171914,
+   "alternatives": "Autocorrelation and smooth shared trends can inflate ordinary in-sample fit; test predictions were made on entirely omitted recordings, reducing overfit and run-specific confounding. The repeated near-identical coefficient estimates across all three held-out runs strengthen evidence for a stable shared law. Still, unmeasured common forcing could mimic some couplings, and this does not isolate each individual edge from correlated positions.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Nearest-neighbor position coupling contributes predictive information beyond each particle's own position, velocity, and cubic restoring term.",
+   "prediction": "Removing the neighbor displacement feature will reduce mean leave-one-recording-out acceleration R\u00b2 by more than 0.01; the full model's coupling coefficient should be positive in every fit.",
+   "test_plan": "Use identical leave-one-recording-out folds and response as H1. Fit the pooled full feature set and a nested model with the neighbor displacement column removed, and compare mean held-out R\u00b2. Print per-fold difference and coefficients.",
+   "parent": "H1",
+   "statistic": "mean LO-recording-out R2 full minus no-coupling model",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Per-held-out full versus no-coupling acceleration R\u00b2 differences: 0.005645, 0.006508, 0.006684; mean difference=0.006279. The fitted shared coupling coefficient was positive in all folds: 0.3042, 0.3141, 0.3052.",
+   "value": 0.0062788953859505,
+   "alternatives": "Nested models and whole-recording holdout control overfitting and the large self-position/velocity terms. Coupling gains are positive in all three folds, but do not reach the preregistered practically meaningful 0.01 threshold; adjacent positions are correlated, so the small gain could also reflect shared motion or residual autocorrelated forcing rather than truly distinct direct edges.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The continuous acceleration equation combined with position kinematics predicts discrete one-step changes well: x_i advances by dt*v_i+0.5*dt\u00b2*a_i and v_i by dt*a_i.",
+   "prediction": "Using coefficients estimated from the other two complete training recordings, mean R\u00b2 across the eight state-change coordinates on the omitted recording will exceed 0.60.",
+   "test_plan": "For each held-out training recording, fit the shared acceleration law from H1 on the other recordings. Predict next-state changes with the second-order position step and Euler velocity step. Calculate R\u00b2 of predicted versus observed changes independently for each of the eight variables and average, then average held-out scores.",
+   "parent": "H1",
+   "statistic": "mean LO-recording-out R2 over eight one-step state changes",
+   "op": ">",
+   "threshold": 0.6,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.6,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Whole-recording held-out mean one-step change R\u00b2=0.6285928, 0.6318292, 0.6327110; overall mean_score=0.6310444. Position coordinate R\u00b2 values were 0.9876\u20130.9921; velocity coordinate R\u00b2 values were 0.2306\u20130.3093.",
+   "value": 0.6310443517171237,
+   "alternatives": "Complete recordings were excluded from fitting, preventing adjacent-time leakage across train/test. The strong position score partly follows from smoothness and persistence, but the evaluated target is the change and the velocity-informed dynamics predicts it; noisy thermal acceleration limits velocity scores. Common latent forcing may account for residual velocity variation.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the shared local nonlinear acceleration model and second-order position update, since its coefficients repeat across held-out runs and its one-step state-change R\u00b2 clears the pre-registered threshold. H2 did not meet its practical predictive-gain threshold for neighbor coupling; therefore keep nearest-neighbor terms because their sign and estimates replicated and the physical/local model is supported, but assign those edges and coefficients less confidence rather than adding distant or cross-velocity terms. Do not use validation to tune.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Episode 2 begins with the same files and schema: report.py reads both CSVs, prints row/run counts, dt, per-run ranges/missingness/autocorrelation and lagged correlation matrices. Its train report confirms 3 independent runs of 4000 rows at dt=0.05, no missing values, positions ACF1 about 0.998 and velocity ACF1 about 0.97; positions and velocities are on the supplied position and position/s scales. The prior report is retained in report.txt; this explicit episode-2 check uses the same complete report script.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "After accounting for the shared local oscillator law, acceleration residuals retain a repeatable one-step temporal signal (for example, thermally correlated forcing) that can improve the next velocity increment beyond the current-state physical model.",
+   "prediction": "A one-lag residual correction, with its coefficient estimated only on the other two complete recordings, improves pooled leave-one-recording-out acceleration R\u00b2 by more than 0.005 over the shared physical model.",
+   "test_plan": "On each held-out training recording, fit the shared physical acceleration law on the other two recordings; estimate a single residual-lag coefficient from those training recordings and add it using only each held-out transition's preceding observed acceleration residual. Compare pooled held-out acceleration R\u00b2 to the uncorrected shared-law baseline, ensuring all lags stay within a recording.",
+   "statistic": "LO-recording-out acceleration R\u00b2 gain from lag-one training residual correction",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Across the three held-out folds, lag coefficients were 0.00420, 0.00969, 0.00314; pooled baseline residual acceleration R\u00b2 was -0.0000281, corrected R\u00b2 -0.0000256, pooled gain 0.00000253 (relative SSE reduction 0.00000253).",
+   "value": 2.5296e-06,
+   "alternatives": "The residual predictor was evaluated on whole omitted recordings, so it could not exploit adjacent-row train/test leakage. Estimating residuals in-sample on the training runs could bias the lag coefficient, but the estimated coefficient was near zero and gave effectively no out-of-run gain. This rules out a practically useful linear AR(1) residual correction, not nonlinear or longer-memory thermal structure.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The particle position update follows a trapezoidal/midpoint kinematic rule: \u0394x_i is approximately dt*(v_i(t)+v_i(t+dt))/2, and using the observed change in velocity for the half-step correction generalizes across independent runs.",
+   "prediction": "A coefficient c fitted on two complete training recordings in \u0394x=dt*v+c*\u0394v*dt yields mean leave-one-recording-out position-change R\u00b2 above 0.98 and is within 0.1 of 0.5 in every fold.",
+   "test_plan": "For each held-out training recording, estimate c by least squares pooled over all particles and transitions in the other two recordings; evaluate the position-change R\u00b2 across held-out particles, and report each c and R\u00b2. Compare also with c=0 and c=0.5 as controls.",
+   "statistic": "minimum over folds of position-change R\u00b2 using trained midpoint coefficient",
+   "op": ">",
+   "threshold": 0.98,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.98,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "Folds 0/1/2 learned c=0.40065/0.40089/0.40114. Fitted-c held-out position-change R\u00b2 was 0.996672/0.996988/0.996738 (minimum 0.996672); fixed c=0 gave 0.987829/0.988794/0.987917 and c=0.5 gave 0.996139/0.996487/0.996192.",
+   "value": 0.9966724514,
+   "alternatives": "Whole recordings were held out, and fitted c repeated very closely across folds, ruling out run-specific tuning. However, \u0394x is dominated by smooth dt*v, so very high R\u00b2 alone is expected; the incremental test against c=0 and the improvement over c=0.5 show that the \u0394v correction matters. This establishes a predictive discrete relation, not an underlying continuous-time mechanism.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "For the one-step physical forecast, replacing the prior half-acceleration position correction (c=0.5) with the cross-run fitted coefficient c\u22480.401 in \u0394x=dt*v+c*dt*\u0394v improves total eight-variable change R\u00b2, while leaving the learned acceleration law unchanged.",
+   "prediction": "In leave-one-recording-out evaluation, a coefficient c fit on the other two runs improves mean eight-variable one-step change R\u00b2 by more than 0.001 over c=0.5.",
+   "test_plan": "For each held-out run fit shared acceleration coefficients and c using only the other two complete training runs. Predict held-out \u0394v from the physical acceleration fit and \u0394x=dt*v+c*predicted \u0394v*dt. Score all eight observed changes per coordinate, comparing trained c against fixed 0.5; average variable scores within fold then across folds.",
+   "parent": "H5",
+   "statistic": "LO-recording-out mean eight-variable one-step change R\u00b2 gain from fitted c vs c=0.5",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "Training-only c was 0.40065/0.40089/0.40114 in the three folds. Mean eight-variable score improved by only 0.0000751/0.0000726/0.0000490 (mean gain 0.0000656) over c=0.5.",
+   "value": 6.5575e-05,
+   "alternatives": "This is a whole-run holdout and acceleration coefficients are refit within each fold, so adjacent data does not leak. Nonetheless the correction affects only position coordinates which already score near 0.99, diluting the small real position gain in the eight-variable average. The pre-registered 0.001 practical threshold was not reached.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the shared local damped cubic oscillator equation and nearest-neighbor coupling established in the prior whole-recording tests (H1/H3); the episode-2 lag-residual correction test found no useful signal (H4). The discrete position equation has a reproducible trained correction c\u22480.401 (H5), although its total-score gain over c=0.5 was below the preregistered practical threshold (H6); use c=0.4 as the conservative cross-run kinematic fit. Do not add thermal-memory terms or broaden the graph. Keep acceleration parameters pooled across all three train runs and preserve the supported sparsity pattern.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep submission #2 (validation R\u00b2 0.6225) as the final model. It modestly exceeds the prior submission's 0.6224; the cross-run position coefficient c\u22480.401 produced small, consistently positive held-out gains, while lagged thermal residual correction was null. Do not use the remaining submission for speculative extra terms: the selected local oscillator is physically interpretable and the added c term improved the held-out score slightly; further tuning would lack registered train-only evidence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "refusals": [],
+ "spent_usd": 0.06073,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6224,
+   "error": "",
+   "hypothesis": "A shared damped cubic oscillator law describes the four particles, with nearest-neighbor position coupling on the chain. Positions evolve kinematically from their velocities; accelerations depend on own velocity, own position and its cubic, and neighboring displacement. The shared equation transferred across held-out recordings and yielded validation-equivalent one-step R\u00b2 about 0.622. Neighbor coupling is retained but lower confidence because its ablation improvement was modest and did not meet the preregistered 0.01 threshold.",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522541000000008
+    },
+    "heldout_r2": 0.6216100780388719,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.6225,
+   "error": "",
+   "hypothesis": "A pooled local damped nonlinear oscillator model describes the four particles: each velocity drives its own position; each particle's velocity is damped and accelerated by its own linear/cubic restoring force plus displacement coupling from adjacent particles only. Position changes follow an empirically cross-run-supported discrete kinematic rule with a coefficient near 0.40 on the predicted velocity increment. Thermal residual acceleration has no useful one-lag predictive correction. The graph includes nearest-neighbor position-to-velocity edges at lower confidence than self-dynamics.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522541000000008
+    },
+    "heldout_r2": 0.6216812386697972,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "Episode 1 follow-up: train-wide shared-fit coefficients were [-0.0241503, -0.558043, 3.910335, -3.916962, 0.307568] for [constant, v, x, x^3, neighbor displacement]. LO-recording-out acceleration R\u00b2=0.27257; one-step state-change R\u00b2=0.63104. Validation score after submitting model.py: 0.6224. Neighbor ablation lost only 0.00628 R\u00b2 (positive in all folds, but below preregistered 0.01 meaningful threshold), so retain local chain edges with weaker confidence. No need for second submission.\n\nEpisode 2 update (final): Reconfirmed complete train data comprises 3 independent 4000-sample recordings at dt=0.05 s with no missing values; position/velocity ACF1 remain about 0.998/0.97. Tested whether physical-oscillator acceleration residuals had a useful lag-one correction: leave-one-recording-out lag coefficients were only 0.003\u20130.010, pooled acceleration R\u00b2 gain 0.0000025 (H4 refuted); do not add residual-memory terms. Tested kinematics \u0394x=dt*v+c*dt*\u0394v: training-fold estimates were c=0.40065, 0.40089, 0.40114; fitted coefficient held-out position-change R\u00b2 0.99667\u20130.99699, versus ~0.988 for c=0 and ~0.9962 for c=0.5 (H5 supported). Applied c=0.4 to the physical-model one-step update. Its full eight-variable LO score gain over c=0.5 was consistent but small, 0.0000656, below the preregistered practical 0.001 criterion (H6 refuted). Submission #2 validation R\u00b2=0.6225, a slight increase over episode-1 #1 at 0.6224. Final coefficients remain [constant, v, x, x^3, neighbor displacement]=[-0.0241503,-0.558043,3.910335,-3.916962,0.307568]. Keep nearest-neighbor edges lower-confidence; no evidence justifies extra terms. Next: if a truly new replicate system is available, check c and shared physical parameters with more whole-run holdouts; otherwise avoid tuning on the two validation runs or adding unregistered basis terms.\n"
+}

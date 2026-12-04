@@ -1,0 +1,393 @@
+{
+ "run_id": "20261204-143243-study-biology-structured-0.4-67365-c007-gen1-r1",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c007-gen1-r1",
+ "playbook_mode": "none",
+ "generation": 1,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05802,
+  "seconds": 155,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 4,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train 3 recordings \u00d721; validation 1\u00d721; columns G1..G10, t sampled 50 units; no missing data. Ranges, means, SDs, within-recording lag-1 autocorrelations and lagged cross-correlations are printed by observe.py. Strong autocorrelation and common cross-lag patterns; tiny number of independent recordings, likely perturbation-driven trajectories. Validation has different level/range distribution. Report reproduced by running python observe.py.",
+   "op": ">",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage plan: use distinct candidate branches rather than fit a dense VAR: screen persistent perturbation-linked trajectories (G1/G2/G8/G5), the G3/G7 branch, and G9/G10 branch. With only 3 training trajectories, early claims will be explicitly predictive associations evaluated by leave-one-recording-out, not direct causal effects. Conditional direct effects and many pairs remain unresolved for episode 2; keep a complete pair ledger provisionally ranked by lagged association.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G8 at t predicts G2's next-step change beyond G2's own current expression and a common quadratic time trend, as a useful observed predictive association; this is not a direct conditional or causal edge claim.",
+   "prediction": "Leave-one-recording-out predictions from the prespecified model adding current G8 will reduce pooled squared error versus baseline by more than 5% of baseline SSE.",
+   "test_plan": "Fit linear ridge regression for each target's \u0394 using current target and quadratic normalized time (baseline), then additionally current source G8. Evaluate held-out recording folds. Compare pooled OOF SSE for G2; 5% threshold. No validation data used. This tests predictive utility, not causal existence.",
+   "statistic": "fractional reduction in pooled leave-one-recording-out G2 SSE from adding G8",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G8",
+     "target": "G2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G7 at t predicts G3's next-step change beyond G3's own current expression and common quadratic time trend, as an observed predictive association only.",
+   "prediction": "Adding current G7 reduces pooled leave-one-recording-out G3 squared error by more than 5%.",
+   "test_plan": "Same regression and folds as H1, target G3/source G7; statistic fractional SSE reduction, threshold 0.05. Selected from lagged screening, so cross-validation is not fully independent of selection; interpret as prediction check only.",
+   "statistic": "fractional reduction in pooled leave-one-recording-out G3 SSE from adding G7",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G10 at t provides useful prediction of G5's next-step change beyond G5's current expression and a common quadratic time trend. This is a prediction claim; low gain would not establish absence of a biological edge.",
+   "prediction": "Adding current G10 reduces pooled leave-one-recording-out G5 squared error by more than 5%.",
+   "test_plan": "Same prespecified leave-one-recording-out ordinary least-squares test; evaluate G5/source G10. Candidate comes from the low-autocorrelation G9/G10 branch and is included to test a distinct driver class, not selected for strong training lag association.",
+   "statistic": "fractional reduction in pooled leave-one-recording-out G5 SSE from adding G10",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G10",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "predictive_tests.py",
+   "hypothesis_id": "H1",
+   "result": "Baseline OOF SSE 0.142762; with G8 0.081691; fractional reduction 0.427779 (>0.05). Supported as useful prediction in leave-one-recording-out data, not as a causal edge.",
+   "value": 0.4277788139268512,
+   "alternatives": "Quadratic time does not fully remove perturbation regimes, shared latent drivers, or autocorrelated trajectories. Fold split holds out recordings, but only 3 recordings and screening used these trajectories; positive prediction could be confounded and does not establish direct effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "predictive_tests.py",
+   "hypothesis_id": "H2",
+   "result": "Baseline OOF SSE 0.554948; with G7 0.294781; fractional reduction 0.468812 (>0.05). Supported as useful prediction, not causal edge.",
+   "value": 0.4688124969497761,
+   "alternatives": "May reflect common perturbation-linked or autocorrelated trajectories; controls target state and quadratic time only, not other genes. Three recordings and screen-based candidate selection limit independent confirmation. Prediction does not decide direct effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "predictive_tests.py",
+   "hypothesis_id": "H3",
+   "result": "Baseline OOF SSE 0.490618; with G10 0.457051; fractional reduction 0.068418 (>0.05). Supported as useful predictive association narrowly under the registered threshold; small n and weak margin mean limited credibility, not an edge conclusion.",
+   "value": 0.06841772680657673,
+   "alternatives": "May reflect common temporal patterns and overfit; controls only target state/time. Held-out recordings limit same-record autocorrelation leakage but only 3 folds, candidate selection not independent. Does not establish causal edge.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G8 adds held-out predictive information for G2's next-step change beyond the current levels of all other nine genes and quadratic time, an observed conditional predictive claim (not a causal direct effect).",
+   "prediction": "Leave-one-recording-out squared error decreases by >5% when G8 is restored to a ridge model containing all other current genes and time controls.",
+   "test_plan": "Refinement of H1: standardize predictors within each fold, fit ridge (alpha=1) using all other gene levels and time, compare with same model plus G8. Evaluate pooled held-out SSE. This conditions on measured state predictors but cannot remove latent confounding or establish intervention effect.",
+   "parent": "H1",
+   "statistic": "fractional OOF SSE reduction due to adding G8 to all-other-genes ridge baseline for \u0394G2",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G8",
+     "target": "G2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "G7 adds held-out predictive information for G3's next-step change beyond the current levels of all other genes and quadratic time; this does not identify a direct causal effect.",
+   "prediction": "Leave-one-recording-out squared error decreases by >5% when G7 is added to the regularized all-other-genes baseline.",
+   "test_plan": "Ridge LOORO, fold-specific standardized predictors; model includes 9 non-source states and time controls. Compare to added source state. This refines H2, but is a predictive claim only.",
+   "parent": "H2",
+   "statistic": "fractional OOF SSE reduction due to adding G7 to all-other-genes ridge baseline for \u0394G3",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H5",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_prediction.py",
+   "hypothesis_id": "H4",
+   "result": "Conditional all-other-gene ridge baseline SSE 0.116108; adding G8 SSE 0.113598; fractional reduction 0.021619, below registered 0.05. Refuted only the pre-registered useful conditional-prediction threshold, not existence of a causal edge.",
+   "value": 0.021619001819409824,
+   "alternatives": "Measured gene states and time are controlled, but latent common causes and limited three-recording folds remain; ridge/shrinkage and small sample may suppress an effect. This is not an existence test.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "conditional_prediction.py",
+   "hypothesis_id": "H5",
+   "result": "All-other-gene ridge baseline SSE 1.039108; with G7 SSE 0.897017; fractional reduction 0.136743 (>0.05). Supported as conditional predictive information under this model; not causal edge proof.",
+   "value": 0.1367432384964298,
+   "alternatives": "Controlling other observed states and time weakens measured common causes, but latent drivers, autocorrelation across held-out trajectory, regularization choices, and only three recordings remain. A predictive incremental improvement is not randomized intervention evidence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 coverage plan: retain H1\u2013H5 as predictive-only findings and H4 as a failure of a useful-prediction threshold, not an absence. The current broad VAR submission files are not causally justified, and most pairs remain untested. Per the carry-forward agenda, first examine a distinct branch (G1\u2192G6) with a strict recording-held-out conditional prediction comparison, then assess whether the previously strong G7\u2192G3 result is uniquely attributable to G7 under a non-linear/measured-state conditional model. Only three training recordings make edge-wise causal existence/error-controlled inference infeasible; no small prediction gain will be read as refuting existence. Then inspect checks and restrict final claims to supported predictive associations.",
+   "claim": "A distinct driver branch and a rival explanation for an existing result should be tested before further tuning of the previous predictors.",
+   "prediction": "Tests will evaluate conditional prediction for G1\u2192G6 and a nonlinear/common-state rival to G7\u2192G3.",
+   "test_plan": "Use recording-held-out splits, pre-register thresholds before running standalone scripts, and describe results as predictive, not causal.",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "G1 at time t provides useful observed prediction of G6's next-step change beyond the other nine measured expression levels and quadratic elapsed time; this is conditional prediction, not a direct causal effect.",
+   "prediction": "In leave-one-recording-out ridge regression for \u0394G6, adding G1 to the model with the other nine genes and quadratic time yields a fractional pooled held-out SSE reduction greater than 0.05.",
+   "test_plan": "Compare ridge models with all predictors except G1 versus all ten genes and quadratic time. Fit standardization and ridge coefficients separately on each training-fold set, score held-out recordings, and report pooled fractional SSE reduction. Do not interpret a low gain as absence; three recordings and shared perturbation trajectories limit inference.",
+   "statistic": "fractional pooled leave-one-recording-out \u0394G6 SSE reduction from adding G1",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G6",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "branch_test.py",
+   "hypothesis_id": "H6",
+   "result": "baseline_SSE=1.9346089042401065; augmented_SSE=2.0582699824753883; fractional_reduction=-0.06392045336101385",
+   "value": -0.06392045336101385,
+   "alternatives": "This addresses measured-state confounding predictively by conditioning on the other nine states and quadratic time, and holds out complete recordings. The negative result may reflect few independent recordings, ridge specification or weak signal; it does not test or refute a causal G1\u2192G6 effect. Screening/multiple comparisons and perturbation-linked common trends remain concerns.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "G7 retains useful conditional predictive information for \u0394G3 when quadratic responses to every other measured gene and quadratic elapsed-time terms are allowed, rather than the H5 linear-control model.",
+   "prediction": "Across leave-one-recording-out folds, adding linear G7 to a ridge model containing the other nine states, their squares, and time/time\u00b2 reduces pooled held-out SSE by more than 5%.",
+   "test_plan": "Make source-excluded versus source-added feature sets, standardize using only each fold's training recordings, use ridge penalty 2, and pool held-out \u0394G3 squared errors. This is a robustness/prediction test of a nonlinear measured-state rival, not a causal existence test.",
+   "parent": "H5",
+   "rival": "H5",
+   "statistic": "fractional pooled leave-one-recording-out \u0394G3 SSE reduction from adding G7 with nonlinear controls",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "G7",
+     "target": "G3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.05,
+   "program": "nonlinear_rival.py",
+   "hypothesis_id": "H7",
+   "result": "nonlinear_control_SSE=0.9629923729419504; plus_G7_SSE=0.8686376978549716; fractional_reduction=0.09798070861010501",
+   "value": 0.09798070861010501,
+   "alternatives": "Holding out complete recordings addresses within-recording autocorrelation leakage better than a random row split; quadratic controls allow measured nonlinear single-gene trends. With only 3 recordings, fold selection variability, unmodeled shared perturbation effects, omitted interactions, and screening across many candidate edges remain. It supports robust conditional prediction only, not direct causal effect or existence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The prior dense ridge state-update had catastrophic rollout instability (training check: 1-step R\u00b2 \u2212911, 10-step R\u00b2 \u2248\u22121.72e33; pushed trajectories diverged) and 110 equation terms with every pair included as if determined. Replaced it with persistence (zero derivatives), which is a known zero-change reference, stable under pushes and avoids unsupported dynamical terms. Retained all 90 ordered pairs as ranked candidates; the three tested predictive associations are elevated, while all other scores are provisional absolute lagged-correlation screening ranks, not claims of edge existence. No causal edge existence/absence has been verified.",
+   "claim": "A parsimonious persistence baseline is preferable to the unstable dense model given the available evidence.",
+   "prediction": "Truth-free check should show stable rollouts and zero terms; predictive validation may be no better than the known persistence reference.",
+   "test_plan": "Run check on revised files; compare validation only through the allowed submission feedback. Treat stability as mechanical model behavior, not causal validation.",
+   "op": ">",
+   "threshold": 0.05,
+   "program": "finalize_model.py",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Revised check: persistence has training rollout change R\u00b2 \u22120.001 at 1 step and \u22120.250 at 10 steps, versus the previous catastrophic model; 1/3-SD pushes remain unchanged (largest move 0), and equation complexity is 10 terms. This is stable but misses systematic dynamics, so the model is intentionally a conservative baseline rather than an identified law. Graph coverage is 90/90; only G7\u2192G3, G8\u2192G2, and G10\u2192G5 receive tested-prediction priority. The remaining scores are lag-correlation ranks and remain untested. No test here establishes causal edges or a true absence.",
+   "claim": "Persistence is stable but has limited multistep predictive adequacy; tested associations should be ranked above screening-only pairs without claiming causal graph discovery.",
+   "prediction": "Persistence should avoid divergence but can accumulate multi-step error; graph completeness is ranking coverage, not decision coverage.",
+   "test_plan": "Inspect the check output, then submit the conservative baseline and cite only tested supported predictive hypotheses.",
+   "op": ">",
+   "threshold": 0.05,
+   "result": "check: 1-step rollout R\u00b2=-0.001; 10-step=-0.250; 1SD and 3SD pushes largest move=0; 10 equation terms; graph has 90/90 ordered pairs.",
+   "value": -0.25,
+   "alternatives": "The check is training-only and a stability/dynamics diagnostic, not an independent prediction or causal test. The low 10-step fit reflects unmodeled dynamics and cannot be repaired confidently with only three short recordings without risking the prior severe instability.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05802,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "Three short training recordings support some reproducible observed predictive associations (not established direct causal edges): G8 predicts G2 change under the simple target/time model; G7 predicts G3 change with linear and nonlinear measured-state controls; and G10 modestly predicts G5 change under the simple model. G1\u2192G6 failed the pre-registered useful-prediction criterion, which is not evidence of absence. Most pairs remain untested. The dense fitted law was unstable, so the submitted equations/model use persistence (zero derivatives) as a conservative stable baseline; graph scores rank tested predictive associations first and otherwise use absolute lagged correlation as provisional screening only.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H5",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.6702222222222223,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "ndidates prioritized; this is a screening ranking, not decided causal graph. Current equation/model are ridge regression on pooled current states predicting next-step changes; consequences unverified.\n\n## Evidence ledger (prediction only; not causal edges)\n- H1/T1: G8(t) adds useful prediction for \u0394G2 beyond G2(t)+quadratic time in leave-one-recording-out evaluation; fractional SSE reduction 0.4278 (criterion >0.05), supported. `predictive_tests.py`. Only 3 recordings; common perturbation/time trends possible.\n- H2/T2: G7(t) predicts \u0394G3 beyond target/time, held-out SSE reduction 0.4688 (>0.05), supported. Same caveats.\n- H3/T3: G10(t) predicts \u0394G5 under the simple baseline; reduction 0.0684 (>0.05), supported narrowly; not robust evidence and certainly not edge existence.\n- H4/T4 refines H1: with ridge model conditioned on other 9 gene states plus time, G8 only reduces held-out \u0394G2 SSE 0.0216 (<0.05). Refutes the registered **useful conditional prediction threshold only**, not causal edge existence.\n- H5/T5 refines H2: G7 adds to all-other-gene/time ridge model for \u0394G3, OOF SSE reduction 0.1367 (>0.05), supported as conditional predictive information. Still not causal evidence.\n- All reported CV is 3-fold leave-one-recording-out, but candidate screening used the same training recordings; not independent confirmation. Autocorrelation, latent perturbation input and recording count limit claims.\n\n## Coverage and next tests\n- Distinct explored branches: G8\u2192G2, G7\u2192G3, G10\u2192G5. Need preserve coverage; do not spend episode 2 only tuning these. Most of 90 pairs remain untested and should be provisionally ranked, not called absent.\n- Episode 2: run `check` on current files; compare with persistence and simple regularized alternatives and revise as needed. Then explicitly explore a different driver branch (for example G1/G5 or G2/G6/G8) and a rival explanation for strong association (all measured genes, elapsed time/regime, perturbation shared causes). Seek recording-held-out or error-controlled conditional existence evidence; available data may be too small to decide. Avoid interpreting prediction gain as causal proof.\n- The validation series is one recording. Use it only as final model evaluation, not as broad independent edge validation. Do not difference across recording boundaries.\n\n# Episode 2 completion (episode 2 of 2)\n## New tests and ledger updates\n- D2 explicitly prioritized a distinct branch and a rival before more tuning. H6 tests G1\u2192G6 as useful conditional prediction for \u0394G6, with all other genes and quadratic time, leave-one-recording-out ridge. `branch_test.py`: baseline SSE 1.93461; with G1 2.05827; fractional reduction \u22120.06392, so refuted the >0.05 prediction criterion only. This is not an edge absence result.\n- H7 refines H5 by allowing quadratic terms for each of the other nine states. `nonlinear_rival.py`: SSE 0.96299 vs 0.86864 with G7; reduction 0.09798, supports robust conditional prediction. Still not direct causal effect; three recordings, shared perturbations and model-selection limits remain.\n## Model / graph decisions\n- Original dense ridge model failed `check`: 1-step change R\u00b2 \u2212911, 10-step \u2248\u22121.72e33, divergent pushes. Replaced by persistence, equations containing 10 zero derivatives; `check` then found 1-step R\u00b2 \u22120.001, 10-step \u22120.250, no displacement under 1/3-SD pushes. Stable, but misses dynamics.\n- `graph.json` lists all 90 non-self pairs. G7\u2192G3, G8\u2192G2, G10\u2192G5 are elevated based on supported predictive hypotheses. All remaining pairs are provisional absolute lagged-correlation ranks, not tested presence or absence. No causal edge existence test was obtained; H4/H6 refute useful-prediction thresholds only.\n- Submission #1 uses persistence and returned validation one-step R\u00b2 \u22120.0041, near the known persistence reference 0 and far better than linear VAR(1) \u22121.814. One validation recording does not validate graph or causal model. No reason to use remaining submission to risk an unsupported dense model.\n"
+}

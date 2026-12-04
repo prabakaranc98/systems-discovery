@@ -1,0 +1,340 @@
+{
+ "run_id": "20261204-143851-study-biology-structured-0.4-94471-c008-gen2-r0",
+ "kind": "study",
+ "system": "biology",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c008-gen2-r0",
+ "playbook_mode": "none",
+ "generation": 2,
+ "prompt": "results/generations/gen-2/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05812,
+  "seconds": 181,
+  "observations": 2,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 1,
+   "refuted": 2,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report: train has 63 rows, 3 recordings, 10 normalized-expression variables, 50-unit intervals, no missing values; validation has 21 rows, 1 recording, same variables/interval, no missing values. Exact ranges, lag-1 autocorrelations, top lagged cross-correlations and change ranges are printed by report.py. Training top lagged correlations include G1\u2192G5 \u22120.9339, G8\u2192G6 \u22120.791, G2\u2192G8 0.7299; validation top include G7\u2192G3 0.911 and G8\u2192G3 0.9052. Correlations are screening only, strongly vulnerable to perturbations/shared time trends and autocorrelation, not edge tests.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the 18 candidate current-state inputs G1..G10 except the target improves one-step change prediction for G3 or G8 beyond the target's own current expression, in a held-out training recording. This is a prediction claim, not an edge or causal claim.",
+   "prediction": "After selecting one source-target candidate using recordings 0 and 1, its out-of-recording fractional SSE reduction in recording 2 exceeds 0.05.",
+   "test_plan": "Deterministic linear least-squares models predict target \u0394 from intercept and target level, versus same plus one candidate source level. Select the single candidate with largest mean training reduction across recordings 0 and 1; assess only that candidate in recording 2. No transitions cross recording boundaries. Selection and confirmation are separated by recording. This is useful prediction only; recording-level perturbations/shared dynamics may still explain it.",
+   "statistic": "held-out fractional SSE reduction for the selected source-target pair",
+   "op": ">",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H1",
+   "result": "18 candidates; selected G5\u2192G8; discovery reductions 0.009497 and 0.257157; discovery mean 0.133327; recording-2 confirmation fractional SSE reduction 0.043514.",
+   "value": 0.043514,
+   "alternatives": "The confirmation is independent of candidate selection at the recording level, but only one recording with 20 transitions is available and perturbation dynamics may differ across recordings. Candidate selection among 18 is separated from confirmation, so the confirmation evaluates the preselected pair rather than taking the maximum on confirmation. This is predictive, not an existence/causality test; shared drivers, autocorrelation and model misspecification remain.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the 90 directed cross-gene pairs improves one-step expression-change prediction beyond target autoregression in a held-out training recording; this is a broad predictive screen, not evidence that any edge is causal.",
+   "prediction": "Selecting the pair with the largest mean fractional SSE reduction in recordings 0 and 1, the fixed pair will reduce SSE by more than 0.10 in recording 2.",
+   "test_plan": "For each pair source != target, compare OLS \u0394target ~ intercept + target(t) with the same regression plus source(t). Select by the mean of per-recording fractional SSE reductions for recordings 0 and 1, and evaluate only the selected pair on recording 2. Confirmation independent of selection at recording level; no pairwise inferential claim. All 90 candidates included in selection, accounted for by independent confirmation rather than interpreting discovery significance. Prediction evidence only.",
+   "rival": "H1",
+   "statistic": "recording-2 fractional SSE reduction for selected pair",
+   "op": ">",
+   "threshold": 0.1,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "broad_screen.py",
+   "hypothesis_id": "H2",
+   "result": "90 pairs; selected G1\u2192G5; discovery reductions 0.496644 and 0.309104; mean 0.402874; recording-2 confirmation reduction 0.710795.",
+   "value": 0.710795,
+   "alternatives": "The candidate was selected on recordings 0 and 1 and tested only on recording 2, mitigating pair-selection overfit and accounting for the 90-way screen through independent recording-level confirmation. However only one confirmatory recording and 20 transitions are available. The baseline controls only target expression, so shared dynamics, omitted variables and perturbation trends can explain the gain. This is out-of-recording prediction, not an edge/existence or causal result.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "For the preselected pair G1\u2192G5, the G1(t) coefficient in a linear model of \u0394G5 conditional on the other nine genes' current values is nonzero in training recording 2. This is conditional association evidence under a linear specification, not identified causation.",
+   "prediction": "In recording 2, adding G1 to an OLS model already containing intercept and current G2\u2013G10 yields a HAC(2) absolute t-statistic above 2.5 for its coefficient.",
+   "test_plan": "Candidate was selected using recordings 0 and 1 under H2; use only recording 2 for this individual-pair conditional confirmation. Fit \u0394G5 on intercept and all other gene values, obtain coefficient standard error with Newey-West HAC lag 2 (small-sample approximation) and compute absolute t. One pair tested after independent selection. Assumes correctly specified linear conditional mean and HAC approximation; transition dependence and perturbation regime changes remain concerns. Not an intervention or identified causal effect.",
+   "parent": "H2",
+   "statistic": "absolute Newey-West HAC(2) t-statistic for G1 coefficient in \u0394G5 regression conditional on G2..G10",
+   "op": ">",
+   "threshold": 2.5,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional.py",
+   "hypothesis_id": "H3",
+   "result": "n=20, 11 parameters; coefficient G1 \u22120.31826116; HAC(2) SE 0.13485443; absolute t=2.360035; controls intercept and G2\u2013G10.",
+   "value": 2.360035,
+   "alternatives": "Testing a preregistered pair selected on recordings 0 and 1 in confirmation recording 2 avoids same-recording pair selection. All other current genes are controlled linearly. Threshold not met, so this is inconclusive, not evidence of absence. HAC(2) only partly addresses autocorrelation with 20 rows; perturbation regimes/shared causes, collinearity, nonlinear model misspecification, and small-sample uncertainty remain. No causal identification.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Exploratory leave-one-recording-out change-prediction diagnostic: ridge \u03b1=100 had held-out per-recording \u0394 R\u00b2 0.073030, 0.030404, \u22120.033325 (mean 0.023370); less shrinkage performed substantially worse. Own-target OLS mean \u0394 R\u00b2 \u22120.354074 (recording scores 0.167274, \u22120.429465, \u22120.800032). Not preregistered edge evidence; supports using strong shrinkage/persistence rather than dense VAR. Cross-validation has only three recording units.",
+   "op": "<",
+   "threshold": 0,
+   "program": "cvmodels.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "No pair is identified as causal. Pair-status ledger: G1\u2192G5 is prediction-only supported (H2), while its conditional effect under controls G2\u2013G10 in recording 2 is inconclusive (H3; |HAC t|=2.360035); H1's specifically selected G5\u2192G8 predictive claim was refuted at its 0.05 usefulness threshold. The remaining 88 pairs are untested individually; the broad H2 screen selected only G1\u2192G5 and does not decide other members. No absences are supported. Candidate equations will be conservative ridge-fitted predictive components only. The graph will include all directed non-self pairs ranked by discovery predictive-screen statistic, with no omitted pair interpreted as absent and no predictive association labelled causal. Two branches covered: target-focused G3/G8 predictive screen (refuted) and all-pairs predictive screen (supported as one selected pair only). Confirmation boundary: recording 2 for discovery-selected H2 pair, not validation. Unresolved: confounding/shared perturbation dynamics, autocorrelation, nonlinear effects, all other individual edges, and whether G1\u2192G5's conditional result reflects direct effect.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "In the independent validation recording, G1 has a nonzero linear conditional association with \u0394G5 given all nine other current expression values (including G5); this is conditional-effect evidence, not identified direct causation.",
+   "prediction": "Adding G1 to the linear regression of \u0394G5 on an intercept and G2\u2013G10 yields |Newey\u2013West HAC(2) t| > 3.5.",
+   "test_plan": "Preselected G1\u2192G5 from training-only screen; validation is untouched confirmation. Fit full OLS with the ten current expression variables and intercept, test G1 coefficient using HAC(2). This is one of two preselected validation tests (second G8\u2192G6), control familywise false positives conservatively by requiring |t|>3.5. Assumes linear conditional contrast and adequate residual covariance approximation; single recording and time trends prevent identification of direct causality.",
+   "rival": "H3",
+   "statistic": "absolute HAC(2) t statistic for G1 coefficient in \u0394G5 model",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "In the independent validation recording, G8 has a nonzero linear conditional association with \u0394G6 given all nine other current expression values (including G6); this is conditional-effect evidence, not identified direct causation.",
+   "prediction": "Adding G8 to the linear regression of \u0394G6 on an intercept and G1\u2013G7,G9,G10 yields |Newey\u2013West HAC(2) t| > 3.5.",
+   "test_plan": "Preselected G8\u2192G6 from training-only cross-correlation screen; validation is untouched confirmation. Fit full OLS with ten current expression variables and intercept, test the G8 coefficient using HAC(2). This is the second of two prespecified validation tests; familywise error control uses |t|>3.5. Assumptions are linear conditional contrast and adequate HAC approximation; serial structure, perturbations, and only 20 transitions mean result is not causal identification.",
+   "rival": "H4",
+   "statistic": "absolute HAC(2) t statistic for G8 coefficient in \u0394G6 model",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "G8",
+     "target": "G6",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm.py",
+   "hypothesis_id": "H4",
+   "result": "G1\u2192G5 coefficient 0.00241988, HAC2 SE 0.04533183, |t| 0.053381; n=20, parameters=11. Validation independent conditional test; threshold 3.5 not met.",
+   "value": 0.053381,
+   "alternatives": "No support; the very small statistic does not establish absence or equivalence and power is poor with 20 transitions and 11 parameters. HAC(2) addresses some short-lag residual dependence but cannot remove shared perturbation trends, omitted regulators, nonlinear effects, selection outside the training discovery set, or model misspecification. It is an independent recording but only one perturbation context.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "confirm.py",
+   "hypothesis_id": "H5",
+   "result": "G8\u2192G6 coefficient 0.40385070, HAC2 SE 0.19855205, |t| 2.033979; n=20, parameters=11. Validation independent conditional test; threshold 3.5 not met.",
+   "value": 2.033979,
+   "alternatives": "No support; failure to exceed the multiplicity-conservative threshold is inconclusive, not evidence of absence. The small validation recording and 11 fitted parameters yield low power. HAC(2) only partly addresses autocorrelation; unmeasured perturbation, shared dynamics, omitted/nonlinear relationships, and temporal trends remain plausible. Pair was selected from training correlations, avoiding validation selection but not multiplicity in training screen.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The training-discovered pair G1\u2192G5 improves one-step \u0394G5 prediction beyond current G5 alone in the independent validation recording, replicating the predictive result (not proving a causal edge).",
+   "prediction": "The validation fractional SSE reduction from adding current G1 to an intercept-plus-G5 model exceeds 0.10.",
+   "test_plan": "Pair selected using training only. Evaluate nested OLS prediction in validation (20 transitions), compare \u0394G5 predicted from intercept+G5 versus intercept+G5+G1; record reduction in in-sample SSE. This is a held-out-recording replication but not test-set generalization within that recording. Useful-prediction criterion only; cannot establish existence or causality.",
+   "parent": "H2",
+   "rival": "H4",
+   "statistic": "validation fractional SSE reduction for G1 in \u0394G5 regression beyond G5",
+   "op": ">",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "G1",
+     "target": "G5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "replicate.py",
+   "hypothesis_id": "H6",
+   "result": "n=20, baseline SSE=0.0079009383, augmented SSE=0.0072488310, fractional SSE reduction=0.082535. The pre-registered 0.10 usefulness threshold was not met.",
+   "value": 0.082535,
+   "alternatives": "This is prediction in a single held-out recording, not an existence test. The nested in-sample validation SSE is vulnerable to fit noise and autocorrelation, and small n causes uncertainty; threshold failure does not establish no predictive contribution. It does independently show the improvement is smaller than the chosen useful threshold. Shared perturbation dynamics and omitted variables cannot be ruled out.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 strategy: investigate unresolved branches rather than tune predictors. Independent validation conditional regressions (H4 G1\u2192G5, H5 G8\u2192G6) are inconclusive at the pre-registered multiplicity-conservative threshold, and validation prediction replication H6 refutes the >0.10 usefulness threshold for G1\u2192G5. This conflicts with H2 only in claim/population: H2 is a training-recording predictive confirmation; H6 is a smaller in-sample reduction on the distinct validation perturbation, not an absence or causal test. No identified causal edges and no supported absences. Keep all 90 ordered cross-gene pairs provisionally ranked by training discovery screening; H2's predictive pair ranks first but is not a verified causal edge. Existing dense ridge candidate had 110 terms, training multi-step change R\u00b2 0.455 at 10 steps and 3-SD push movement 1.19\u00d7 data range, but validation submission #1 scored \u22120.0526 and CV gain was weak. Replace with persistence (zero predicted changes), which is the reference score 0 and avoids unsupported nonzero dynamics; equations are a conservative forecast baseline, not inferred gene-regulatory laws. Unresolved: perturbation confounding, single validation",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Final check led to retaining the conservative baseline. Persistence gives training one-step change R\u00b2 \u22120.001 (check display), 10-step rollout change R\u00b2 \u22120.250, and zero displacement under 1- and 3-SD pushes; the long-horizon deficiency is explicit and not repaired because data do not justify a more complex stable causal model and previous dense model had poor validation score. Final graph lists all 90 cross-gene pairs, ordered by training-only mean pairwise incremental fractional SSE screening statistic (top G1\u2192G5 0.402874; bottom G5\u2192G2 0.000505), with scores ordinal and not calibrated probabilities. G1\u2192G5 is prediction-only H2 (not causal); H6 fails predictive threshold in validation; H3/H4 conditional existence unresolved. All other 89 pairs remain individually untested; no pairs are claimed absent. No identified causal effects. Equation components are intentionally zero due no verified mechanism; do not interpret as learned regulatory equations. Long-rollout performance is poor and disclosed.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05812,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.0526,
+   "error": "",
+   "hypothesis": "The train data support one selected out-of-recording predictive association (G1(t) improves forecasting \u0394G5 beyond G5(t) in recording 2, after pair selection on recordings 0 and 1; H2). This does not establish a causal edge: the conditional regression controlling G2\u2013G10 was inconclusive (H3). G5\u2192G8's target-focused prediction did not meet its preregistered threshold (H1). All other directed pairs are provisional rankings from the discovery-recording screen, not decided presences or absences. The dense ridge equations are predictive model components, not mechanistic causal equations. Training checks show good multi-step rollout R\u00b2 but pushed responses move up to 1.19\u00d7 the observed range under 3-SD pushes; this extrapolation fragility and confounding/shared perturbation dynamics remain unres",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6088888888888889,
+    "heldout_r2": -0.870237926757933,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": -0.0041,
+   "error": "",
+   "hypothesis": "Only limited predictive evidence is supported: training-selected G1\u2192G5 improved \u0394G5 prediction in one training recording confirmation (H2), but this is not causal identification; validation\u2019s independent conditional tests were inconclusive and the validation predictive gain failed the registered usefulness threshold. All other pairs remain untested, not absent. The submitted graph lists every pair in ordinal screening order, equations and model use persistence as a conservative baseline, with poor 10-step rollout change R\u00b2 disclosed.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6088888888888889,
+    "heldout_r2": -0.004081537462595342,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": -1.8143977543638132
+ },
+ "notes": "# Final study note (episode 2/2)\n\n## Data and confirmation boundaries\nO1 report.py (carried from episode 1): 3 train recordings/63 rows and 1 validation recording/21 rows, 10 normalized-expression variables, 50 time-unit intervals, no missing values. Recordings are separate. All episode-2 confirmation used the single validation recording (20 transitions), which was not part of training discovery; it is one perturbation context and has little power.\n\n## Pair-status ledger\n- G1\u2192G5: predictive association supported in training only by H2 (selected predictive screen, independent training recording confirmation fractional SSE reduction 0.710795); not an identified causal effect. H3 training conditional regression inconclusive (|HAC t|=2.360035). H4 validation conditional test inconclusive (|HAC2 t|=0.053381). H6 validation predictive improvement 0.082535, refutes only the registered usefulness claim >0.10, not absence.\n- G8\u2192G6: validation conditional test H5 inconclusive (|HAC2 t|=2.033979).\n- H1 target-focused candidate screen was refuted as a useful prediction claim (threshold); it did not test gene-edge existence.\n- Remaining 88/90 pairs untested individually (G1\u2192G5 and G8\u2192G6 individually investigated); no absence tests passed. All 90 pairs included in graph and ranked ordinally by training discovery screening stat. No edge identified causal.\n- Drivers/branches explored: target-focused G3/G8 predictions, broad directed pair screen, and selected individual G1\u2192G5 / G8\u2192G6 conditional tests. Rival explanations include shared perturbation response, unobserved regulators, temporal trend/autocorrelation, selection, and nonlinear/lagged regulation.\n\n## Model\nDense ridge model from episode 1 had 110 terms, training check rollout 10-step change R\u00b2 0.455 and 3-SD push 1.19\u00d7 data range; validation submission #1 R\u00b2 \u22120.0526. Final model is persistence (0 terms beyond 10 constants), equations all zero. Final check: one-step training change R\u00b2 \u22120.001; 10-step rollout change R\u00b2 \u22120.250; push movement 0 at 1 and 3 SD. Poor long rollout is a known failure, not hidden. Persistence is chosen because richer equations/causal structure are weakly supported and prediction CV was weak. The equations are not asserted as gene laws.\n\n## Submission audit\nGraph includes every cross-gene pair; scores only ordinal. Highest rank G1\u2192G5 reflects screening and predictive H2, not an edge verdict. No absent pairs. Supported hypothesis cited: H2 only (prediction claim). H3/H4/H5/H6 are inconclusive/refuted for stated criteria, never recast as causal findings.\n\n## Episode-end submission update\nSubmission #2 persistence validation one-step R\u00b2 = \u22120.0041 (near stipulated persistence 0; better than submission #1 at \u22120.0526 and far better than the stated VAR(1) baseline \u22121.8144). It does not repair the failed 10-step training rollout change R\u00b2 (\u22120.250); zero-push stability remains. No inference about graph or equations follows from validation score. Next: obtain more independent perturbation recordings, use perturbation annotations/known interventions to stratify or model inputs, preselect a very small number of pairs on discovery recordings, then test each pair on multiple independent perturbations with an adequate conditional model and multiplicity control; only claim direct causation from intervention/identification evidence. Explore lagged/nonlinear models only with enough data and held-out perturbation replicates. Keep explicit pair-status ledger and disclose both rollout and push checks.\n"
+}

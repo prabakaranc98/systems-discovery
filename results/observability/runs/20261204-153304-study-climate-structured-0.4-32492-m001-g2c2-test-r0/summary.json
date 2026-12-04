@@ -1,0 +1,348 @@
+{
+ "run_id": "20261204-153304-study-climate-structured-0.4-32492-m001-g2c2-test-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c2-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05798,
+  "seconds": 161,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed NOAA-native files using NINO/SOI year-month tables, WWV date records and its anomaly field divided by 1e14, and specifically the ANOMALY section (not ORIGINAL) of wpac850. From 1980-01 to 2015-12 all 432 monthly rows are complete and contiguous; 0 missing cells. Ranges: Ni\u00f1o3.4 -2.08..2.61 \u00b0C (SD .855); WWV anomaly -4.737..3.117 in 1e14 m^3 (SD 1.385); wind850 anomaly -3.1..2.5 m/s (SD .993); SOI -6..4.8 (SD 1.631). Lag-1 autocorrelations [0.9483,0.9441,0.7003,0.6808]. Contemporaneous correlations include Ni\u00f1o-SOI -0.730, Ni\u00f1o-wind -0.590, wind-SOI .682, WWV-Ni\u00f1o .190. Complete monthly alignment exported to data/aligned.csv; 360 training rows (1980-2009) and 72 validation rows (2010-2015). Strong persistence and near contemporaneous cross-correlations make raw correlations non-causal; lagged, conditional tests and careful model validation are needed.",
+   "op": "<",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The current four-index state contains useful information about next-month changes beyond persistence, and a state-only linear coupled model should generalize across withheld multiyear blocks.",
+   "prediction": "Six-fold blocked training-period prediction of monthly changes using all four current variables gives pooled R\u00b2 > 0.03, compared with 0 for persistence.",
+   "test_plan": "Split the 1980-2009 training set into six consecutive five-year folds; each fold is predicted by ordinary least squares fit on the other folds, using an intercept and all four current values to predict each variable's next-month change. Pool held-out squared errors and normalize against the training-fold observed-change mean baseline.",
+   "statistic": "pooled six-fold blocked out-of-fold R\u00b2 of state-only linear VAR change prediction",
+   "op": ">",
+   "threshold": 0.03,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_var_cv.py",
+   "hypothesis_id": "H1",
+   "result": "n=359, six contiguous 60-transition folds; pooled change-skill R\u00b2=0.2908089856; SSE=673.2364363 vs persistence SSE=949.3019831.",
+   "value": 0.2908089856,
+   "alternatives": "The score could partly reflect shared ENSO persistence or slow trends leaking across adjacent folds; each fold is held out as a contiguous five-year interval, and a persistence baseline has exactly zero skill under this metric, but neighboring blocks and nonstationarity remain possible alternatives. This supports forecast value, not causal direction.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Trade-wind anomalies carry lagged predictive information for next-month Ni\u00f1o3.4 change beyond recent histories of all four indices.",
+   "prediction": "Adding wind850's six lags to a conditional history model gives p<0.0042 (Bonferroni threshold for 12 directed pairs), supporting a directional predictive edge wind850 -> nino34.",
+   "test_plan": "Train data, response next-month Ni\u00f1o3.4 change; regress on intercept, month sine/cosine, six lags (current through five months prior) of every index. Compare with reduced model omitting wind850's lags; partial F p-value.",
+   "statistic": "partial F-test p-value for joint wind850 lags -> nino34 change, conditional on all other histories",
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "wind850",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "program": "test_granger.py",
+   "hypothesis_id": "H2",
+   "result": "n=354, partial F=2.51498 on (6,327) df, p=0.0215239; SSE reduced=18.26044, full=17.45496.",
+   "value": 0.0215239,
+   "alternatives": "The standard F reference does not account for residual serial dependence, so p may be optimistic; seasonal sine/cosine and histories of all four measured indices are controlled, but unmeasured drivers remain possible. The corrected significance criterion fails; this is not evidence the physical edge is absent.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Warm-water-volume anomalies carry lagged predictive information for next-month Ni\u00f1o3.4 change beyond recent histories of all four indices.",
+   "prediction": "Adding the six current-through-five-month WWV lags to a conditional history model gives partial-F p<0.0042, consistent with a predictive edge wwv -> nino34.",
+   "test_plan": "On training data, regress next-month Ni\u00f1o3.4 change on month sine/cosine and six lags of each of the four indices; compare to the reduced model omitting WWV lags. Use the conventional partial F test, with Bonferroni threshold 0.0042 for 12 possible directed pairs.",
+   "statistic": "partial F-test p-value for joint wwv lags -> nino34 change conditional on other histories",
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "program": "test_wwv_nino.py",
+   "hypothesis_id": "H3",
+   "result": "n=354 F=1.3296428 df=(6,327) p=0.24326871 reduced_SSE=17.880808 full_SSE=17.454958",
+   "value": 0.24326871,
+   "alternatives": "The model conditions on six lags and annual cycle, but omitted physical drivers, noisy index construction, collinearity and residual serial dependence could obscure a real WWV effect; the conventional F reference is not robust to autocorrelation. Thus the pre-registered predictive-significance claim fails, but this is not evidence the physical edge is absent.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Ni\u00f1o3.4 anomalies have lagged predictive information for next-month SOI change conditional on histories of all four indices.",
+   "prediction": "The six-lag partial-F test gives p<0.0042 for nino34 -> soi.",
+   "test_plan": "Use the same training-only conditional model as previous tests: predict SOI change from month sine/cosine and six lags of all indices, compare with nino34 lags omitted.",
+   "statistic": "partial F p-value for joint nino34 lags -> soi change conditional on other histories",
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "program": "test_nino_soi.py",
+   "hypothesis_id": "H4",
+   "result": "n=354 F=33.783236 df=(6,327) p=1.1424377e-31 reduced_SSE=578.65042 full_SSE=357.21898",
+   "value": 1.1424377e-31,
+   "alternatives": "Strong collinearity among the climate indices and shared ENSO persistence could make lagged Nino informative without a direct causal effect. Conditioning on six lags of each measured index and seasonal sine/cosine reduces those alternatives, but serial dependence invalidates the exact F reference and unmeasured common forcing remains. Supports conditional predictive direction, not proof of physical causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A modestly regularized state-to-change linear model generalizes better than unregularized OLS across blocked training folds.",
+   "prediction": "Pooled blocked six-fold out-of-fold R\u00b2 for ridge penalty 10 on standardized state features exceeds OLS by more than 0.001.",
+   "test_plan": "Run six-fold contiguous 60-month blocked CV on training transitions, fit standardized four-state linear regressions and score pooled R\u00b2 of predicted changes; compare ridge penalty 10 versus penalty 0.",
+   "parent": "H1",
+   "statistic": "blocked-CV pooled R\u00b2(ridge 10) minus pooled R\u00b2(OLS)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_ridge_cv.py",
+   "hypothesis_id": "H5",
+   "result": "OLS_R2=0.2908089856 ridge10_R2=0.2937169409 difference=0.0029079552",
+   "value": 0.0029079552,
+   "alternatives": "Blocked folds are adjacent portions of one autocorrelated nonstationary climate record, so the gain may depend on the chosen partition and not translate to later years. This test compares identical held-out folds, but does not remove regime shift; ridge penalty was selected among several exploratory values, so modest selection optimism is possible.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "SOI carries lagged predictive information for next-month Ni\u00f1o3.4 change beyond six-month histories of all four indices.",
+   "prediction": "The six-lag conditional partial-F test for soi -> nino34 has p<0.0042.",
+   "test_plan": "On training data, regress next-month Ni\u00f1o3.4 change on month sine/cosine and six lags of all four indices; compare with the reduced model omitting SOI lags.",
+   "statistic": "partial F-test p-value for joint soi lags -> nino34 change conditional on other histories",
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "soi",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "soi",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "program": "test_soi_nino.py",
+   "hypothesis_id": "H6",
+   "result": "n=354 F=1.609547 df=(6,327) p=0.14371068 reduced_SSE=17.970454 full_SSE=17.454958",
+   "value": 0.14371068,
+   "alternatives": "Index collinearity, six-month conditioning, autocorrelation-sensitive F calibration, omitted processes and limited monthly sample could mask an effect. The preregistered predictive test fails, not a physical null claim.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the compact state-only ridge-linear transition: blocked training CV supports its modest advantage over OLS, while quadratic/cubic state expansions degrade pooled blocked CV. The six-lag conditional tests support nino34 -> soi predictive direction but do not pass the pre-registered threshold for wind850 -> nino34, wwv -> nino34, or soi -> nino34; these failures are not treated as proof of absent physical edges. Retain all 12 candidate pairs in the ranked graph, raise the tested supported direction and lower the tested failures, and submit the existing \u03bb=10-equivalent coefficients rather than overfit a few autocorrelated records.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Unknown rival The strong contemporaneous trade-wind/Ni\u00f1o relationship is only a proxy for other coupled ENSO variables, with no independent lagged contribution.."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "refuted",
+   "reason": "Unknown hypothesis H2; record the hypothesis first."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05798,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.1235,
+   "error": "",
+   "hypothesis": "NOAA records were aligned month by month over 1980\u20132015, using WWV anomaly / 1e14 and the wpac850 ANOMALY section; the four measures have strong persistence and ENSO-related associations. A state-only ridge-linear model predicts next-month changes beyond persistence, as supported by blocked training CV (H1). The graph is provisional: no directional edge is established here. The tested six-month conditional wind850 -> nino34 edge failed its preregistered multiple-comparison threshold (H2), which does not establish absence; other pairs are untested and retained as ranked candidates. Equations are a regularized first-order predictive approximation, not a validated mechanistic account.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 0.5555555555555556,
+    "heldout_r2": 0.09060759455348863,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5377468043745299
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.1235,
+   "error": "",
+   "hypothesis": "The monthly system is represented provisionally by a stable ridge-linear state-to-change model in [nino34, wwv, wind850, soi] order. The tested support is for predictive value of the state over persistence (H1), a small blocked-CV improvement from ridge regularization over OLS (H5), and conditional lagged predictive information nino34 -> soi (H4). Six-lag tests did not meet the corrected significance criterion for wind850 -> nino34, wwv -> nino34, or soi -> nino34 (H2, H3, H6), which is not interpreted as proof those physical edges are absent. Other graph directions remain provisional; all candidate pairs are retained and ranked, without claiming tested absences. The state-only equations are predictive approximations, not mechanistic ENSO equations.",
+   "supported_by": [
+    "H1",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.5555555555555556,
+    "heldout_r2": 0.09060759455348863,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5377468043745299
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 1 notes \u2014 ENSO monthly indices\n\n## Data handling\n- Native formats are different: NINO34 and SOI are year + 12 monthly values; `wwv.dat` is YYYYMM with volume and anomaly columns; `wpac850.txt` has ORIGINAL and ANOMALY sections. Parse only the ANOMALY rows for wind and divide the WWV anomaly by 1e14.\n- `data_report.py` aligns all four measures by (year, month), screens sentinels, reports summary statistics/lag correlations, and exports aligned/train/validation CSVs. 432 complete contiguous months from Jan 1980\u2013Dec 2015, split 360 train and 72 validation rows.\n\n## Evidence / results\n- H1 supported: six contiguous five-year blocked CV folds, current-state VAR change regression pooled persistence-relative change skill R\u00b2=0.2908. This is predictive evidence only; adjacent-block dependence and shared drivers remain concerns.\n- Polynomial terms did not generalize in blocked CV: degree 2 hurt and degree 3 hurt substantially. Standardized ridge with penalty 10 was best among tested linear ridge settings for average blocked per-variable change skill (~0.2774); OLS was ~0.2745. However, exploratory validation scores varied by penalty and must not be treated as an independent model-selection set.\n- H2 refuted under its *preregistered threshold*, not evidence of no causal effect: six-lag conditional wind850 -> nino34 partial-F p=.0215, above Bonferroni .0042 for 12 directions. F reference ignores serial dependence and unmeasured drivers remain.\n- Submission #1 used ridge-linear one-step state-to-change coefficients; validation R\u00b2=0.1235, below stated VAR(1) reference 0.155. Thus blocked CV did not translate to validation here. Files submitted: `model.py`, `equations.json`, `graph.json`.\n\n## Next episode agenda\n1. Reuse and inspect `data_report.py` and all aligned files; do not repeat raw parsing blindly. Preserve recording boundaries and month alignment.\n2. Beat the validation reference by modeling monthly changes, with selection only on training blocked CV. Try lags in a stateful or augmented representation only if the model interface allows it; otherwise estimate single-state transitions carefully. Tune regularization / partial pooling by blocked CV, possibly per-output standardized scoring. Try a compact nonlinear/threshold model only with strong blocked-CV support; polynomial expansion was weak.\n3. Verify the actual grading metric: one-step R\u00b2 is for predicted changes, variables count equally. Don't tune on repeated feedback except in the explicitly allowed submission process.\n4. For graph inference, preregister corrected conditional lag tests and robust/block-bootstrap uncertainty; ordinary partial-F significance can be anti-conservative for autocorrelated series. Failure to reject is not evidence of absent edge. Rank all pairs if untested, omit only tested absences.\n5. If enough budget, call `check` before submit; submitted first-derivative/state-only equations can look stable or fit one step and still miss dynamics. Submit runnable files before the episode deadline.\n"
+}

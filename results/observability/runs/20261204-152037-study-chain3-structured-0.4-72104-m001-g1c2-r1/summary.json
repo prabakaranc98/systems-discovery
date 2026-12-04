@@ -1,0 +1,329 @@
+{
+ "run_id": "20261204-152037-study-chain3-structured-0.4-72104-m001-g1c2-r1",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.03975,
+  "seconds": 147,
+  "observations": 2,
+  "hypotheses": 4,
+  "tests": 3,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 1,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Observed train and validation CSVs (columns recording,t,s1,s2,s3; dimensionless, sampled every 0.1 as given). Report script computes lengths, ranges, missingness, means/SDs, within-recording autocorrelations at lags 1/2/5/10 and lag-1 cross-correlations. Reproducibility is the exact script output.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Ran observe.py successfully; output reported 2,500 rows per recording (3 train, 2 validation), no missing values. Training ranges: s1 1.06984\u20133.76316, s2 0.0762755\u20132.40953, s3 0.658411\u20132.68492. Lag-1 autocorrelations are very high (0.983\u20130.990); lagged correlations reflect strong negative s1/s2 and s2/s3 associations and weaker positive s1/s3, so unadjusted associations are not causal evidence. Validation has broader extrema including near-zero values.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Coverage ledger for episode 1: three possible directed pairs into each target (six cross-variable pairs), all currently unresolved. The brief lagged correlations are screening only and cannot distinguish direct effects from a shared state history. I will first test a group existence question: whether at least one driver has an incremental contemporaneous conditional effect in a quadratic derivative model after adjustment for all three measured states, using recording-wise HAC inference and multiplicity correction. Then inspect lagged/push-like dynamics and prioritize distinct edges for episode 2. No edge absence is inferred from weak one-step R\u00b2.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the six cross-variable pairs has a direct conditional effect on the target's instantaneous derivative that is nonzero in the specified quadratic state model, conditional on all other measured state coordinates. This group claim is at-least-one, not a claim that each listed pair exists.",
+   "prediction": "The minimum of the six edge-block Wald p-values is below 0.05/6=0.0083333.",
+   "test_plan": "Within each recording, estimate centered finite-difference derivatives. Fit a pooled quadratic state model for each target. For each driver, jointly test its linear, squared and cross-state terms against the full controls using Newey-West covariance with Bartlett lag 20, keeping recording segments separate. Bonferroni controls six tested directions. Report individual p-values for prioritization only; this test decides only the at-least-one group claim.",
+   "statistic": "minimum of six edge-specific Wald chi-square_3 p-values",
+   "op": "<",
+   "threshold": 0.008333333333333333,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "program": "test_group.py",
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_group.py",
+   "hypothesis_id": "H1",
+   "result": "edge Wald chi-square_3 p-values: s2->s1 0 (Wald 3382.6793); s3->s1 0.238075 (5.5189); s1->s2 0 (1644.5340); s3->s2 1.71363e-132 (618.2793); s1->s3 0.501032 (3.3501); s2->s3 1.99914e-147 (687.2595). minimum p=0.0; threshold=0.00833333; maximum Wald=3382.6793; Bonferroni Wald cutoff=11.73888.",
+   "value": 0,
+   "alternatives": "HAC addresses within-recording autocorrelation of derivative residuals, and the Bonferroni criterion addresses six tested directions. Conditioning on the full measured state and combining separate recording segments reduces measured-state confounding and avoids cross-recording transitions. However, time-varying hidden inputs, derivative measurement noise, polynomial misspecification, and small number of independent recordings remain; this is conditional statistical evidence in an observed-state model, not proof of intervention-level causality. Group result does not certify individual pairs.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A quadratic one-step state model predicts held-out training recordings better than persistence, with mean per-variable held-out R\u00b2 above 0.15. This is a prediction claim, not an edge-existence claim.",
+   "prediction": "Leave-one-recording-out mean R\u00b2 on the next-state change exceeds 0.15 across the three training recordings and three variables.",
+   "test_plan": "For each held-out recording, fit linear and quadratic OLS next-state-change models to the other two recordings only, with no transitions across recordings. Score next-state changes against held-out outcomes; report per-variable R\u00b2 and the quadratic mean. The linear comparator is descriptive; threshold was set for useful beyond-recording prediction.",
+   "statistic": "mean of nine leave-one-recording-out, per-variable R\u00b2 values for the quadratic model",
+   "op": ">",
+   "threshold": 0.15,
+   "program": "cv_pred.py",
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 carries forward all six instantaneous cross-variable pairs as individually unresolved: H1 supports only an omnibus claim that at least one quadratic conditional derivative effect exists, while its edge-specific Wald values are screens. Before tuning predictors, follow the episode-1 agenda and test an unexamined driver class: whether prior one-step changes add conditional predictive information beyond the current full state and the other prior changes. This is an observed-state lag/memory test, not an intervention claim. H2 remains open and exploratory results are not evidence until rerun under its registered criterion.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Test an unexamined temporal-driver class, not another tuned state predictor: at least one of the six directed cross-variable pairs has a nonzero effect of the driver's previous one-step change on the target's current one-step change, conditional on a quadratic function of the full current state and all three previous one-step changes. This is incremental observed-state temporal dependence; it does not assert an intervention-level direct cause.",
+   "claim": "At least one directed cross-variable prior-increment term has a nonzero conditional association with the target's current increment after controlling the full current state and all prior increments.",
+   "prediction": "For at least one of six source-target directions, the HAC Wald p-value for its prior-increment coefficient is below the Bonferroni threshold 0.05/6.",
+   "test_plan": "On training recordings, separately fit for each target a pooled regression of the next increment on intercept, all linear/quadratic current-state terms, and previous increments of all three variables. Test each cross-variable previous-increment coefficient with recording-segment Newey-West HAC (lag 20), two-sided normal Wald p-values, and Bonferroni familywise threshold across six directed pairs. Data are not recording-held-out confirmation; HAC addresses serial dependence, but hidden common inputs and measurement noise remain alternatives.",
+   "rival": "H1",
+   "statistic": "minimum of six HAC two-sided p-values for source prior-increment coefficient",
+   "op": "<",
+   "threshold": 0.008333333333333333,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "text": "The preregistered six-direction prior-increment test did not cross the familywise threshold; the smallest p-value was 0.06638 (s1 prior increment -> s2 increment), above 0.008333. This does not establish absence of lagged effects.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_lagclass.py",
+   "hypothesis_id": "H3",
+   "result": "min_p=0.0663818537522132; bonferroni_alpha=0.008333333333333333; tested_edges=6. Per-edge HAC p-values: s2->s1 0.60043122, s3->s1 0.95477369, s1->s2 0.066381854, s3->s2 0.81689332, s1->s3 0.68558099, s2->s3 0.54405857.",
+   "value": 0.0663818537522132,
+   "alternatives": "The current-state quadratic controls and other prior increments address measured-state and measured-history explanations; recording-wise Newey-West covariance addresses residual serial dependence and the Bonferroni cutoff addresses six directions. The test still may miss weak effects, and hidden common inputs, measurement noise in increments, model misspecification, and only three training recordings limit interpretation. This is not confirmation on unused recordings and failure to reject is not evidence of no lagged effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "The preregistered quadratic model's mean per-variable leave-one-recording-out R\u00b2 was 0.188195, above the registered 0.15 criterion. Linear model mean was 0.179435 and persistence was 0 by definition; quadratic gains are modest, especially for s3.",
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_pred.py",
+   "hypothesis_id": "H2",
+   "result": "quadratic_mean_of_nine_r2=0.1881950319; linear_mean_of_nine_r2=0.1794349413; persistence_r2=0.0. Quadratic per-recording (s1,s2,s3): rec0 0.25966744,0.15996089,0.06877717; rec1 0.30615825,0.19375868,0.07988734; rec2 0.30510110,0.23503613,0.08540828.",
+   "value": 0.1881950319,
+   "alternatives": "Holding out whole recordings addresses within-recording temporal leakage and the fixed quadratic specification avoids fitting on a held-out recording. But only three train recordings are available, the held-out units may not span new conditions, and each training fold still has long autocorrelated sequences. This supports prediction above threshold only, not causal edges or reliable long-run dynamics.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Independent-recording replication of the supported episode-1 omnibus claim. On the two validation recordings, test whether at least one cross-variable source contributes nonlinearly to a target's local derivative conditional on the full contemporaneous state. The claim is limited to this observed-state regression and does not establish an intervention effect.",
+   "claim": "At least one of the six cross-variable edges has a nonzero conditional quadratic contribution to a target's centered finite-difference derivative in the validation recordings.",
+   "prediction": "The smallest of six edge-specific three-degree-of-freedom HAC Wald p-values is below 0.05/6.",
+   "test_plan": "Repeat the episode-1 model on validation recordings only: centered finite-difference derivative, intercept and all linear/quadratic terms in the three current state variables, per-recording Newey-West HAC lag 20, and six-edge Bonferroni correction. This is a held-out recording replication of H1's conditional association test, not validation model tuning.",
+   "parent": "H1",
+   "statistic": "minimum of six validation HAC Wald chi-square_3 p-values",
+   "op": "<",
+   "threshold": 0.008333333333333333,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": true
+    },
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "open"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.03975,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1990705, Requested 13904. Please try again in 139ms. Visit",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0495,
+   "error": "",
+   "hypothesis": "Observed-state analysis supports at least one nonzero conditional quadratic driver effect among the six possible cross-variable pairs (H1), but the group test does not settle which individual edge exists. Individual directions are ranked provisionally by their Wald screening statistics; no edge is asserted absent. Equations/model are quadratic one-step fits motivated by within-recording predictive evaluation, and their multi-step dynamics, stability under pushes, and individual causal edges remain unverified this episode.",
+   "supported_by": [
+    "H1"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.14323254836761057
+    },
+    "heldout_r2": 0.033036118292661065,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": "# Episode 1 handoff (system chain3)\n\n## Evidence and ledger\n- O1/O2: `observe.py` reproducibly reported 3 train recordings and 2 validation recordings, each 2,500 rows; no missing values. Train ranges s1=1.06984\u20133.76316, s2=0.0762755\u20132.40953, s3=0.658411\u20132.68492. Lag-1 autocorrelation 0.983\u20130.990. Unadjusted lagged correlations are not causal evidence.\n- H1/T1 (supported, existence): omnibus group test says **at least one** cross-variable driver has a nonzero conditional quadratic effect on derivative in the observed-state model. Model: centered finite difference, quadratic state terms, all three state coordinates controlled, recording-wise Newey-West HAC lag 20, Bonferroni across six directions. Min p printed as 0 (underflow); threshold .05/6=.008333. This is not an individual-edge conclusion and does not establish intervention causality.\n- Individual edge Wald statistics were screenings within H1, not separate error-controlled confirmations: s2->s1 3382.68 (p underflow); s1->s2 1644.53 (p underflow); s2->s3 687.26 (p=2.0e-147); s3->s2 618.28 (p=1.71e-132); s3->s1 5.52 (p=.238); s1->s3 3.35 (p=.501). All six pairs remain individually unresolved; none is a verified absence. Top four are promising candidates, last two low-ranked only.\n- H2 was preregistered for LO-recording prediction but **not entered as a test**. `cv_pred.py` exploration yielded quadratic mean held-out train R\u00b2=.1882 (linear .1794), but this remains exploratory and is not a supported hypothesis.\n- Submitted #1: quadratic next-step model and equations; validation one-step change R\u00b2=.0495 versus VAR(1) reference .1639. This is a poor result; do not tune predictors further before testing additional structures/rivals. `check` was not run because the episode step budget expired. Rollout and push stability are entirely unverified.\n\n## Files and scripts\n- `observe.py`, `test_group.py`, `cv_pred.py`, `make_files.py` are in workspace. `graph.json` includes every possible cross-variable pair with provisional screening ranks; scores are not confirmed edge probabilities. Submitted equations/model are a quadratic OLS one-step fit, not a verified dynamical law.\n\n## Episode 2 agenda\n1. Explicitly retain all six pairs unresolved individually. Start with an unexamined driver class/rival before any predictor tuning: assess lagged conditional effects (e.g. VAR lags beyond current state) versus contemporaneous state effects, using recording-held-out or block-aware inference; alternatively use a nonparametric conditional test with controls. Account for multiple directions and recordings.\n2. Confirm candidate direct effects on unused recordings if feasible; separate predictive association from direct conditional effect. Test apparent s1/s3 low rankings rather than calling them absent. Use tests designed to decide individual edges, not a group omnibus.\n3. Only then refine equations. Compare simple persistence/VAR and low-order models on held-out recordings; fit dynamics and inspect whether state-space coverage supports the terms.\n4. Run `check` before submitting: inspect multi-step rollout, 1/3 SD push stability, term count and graph coverage. Revise if pathological, otherwise report dynamics as unverified. Validation feedback alone cannot distinguish graph/equation correctness.\n"
+}

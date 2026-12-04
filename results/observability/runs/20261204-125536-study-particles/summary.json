@@ -1,0 +1,272 @@
+{
+ "run_id": "20261204-125536-study-particles",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E006",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2",
+ "protocol": "structured",
+ "progress": {
+  "episodes_run": 3,
+  "submissions": 2,
+  "spent_usd": 0.10368,
+  "seconds": 303,
+  "observations": 3,
+  "hypotheses": 6,
+  "tests": 7,
+  "decisions": 4,
+  "status": {
+   "open": 3,
+   "supported": 1,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 4000-step recordings and validation has 2\u00d74000; eight state variables x1..x4,v1..v4 at dt=0.05. Initial positions/velocities and trajectories vary across runs. Will analyze within-recording transitions only; likely second-order particle mechanics.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The dynamics are second-order: positions advance approximately by the midpoint velocity, while velocity derivatives depend on particle positions and velocities (mechanical forces plus damping).",
+   "prediction": "Across within-recording transitions, \u0394x/\u0394t should be closely predicted by (v_t+v_{t+1})/2; pooled acceleration regressions should show stable force/damping terms across recordings and outperform a linear VAR predictor on held-out transitions.",
+   "test_plan": "Compute midpoint-position residuals and fit candidate linear, pairwise-sine, and low-order polynomial acceleration libraries; compare fit across recordings and held-out recordings.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "hypothesis_id": "H1",
+   "program": "identify.py",
+   "result": "Within-recording midpoint position rule residual SD \u22480.054 per coordinate versus raw \u0394x/dt\u2212v residual \u22480.097. Holding out each recording, linear x/v acceleration regression R\u00b2\u22480.064\u20130.066; adding sin(position) and pairwise sin(position differences) raises it to \u22480.266\u20130.274, consistent across held-out recordings. Acceleration velocity coefficients are near \u22120.5 on each own velocity. Higher-order cubic terms did not improve held-out performance.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The broad library shows strong nonlinear restoring behavior, but simultaneous sine/polynomial terms are highly collinear and make individual coefficients unstable. I will narrow the fit per target, separate each particle's self-restoring term from candidate interparticle forces, and use held-out-recording stability rather than interpreting the unrestricted coefficients.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each velocity acceleration follows a damped bistable Duffing equation, with a shared local force \u22120.56v_i + about 3.9x_i \u22123.9x_i\u00b3 and nearest-neighbor linear spring coupling about 0.31(x_j\u2212x_i); non-neighbor and cross-velocity effects are negligible.",
+   "prediction": "A shared-parameter chain model should retain similar coefficients when any recording is held out, explain about 25\u201330% of noisy acceleration variation, and match or beat a less constrained model. Fitted distant-position and cross-velocity terms should be small.",
+   "test_plan": "Fit shared coefficients for v_i, x_i, x_i\u00b3, and the sum of adjacent (x_j\u2212x_i) terms using two recordings and test acceleration prediction on the third; compare with unconstrained neighbor/all-variable fits and coefficient stability.",
+   "parent": "H1",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "text": "The held-out chain fit and cross-check were run from shared.py, chain.py, and duffing.py.",
+   "hypothesis_id": "H2",
+   "program": "chain.py",
+   "result": "Leaving out each recording, the shared [v,x,x\u00b3,k] estimates were [\u22120.550,3.925,\u22123.935,0.304], [\u22120.573,3.965,\u22123.946,0.314], and [\u22120.552,3.843,\u22123.870,0.305]; held-out acceleration R\u00b2 averages were 0.267, 0.273, and 0.275. Full-train estimates: [\u22120.558,3.910,\u22123.917,0.308], intercept \u22120.024. Unconstrained fits give distant-position and cross-velocity coefficients near zero; nearest-neighbor-only model matches all-position model.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 2,
+   "text": "The supplied data contain three independent 4,000-step training runs and two validation runs, with 0.05 s sampling. The existing episode-1 analysis recorded strong damped cubic self-forces and nearest-neighbor positional coupling; I will verify those findings against this episode\u2019s data and evaluate one-step forecasts on within-run transitions only.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The particles obey second-order dynamics with dx_i/dt=v_i and acceleration dominated by a shared damped cubic self-force plus symmetric nearest-neighbor linear spring forces; direct non-neighbor and cross-velocity effects are negligible.",
+   "prediction": "Across held-out training recordings, a pooled model a_i=c0+gamma*v_i+alpha*x_i+beta*x_i^3+k*sum_near(x_j-x_i) will have stable coefficients and outperform linear VAR/linear acceleration fits. Position changes should be predicted well by dt times current velocity or midpoint velocity.",
+   "test_plan": "Fit candidate acceleration libraries and compare held-out-recording R\u00b2 and coefficient variation; test position-change forecast rules. Then evaluate train-fitted candidates on validation transitions without fitting there.",
+   "parent": "H1",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "Shared model cross-validation and validation checks documented in result.",
+   "hypothesis_id": "H3",
+   "program": "pooled.py",
+   "result": "Leave-one-recording-out shared coefficients were stable: [-0.033,-0.550,3.925,-3.935,0.304], [-0.017,-0.573,3.965,-3.947,0.314], [-0.021,-0.552,3.843,-3.870,0.305]. Mean held-out acceleration R\u00b2 was about 0.27. Full-train coefficients [-0.0242,-0.5580,3.9103,-3.9170,0.3076]. Validation acceleration R\u00b2 was around 0.23\u20130.29; predicted position-change R\u00b2 >0.988 with half-acceleration step. The resulting mean all-variable one-step R\u00b2 was ~0.62.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Use the simpler shared-parameter physical model rather than per-particle fits: leave-one-recording-out coefficients are stable and validation confirms the nearest-neighbor term. For one-step prediction, use a second-order position update x+dt*v+0.5*dt^2*a, which outperforms explicit Euler on position changes. Do not add weak distant-position or cross-velocity terms.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "The final executable predictor was evaluated directly on both validation recordings.",
+   "hypothesis_id": "H3",
+   "program": "eval_model.py",
+   "result": "The submitted predictor's one-step change R\u00b2 by variable averaged 0.62424 on validation run 0 and 0.62051 on run 1; position components were 0.9880\u20130.9914 and velocity components 0.2319\u20130.2909.",
+   "verdict": "supported"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 3,
+   "text": "The workspace contains a prior tested shared Duffing-chain model and a playbook from episode 2. This episode again has 3 independent training recordings and 2 validation recordings, with state order x1\u2013x4,v1\u2013v4 and dt=0.05. The carried model predicts positions with a half-acceleration update and velocities with a shared damped-cubic nearest-neighbor force. I will treat recordings independently and re-check model choices with held-out training recordings before submitting.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 3,
+   "text": "The physical form in the carried model is credible, but because only three training runs exist, modest gains may come from estimating each particle's force coefficients separately or directly optimizing one-step changes. A useful change should improve mean per-variable one-step change R\u00b2 in leave-one-recording-out tests, not merely fit training transitions.",
+   "claim": "A less constrained target-specific one-step regression may improve held-out one-step performance over the shared physical parameterization.",
+   "prediction": "In leave-one-recording-out CV, an alternative fitted only on two recordings will have higher mean R\u00b2 over all eight state changes than the shared Duffing-chain model, with no single recording dominating the gain.",
+   "test_plan": "Compare shared vs particle-specific coefficients and direct one-step position/velocity regressions using the same three-fold recording holdout; report per-variable and mean change R\u00b2.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 3,
+   "text": "The recording-level CV script compared pooled shared chain, per-particle chain, separate neighbor coefficients, self-only and wide position terms. Pooled chain produced mean R\u00b2 0.6310 across held-out recordings (position-variable means ~0.991; velocity means ~0.272), versus 0.6309 for per-particle chain, 0.6309 separate neighbors, 0.6279 self-only, and 0.6308 wide. The more flexible alternatives did not improve meaningfully; nearest-neighbor coupling is useful.",
+   "hypothesis_id": "H1",
+   "program": "episode3_test.py",
+   "result": "Mean held-out recording R\u00b2: shared pooled chain 0.6310; target-specific chain 0.6309; separate neighbor effects 0.6309; self-only 0.6279; wide position terms 0.6308. Kinematic-only positions had R\u00b2 around 0.985\u20130.990.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 3,
+   "text": "The current cubic onsite force may omit a small systematic nonlinearity, but such additions can easily exploit correlations among these short runs. A higher-order or smooth extension is only worthwhile if its mean recording-held-out R\u00b2 improves consistently beyond the shared cubic chain.",
+   "claim": "A low-complexity nonlinear extension of the shared cubic chain may capture residual force structure and improve held-out one-step prediction.",
+   "prediction": "At least one added term will yield a higher mean R\u00b2 in all/most held-out recordings, rather than a gain confined to one recording.",
+   "test_plan": "Fit pooled shared chain force features with candidate additional powers and velocity/nonlinear-coupling terms using leave-one-recording-out evaluation, and compare fold R\u00b2 to the baseline.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 3,
+   "text": "Pooled leave-one-recording-out tests of extra force terms found nearly no benefit from x\u00b2, x\u2075, v\u00b2, v\u00b3, x\u00b7v, nonlinear neighbor terms, or a broad combined extension. The small x\u00b2\u00b7v interaction raised mean R\u00b2 from 0.63105 to 0.63156 and improved the mean in each fold (0.62858\u21920.62900, 0.63187\u21920.63229, 0.63269\u21920.63338), though the gain is very small.",
+   "hypothesis_id": "H2",
+   "program": "nonlinear_cv.py",
+   "result": "Baseline mean CV R\u00b2 0.63105; adding x_i\u00b2*v_i gives 0.63156 and improves each fold slightly. Most other additions have essentially zero effect or slightly reduce score.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 3,
+   "text": "The pooled damped cubic nearest-neighbor chain remains the most reliable structure. The only extension worth retaining is the local x_i\u00b2 v_i interaction: its small CV gain repeats in all three held-out recordings and its fitted coefficient is consistent across folds (about -0.24 to -0.28). The larger flexible feature set and target-specific parameters are not justified. I will include this term but otherwise preserve the shared model and the constant-acceleration one-step update.",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 3,
+   "text": "The x_i\u00b2v_i extension improves the held-out score only slightly, so coefficient shrinkage could reduce variance without discarding its consistent signal. The submitted model scores 0.6230, slightly above the prior 0.6224; any change should be justified by recording-held-out CV.",
+   "claim": "Mild shrinkage of the amplitude-dependent damping coefficient may improve mean held-out one-step R\u00b2 relative to the unshrunk x_i\u00b2v_i model.",
+   "prediction": "A nonzero penalty on the x_i\u00b2v_i coefficient will improve CV mean R\u00b2 in multiple held-out recordings over no penalty.",
+   "test_plan": "Use a penalty on only the x_i\u00b2v_i pooled coefficient in each leave-one-recording-out fit; compare mean one-step R\u00b2 across penalty strengths to zero penalty and the no-interaction baseline.",
+   "parent": "H2",
+   "hypothesis_id": "H3",
+   "verdict": "inconclusive",
+   "status": "open"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 3,
+   "text": "Penalizing only the x_i\u00b2v_i coefficient at strengths \u03bb=0, 0.1, 1, 10, and 100 gave indistinguishable CV means (~0.631557). The interaction coefficients barely moved (about -0.24 to -0.27), and no fold showed a meaningful shrinkage gain.",
+   "hypothesis_id": "H3",
+   "program": "shrink_cv.py",
+   "result": "Mean CV R\u00b2: 0.631557 at \u03bb=0, 0.631557 at 0.1, 0.631557 at 1, 0.631557 at 10, and 0.631557 at 100. No improvement from shrinkage.",
+   "verdict": "refuted"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 3,
+   "text": "Keep the submitted amplitude-dependent damping model unchanged. The new term improved recording-held-out CV slightly and produced validation R\u00b2 0.6230, versus the earlier model's 0.6224. Shrinking its coefficient did not affect CV; there is no evidence for another adjustment, so I will not spend the remaining submission on an unvalidated alternative.",
+   "verdict": "inconclusive"
+  }
+ ],
+ "spent_usd": 0.10368,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.6224,
+   "error": "",
+   "hypothesis": "Four particles form a 1D nearest-neighbor damped Duffing chain: dx_i/dt=v_i; dv_i/dt\u2248-0.024-0.558v_i+3.910x_i-3.917x_i^3+0.308\u2211_{j nearest}(x_j-x_i).",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.02522539999999999
+    },
+    "heldout_r2": 0.6216100780401003,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 3,
+   "val_r2": 0.623,
+   "error": "",
+   "hypothesis": "Four particles follow a shared second-order damped Duffing chain: dx_i/dt=v_i and acceleration is a cubic onsite restoring force plus linear nearest-neighbor coupling and amplitude-dependent damping (x_i^2 v_i). The fitted one-step update uses constant acceleration over dt=0.05.",
+   "supported_by": [
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.6923076923076923,
+     "recall": 0.8181818181818182,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.027547866666666754
+    },
+    "heldout_r2": 0.621830557214416,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "Episode 2/3 \u2014 particle system findings\n\n- Observed 3 independent training recordings and 2 validation recordings, 4000 rows each, sampled at dt=0.05. Always create transitions inside each recording only.\n- Supported model: second-order four-particle chain. dx_i/dt=v_i and acceleration is a damped cubic onsite force plus nearest-neighbor linear springs:\n  a_i = c0 + gamma*v_i + alpha*x_i + beta*x_i^3 + k*sum_{j nearest}(x_j-x_i).\n- All-training shared fit: c0=-0.02415, gamma=-0.55804, alpha=3.91034, beta=-3.91696, k=0.30757. Leave-one-recording-out fit coefficients were stable; acceleration held-out R\u00b2 about 0.27. Neighbor coupling improved slightly over self-only. Distant positions and cross-velocity terms were negligible / did not improve held-out prediction.\n- One-step forecast used v_next=v+dt*a and x_next=x+dt*v+0.5*dt^2*a. This achieved validation average one-step R\u00b2=0.6224, compared with the stated VAR(1) reference 0.523. Position prediction R\u00b2 was about 0.988\u20130.991; velocity R\u00b2 was only about 0.23\u20130.29, likely limited by thermal acceleration noise.\n- For the final episode, try the validated shared physical model first and avoid a broad feature library. If improving further, explore noise-aware estimation/regularization of acceleration, but use leave-one-recording-out tests and retain the simple model unless gains replicate. Do not tune to validation.\n- Evidence in lab.jsonl: H3/T3 and final predictor test T4. Submitted artifacts: graph.json, equations.json, model.py.\n"
+}

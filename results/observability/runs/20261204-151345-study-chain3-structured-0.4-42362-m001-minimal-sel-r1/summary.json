@@ -1,0 +1,403 @@
+{
+ "run_id": "20261204-151345-study-chain3-structured-0.4-42362-m001-minimal-sel-r1",
+ "kind": "study",
+ "system": "chain3",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-minimal-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "prompts/study_minimal_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04661,
+  "seconds": 145,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings \u00d72500 samples; validation 2 \u00d72500. No missing values; dt=0.1 throughout. All states dimensionless and positive. Train ranges s1 [1.070,3.763], s2 [0.0763,2.410], s3 [0.658,2.685]; validation broader (s1 0.079\u20135.033, s2 0.001\u20133.861, s3 0.001\u20132.690). Within-recording lag-1 autocorrelations are high (.978\u2013.991 train). Lagged correlation suggests strong negative s1_t\u2192s2_(t+1) and s2_t\u2192s1_(t+1), some negative s2\u2192s3, weaker s1\u2192s3 / s3\u2192others; common persistence can confound these correlations. The report prints train and validation lengths, ranges, units, missing counts, per-recording summary, autocorrelation and all lagged cross-correlations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s1 and s2 have direct effects on each other's dynamics, beyond self-dependence and s3.",
+   "prediction": "In a one-step-change equation, adding the source's linear and source\u00d7target terms to a self+other-state polynomial model will reduce held-out-recording squared error for each direction by at least 1% relative to the source-omitted model.",
+   "test_plan": "Fit nested degree-2 polynomial transition regressions on two train recordings and evaluate on the third, rotate the held-out recording; compare summed held-out SSE. Report relative SSE reduction separately for each direction.",
+   "statistic": "LO-recording-out relative held-out SSE reduction for s1\u2192s2 and s2\u2192s1",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s2",
+     "present": true
+    },
+    {
+     "source": "s2",
+     "target": "s1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "edge_test.py",
+   "hypothesis_id": "H1",
+   "result": "LO-recording-out relative SSE reductions: s1\u2192s2=0.132108, s2\u2192s1=0.272019; minimum=0.132108.",
+   "value": 0.1321079400962564,
+   "alternatives": "A shared unmodeled driver or correlation of state variables along trajectories could still explain part of these gains. Holding out whole recordings rules out simple within-recording leakage and shows the effect generalizes across the three training runs, but does not eliminate hidden common causes. Degree-2 terms make this predictive, not definitive causal, evidence.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s2 directly affects s3 dynamics, beyond s1 and s3 self-dependence.",
+   "prediction": "Omitting s2 from a degree-2 state polynomial for \u0394s3 will worsen leave-one-recording-out training prediction; relative SSE reduction exceeds 1%.",
+   "test_plan": "For each held-out recording, fit full and source-omitted one-step \u0394s3 regressions on remaining recordings using degree-2 polynomial terms. Sum test SSE over folds.",
+   "statistic": "LO-recording-out relative held-out SSE reduction for s2\u2192s3",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "edge_test.py",
+   "hypothesis_id": "H2",
+   "result": "LO-recording-out relative SSE reduction for s2\u2192s3=0.059944 (threshold 0.01). Other screening reductions: s1\u2192s3=0.000334, s3\u2192s1=0.000142, s3\u2192s2=0.066880.",
+   "value": 0.05994354166137923,
+   "alternatives": "Trajectory-wide shared causes and omitted nonlinear terms could explain some improvement; whole-recording holdout supports transferable predictive contribution but not intervention-level causality. The substantial s3\u2192s2 score also indicates that the exploratory graph may include feedback.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s1 has negligible direct predictive contribution to s3, and s3 has negligible direct predictive contribution to s1, conditional on the other measured states.",
+   "prediction": "For each direction, excluding the source changes leave-one-recording-out degree-2 transition prediction by less than 1% in relative held-out SSE.",
+   "test_plan": "Compute source-omission LO-recording-out reductions for s1\u2192s3 and s3\u2192s1 using edge_test.py; use the larger of the two reductions as the statistic. This is a predictive negligibility screen, not an intervention test.",
+   "statistic": "maximum LO-recording-out relative held-out SSE reduction for s1\u2192s3 and s3\u2192s1",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": false
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "edge_test.py",
+   "hypothesis_id": "H3",
+   "result": "Maximum LO-recording-out relative held-out SSE reduction among s1\u2192s3 and s3\u2192s1 was 0.000334; individual reductions 0.000334 and 0.000142.",
+   "value": 0.0003344365013533364,
+   "alternatives": "The screen controls for the other measured states and generalizes across held-out runs, but a nonlinear effect not represented by degree-2 terms or an interaction under a different state range could be missed. Supports negligible incremental predictive effect within these runs, not universal absence of causation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "s3 directly contributes to s2 dynamics, beyond s1 and s2.",
+   "prediction": "Adding s3's degree-2 features to a transition model for \u0394s2 reduces LO-recording-out SSE by more than 1%.",
+   "test_plan": "Use source-omission LO-recording-out degree-2 polynomial test already implemented in edge_test.py; compare full vs source omitted for s3\u2192s2.",
+   "statistic": "LO-recording-out relative held-out SSE reduction for s3\u2192s2",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s3",
+     "target": "s2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "edge_test.py",
+   "hypothesis_id": "H4",
+   "result": "LO-recording-out relative held-out SSE reduction for s3\u2192s2=0.066880.",
+   "value": 0.06687990309536171,
+   "alternatives": "This conditionally useful prediction is replicated across held-out recordings but may reflect omitted common drivers or model misspecification; it does not establish intervention causality. Whole-recording holdout mitigates within-run overfitting.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H5: A modest ridge penalty on the standardized quadratic transition library improves whole-recording-out prediction over unregularized degree-2 OLS, suggesting that some quadratic coefficients overfit the three training trajectories.",
+   "claim": "Ridge regression with standardized features and penalty alpha=0.01 yields at least a 2% reduction in aggregate leave-one-recording-out SSE versus quadratic OLS.",
+   "prediction": "The aggregate relative LO-recording-out SSE reduction (OLS SSE minus ridge SSE, divided by OLS SSE) exceeds 0.02.",
+   "test_plan": "For each of the three held-out recordings, fit the degree-2 increment model on the other two recordings, standardize library columns using only the training fold, fit OLS and ridge alpha=0.01 (unpenalized intercept), then aggregate squared errors over held-out transitions and all targets.",
+   "statistic": "LO-recording-out relative SSE reduction, ridge alpha=0.01 vs quadratic OLS",
+   "op": ">",
+   "threshold": 0.02,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "Fold-standardized quadratic ridge with alpha 0.01 was effectively identical to OLS in three-fold held-recording-out prediction; the preregistered meaningful improvement was not observed.",
+   "op": ">",
+   "threshold": 0,
+   "program": "ridge_test.py",
+   "hypothesis_id": "H5",
+   "result": "ols_sse=50.07030627752766; ridge_sse=50.07030099779828; relative_reduction=1.0544631696214276e-07",
+   "value": 1.0544631696214276e-07,
+   "alternatives": "This null improvement may reflect the penalty being too small relative to the number of training transitions, and only tests one fixed penalty. It does not establish that regularization never helps; it does show alpha 0.01 is not a useful choice under this prespecified scaling.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H6: The conditional predictive contribution of s2 to s3 is not confined to one training recording; omitting s2 from the quadratic increment model raises held-recording SSE by more than 1% in every leave-one-recording-out fold.",
+   "claim": "For s2\u2192s3, each of the three held-recording-out folds has relative SSE reduction greater than 0.01 when adding s2 polynomial features conditional on s1 and s3.",
+   "prediction": "The minimum over held-out recordings of relative SSE reduction from including s2 in s3's quadratic transition regression exceeds 0.01.",
+   "test_plan": "On each held-out recording, fit target s3's degree-2 current-state increment regression on the other recordings; compare full model with a reduced model omitting all terms containing s2; calculate per-fold relative SSE reduction and take the minimum.",
+   "parent": "H2",
+   "statistic": "minimum held-recording-out relative SSE reduction for s2\u2192s3",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s2",
+     "target": "s3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "text": "The s2\u2192s3 contribution replicated with positive predictive improvement in every held-recording-out fold; the weakest fold reduction was 5.55%, well over the 1% criterion.",
+   "op": ">",
+   "threshold": 0.01,
+   "program": "replicate_h2.py",
+   "hypothesis_id": "H6",
+   "result": "fold relative SSE reductions: recording 0=0.0572128800, recording 1=0.0555078399, recording 2=0.0671171883; minimum=0.0555078399",
+   "value": 0.055507839894361394,
+   "alternatives": "Shared unobserved forcing or time-varying state could contribute to conditional prediction; model misspecification is also possible. Using the same degree-2 screen, separate held-out recordings reduces trajectory leakage and recording-specific explanation, but does not provide an intervention or eliminate common causes.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "H7: Enforcing the two practically absent H3 directions in the quadratic transition equations costs less than 1% in aggregate leave-one-recording-out SSE relative to the unrestricted quadratic model.",
+   "claim": "The graph-consistent quadratic model omitting all s3-dependent terms from s1 dynamics and all s1-dependent terms from s3 dynamics increases LO-recording-out SSE by less than 1%.",
+   "prediction": "(structured SSE \u2212 full SSE) / full SSE is below 0.01 across pooled held-out transitions and targets.",
+   "test_plan": "Run three-fold whole-recording-out fits of the quadratic increment model. In the structured fit, remove every polynomial feature containing s3 for target s1 and every feature containing s1 for target s3; leave s2's equation unrestricted. Compare pooled held-out SSE to unrestricted fits.",
+   "parent": "H3",
+   "statistic": "relative LO-recording-out SSE increase from H3 graph-consistent restriction",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "s1",
+     "target": "s3",
+     "present": false
+    },
+    {
+     "source": "s3",
+     "target": "s1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "text": "Imposing the H3 omissions costs only 0.016% of pooled held-recording-out SSE, below the preregistered 1% bound. This supports building an equation model aligned to the screened graph.",
+   "op": "<",
+   "threshold": 0.01,
+   "program": "graph_restriction_test.py",
+   "hypothesis_id": "H7",
+   "result": "full_sse=50.07030627752766; structured_sse=50.07828497819707; relative_increase=0.0001593499473556391",
+   "value": 0.0001593499473556391,
+   "alternatives": "Only three folds and the same quadratic function class are tested; weak effects might appear outside the visited states or in a better-specified model. The small observed cost establishes practical predictive compatibility, not a universal causal null.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep a quadratic increment model, but enforce the H3 practical absences in s1 and s3 equations: the training-only LO-recording-out test found only a 0.016% SSE cost. Retain all four positively screened cross-directions and update confidence in s2\u2192s3 with its foldwise replication. Disregard weak ridge alpha=0.01 since it did not help. Fit all coefficients on training data only, then use check and the final allowed submission.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Unknown rival The cross-correlations are only due to persistence/shared trajectory and s3, with no direct s1\u2194s2 terms.."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04661,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2457,
+   "error": "",
+   "hypothesis": "The main predictive interactions are reciprocal s1\u2194s2 and s2\u2194s3. The degree-2 polynomial one-step transition model is fit on training data; conditional leave-one-recording-out screening finds negligible incremental contributions for s1\u2194s3. Effects should be interpreted as predictive evidence rather than definitive intervention causality.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.26666666666666666,
+     "recall": 1.0,
+     "terms_found": 30,
+     "terms_true": 8,
+     "median_rel_error": 0.14323254836761035
+    },
+    "heldout_r2": 0.168783292427754,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2517,
+   "error": "",
+   "hypothesis": "The system is best represented over the observed range by a quadratic one-step increment model. Conditional recording-held-out screens support reciprocal s1\u2194s2 effects and s2\u2194s3 effects; s1\u2194s3 directions are practically negligible under the screened model. Foldwise replication strengthens s2\u2192s3, and enforcing the two absence directions costs only 0.016% LO-recording-out SSE. The model imposes those absences explicitly and uses training-fitted coefficients.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.36363636363636365,
+     "recall": 1.0,
+     "terms_found": 22,
+     "terms_true": 8,
+     "median_rel_error": 0.1176783133456106
+    },
+    "heldout_r2": 0.1687534709895617,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.16390922722500278
+ },
+ "notes": "# Episode 1 notes \u2014 chain3\n\n## Evidence and current submission\n- Data: 3 train and 2 validation recordings, each 2500 points, dt=0.1, no missing values. Validation explores more extreme states than train.\n- Observation script `report.py`: autocorrelation is high; lagged correlation alone is confounded by persistence.\n- H1/T1: degree-2 transition model leave-one-recording-out omission screen supports reciprocal predictive contributions s1\u2192s2 and s2\u2192s1 (relative SSE reductions 0.1321, 0.2720).\n- H2/T2: s2\u2192s3 contribution reduction 0.05994. Also screened s1\u2192s3=0.000334.\n- H4/T4: s3\u2192s2 reduction 0.06688.\n- H3/T3: maximum of s1\u2192s3 and s3\u2192s1 reductions was 0.000334, below the preregistered 0.01 practical threshold. This is limited to the degree-2 predictive screen / recorded ranges, not proof of universal causal absence.\n- Submitted `graph.json`, `equations.json`, `model.py` with a quadratic one-step \u0394-state regression (derivative coefficients in equations.json are fitted \u0394 coefficients divided by dt). Validation one-step R\u00b2=0.2457, above VAR(1) reference 0.1639.\n- The full degree-2 one-step model had much better validation R\u00b2 than degree 1 (0.2457 vs 0.1639), while degrees 3 and 4 generalized poorly (degree 3 avg 0.0971, degree 4 avg -1.016). Validation exposes a broader range, so avoid high-degree extrapolative fits.\n\n## Next episode agenda\n1. Build on H1\u2013H4, don't restart. If another submission is available, first run `check` on current files for rollout and push stability; the episode ended before this could be done.\n2. Keep degree 2 as baseline; inspect shrinkage/regularization or stability constraints and compare against current validation performance only through permitted submission feedback.\n3. Investigate whether a lower-complexity interaction structure retains performance; use whole-recording held-out validation, and be alert to training/validation range shift.\n4. Treat edge omissions as conditional predictive screening, not intervention-level causal proof. Consider a nonlinear or smooth conditional screen for the two weak directions if budget allows.\n"
+}

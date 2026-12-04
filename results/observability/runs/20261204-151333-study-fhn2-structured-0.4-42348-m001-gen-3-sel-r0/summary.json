@@ -1,0 +1,190 @@
+{
+ "run_id": "20261204-151333-study-fhn2-structured-0.4-42348-m001-gen-3-sel-r0",
+ "kind": "study",
+ "system": "fhn2",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-gen-3-sel-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 1,
+  "submissions": 0,
+  "spent_usd": 0.02835,
+  "seconds": 99,
+  "observations": 1,
+  "hypotheses": 2,
+  "tests": 2,
+  "decisions": 1,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Exact output from report.py:\n[train] source=CSV; native-file cleaning=not applicable; columns=['recording', 't', 'a1', 'b1', 'a2', 'b2']; units=dimensionless; declared dt=0.1 time units\nrows=9000 recordings=3 missing_by_column={'recording': 0, 't': 0, 'a1': 0, 'b1': 0, 'a2': 0, 'b2': 0}\nlengths= {'0': 3000, '1': 3000, '2': 3000}\nranges= {'a1': (-2.05014, 1.94815), 'b1': (-0.488249, 1.61162), 'a2': (-2.05762, 1.99304), 'b2': (-0.473565, 1.60376)}\ncadence= {'0': [0.0999999999999659, 0.09999999999999432, 0.09999999999999787, 0.09999999999999964, 0.09999999999999987, 0.09999999999999998, 0.1, 0.10000000000000003, 0.10000000000000009, 0.10000000000000053, 0.10000000000000142, 0.10000000000000853, 0.10000000000002274], '1': [0.0999999999999659, 0.09999999999999432, 0.09999999999999787, 0.09999999999999964, 0.09999999999999987, 0.09999999999999998, 0.1, 0.10000000000000003, 0.10000000000000009, 0.10000000000000053, 0.10000000000000142, 0.10000000000000853, 0.10000000000002274], '2': [0.0999999999999659, 0.09999999999999432, 0.09999999999999787, 0.09999999999999964, 0.1, 0.10000000000000003, 0.10000000000000009, 0.10000000000000053, 0.10000000000000142, 0.10000000000000853, 0.1000000000000",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one cross-unit state variable provides a useful conditional predictive association with a target's one-step derivative beyond the target unit's local cubic/linear state terms; this is a predictive group claim, not causal identification. Candidate pairs are the eight directed cross-unit edges between {a1,b1} and {a2,b2}.",
+   "prediction": "A least-squares derivative model trained on recording 0 with all cross-unit linear terms will reduce aggregate held-out derivative MSE on recordings 1 and 2 by more than 1% relative to a preregistered local-only baseline.",
+   "test_plan": "Fit each target dX/dt from [1, a_target, a_target^3, b_sameunit] (baseline) and additionally the two states in the other unit (full), on recording 0 only. Use fixed unregularized OLS and no selection after seeing holdout. Evaluate on recordings 1 and 2 separately and jointly, never crossing recording boundaries. Statistic is pooled heldout relative MSE reduction 1-SSE_full/SSE_base; threshold >0.01. Group result is at-least-one only and decides no individual edge. Sequential autocorrelation means rows are not independent; using unused recordings addresses fitting overfit somewhat but with only two test runs this is exploratory predictive evidence; no p-value or causal claim.",
+   "statistic": "pooled heldout derivative MSE reduction 1-SSE(full)/SSE(local)",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "b1",
+     "target": "a2",
+     "present": true
+    },
+    {
+     "source": "a1",
+     "target": "b2",
+     "present": true
+    },
+    {
+     "source": "b1",
+     "target": "b2",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "a2",
+     "target": "b1",
+     "present": true
+    },
+    {
+     "source": "b2",
+     "target": "b1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "group_screen.py",
+   "hypothesis_id": "H1",
+   "result": "Local-only pooled heldout SSE=644.6992016887046; with cross-unit linear terms SSE=572.2592912065855; relative reduction=0.11236233935511675. Per-target heldout reduction: a1 rec1 0.2145668765, rec2 0.2375226786; b1 rec1 -0.0062358999, rec2 -0.0004634907; a2 rec1 0.1756022996, rec2 0.2079975339; b2 rec1 -0.0002785019, rec2 -0.0000063913.",
+   "value": 0.11236233935511675,
+   "alternatives": "This establishes only cross-unit predictive usefulness in the finite differenced derivative model, not a causal edge. High temporal autocorrelation and correlated oscillator states can confound interpretation; training one whole recording and evaluating on two separate runs prevents direct row-wise leakage and some overfit but has only two independent test recordings. Local polynomial misspecification could make cross-unit variables proxies for omitted nonlinear terms; no uncertainty interval or formal multiple testing is claimed. The group is at-least-one, so individual candidates remain undecided.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Both fast cross-unit pairings a2\u2192one-step derivative of a1 and a1\u2192one-step derivative of a2 add predictive value conditional on each target's own cubic and within-unit companion state. These are conditional predictive associations, not identified causal effects. This confirmation follows H1's group screen but reuses its two holdout recordings, so multiplicity/selection remains a serious limitation.",
+   "prediction": "For each direction, including only the counterpart fast variable in the local model (not the entire cross-unit group) reduces pooled heldout derivative SSE on recordings 1 and 2 by at least 5% versus local-only, with training on recording 0.",
+   "test_plan": "Fit local OLS [1,target fast state,target fast state cubed,target's own slow companion], and a single added counterpart fast state term, on training recording 0. Test predictions on complete separate recordings 1 and 2; calculate each directional pooled heldout relative SSE reduction. Both edges are required: preregister statistic as the minimum of the two reductions, threshold >0.05. No inference from sample-size-based p-values because rows are serially dependent. Separate recordings address direct in-run leakage, but two holdout runs have low independent replication; reuse after group screening does not account for selection. This is conditional predictive evidence only; observational control is not intervention.",
+   "parent": "H1",
+   "statistic": "minimum of the 2 directional pooled heldout relative SSE reductions",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "a2",
+     "target": "a1",
+     "present": true
+    },
+    {
+     "source": "a1",
+     "target": "a2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "pair_confirm.py",
+   "hypothesis_id": "H2",
+   "result": "For a2\u2192a1 derivative: coefficient +0.3066663; pooled heldout baseline SSE 175.7415729805238 vs added-pair SSE 135.98540552274787, reduction 0.22621948115931478 (recordings 1 and 2 reductions .2145535988 and .2375232914). For a1\u2192a2 derivative: coefficient +0.2955324; pooled baseline SSE 172.89024423969332 vs added-pair SSE 139.31494950745588, reduction 0.19420005379649408 (recordings 1 and 2 reductions .1784952319 and .2093176027). Minimum statistic=0.19420005379649408.",
+   "value": 0.19420005379649408,
+   "alternatives": "Both individual terms improve predictions in each test run, but this is not causal identification. The conditioning baseline may omit relevant dynamics; correlated states / common coupling make proxy explanation plausible. Autocorrelation is not treated as independent sample evidence; train/test by recording limits leakage, but there are only two evaluation recordings. Importantly, the pair directions were highlighted by the preceding group screen and tested on those same heldout runs, so this is selected follow-up and its apparent replication is not independent confirmation or multiplicity-controlled. No observational test eliminates latent common causes.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "H1's group result localizes the useful cross-unit predictive signal to the fast a variables; the individually tested reciprocal fast pair H2 has strong repeated held-out prediction gains but remains selected observational evidence, not intervention causality. I built a sparse Euler candidate using FHN-like local terms plus those two fast cross terms. The tiny b^3 estimates are not worth retaining as a slow-state nonlinearity; simplify each b equation to affine in own b and own a. All graph pairs remain listed because untested edges cannot be omitted as verified absences. Next run the training-only consequence check; episode 2 should revisit slow cross-unit edges and independent confirmation/causal rival.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.02835,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1997185, Requested 23611. Please try again in 624ms. Visit",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "reference": {
+  "var1_validation_r2": 0.31418492806963216
+ },
+ "notes": "# Notes\n"
+}

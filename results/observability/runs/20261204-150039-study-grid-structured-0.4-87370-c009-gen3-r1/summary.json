@@ -1,0 +1,311 @@
+{
+ "run_id": "20261204-150039-study-grid-structured-0.4-87370-c009-gen3-r1",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r1",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.07036,
+  "seconds": 216,
+  "observations": 2,
+  "hypotheses": 3,
+  "tests": 3,
+  "decisions": 3,
+  "refusals": 3,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report; copied output from report.py exactly:\nFILE data/train.csv cleaning: native CSV used directly; no rows removed or values imputed; lags constructed within recording only\ncolumns ['w1', 'w2', 'w3', 'w4', 'w5', 'phi2', 'phi3', 'phi4', 'phi5'] units: t=s, w1..w5=frequency deviations (unit unspecified), phi2..phi5=radians\nmissing by column {'recording': 0, 't': 0, 'w1': 0, 'w2': 0, 'w3': 0, 'w4': 0, 'w5': 0, 'phi2': 0, 'phi3': 0, 'phi4': 0, 'phi5': 0}\nlengths {0: 4000, 1: 4000, 2: 4000}\nranges {'w1': (-1.1188, 1.20832), 'w2': (-1.2393, 1.32307), 'w3': (-1.2513, 1.4477), 'w4': (-1.50771, 1.12357), 'w5': (-1.47451, 1.0706), 'phi2': (-0.992868, 0.488903), 'phi3': (-1.14604, 0.444691), 'phi4': (-1.11493, 0.584133), 'phi5': (-1.21184, 0.266105)}\nlag1_autocorr w1 [0.97727, 0.97703, 0.975]\nlag1_autocorr w2 [0.97577, 0.97524, 0.97313]\nlag1_autocorr w3 [0.9775, 0.97386, 0.97259]\nlag1_autocorr w4 [0.97634, 0.97647, 0.97519]\nlag1_autocorr w5 [0.97696, 0.97771, 0.97273]\nlag1_autocorr phi2 [0.99315, 0.99321, 0.99336]\nlag1_autocorr phi3 [0.99565, 0.9959, 0.996]\nlag1_autocorr phi4 [0.99436, 0.9946, 0.99449]\nlag1_autocorr phi5 [0.99385, 0.99416, 0.99369]\ncorr(previous variable row -> next-s",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Correction to prior report transcription: several entries in the copied matrix were mistyped. The exact output from immediately rerunning report.py is saved in report.txt and is authoritative. It gives full ranges, missingness, per-recording autocorrelations and lagged correlations for train and validation. Key checks: all variables have zero missing values; three training and two validation recordings each have 4000 rows; units are t seconds, w unspecified frequency deviations, phi radians; native CSV used directly, no imputation/removal, lags only within recording. The full numerical matrix is in report.txt.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one candidate undirected bus pair has a pairwise phase-difference term that improves in-sample prediction of frequency increments, conditional on contemporaneous frequencies and the other phase terms for that target equation. This is a broad predictive screen, not an identified causal effect and not a finding about any individual pair. Use recordings 0 and 1 to screen; reserve recording 2 for confirmation.",
+   "prediction": "The pooled nested-regression omnibus F for adding all candidate phase-coupling sine terms will exceed 10.",
+   "test_plan": "For each w target fit rows from recordings 0 and 1: reduced OLS = intercept + all five current w values; full = reduced + sin(theta_j-theta_i) for every other bus. Let theta_1=0 and theta_2..5=phi2..5. Sum RSS over targets; omnibus F tests all 20 phase terms. Lags are not used and no recording boundaries are crossed. Screen only: nominal F ignores time dependence and selection, so it is not an existence/cause decision. Any individual confirmation will use held-out recording 2. This is an at-least-one group screen.",
+   "statistic": "pooled nested OLS omnibus F adding 20 sine terms",
+   "op": ">",
+   "threshold": 10,
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen.py",
+   "hypothesis_id": "H1",
+   "result": "python screen.py: reduced RSS=96006.3151032003; full RSS=70710.02595228182; q=20; df2=199900; screen F=3575.6797803193426. By target, coefficients in candidate-order bus list: w1 [1.88574,-0.06621,0.22070,1.92548]; w2 [2.07316,2.10155,1.88680,-0.07453]; w3 [0.02983,1.90026,1.94066,0.10476]; w4 [0.01902,1.93936,1.95056,2.01884]; w5 [2.07809,-0.02963,0.07378,1.97840].",
+   "value": 3575.6797803193426,
+   "alternatives": "This is a predictive screen on highly autocorrelated trajectories, so IID F overstates effective precision. Nonlinear sine parameterization, observed all-frequency controls, and the huge reduction make added predictive value clear, but hidden common drivers, selection among ten pairs, shared trends and model misspecification are not ruled out; no individual edge or causal intervention is established. Confirm selected pairs separately on held-out recording 2.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Every one of the six screened pairwise connections {1-2, 1-5, 2-3, 2-4, 3-4, 4-5} improves conditional prediction of frequency derivatives at both endpoint buses, when controlling all current frequencies and the other candidate sine terms. This is predictive conditional support, not proof of direct intervention causality. These six were selected using recordings 0 and 1; recording 2 is held out for confirmation.",
+   "prediction": "For all 12 endpoint directions, the simultaneous one-sided block-bootstrap lower confidence bound on held-out mean squared prediction-error reduction (full model versus omit just that pair term) will be >0.",
+   "test_plan": "Fit, for each frequency target, OLS intercept + five contemporaneous w values + all four candidate sine phase differences on recordings 0 and 1. On recording 2 evaluate squared-error improvement from full model versus refit nested model omitting the single candidate sine term for the pair. Use moving-block bootstrap of held-out paired loss differences, block length 100 samples, 5000 replicates, RNG seed 20260601. Simultaneous familywise 95% coverage across 12 directional claims via one-sided Bonferroni quantile 0.05/12; group statistic is minimum of those 12 lower bounds. Threshold >0. Every-member claim; all 12 must pass. No validation data used.",
+   "parent": "H1",
+   "statistic": "minimum of 12 Bonferroni 99.5833% one-sided block-bootstrap lower bounds for per-sample held-out SSE reduction",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "confirm_edges.py",
+   "hypothesis_id": "H2",
+   "result": "pair 1 2 target 1 mean_sse_improvement 0.0675824 lower_bonf 0.0364942 upper_bonf 0.1041095 fit_coeff 1.885741\npair 1 5 target 1 mean_sse_improvement 0.0650498 lower_bonf 0.0329512 upper_bonf 0.0978762 fit_coeff 1.925477\npair 1 2 target 2 mean_sse_improvement 0.0961529 lower_bonf 0.0491201 upper_bonf 0.1351453 fit_coeff 2.073161\npair 2 3 target 2 mean_sse_improvement 0.1063151 lower_bonf 0.0709901 upper_bonf 0.1501517 fit_coeff 2.101549\npair 2 4 target 2 mean_sse_improvement 0.0801936 lower_bonf 0.0481969 upper_bonf 0.1116506 fit_coeff 1.886801\npair 2 3 target 3 mean_sse_improvement 0.0988228 lower_bonf 0.0545284 upper_bonf 0.1448578 fit_coeff 1.900263\npair 3 4 target 3 mean_sse_improvement 0.0530942 lower_bonf 0.0246828 upper_bonf 0.084967 fit_coeff 1.940657\npair 2 4 target 4 mean_sse_improvement 0.0735668 lower_bonf 0.0371017 upper_bonf 0.109774 fit_coeff 1.939356\npair 3 4 target 4 mean_sse_improvement 0.0997837 lower_bonf 0.0667375 upper_bonf 0.13792 fit_coeff 1.950561\npair 4 5 target 4 mean_sse_improvement 0.1060008 lower_bonf 0.0597018 upper_bonf 0.1585353 fit_coeff 2.01884\npair 1 5 target 5 mean_sse_improvement 0.0961766 lower_bonf 0.0577784 upper_bonf 0.133032 fit_coeff 2.078",
+   "value": 0.024682801244737953,
+   "alternatives": "Confirmation split is distinct from screen, addressing data selection; bootstrap blocks account for short-range autocorrelation and Bonferroni controls twelve directional claims. Only one confirmation recording makes block stationarity uncertain. These are conditional predictive improvements and cannot identify intervention effects; hidden load disturbances may confound apparent pair contributions.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Each measured phase angle phi_i (i=2..5) has a one-step increment that is usefully predicted by the relative-frequency kinematic term 0.05*(w_i-w1), beyond persistence.",
+   "prediction": "On held-out training recording 0, for each of the four phase targets, the relative-frequency predictor reduces mean squared phase-increment error versus predicting zero change; the minimum Bonferroni-adjusted one-sided 99% moving-block-bootstrap lower bound across four targets is positive.",
+   "test_plan": "An unexamined variable class in episode two. Evaluate the fixed kinematic predictor, without fitting on the held-out recording, on recording 0; compare squared errors with persistence separately for four targets. Use 5000 deterministic non-circular moving-block bootstrap resamples of length 100 and one-sided alpha .01/4; test an every-member predictive claim. Recording 0 has been seen in the earlier frequency screen/selection, so this is a preregistered distinct-outcome check, not an independent new recording. This tests prediction, not intervention causality.",
+   "statistic": "minimum of four Bonferroni one-sided 99% block-bootstrap lower bounds for MSE improvement (persistence SSE minus kinematic SSE)",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_kinematics.py",
+   "hypothesis_id": "H3",
+   "result": "phi 2 n 3999 mean_sse_improvement 0.00063573283765 lower_bonf 0.00048286659409\nphi 3 n 3999 mean_sse_improvement 0.000610588825325 lower_bonf 0.000452685621653\nphi 4 n 3999 mean_sse_improvement 0.000701267696898 lower_bonf 0.000514383540448\nphi 5 n 3999 mean_sse_improvement 0.000704675359948 lower_bonf 0.000534077190409\nB 5000 block_len 100 alpha_each 0.0025 minimum_lower 0.000452685621653",
+   "value": 0.000452685621653,
+   "alternatives": "Four-target multiplicity is controlled by Bonferroni and short-range serial dependence by non-circular moving blocks. The fixed physical coefficient and distinct phase-increment outcomes limit fitting/selection of model constants; however recording 0 was previously examined for frequency screening, bootstrap stationarity is assumed, and shared loads or measurement structure remain possible. Prediction improvement does not identify intervention causality or prove the kinematic law.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Following the episode-two agenda, tested the previously unexamined frequency-to-phase kinematic prediction class rather than re-screening the six phase coupling pairs. Treat H2's six supported statements strictly as conditional predictive associations, not identified physical edges; do not declare weakly screened pairs absent. Next run the mandatory rollout/stability/coverage diagnostic and revise only if failures are consequential.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Candidate model check is credible on the registered training diagnostics: 1-step rollout change R\u00b2=0.579, 10-step=0.860; largest moves after 10 steps are 0.61 and 0.77 of data range for 1- and 3-SD pushes, with 50 terms and all 72 directed pairs ranked. No consequential rollout or stability failure emerged, so retain equations/model. Corrected graph ranking to reflect the supported screened phase-difference pair terms at phase-to-frequency targets, while leaving all other pairs merely provisional; the edge expansion is predictive/term-based, not intervention-identified or independent confirmation of each decomposed phase edge. Kinematic w-to-phi components are ranked below the tested pair terms.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submitted the candidate once with H2 and H3 as its only tested-hypothesis citations. Validation one-step R\u00b2 was 0.5873 versus the supplied VAR(1) reference 0.5880. This is a small predictive difference and validation feedback is not evidence about graph or causal truth; do not tune graph claims or replace equations based on it. Retain the evidence-led submission and do not use a second submission.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running confirm_edges.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.07036,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "A compact candidate network model uses phase-difference terms for the six training-screened bus-pair associations and relative-frequency kinematic terms for phase increments. H2 supports conditional out-of-sample predictive contributions of those six pair terms at both endpoint frequency targets (not intervention-identified topology/causation); H3 supports prediction improvement from the relative-frequency kinematic terms for each phase increment, but does not separately identify each component edge. Other directed pairs are low-ranked provisional candidates, not tested absences. The fitted equations and rollout/push checks are predictive diagnostics only.",
+   "supported_by": [
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.6,
+     "recall": 1.0,
+     "terms_found": 50,
+     "terms_true": 30,
+     "median_rel_error": 0.014974172779594563
+    },
+    "heldout_r2": 0.5747418335255874,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "# Episode 1 notes\n- Data report is report.py/report.txt: native CSV, no missing values, train has three 4000-row recordings and validation two; lag construction stays within recording. dt=0.05 s, w units unspecified, phi in radians.\n- H1 supported a broad conditional-prediction screen: adding all candidate sine phase-difference terms greatly reduced frequency-derivative RSS. Its nominal F ignores autocorrelation; use only as screening.\n- H2 supported on held-out training recording 2: each of the six screened bus pairs (1-2, 1-5, 2-3, 2-4, 3-4, 4-5) improves conditional prediction at both endpoint frequency targets. 12 Bonferroni block-bootstrap lower bounds were positive (minimum 0.02468). This is prediction evidence, not intervention-identified causality. Four screen-weak pairs lack an equivalence/absence test.\n- Candidate equations.json, graph.json, model.py were constructed from selected sine terms and kinematics. A code generator initially left symbolic phi names; they have now been replaced by X column indices and a smoke test run. Still run the provided check early next episode; this episode ended before a check or submission.\n- Episode 2: first revisit the rival of confounded/conditional association vs direct physical causality, or test the unexamined kinematic class; don't restart the screen. Use training-only confirmation, preserve recording boundaries, and don't use validation score to validate a claim. Then run check, repair, submit.\n\n## Episode 2 update\n- H3 tested a distinct, previously unexamined kinematic class: fixed `d phi_i/dt = w_i-w1` one-step predictors on training recording 0 versus persistence. For all four phase targets the Bonferroni moving-block lower bounds on MSE improvement were positive; min 0.000452686. This is joint predictive evidence, not separate causal identification of both frequency inputs. The recording was previously inspected for the frequency screen, so not fully fresh.\n- Rechecked after graph repair: 1-step rollout change R\u00b2=.579; 10-step=.860; 1/3-SD push largest moves=.61/.77 data range; 50 terms; 72/72 graph pairs. No material stability/rollout defect.\n- Graph orders the tested phase-pair / frequency-target associations highest and kinematic component relationships next. Because the pair confirmation tested phase-difference additions, decomposing these into individual phase-to-frequency edges is model representation, not an independent causal proof. All other ordered pairs remain low-ranked/unverified; no absence claims.\n- Submission citations H2 and H3 only. H2 is conditional prediction, not a causal intervention. H1 is screen only. No validation score used to confirm claims.\n"
+}

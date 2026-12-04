@@ -1,0 +1,202 @@
+{
+ "run_id": "20261204-132438-study-climate-structured-0.2-70754-c002-five-systems-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "E007",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.2.1",
+ "protocol": "structured-0.2",
+ "tag": "c002-five-systems-r0",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05818,
+  "seconds": 149,
+  "observations": 3,
+  "hypotheses": 3,
+  "tests": 4,
+  "decisions": 2,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Inspected native NOAA files: Ni\u00f1o 3.4 and SOI are year-plus-12-month tables, WWV has date/volume/anomaly columns, and wpac850 contains distinct ORIGINAL DATA and ANOMALY sections. The requested complete interval is expected to be 1980\u20132015; transitions must be formed only between consecutive months within that interval. Playbook reports prior stateless quadratic ridge outperforming VAR(1), while cautions about regime shifts and causal direction ambiguity.",
+   "program": "shell inspection of data/raw files and playbook.md",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A shrinkage-regularized quadratic function of the current four-dimensional state predicts monthly changes better than a linear VAR(1), without lag context.",
+   "prediction": "A quadratic ridge change model should score above the linear model on a late blocked interval; alpha around 100 should prevent severe nonlinear overfit.",
+   "test_plan": "Parse the requested contiguous monthly records from native files, fit degree-1/2/3 standardized polynomial ridge models to 1980\u20132009 transitions, and compare per-variable change R\u00b2 on 2010\u20132015. Inspect degree and penalty sensitivity; do not difference across gaps.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "program": "fit.py",
+   "hypothesis_id": "H1",
+   "result": "Parsing yielded exactly 432 contiguous complete monthly rows, Jan 1980\u2013Dec 2015. On transitions whose starting month is 2010\u20132015, unregularized linear VAR change-R\u00b2 averaged 0.15475; quadratic ridge (degree 2, alpha=100, training-standardized features) averaged 0.20453 (per-variable [0.2648, 0.3251, 0.0498, 0.1784]). Degree 3 previously performed substantially worse (severe wind/SOI overfit). Quadratic alpha 30 achieved 0.1980. Training-only feature scaling was used in fit.py.",
+   "verdict": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The ocean recharge oscillator produces reciprocal predictive coupling: warm-water volume contributes to Ni\u00f1o 3.4 changes, and Ni\u00f1o 3.4 contributes to WWV changes; wind850 also provides atmospheric forcing information for Ni\u00f1o.",
+   "prediction": "On the 2010\u20132015 block, ablating all feature terms involving WWV (or wind850) should reduce the quadratic model's Ni\u00f1o change R\u00b2; ablating Ni\u00f1o terms should reduce WWV change R\u00b2.",
+   "test_plan": "Using the same train-only standardized degree-2 ridge fit, repeat target-wise validation evaluation after removing every predictor term involving each candidate source variable, retaining the intercept. Treat this as predictive evidence only, since correlated indices do not identify causal direction.",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "program": "ablate.py",
+   "hypothesis_id": "H2",
+   "result": "Quadratic alpha-100 full model validation R\u00b2: Ni\u00f1o change 0.2648, WWV change 0.3251. For Ni\u00f1o change, excluding WWV terms reduced R\u00b2 to 0.0920; excluding wind850 reduced it to 0.2121. For WWV change, excluding Ni\u00f1o terms reduced R\u00b2 to 0.1772. In contrast, deleting wind850/WWV from other outputs gave small or negative effects. These are conditional predictive ablations on the late block and cannot establish causal direction by themselves.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the compact stateless quadratic ridge model because it materially beats the reference VAR and degree-3 behavior overfits. Keep the full regularized quadratic predictor to retain validation performance, but make the submitted graph sparser and physically interpreted: WWV and wind anomalies force Ni\u00f1o, Ni\u00f1o feeds back on WWV and atmosphere/SOI; do not infer an edge from every fitted proxy coefficient. SOI/wind direction is especially uncertain, so omit it absent stable incremental evidence.",
+   "program": "H1/H2 tests and physical ENSO recharge-oscillator interpretation",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Submitted the generated stateless quadratic model (raw-state coefficients translated from training-standardized ridge features). Evaluator validation change-R\u00b2 is 0.2056, above the linear VAR reference of 0.155. Local reproduction gave 0.2045; the discrepancy is small and likely evaluator scoring/preprocessing details. The model preserves all quadratic terms for prediction while the causal graph remains intentionally sparse.",
+   "program": "make_submission.py and evaluator submission #1",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "episode": 2,
+   "text": "Native files and prior-run notes indicate 432 aligned, contiguous monthly rows from Jan 1980 through Dec 2015. Current submission artifact is a stateless quadratic ridge model of monthly changes (alpha\u2248100), previously scored about 0.2056 validation change-R\u00b2. Physical/predictive ablations support WWV and wind contributions to Ni\u00f1o tendency and Ni\u00f1o contribution to WWV tendency; atmospheric indices are correlated, so graph direction remains uncertain. No prepared train.csv/validation.csv is present; I will parse the native data with the existing parser conventions.",
+   "program": "identify.py; playbook.md; notes.md",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A smooth nonlinear state-only predictor can improve on the quadratic ridge by capturing bounded ENSO feedback without overfitting.",
+   "prediction": "At least one regularized kernel/spline or cubic model will improve the 2010\u20132015 mean change-R\u00b2 over the quadratic alpha-100 baseline, while showing comparable or better scores in 2000\u201304 and 2005\u201309 blocked tests.",
+   "test_plan": "Parse 1980\u20132015 aligned monthly states, fit candidate polynomial and Gaussian-kernel ridge models to one-month changes on 1980\u20132009, score validation and two contiguous prior blocks using per-output change-R\u00b2.",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "text": "Candidate comparison on parsed NOAA indices, including RBF kernel ridge versus quadratic ridge.",
+   "program": "experiment.py",
+   "hypothesis_id": "H3",
+   "result": "Quadratic ridge alpha 100 had mean validation change-R\u00b2 0.2072 and prior-block means 0.2026, 0.2255. RBF width 3 alpha 1 scored 0.2300 on validation with prior-block means 0.2528 and 0.2950. RBF with width 2 alpha 3 scored 0.2420 validation. A blend test in blend.py obtained 0.2335 for 75% RBF width 3 alpha 1 plus 25% quadratic.",
+   "verdict": "supported"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Switch the submitted predictive model from quadratic ridge to a Gaussian RBF ridge on standardized current states. Width 2 and \u03b1=3 scores 0.242 locally, better than quadratic \u03b1=100 at 0.207 and supported by blocked scores 0.249 (2000\u201304) and 0.269 (2005\u201309). Keep prediction stateless because predict(X) receives only current-state rows. Keep graph sparse and avoid interpreting kernel predictive dependence as causal proof.",
+   "program": "experiment.py and direct blocked-fold RBF check",
+   "verdict": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "Final generated files were imported and checked with verify.py against the parsed 2010\u20132015 changes.",
+   "program": "verify.py",
+   "hypothesis_id": "H3",
+   "result": "model.predict returned the required shape for a batch and matched single-row prediction. On locally parsed validation changes, final RBF model mean R\u00b2=0.24202, per-variable [0.39932, 0.32838, -0.01771, 0.25810]. graph.json and equations.json parsed and equation terms were valid supported monomials.",
+   "verdict": "supported"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05818,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.2056,
+   "error": "",
+   "hypothesis": "A state-only quadratic ridge model for monthly changes captures the ENSO recharge oscillator and nonlinear coupled index dynamics; causal confidence is concentrated in WWV/wind forcing Ni\u00f1o, Ni\u00f1o discharge to WWV, and atmospheric response links. Parsed 432 contiguous 1980\u20132015 observations using the NOAA anomaly sections as specified.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.20407931211788066,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5320346892766595
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.2415,
+   "error": "",
+   "hypothesis": "The month-to-month ENSO indices have nonlinear state-dependent dynamics. I model their change using Gaussian-kernel ridge on standardized [nino34, wwv, wind850, soi] states, trained on 1980\u20132009 transitions. The inferred graph emphasizes the WWV\u2013Ni\u00f1o recharge/discharge connection, wind coupling, and Ni\u00f1o-related atmospheric response; the atmospheric proxy directions are less certain. equations.json is a quadratic projection of the kernel model's training-domain predicted tendencies, while model.py contains the actual RBF predictor.",
+   "supported_by": [
+    "H1",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.20867748973853592,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5475912129522664
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Notes\n\nEpisode 1 this run: exact 432-row parse confirmed; quadratic ridge alpha=100 on monthly changes submitted for mean validation R\u00b2 0.2056. WWV/wind improve Ni\u00f1o prediction in late-block ablations and Ni\u00f1o improves WWV prediction, consistent with ocean recharge/discharge. Keep causal graph sparser than fitted polynomial due proxy confounding. Avoid output-specific penalties that the playbook found overfit.\n"
+}

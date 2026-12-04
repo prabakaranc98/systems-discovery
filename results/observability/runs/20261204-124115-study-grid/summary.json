@@ -1,0 +1,114 @@
+{
+ "run_id": "20261204-124115-study-grid",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "E005",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.1",
+ "spent_usd": 0.11012,
+ "stop": "episodes done",
+ "episodes": 3,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5881,
+   "error": "",
+   "hypothesis": "The phase-angle-to-frequency regression, constrained to symmetric pairwise sinusoidal coupling, strongly supports a sparse undirected network with lines (bus 1,bus 2), (bus 1,bus 5), (bus 2,bus 3), (bus 2,bus 4), (bus 3,bus 4), and (bus 4,bus 5); the other candidate line coefficients are near zero. Each frequency has local damping and an offset, and each relative phase obeys d(phi_i)=w_i-w1. I fit shared line-coupling coefficients and bus-specific offsets/damping for equations.json; model.py uses a regularized one-step state regression with the pairwise sine features to optimize predictive score.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.015727693168032984
+    },
+    "heldout_r2": 0.5754079537142193,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 1,
+   "val_r2": 0.5881,
+   "error": "",
+   "hypothesis": "A shared antisymmetric sinusoidal-coupling fit gives six clear nonzero lines: 1-2, 1-5, 2-3, 2-4, 3-4, and 4-5; the other candidate line weights are effectively zero. Estimated coupling is about 2, local damping about 0.5, and the bus offsets are near simple values (1.5, -0.5, -0.5, 1, -1.5), so I used those parsimonious coefficients in equations.json. Relative phases evolve as d(phi_i)/dt = w_i - w1. model.py retains the regularized one-step regression with sine pair features.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.0
+    },
+    "heldout_r2": 0.5754079537142193,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.5881,
+   "error": "",
+   "hypothesis": "This is a damped swing-equation network with five bus-frequency states. The relative angles satisfy approximately d(phi_i)/dt = w_i - w_1. Frequency dynamics have bus-specific constant injections and local damping, plus antisymmetric sinusoidal phase coupling only along the sparse undirected lines (1,2), (1,5), (2,3), (2,4), (3,4), and (4,5). I use fitted one-step coefficients for prediction while retaining this topology in the causal graph; load noise accounts for the limited predictability of frequency increments.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.3409090909090909,
+     "recall": 1.0,
+     "terms_found": 88,
+     "terms_true": 30,
+     "median_rel_error": 0.08748842935631418
+    },
+    "heldout_r2": 0.5755936061413949,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 4,
+   "episode": 3,
+   "val_r2": 0.5884,
+   "error": "",
+   "hypothesis": "A sparse undirected 5-bus network with lines (1,2), (1,5), (2,3), (2,4), (3,4), and (4,5). The frequency deviations have local damping and constant bus injections, with equal-and-opposite sinusoidal phase-difference coupling on each incident line. The phase equations are d(phi_i)/dt = w_i - w_1. The prediction implementation uses a shared sparse sine-coupling fit for four frequency buses, a target-specific regression for w4, and full-state linear fits for angle increments; broader regression terms there are predictive accommodations to measurement/load variation rather than hypothesized physical links.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.0
+    },
+    "heldout_r2": 0.5758365602879785,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 5,
+   "episode": 3,
+   "val_r2": 0.5884,
+   "error": "",
+   "hypothesis": "Same sparse undirected network and physical dynamics as the first fit: lines (1,2), (1,5), (2,3), (2,4), (3,4), (4,5), local frequency damping plus sinusoidal phase-difference line coupling, and d(phi_i)/dt = w_i-w_1. For one-step prediction, use the shared symmetric coupling fit on buses 1 and 2, a similarly constrained fit for bus 3, a full-state/true-line sine regression for bus 4, and a local-parent fit for bus 5; angle increments are fitted linearly from the full state.",
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.0
+    },
+    "heldout_r2": 0.5758333980492637,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 4,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "s power network\n- Files/data are effectively same setup as episode 1. Historical fitted topology remains supported: lines (1,2), (1,5), (2,3), (2,4), (3,4), (4,5); relative phase derivative is approximately `w_i-w1`.\n- Rechecked leave-one-recording-out fits. Linear VAR is already strong for these data; nonlinear sine terms make only a very small change in average validation score because frequency increments have substantial load noise. Targeted sine-edge regression + tiny ridge gave ~0.5881 (same to 4 decimals as VAR). Validation sweeps found sparse physical sine features with modest ridge (~1-10) marginally better than VAR; quadratic frequency terms hurt.\n- Sparse-parent models (each bus frequency driven by its own `w` and incident-line phase differences) performed about as well or slightly better in grouped CV. A shared symmetric line-coupling fit also did well in CV, with learned one-step couplings near 0.1 (= roughly 2 per second at dt=.05), and local frequency coefficients around -0.025 (= damping ~0.5/s). Frequency R\u00b2 per bus is only ~0.20-0.35; this is probably mostly irreducible load noise.\n- Angle updates are much easier: regression on the full current state gives per-angle R\u00b2 around .99. Dominant coefficients are -0.05 on w1 and +0.05 on local w; full-state regression marginally beats strict Euler formula, so use it for scoring.\n- Episode-2 submission got validation R\u00b2 0.5881. One more fitted shared-parameter variant was written locally at the very end but not submitted; it uses shared symmetric coupling for w1,w2,w3,w5, a target-specific regression for w4, and full-state angle fits. The currently saved model.py is that unsubmitted variant; if using it next, first verify it runs and validate the outputs.\n- Next time: prioritize exact/smoothed angle update and choose sparse-parent/shared-coupling fit by recording-level CV. Compare local data fits but avoid overinterpreting tiny validation differences (<0.001 total). Keep graph topology sparse and physical; don't add all-to-all phase edges just because unconstrained regression coefficients are nonzero.\n\n## Episode 3: 5-bus power network (final episode)\n- Confirmed the same six-line topology: (1,2), (1,5), (2,3), (2,4), (3,4), (4,5). Bus 1 has reference angle 0. Frequencies have local damping and phase-angle sine coupling; each nonreference angle evolves approximately as `d(phi_i)/dt = w_i - w1`.\n- The shared symmetric sparse sine model's fitted one-step increments (dt=0.05) imply damping around 0.48\u20130.55/s and line coupling near 1.9\u20132.0/s. Biases are close to [1.5,-0.5,-0.5,1,-1.5]. This supports the simple physical equations entered in equations.json. Graph includes only incident angle-to-frequency edges, frequency self-damping, and the two frequency parents of each angle.\n- Best predictive architecture was a shared symmetric sparse coupling regression for frequency buses 1,2,3,5 with an exception for bus 4. A broad state + known-line-sines fit for w4 was somewhat better than forcing shared edge coefficients. Full-state linear fits for angle increments perform very well (per-angle R\u00b2 ~.99). The submitted hybrid gives validation R\u00b2 0.5884; alternate targetwise fits yielded only negligible differences. No meaningful room to exceed the VAR reference by much, due to noisy frequency changes.\n- Final submissions: #4 scored 0.5884 using shared fits for buses 1,2,3,5 plus target-specific w4; #5 also scored 0.5884 using shared fits for buses 1,2,3, parent-only fit w5, and w4 specific regression. Do not infer an improvement from the tiny validation differences in individual targets.\n- Repro tip: never difference across recording boundaries. Across folds, hold out full recordings. A robust way to fit shared dynamics is stack output/bus-specific rows with intercept + local frequency + line sine features; put a single coefficient for each edge and antisymmetric sign at its two endpoints. The broad regression variants are useful for prediction, not evidence of extra causal links.\n"
+}

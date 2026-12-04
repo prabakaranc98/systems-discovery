@@ -1,0 +1,512 @@
+{
+ "run_id": "20261204-153313-study-ev-structured-0.4-32486-m001-gen-1-test-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-gen-1-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/generations/gen-1/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.0656,
+  "seconds": 223,
+  "observations": 1,
+  "hypotheses": 10,
+  "tests": 10,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 151,414 rows across 242 separate recordings (length 181\u20134116, median 525); validation has 81 recordings (length 186\u20132452, median 529). No missing values in the seven variables. Units and ranges: speed 0\u2013132.08 km/h, current \u2212250.5\u2013113.5 A (negative discharge), voltage 345.5\u2013395.5 V, SOC 9.634\u2013100%, outside air \u221215.5\u201336 \u00b0C, heater 0\u20134250 W, AC 0\u20133100 W. Lag-1 level autocorrelation is very high (0.914\u20131.000); lagged level associations are affected by shared persistence. Deltas show the clearest contemporaneous association among speed/current/voltage (\u0394speed with \u0394current \u22120.210, \u0394speed with \u0394voltage \u22120.218); other delta cross-correlations are small. Temperatures and controls are highly persistent. Report is computed within recordings only, never linking recording boundaries.",
+   "op": "<",
+   "threshold": 0,
+   "program": "data_report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On independent validation recordings, speed_kmh at t has a nonzero linear conditional association with the next one-second change in current_a, after controlling for all seven state values at t and the preceding one-second current_a change.",
+   "prediction": "The recording-cluster-robust coefficient for speed_kmh is nonzero with family-wise Holm-adjusted two-sided p<0.05 among the four preregistered edges.",
+   "test_plan": "Fit an OLS transition model to validation data only, rows within recording: response current(t+1)-current(t), controls all state values at t and current(t)-current(t-1), test speed coefficient with recording-cluster robust SE; Holm-correct four specified tests. This tests conditional prediction, not a direct intervention effect.",
+   "statistic": "Holm-adjusted p-value for speed_kmh -> current_a",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On independent validation recordings, current_a at t has a nonzero linear conditional association with the next one-second change in voltage_v, after controlling for all seven state values at t and the preceding voltage_v change.",
+   "prediction": "The recording-cluster-robust current coefficient has Holm-adjusted two-sided p<0.05 among four preregistered edges.",
+   "test_plan": "Same transition OLS on validation recordings, with all contemporaneous states and prior target change as controls, cluster-robust by recording, Holm correction across four edge tests. This is predictive association, not an identified direct effect.",
+   "statistic": "Holm-adjusted p-value for current_a -> voltage_v",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On independent validation recordings, current_a at t has a nonzero linear conditional association with the next one-second change in soc_pct, after controlling for all seven state values at t and the preceding SOC change.",
+   "prediction": "The cluster-robust current coefficient has Holm-adjusted two-sided p<0.05 among four preregistered edges.",
+   "test_plan": "Same transition OLS on validation recordings; test current coefficient conditional on all states at t and prior target delta, cluster by recording, Holm-adjust across four tests. Predictive association only, not direct causal identification.",
+   "statistic": "Holm-adjusted p-value for current_a -> soc_pct",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "On independent validation recordings, oat_c at t has a nonzero linear conditional association with the next one-second change in heater_w, after controlling for all seven state values at t and the preceding heater_w change.",
+   "prediction": "The cluster-robust OAT coefficient has Holm-adjusted two-sided p<0.05 among four preregistered edges.",
+   "test_plan": "Same transition OLS on validation recordings; test OAT coefficient conditional on all states at t and prior target delta, recording-cluster robust inference and Holm correction across four tests. Predictive association only; thermostat control and other omitted context may confound causal interpretation.",
+   "statistic": "Holm-adjusted p-value for oat_c -> heater_w",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "oat_c",
+     "target": "heater_w",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_edges.py",
+   "hypothesis_id": "H1",
+   "result": "validation cluster-robust OLS coefficient 0.0508 (SE 0.0909), raw p=0.578, Holm p=0.578",
+   "value": 0.577814606,
+   "alternatives": "The independent validation recordings reduce training-selection bias and clustering allows arbitrary within-recording residual dependence, but p>0.05 is not evidence of absence. Unmeasured driver behavior, road grade, and nonlinear speed/load relations remain plausible; the linear conditional association test does not identify an intervention effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_edges.py",
+   "hypothesis_id": "H2",
+   "result": "validation cluster-robust OLS coefficient 0.6304 (SE 0.0405), raw p=6.13e-26, Holm p=2.45e-25",
+   "value": 2.45127897e-25,
+   "alternatives": "Independent recordings and cluster-robust SEs address training selection and within-drive autocorrelation; four tests are Holm-adjusted. The robust conditional association may still reflect omitted battery/load dynamics or measurement timing; it is not a direct intervention result, though current-to-terminal-voltage is physically plausible.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_edges.py",
+   "hypothesis_id": "H3",
+   "result": "validation cluster-robust OLS coefficient -0.001916 (SE 0.000599), raw p=0.00199, Holm p=0.00596",
+   "value": 0.0059590875,
+   "alternatives": "Independent validation recordings and recording-cluster robust SEs address selection and within-drive autocorrelation; multiplicity is controlled across four candidates. Quantization/rounding and unmeasured SOC estimator dynamics remain possible; association is not proof of a direct causal effect, although discharge sign and battery physics are coherent.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "conditional_edges.py",
+   "hypothesis_id": "H4",
+   "result": "validation cluster-robust OLS coefficient -0.2795 (SE 0.1668), raw p=0.0978, Holm p=0.196",
+   "value": 0.19556419,
+   "alternatives": "Independent validation and cluster-robust SEs address selection and within-drive autocorrelation. OAT may affect heater demand nonlinearly or through setpoint/control regime, and non-rejection does not establish absence; hidden cabin temperature and thermostat modes may confound.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Adding the previous one-second speed_kmh change improves out-of-recording prediction of the next current_a change beyond a linear model using all state values at t and the previous current_a change, when coefficients are fitted on training drives.",
+   "prediction": "The validation \u0394current R\u00b2 gain is greater than 0.001.",
+   "test_plan": "OLS fit baseline/full to transition data from train recordings; baseline controls all states at t and preceding \u0394current, full additionally adds preceding \u0394speed. Score \u0394current on independent validation recordings, never cross recording boundaries. This assesses predictive value of acceleration history, not a direct causal intervention.",
+   "parent": "H1",
+   "statistic": "validation \u0394current R\u00b2(full) - R\u00b2(baseline)",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H5",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Heater and AC power together improve out-of-recording prediction of the next current_a change beyond the other state values at t and the previous current_a change, with coefficients fitted on training drives.",
+   "prediction": "The validation \u0394current R\u00b2 gain is greater than 0.001.",
+   "test_plan": "Fit nested OLS models on training transitions: baseline contains speed, current, voltage, SOC, OAT and previous \u0394current; full additionally contains heater and AC power. Compare validation \u0394current R\u00b2. This is a group prediction claim (at least predictive contribution as a group), not proof that each appliance directly causes current.",
+   "statistic": "validation \u0394current R\u00b2(full) - R\u00b2(baseline)",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "heater_w",
+     "target": "current_a",
+     "present": true
+    },
+    {
+     "source": "ac_w",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H6",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "branch_prediction.py",
+   "hypothesis_id": "H5",
+   "result": "\u0394current validation R\u00b2 baseline 0.174415, with prior \u0394speed 0.185764; gain=0.0113493",
+   "value": 0.0113493334,
+   "alternatives": "Independent recordings are used for validation; OLS coefficients are fit only on training recordings. This establishes out-of-sample predictive usefulness, not a causal speed intervention. Road grade, driver demand and braking may jointly affect acceleration and current; they are not controlled as measured variables. The test covers an acceleration-history feature beyond current state, distinct from H1's level association.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "branch_prediction.py",
+   "hypothesis_id": "H6",
+   "result": "\u0394current validation R\u00b2 baseline 0.174289, with heater+AC 0.174415; gain=0.0001259",
+   "value": 0.000125891569,
+   "alternatives": "Coefficients are fit on train and score is on independent validation drives, so overfit to the evaluation set is reduced. Test is only linear useful prediction, and a small gain does not establish absence or deny appliance power's physical contribution; omitted state histories and nonlinear regimes may matter.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The fitted linear current-state transition model in model.py, trained on train recordings, achieves mean validation R\u00b2 above 0.05 for one-step state changes.",
+   "prediction": "Mean per-variable \u0394 R\u00b2 on independent validation recordings exceeds 0.05, with persistence as zero reference.",
+   "test_plan": "Use model.py as fitted from train-only OLS, score each variable's next-step change on validation transitions within recordings, average seven R\u00b2 scores equally. This prediction test does not validate causal graph edges or long rollout behavior.",
+   "statistic": "mean one-step validation \u0394 R\u00b2",
+   "op": ">",
+   "threshold": 0.05,
+   "hypothesis_id": "H7",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "score_model.py",
+   "hypothesis_id": "H7",
+   "result": "Validation per-variable R\u00b2: speed 0.39914, current 0.06102, voltage 0.21257, SOC 0.00339, OAT 0.00039, heater 0.00179, AC 0.00115; mean=0.097064",
+   "value": 0.0970637487,
+   "alternatives": "Model coefficients were fit only on train recordings and predictions are scored on separate validation drives without crossing boundaries. The mean is driven mainly by speed and voltage; persistent control variables have nearly zero gain. This is one-step prediction only and gives no assurance of multi-step stability or causal correctness.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Prioritize verified conditional associations current_a\u2192voltage_v and current_a\u2192soc_pct (Holm-controlled validation tests) and the demonstrated out-of-recording predictive contribution of speed-change history to current change. Do not describe these as identified direct intervention effects. HVAC power as a group did not clear the preregistered useful-prediction threshold; this does not establish absent physical edges. Keep all 42 ordered pairs in graph.json so no untested pair is represented as absent; top non-supported ranks are screening-only. Equations are train-fit transition regressions, not a causal mechanism; their cross terms are predictive conveniences. Model omits history/momentum so rollout and stability remain a concern to inspect.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Episode 2 strategy: carry forward H1 and H4 as unresolved, H6 only as a refuted useful-prediction threshold (not absence), and H2/H3/H5/H7 as single-study supported. In line with the agenda, first test the previously unexamined HVAC driver class with separate conditional-association estimates for heater_w and ac_w to current_a on untouched validation recordings, conditioning on all seven contemporaneous states and prior current change. Use recording-cluster uncertainty and Holm control across these two edges. This addresses whether power telemetry contributes conditional association; it does not identify an intervention effect. Then audit equation/model behavior and maintain the broad ranked graph.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of heater_w\u2192current_a or ac_w\u2192current_a has a nonzero linear conditional association with the next one-second current_a change on independent validation drives, controlling for all seven state values at t and the previous current_a change; this is an observed conditional association, not an intervention effect.",
+   "prediction": "A two-sided recording-cluster robust test for each power coefficient, with Holm family-wise correction over the two pre-specified edges, yields min Holm-adjusted p < 0.05.",
+   "test_plan": "Fit next \u0394current on intercept, all contemporaneous states, and prior \u0394current using validation transitions kept within recording. Compute CR1 cluster-robust t tests by recording for heater and AC coefficients; Holm adjust this fixed two-edge family. Report coefficients and adjusted p values. Conditional linear test cannot remove unmeasured driver context.",
+   "rival": "H6",
+   "statistic": "minimum Holm-adjusted p-value for the two power\u2192current conditional coefficients",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "heater_w",
+     "target": "current_a",
+     "present": true
+    },
+    {
+     "source": "ac_w",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "hvac_edges.py",
+   "hypothesis_id": "H8",
+   "result": "heater_w\u2192current_a beta=0.0034716730, SE=0.0094526577, t=0.36727, Holm p=0.71438776; ac_w\u2192current_a beta=\u22120.0001745020, SE=0.0001095608, t=\u22121.59274, Holm p=0.23032408; MIN_HOLM_P=0.2303240797251368",
+   "value": 0.2303240797251368,
+   "alternatives": "The two-edge family-wise adjustment addresses multiplicity for this fixed pair, and clustering by recording addresses within-drive dependence. These are validation observations not used for this episode's selection, but they remain observational conditional associations; shared unmeasured driver demand, nonlinear/regime-specific HVAC control, measurement timing, and limited power can explain non-rejection. Therefore the test is inconclusive about whether either edge exists; H6's separate prediction-threshold result is not an absence test.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of current_a\u2192voltage_v or current_a\u2192soc_pct replicates as a nonzero linear conditional association with the next one-second target change in previously unused training drives, controlling for all seven values at t and the prior change in that target.",
+   "prediction": "Across these two pre-specified target tests, minimum Holm-adjusted two-sided recording-cluster p-value is < 0.05 in training recordings.",
+   "test_plan": "Fit separate target regressions on transitions within training drives with all current states plus previous target change; cluster sandwich by recording. Holm-adjust the two target coefficient p-values. The training set was not the earlier validation confirmation set; estimates are replication evidence for conditional association, not direct intervention effects.",
+   "parent": "H2",
+   "statistic": "minimum Holm-adjusted p-value for current_a coefficient in the two target regressions",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    },
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "current_replicate.py",
+   "hypothesis_id": "H9",
+   "result": "voltage_v coefficient=0.02339320137, SE=0.00092924388, t=25.17445, Holm p=4.13700552e-69; soc_pct coefficient=\u22125.44718974e-05, SE=1.33957839e-05, t=\u22124.06635, Holm p=6.47071861e-05; MIN_HOLM_P=4.137005518095809e-69",
+   "value": 4.137005518095809e-69,
+   "alternatives": "Recording-cluster robust errors address within-drive dependence and Holm correction controls the two planned target tests. This uses training drives distinct from the earlier validation test but not an intervention: common electrical operating state, measurement coupling, model misspecification, or residual dependence can produce conditional association. The group threshold supports at least one effect only; individual p values are reported as evidence but this group decision alone does not upgrade every edge to a causal edge.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H10",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of oat_c\u2192heater_w or oat_c\u2192ac_w has a nonzero linear conditional association with the next one-second HVAC-power change on the training recordings, given all contemporaneous states and the previous change of that target.",
+   "prediction": "Minimum Holm-adjusted p-value for the two pre-specified oat_c coefficients is < 0.05 using recording-cluster robust tests.",
+   "test_plan": "Use within-recording transitions in training; fit target-specific regressions on intercept, all seven state values and prior target change. Test oat coefficients with recording-cluster sandwich SE, Holm-adjust across the two edges. Treat this as conditional association only; observational between-drive temperature differences may confound.",
+   "parent": "H4",
+   "statistic": "minimum Holm-adjusted p-value among oat_c\u2192heater_w and oat_c\u2192ac_w",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "oat_c",
+     "target": "heater_w",
+     "present": true
+    },
+    {
+     "source": "oat_c",
+     "target": "ac_w",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T10",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "oat_hvac.py",
+   "hypothesis_id": "H10",
+   "result": "heater_w coefficient=0.00200314369, SE=0.00701199242, Holm p=0.77537323; ac_w coefficient=0.01998564664, SE=0.00877500983, Holm p=0.04725848275; MIN_HOLM_P=0.047258482748082316",
+   "value": 0.047258482748082316,
+   "alternatives": "Holm adjustment controls these two tests and recording-cluster SEs allow within-drive dependence. This is only a conditional linear association; OAT is substantially a between-drive attribute, so differences in drive, HVAC modes, driver intent, or outdoor-temperature measurement/compression can confound it. The marginal p value just supports the registered group claim of at least one association; it does not support oat_c\u2192heater_w, nor establish oat_c\u2192ac_w as causal. H4 remains inconclusive for the separate validation oat_c\u2192heater_w claim.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The new conditional-association tests do not convert prediction into causal evidence: H8 is inconclusive despite H6's prior refuted useful-prediction threshold. H9 replicates the current_a-to-electrical-target conditional-association family on train recordings (min adjusted p\u22484.1e\u221269); both target-specific adjusted p values are small, but its registered claim is at least one association, not a blanket causal conclusion. H10 supports at least one OAT/HVAC conditional association at the boundary (minimum Holm p=.0473); this does not decide oat\u2192heater and remains vulnerable to between-drive confounding. H4 stays unresolved. Keep equations as a forecast approximation and graph as ranked candidate edges, retaining all 42 pairs. Truth-free check gives 1-/10-step rollout R\u00b2 .100/.124, 1/3-SD excursions .41/.63 data ranges, 56 terms and complete graph coverage; this is finite behavior, not causal validation. The state-only linear model remains near the VAR(1) one-step reference and lacks history/HVAC regime structure. Do not further tune absent history inputs; submit the checked baseline with explicit limitations.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0656,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0971,
+   "error": "",
+   "hypothesis": "Real-world telemetry supports three qualified relationships: current_a has a family-wise-error-controlled conditional association with next voltage_v and SOC changes in independent validation drives; acceleration history (previous speed change) materially improves prediction of current change out of sample. The first two conditional effects are physically plausible battery couplings, but these observational tests do not identify direct interventions. HVAC power as a group failed the preregistered useful-prediction threshold, which is not evidence of causal absence. Remaining pairs are ranked provisionally by simple screening scores, not decided absences. The submitted equations are train-fitted linear one-step change regressions; they are predictive rather than a mechanistic causal system.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H5",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.7083333333333334,
+    "heldout_r2": 0.09333731860333136,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0971,
+   "error": "",
+   "hypothesis": "The checked model is a one-second, state-only linear transition forecast for telemetry. It treats current_a\u2192voltage_v and current_a\u2192soc_pct as the strongest tested conditional-association candidates, not intervention-identified direct causes. Speed-change history improves prediction of current changes, but that history is absent from the supplied state-only predictor. An OAT-to-HVAC group association was detected marginally, while heater/AC-to-current tests were inconclusive; neither group results nor low prediction gain establish the individual causal structure. The graph keeps all 42 directed pairs with supported/plausible links ranked above screening-only candidates and no untested absence claims. The linear equations are approximate, with limited rollout validation and no HVAC modes or",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H5",
+    "H7",
+    "H9",
+    "H10"
+   ],
+   "truth": {
+    "graph_auroc": 0.7083333333333334,
+    "heldout_r2": 0.09333731860333136,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "plicity-adjust the whole candidate family. For edge existence, define conditional effect/controls and use error-controlled inference; for prediction, state useful-gain threshold without conflating nonprediction with absence.\n3. Investigate whether current\u2192voltage and current\u2192SOC survive alternate specifications (e.g. within-drive centered/delta formulation, robust nonlinear form) while distinguishing replicated association from intervention causality.\n4. Improve equations only with train-selected terms and check on independent recordings. Compare memory/acceleration models against the state-only OLS, but avoid silently claiming lagged history as a state-only derivative. Check long rollout, pushes, term count and graph coverage before submission.\n5. Preserve the recording boundary; test behavior by drive, as event/regime heterogeneity is likely. Check the score per variable, not only the average.\n\n## Episode 2 continuation: coverage, tests, and submission limits\n- Explicitly carried H1 (speed\u2192current conditional coefficient) and H4 (OAT\u2192heater) unresolved; H6 remains only a refuted .001 useful-prediction threshold for the joint HVAC-power block, not an absence claim.\n- H8: On validation drives, heater_w and ac_w coefficients for next \u0394current, controlling all seven current states plus prior \u0394current, were not significant as a Holm family (minimum adjusted p=.2303). This is inconclusive for existence. The existing H6 low prediction gain does not contradict/exclude a conditional effect.\n- H9: Replication of the current_a\u2192{voltage_v,soc_pct} conditional-association family on the training drives (all state controls plus prior target change; drive-cluster SE; Holm over two outcomes) passed, min adjusted p=4.14e\u221269. Both printed adjusted values were below .05, but registered group decision is \u201cat least one\u201d; this remains observational association, not intervention identification. H2/H3 remain the individual validation conditional-association results.\n- H10: On training drives, group oat_c\u2192{heater_w,ac_w} had min Holm p=.04726, driven by the ac_w coefficient; the heater_w coefficient was not significant (p=.775). The group result is marginal and not an individual causal edge. OAT's mostly between-drive variation and HVAC mode/driver confounding are unresolved; H4 (validation OAT\u2192heater) remains inconclusive.\n- Coverage ledger: supported conditional associations: current_a\u2192voltage_v (H2; replicated within H9 family), current_a\u2192soc_pct (H3; replicated within H9 family). Predictive claim: speed history\u2192current change (H5), not an identified contemporaneous direct edge. Group-only at-least-one association: OAT\u2192HVAC (H10), individual member unresolved. H1 and H4 unresolved. H6 prediction threshold refuted only; H8 is inconclusive on individual HVAC\u2192current effects. Other ordered pairs are untested or screen-ranked; keep them in the graph provisionally, do not call them absent. New tests use recording-cluster errors and family adjustment but do not address unmeasured causes, nonlinear regime effects or interventions.\n- Pre-submit `check`: training rollout change R\u00b2 .100 at 1 step, .124 at 10; largest 10-step displacement after 1-SD/3-SD pushes .41/.63 data ranges; 56 equation terms, graph lists 42/42 pairs. This checks numerical behavior only. Validation mean one-step change R\u00b2 from the state-only model is .0971, close to the provided VAR(1) .097; earlier per-target performance was highly uneven. Baseline equations include all contemporaneous linear predictors and do not encode prior speed change, drive regime, or HVAC thermostat modes. Treat them as predictive approximation, not causal equations.\n- Strategy change: submit checked linear baseline rather than tuning beyond available state-only features. Keep every directed pair in graph; the highest scores denote H2/H3-supported conditional associations and H5 predictive plausibility, not proven direct causes. Graph and equation terms are necessarily more provisional than the tested claims.\n"
+}

@@ -1,0 +1,427 @@
+{
+ "run_id": "20261204-150039-study-particles-structured-0.4-87369-c009-gen3-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E010",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "c009-gen3-r0",
+ "playbook_mode": "none",
+ "generation": 3,
+ "prompt": "results/generations/gen-3/prompt.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05817,
+  "seconds": 173,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 4,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "report.py ran immediately before recording. Output summary: train.csv 12,000 rows (3 recordings \u00d7 4,000); validation.csv 8,000 (2 \u00d7 4,000); columns recording,t,x1..x4,v1..v4. Each recording spans t=0..199.95 at dt=0.05; zero missing/nonfinite values. Ranges across all recordings: x about -1.7..1.7; v about -3.3..3.4. Lag-1 autocorrelations: positions 0.9982\u20130.9989, velocities 0.9677\u20130.9778. The script prints full per-recording ranges, autocorrelations, and lagged correlation matrix of state at t against change at t+1. That matrix has v_i -> own x_i change about 0.993\u20130.995, with much smaller mostly noisy off-coordinate associations; own x_i relates weakly negatively to v_i change (~-.18 to -.28). CSV parsed as floats; no rows dropped or imputed; no native-file conversion, and no differencing across recordings. Prompt units identify x as position and v as velocity but give no numeric units.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Evidence table/planned sequence: (a) each v_i(t) -> \u0394x_i(t), predictive, screen on training recordings 0\u20131 then confirm on reserved recording 2; (b) cross-position inputs -> \u0394v_i, broad screen then individual pair confirmations; (c) velocity damping / own-position restoring terms -> \u0394v_i, separate equation checks. Validation remains untouched for claim testing. These are conditional predictive claims, not intervention effects; correlated trajectories and unmeasured forcing remain rivals. First test is the clean kinematic claim for all four pairs.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Every own-velocity input v_i(t) provides a useful conditional one-step prediction of the position change \u0394x_i beyond the other seven state variables in this system.",
+   "prediction": "For each i=1..4, adding v_i to an OLS model fit on training recordings 0 and 1 improves held-out-recording-2 R\u00b2 for \u0394x_i by more than 0.05 versus controls x_i and all six other state variables.",
+   "test_plan": "Use within-recording transitions only. Fit separate linear models per coordinate on recordings 0\u20131; base controls include x_i and every state except v_i, augmented model adds only v_i. Evaluate both on entirely unused train recording 2. Require every one of four increments >0.05 (no selection on confirm set). Predictive usefulness only, not intervention causality; no validation data used.",
+   "statistic": "minimum over i of held-out R\u00b2(augmented)-R\u00b2(base)",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "text": "test_h1.py produced these results and was rerun immediately before recording.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Held-out recording 2: x1 base R\u00b2=-0.01131683, augmented 0.99048471, increment 1.00180154; x2 -0.02654186 -> 0.98882817, +1.01537003; x3 -0.01641942 -> 0.98588535, +1.00230476; x4 -0.01189652 -> 0.98762239, +0.99951891. Minimum increment 0.9995189109368885 exceeds registered >0.05 for all four.",
+   "value": 0.9995189109368885,
+   "alternatives": "These are strong out-of-recording predictive associations, not identified interventions. Common dynamics or measurement construction could explain them, but controls include all other current coordinates and confirmation is on an unused recording. This forecast-gain test avoids naive row-wise significance under autocorrelation; dependence limits uncertainty interpretation. Linear specification captures the kinematic relation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Screening claim: at least one off-diagonal position x_j is a useful conditional predictor of \u0394v_i beyond the target particle's own x_i and v_i on training recording 0; this is only a candidate-generation screen and will decide no individual graph edge.",
+   "prediction": "The maximum in-recording-0 incremental R\u00b2 across the 12 ordered j\u2260i position-to-velocity-change candidates exceeds 0.001 when adding x_j to a baseline using x_i and v_i.",
+   "test_plan": "Fit linear nested OLS models for each ordered pair on transitions within train recording 0; compare in-sample R\u00b2 to the self-state baseline. Use it only to rank candidates, not infer edges. Confirm selected pair(s) on unused recordings 1 and 2 in a subsequent pre-registered test. No validation data. Association is not an intervention effect.",
+   "statistic": "maximum across 12 pairs of \u0394 in-sample R\u00b2",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "text": "screen_cross.py rerun immediately before record. It screened the 12 off-diagonal x_j -> \u0394v_i candidates on train recording 0; the about list in H2 is a candidate class, not an individual edge decision.",
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_cross.py",
+   "hypothesis_id": "H2",
+   "result": "Maximum increment 0.01752803 > 0.001. Ranked candidates: x3\u2192\u0394v4 +0.017528; x4\u2192\u0394v3 +0.014565; x3\u2192\u0394v2 +0.011220; x2\u2192\u0394v3 +0.004325; x2\u2192\u0394v1 +0.003498; x1\u2192\u0394v2 +0.003157; x4\u2192\u0394v2 +0.003120; x2\u2192\u0394v4 +0.002158; remaining candidates \u22640.000129. This is only a screen.",
+   "value": 0.017528029256312805,
+   "alternatives": "In-sample screen over 12 candidates is vulnerable to selection, autocorrelation, shared oscillatory motion, and omitted state/nonlinear terms; it does not decide any edge. Individual confirmation on recordings not used here is required, and even that is predictive conditional evidence, not causal identification.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "H2's screen favors cross-position terms, especially x3\u2192\u0394v4, x4\u2192\u0394v3 and x3\u2192\u0394v2. Because H2 was deliberately a broad in-sample screen and decided no individual edge, I will now confirm the top-ranked pair first using an unused recording and a stronger conditioning set (all seven other current state variables); no validation results will enter the test. This can assess conditional prediction, not establish an intervention effect.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "x3(t) provides useful conditional prediction of \u0394v4(t) beyond all other seven state variables on unseen runs.",
+   "prediction": "OLS trained on training recording 1, using all states except x3, improves recording-2 R\u00b2 for \u0394v4 by more than 0.001 when x3 is added.",
+   "test_plan": "This individually confirms the top selected candidate from train recording 0. Fit nested linear models to transitions in recording 1; evaluate recording 2, never used in screen or fit. All other contemporaneous state variables are controls. Test predictive usefulness only, with a pre-set incremental R\u00b2 threshold; do not infer intervention causality.",
+   "parent": "H2",
+   "statistic": "R\u00b2 increment on recording 2 for \u0394v4 after adding x3",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "text": "confirm_pair.py rerun immediately before record.",
+   "op": "<",
+   "threshold": 0,
+   "program": "confirm_pair.py",
+   "hypothesis_id": "H3",
+   "result": "Recording-2 R\u00b2 for \u0394v4: controls-only 0.054257977, adding x3 0.054988458, increment 0.000730481 (< registered 0.001). Estimated x3 coefficient 0.001400769. H3's useful-prediction claim is refuted at the registered threshold; this does not establish absence of an effect.",
+   "value": 0.000730481,
+   "alternatives": "Confirmation is out of sample by recording and controls all other current state components; screen selection and potentially nonstationary/noisy recording differences still make small effects difficult to characterize. This is a useful-prediction threshold, so failure refutes only utility as specified, not existence or causal effect. Linear model may miss nonlinear interaction.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Episode 2 prioritizes the unexamined within-particle self-dynamics class over selected cross-position screen candidates, as reserved in episode-1 notes.",
+   "claim": "v4(t) provides useful conditional one-step prediction of \u0394v4(t) beyond the other seven current state variables on an unseen training recording.",
+   "prediction": "OLS fit on training recordings 0 and 1; on recording 2, adding v4 to the seven-coordinate control model increases \u0394v4 R\u00b2 by more than 0.001.",
+   "test_plan": "Preselect the self-damping class from the prior agenda (not validation outcomes). Fit nested linear models on recordings 0 and 1; evaluate only recording 2. Controls are all other contemporaneous state coordinates, so this tests incremental linear predictive value, not an intervention. Use a predeclared R\u00b2 utility threshold; recording-level holdout limits leakage from temporal autocorrelation, though it is not a calibrated causal/existence test.",
+   "rival": "H3",
+   "statistic": "recording-2 R\u00b2 increment for \u0394v4 when adding v4 to controls",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "test_self_v4.py rerun immediately before recording.",
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_self_v4.py",
+   "hypothesis_id": "H4",
+   "result": "Recording-2 controls-only R\u00b2 for \u0394v4=0.044572538; adding v4 gives R\u00b2=0.058535309, increment=0.013962771; fitted v4 coefficient=-0.027165658. Increment exceeds H4's 0.001 threshold.",
+   "value": 0.013962771,
+   "alternatives": "The recording-level holdout addresses direct temporal row leakage, but different run conditions, autocorrelation within runs, thermal noise, and omitted nonlinear dynamics remain. The controls are observational and predictive, not an intervention; the R\u00b2 utility threshold is not an existence test or a significance bound.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Continue the precommitted self-dynamics class with an individual within-particle restoring-input test, conditional on all other current state coordinates.",
+   "claim": "x4(t) provides useful conditional one-step prediction of \u0394v4(t) beyond the other seven current state variables on an unseen training recording.",
+   "prediction": "OLS fit on training recordings 0 and 1; on recording 2, adding x4 to the seven-coordinate control model increases \u0394v4 R\u00b2 by more than 0.001.",
+   "test_plan": "Fit nested linear models on training recordings 0 and 1 and evaluate the untouched training recording 2. Compare all-state-except-x4 controls against controls plus x4. This tests conditional linear predictive utility only, not a causal restoring force; the candidate is specified from the prior episode agenda, with no validation data or current screen used.",
+   "rival": "H3",
+   "statistic": "recording-2 R\u00b2 increment for \u0394v4 when adding x4 to controls",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "test_self_x4.py rerun immediately before recording.",
+   "op": ">",
+   "threshold": 0.001,
+   "program": "test_self_x4.py",
+   "hypothesis_id": "H5",
+   "result": "Recording-2 controls-only R\u00b2 for \u0394v4=0.013714754; adding x4 gives R\u00b2=0.058535309, increment=0.044820555; fitted x4 coefficient=-0.057585087. Increment exceeds the 0.001 threshold.",
+   "value": 0.044820555,
+   "alternatives": "Recording-level holdout reduces row leakage but does not eliminate run-specific conditions, autocorrelation within runs, thermal noise, confounding among state variables, or misspecification of nonlinear dynamics. This supports specified predictive usefulness only; observational controls do not identify an intervention effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Revised the candidate after episode-1's 72-term diagnostic: refit the same linear derivative model on training transitions, removed coefficients with |c|<0.05, and kept all graph pairs. The candidate now has 30 equation terms. Training-only check changed mean rollout change-R\u00b2 from 0.534 to 0.533 at 1 step and 0.539 to 0.537 at 10; largest push movement changed 0.47/0.69 to 0.48/0.70 data ranges for 1/3 SD. This is a modest parsimony improvement with slightly lower fit and stable push behavior, not causal validation. Graph scores now rank individually supported v_i\u2192x_i predictive relations and x4\u2192v4 above screening-only pairs; x3\u2192v4 remains very low after H3's usefulness failure. v4\u2192v4 is a self-input and is not one of the graph's 56 distinct-variable ordered pairs. Largest remaining limitation: no individually confirmed cross-particle causal edge and graph is only predictive ranking.",
+   "op": ">",
+   "threshold": 0,
+   "program": "revise_candidate.py and functions.check",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submitted pruned linear-Euler candidate (#1); validation one-step change-R\u00b2=0.5228 versus VAR(1) reference 0.5231. The ~0.0003 difference is negligible predictive performance and validation score is not used to confirm any edge. Given stable training diagnostics and the priority of claim quality over marginal one-step tuning, no second submission is warranted.",
+   "op": ">",
+   "threshold": 0,
+   "program": "functions.submit",
+   "result": "validation one-step R\u00b2 0.5228; reference 0.5231",
+   "value": 0.5228,
+   "alternatives": "Validation score summarizes one-step forecasting only; it does not test causal structure, rollout quality, or intervention effects and was not used for hypothesis confirmation.",
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05817,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5228,
+   "error": "",
+   "hypothesis": "The evidence supports conditional one-step prediction, not identified causal interventions: each particle's own velocity predicts its position change (H1), and for particle 4 both v4 and x4 add predictive information for \u0394v4 beyond the other current state coordinates on a held-out training run (H4, H5). The model is a pruned linear derivative/Euler forecast. Graph scores prioritize the individually tested predictive relations; cross-particle entries remain provisional screening/model rankings, while x3\u2192v4 failed the registered usefulness threshold. No direct causal force law is claimed.",
+   "supported_by": [
+    "H1",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.8163265306122449,
+    "terms": {
+     "precision": 0.6923076923076923,
+     "recall": 0.8181818181818182,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.09253100002624458
+    },
+    "heldout_r2": 0.5221204694313645,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "ested, held-out-recording predictive comparisons and stated thresholds. Keep selected cross-position candidates (especially x4\u2192\u0394v3 and x3\u2192\u0394v2) as later individual confirmation candidates, not assumed edges.\n- Use recording-level holdouts; account for candidate selection and dependence. Do not confirm on validation R\u00b2. Distinguish conditional predictive association from identified intervention effects.\n- Reduce equation terms if possible, revise model, re-run `check`, and compare consequences to the current diagnostic. Do not claim causal dynamics from model fit.\n\n# Episode 2 carryover / final evidence audit\n\n## Evidence table\n| Candidate/class | Screen/controls | Selection vs confirmation | Status / rival |\n|---|---|---|---|\n| v_i\u2192\u0394x_i, i=1..4 (H1) | Nested linear forecast controlling other seven current coordinates | Fit recordings 0\u20131, confirm recording 2; held-out R\u00b2 increments all ~1 | Supported prediction class; does not identify intervention edges |\n| Off-diagonal positions\u2192\u0394v_i (H2) | 12-pair in-sample screen on recording 0 | Screen only; x3\u2192\u0394v4 selected for confirmation | At-least-one screen, no individual edge decided |\n| x3\u2192\u0394v4 (H3) | Controls all seven other coordinates | Selected recording 0, fit recording 1, confirm recording 2 | Refuted only as R\u00b2 usefulness >.001 (increment .000730); not absence |\n| v4\u2192\u0394v4 (H4) | Controls other seven coordinates | Fit recordings 0\u20131, confirm recording 2 | Supported conditional predictive utility, increment .013963 >.001; not causal damping proof |\n| x4\u2192\u0394v4 (H5) | Controls other seven coordinates | Preselected from prior agenda; fit recordings 0\u20131, confirm recording 2 | Supported conditional predictive utility, increment .044821 >.001; not causal restoring-force proof |\n\n## Candidate and unresolved claims\n- `revise_candidate.py` refits linear derivatives and prunes coefficients below .05. `check` now reports 0.533 one-step / 0.537 ten-step mean change-R\u00b2, push movement up to 0.48 and 0.70 data ranges at 1/3 SD, 30 terms and 56/56 distinct-variable graph pairs. This is only training diagnostics. Compared with prior 72-term model, fit drops by ~.001\u2013.002 and stability remains similar.\n- `graph.json` scores verified predictive v_i\u2192x_i relations highest and x4\u2192v4 next, screen-only candidates lower, and H3 x3\u2192v4 very low. The graph encodes predictive priority only; no causal intervention edge is identified. H4 is a self-input not represented among the graph's 56 distinct-variable pairs.\n- No validation results were used for claim confirmation. Validation may only be consulted by the submit tool for the forecast score.\n- Unresolved: selected but unconfirmed x4\u2192\u0394v3 and x3\u2192\u0394v2; other pair directions largely untested; nonlinear terms/interactions and physical causal structure unverified. Small usefulness failures are not absence tests.\n\n## Final episode-2 outcome and next run\n- Submission #1 used the pruned 30-term linear-Euler candidate. Validation one-step change-R\u00b2 was 0.5228, against the supplied VAR(1) reference 0.5231. This tiny score deficit is a forecast comparison only; validation was not used to confirm hypotheses. One submission remains unused because further score tuning would not improve the evidence quality priority.\n- Evidence counts: H1, H4, H5 supported as prediction claims; H2 is only an at-least-one screening result; H3 refutes only the stated usefulness threshold. No hypotheses establish intervention causality or absence of small effects.\n- On a future run, first inspect the newest evidence and untested classes. If recordings permit, independently confirm cross-position candidates x4\u2192\u0394v3 and x3\u2192\u0394v2 using a preregistered recording-level split, and/or use a prespecified meaningful equivalence bound for a genuinely interpretable absence claim. Avoid treating episode-selected results as fresh independent confirmations. Test nonlinear/interacting alternatives with held-out recordings only after baseline decisions, and compare candidate dynamics on rollout/push diagnostics.\n"
+}

@@ -1,0 +1,392 @@
+{
+ "run_id": "20261204-152716-study-grid-structured-0.4-5056-m001-g2c1-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g2c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-2/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04565,
+  "seconds": 178,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 12,000 rows in 3 recordings, validation 8,000 in 2 recordings; both sampled uniformly at 0.05 s. All nine state columns are complete. w1..w5 range roughly -1.51 to 1.45 rad/s, phi2..phi5 roughly -1.21 to 0.58 rad. Lag-one autocorrelation is very high (w ~0.975, phi ~0.994), and phase angles have substantial shared lagged correlations; cross-bus frequency correlations are comparatively weak. No differencing across recordings.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each relative phase obeys d(phi_i)/dt = w_i - w1 (i=2..5), up to sampling/noise error.",
+   "prediction": "The finite-difference phase increment predicted by 0.05*(w_i-w1) will explain >90% of pooled phase-increment variance across recordings.",
+   "test_plan": "Compute phase increments within recordings and pooled R\u00b2 of the contemporaneous frequency difference prediction on training data; report aggregate statistic.",
+   "statistic": "pooled R\u00b2 of phase increments predicted by dt*(wi-w1)",
+   "op": ">",
+   "threshold": 0.9,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phase.py",
+   "hypothesis_id": "H1",
+   "result": "phase_increment_r2=0.9892300714; rmse=0.0026067257 rad; n=47988",
+   "value": 0.9892300714121087,
+   "alternatives": "The phase series might be smoothed or generated jointly with frequencies, so this is not an intervention-based causal proof; nevertheless the exact physical kinematic relation predicts increments nearly perfectly across three independent recordings. Finite sampling/noise account for remaining error.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Buses 1 and 2 are directly coupled by a nonzero phase-angle force term in their frequency dynamics.",
+   "prediction": "Adding sin(theta_other-theta_this) for this pair improves leave-one-recording-out frequency-acceleration prediction for the two endpoint buses by >1% normalized squared error versus a model with all other candidate pair terms.",
+   "test_plan": "Fit pooled training recordings with damping, intercept and the other pairwise sine terms; rotate held-out recording and compare paired held-out SSE with/without only the 1-2 term for both endpoint frequency targets.",
+   "statistic": "mean normalized heldout SSE reduction from adding pair 1-2 for endpoints 1 and 2",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "w1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_edge_gain.py",
+   "hypothesis_id": "H2",
+   "result": "1-2 mean normalized heldout SSE gain=0.05303605; six endpoint-fold gains range 0.03779 to 0.07538",
+   "value": 0.05303605,
+   "alternatives": "Shared omitted forcing, autocorrelated load noise, or correlated phase regressors could make an observational predictive gain look causal. The term predicts held-out recordings consistently and is conditional on all other candidate pair terms, reducing but not eliminating these explanations; the network-mechanics form supplies the causal interpretation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Buses 1 and 3 have no direct phase-angle coupling term in the frequency dynamics.",
+   "prediction": "Conditioned on the other nine candidate pair terms, adding the 1-3 sine term will improve held-out SSE by less than 0.001 on average (normalized by reduced-model SSE) across endpoint buses and leave-one-recording-out folds.",
+   "test_plan": "Use paired leave-one-recording-out prediction for w1 and w3, adding only the 1-3 candidate term to the model containing damping and all other pair terms.",
+   "statistic": "mean normalized heldout SSE reduction from adding pair 1-3",
+   "op": "<",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w3",
+     "present": false
+    },
+    {
+     "source": "w3",
+     "target": "w1",
+     "present": false
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_edge_gain.py",
+   "hypothesis_id": "H3",
+   "result": "1-3 mean normalized heldout SSE gain=-0.00020057; six endpoint-fold gains range -0.00088 to 0.00014",
+   "value": -0.00020057,
+   "alternatives": "A weak effect may be hidden by limited excitation or collinearity with other phase terms, so failure to improve prediction cannot prove exact physical disconnection. Still, a true sizable direct edge is implausible given all six paired held-out estimates are essentially zero and the other candidate edges show about 4-8% gains.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Buses 1 and 5 are directly coupled in the frequency dynamics.",
+   "prediction": "The 1-5 phase sine term will reduce endpoint held-out SSE by more than 1% in conditional leave-one-recording-out predictions.",
+   "test_plan": "Apply the same conditional pair ablation procedure as H2 to endpoint frequency targets 1 and 5.",
+   "statistic": "mean normalized heldout SSE reduction from adding pair 1-5",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "w1",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "w1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_edge_gain.py",
+   "hypothesis_id": "H4",
+   "result": "1-5 mean normalized heldout SSE gain=0.05361861; gains 0.03578 to 0.06695 across six endpoint folds",
+   "value": 0.05361861,
+   "alternatives": "Shared noise or an omitted common cause could contribute; however both endpoint effects improve prediction consistently on separately held-out recordings while conditioning on all other candidate sine terms. This is predictive rather than an intervention proof.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The data strongly support a swing-network form: relative phases advance by frequency differences, and conditional held-out tests reveal a sparse set of sine-of-angle-difference interactions with roughly reciprocal coefficients near 2. I will submit the six strongest candidate links, damping and offsets fitted by least squares, while leaving the tested 1-3 pair out. Other weak candidate pairs remain low-confidence rather than being declared absent. Process/load noise limits acceleration R\u00b2, so use fitted empirical terms rather than force coefficients fixed to an idealized value.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The phase difference involving bus 3 has a direct sine-force contribution to the frequency derivative at bus 2 (the physical 2\u20133 coupling).",
+   "prediction": "Adding sin(phi3-phi2) to the conditional w2-derivative model reduces held-out recording SSE by more than 1%.",
+   "test_plan": "Leave each of the three training recordings out in turn; fit w2 acceleration with intercept, w2 damping and all four candidate sine terms, compare against identical fit omitting only sin(phi3-phi2).",
+   "statistic": "mean normalized heldout SSE reduction for sin(phi3-phi2) in dw2",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_dir_gain.py",
+   "hypothesis_id": "H5",
+   "result": "target_w2 source_bus3 mean_gain=0.06963985; fold gains=0.08277, 0.07065, 0.05550",
+   "value": 0.06963985,
+   "alternatives": "Autocorrelation and shared latent load could make a phase term proxy for omitted forces; nevertheless the gain is measured on entire held-out recordings and conditional on every other candidate angle term. This establishes robust predictive direct-term evidence, not intervention-level causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The bus 3\u20134 phase interaction directly contributes to bus 3 frequency dynamics, represented by phi4 predicting dw3 through the sine phase difference.",
+   "prediction": "Adding sin(phi4-phi3) to the conditional dw3 model yields mean held-out recording SSE reduction greater than 1%.",
+   "test_plan": "Recording-held-out conditional ablation, fitting intercept, w3 and all candidate sine terms except the tested term in the reduced model.",
+   "statistic": "mean normalized heldout SSE reduction for sin(phi4-phi3) in dw3",
+   "op": ">",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_phi4_w3.py",
+   "hypothesis_id": "H6",
+   "result": "target_w3 source_bus4 mean_gain=0.04254409; fold gains=0.04491, 0.05467, 0.02805",
+   "value": 0.04254409,
+   "alternatives": "The phase variable may proxy shared loads or omitted dynamics, but the effect survives conditional inclusion of other candidate sine terms and all recording-held-out folds. Predictive association is not an intervention proof.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A compact sparse swing-equation model with candidate sine couplings predicts held-out recordings better than a linear VAR(1) under recording-level cross-validation.",
+   "prediction": "Its mean per-variable held-out change R\u00b2 exceeds the VAR(1) by at least 0.005.",
+   "test_plan": "For each of three training recordings, fit both models on the other two and score predicted one-step changes on the held-out recording, averaging R\u00b2 across nine variables and folds. Use the already screened sparse topology for the nonlinear model.",
+   "statistic": "mean heldout change R\u00b2 (sparse sine model minus linear VAR)",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_model_cv.py",
+   "hypothesis_id": "H7",
+   "result": "fold mean R\u00b2 differences (sparse sine minus VAR): -0.013136, -0.015790, -0.011219; overall mean_diff=-0.01338142",
+   "value": -0.01338142,
+   "alternatives": "Only three training recordings make recording-level estimates noisy, and the sparse model's small per-fold training set may penalize it; nevertheless this is a clean same-data, same-fold predictive comparison. It rejects any claim that this fitted sparse model beats VAR under this evaluation; validation #1 also showed essentially parity.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04565,
+ "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1995604, Requested 14581. Please try again in 306ms. Visit",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.5873,
+   "error": "",
+   "hypothesis": "Five-bus swing-like dynamics: relative phases advance at rates w_i-w1, while frequency derivatives contain local damping and sparse reciprocal sine-of-angle-difference coupling. Conditional held-out tests support the 1-2 and 1-5 links and find no predictive 1-3 term. Remaining links in the provisional equations are based on strong leave-one-recording-out screening statistics; weak/untested candidates are low-confidence.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.32,
+    "terms": {
+     "precision": 0.9333333333333333,
+     "recall": 0.9333333333333333,
+     "terms_found": 30,
+     "terms_true": 30,
+     "median_rel_error": 0.014892499999999975
+    },
+    "heldout_r2": 0.5748220444466082,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "Episode 1 summary and agenda for Episode 2\n\nData/report: `report.py` describes 12,000 training samples / 3 recordings and 8,000 validation / 2 recordings, dt=0.05 s, no missing values. Strong autocorrelation. See lab O1 and scripts. `test_phase.py` supports exact kinematics d(phi_i)/dt \u2248 w_i-w1 (phase increment R\u00b2 0.989; H1/T1).\n\nNetwork fitting: `explore_grid.py` fits each frequency derivative on damping plus all candidate sine angle differences. The large, repeatable terms suggest sparse swing-network coupling. `test_edge_gain.py` performs conditional leave-one-recording-out edge ablations. H2/T2 found 1-2 candidate term gain 5.30%; H3/T3 found 1-3 term gain essentially zero; H4/T4 found 1-5 gain 5.36%. Other screening gains: 2-3 5.89%, 2-4 4.77%, 3-4 5.19%, 4-5 5.67%; weak candidates 1-4, 2-5, 3-5 near zero. These tests were predictive, not interventions. Note an important labeling flaw: H2-H4 `about` fields name w-to-w edges, although the tests actually ablated sine-of-phase-difference terms in frequency-derivative equations. In Episode 2 define graph hypotheses for phase-angle-to-frequency dynamics, and cite conclusions carefully.\n\nProvisional sparse least-squares model is in equations.json/model.py. It reached training truth-free 1-step change R\u00b2=.580, 10-step rollout R\u00b2=.859; stable under pushes. Submission #1 validation R\u00b2=.5873, approximately VAR(1) reference .5880. Thus do not claim improvement or rely on model being correct from score. Need use second submission only after editing graph and preferably testing/refining equation/model. The current graph.json is incomplete (18/72 ordered pairs) and wrongly uses frequency-frequency links for phase-term evidence; fix it in Episode 2. Graph must rank all ordered pairs, represent identified angle\u2192frequency effects and frequency\u2192relative-phase kinematics, leave out only tested absences, and assign low scores to untested pairs rather than omitting them.\n\nNext: inspect residuals by variable/recording; test coefficient reproducibility and alternative equations (e.g. no intercept, shared reciprocal link coefficients) without validation leakage. Fit and compare compact versus full nonlinear model using recording-held-out prediction. Validate model.py and equations.json stay aligned; run check before the second submission. Update this notebook-supported causal interpretation and correct graph encoding.\n"
+}

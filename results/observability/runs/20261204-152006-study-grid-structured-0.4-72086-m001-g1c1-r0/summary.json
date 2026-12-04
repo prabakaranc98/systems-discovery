@@ -1,0 +1,570 @@
+{
+ "run_id": "20261204-152006-study-grid-structured-0.4-72086-m001-g1c1-r0",
+ "kind": "study",
+ "system": "grid",
+ "experiment": "meta:m001",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m001-g1c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "prompt": "results/metasearch/m001/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.07051,
+  "seconds": 267,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 1,
+  "refusals": 5,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "data/train.csv rows 12000 recordings 3 lengths {0: 4000, 1: 4000, 2: 4000} missing 0\nunits: w frequency deviation (unit unspecified), phi radians, dt 0.05 s\nrange min max SD [('w1', np.float64(-1.1188), np.float64(1.20832), np.float64(0.34105)), ('w2', np.float64(-1.2393), np.float64(1.32307), np.float64(0.35827)), ('w3', np.float64(-1.2513), np.float64(1.4477), np.float64(0.3372)), ('w4', np.float64(-1.50771), np.float64(1.12357), np.float64(0.36956)), ('w5', np.float64(-1.47451), np.float64(1.0706), np.float64(0.3463)), ('phi2', np.float64(-0.99287), np.float64(0.4889), np.float64(0.218)), ('phi3', np.float64(-1.14604), np.float64(0.44469), np.float64(0.25737)), ('phi4', np.float64(-1.11493), np.float64(0.58413), np.float64(0.2489)), ('phi5', np.float64(-1.21184), np.float64(0.2661), np.float64(0.23107))]\nautocorrelation lag1 [('w1', np.float64(0.9764)), ('w2', np.float64(0.9747)), ('w3', np.float64(0.9747)), ('w4', np.float64(0.976)), ('w5', np.float64(0.9758)), ('phi2', np.float64(0.9932)), ('phi3', np.float64(0.9959)), ('phi4', np.float64(0.9945)), ('phi5', np.float64(0.9939))]\nautocorrelation lag5 [('w1', np.float64(0.7984)), ('w2', np.float64(0.7362)), ('w3', np.float64(0.78",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Test the physical-coupling branch first, not just lagged predictive correlations. In each target w_i equation, test whether any observed phase has a nonzero direct conditional effect on the next w_i change after controlling current five frequencies and all four phase-difference sine terms. The claim is only at least one of the 16 observable phase -> w pairs; it will not establish any individual pair. Use validation recordings as an independent all-pairs family confirmation, with HAC (Bartlett lag 20) standard errors and Bonferroni over 16 coefficients. FWER-adjusted min two-sided normal p < .05 supports the group claim. Screening by lag correlation alone is not treated as causal evidence.",
+   "claim": "At least one of the listed phase -> frequency-change conditional coefficients is nonzero in the one-step model, controlling current w and all phase sine terms.",
+   "prediction": "The smallest two-sided HAC Wald p-value among the 16 individual phase coefficients, multiplied by 16 and capped at 1, is < 0.05 on validation recordings.",
+   "test_plan": "Fit \u0394w_i to constant, all five current w, and four physical sine contrasts. For target bus i, phase predictors are sin(phi_j) for its reference-bus link and sin(phi_i-phi_j) for other observed buses, with sign chosen as power into i. Compute Bartlett-HAC covariance with 20 lags within concatenated recordings (no boundary cross-products). Test all 16 individual coefficients and Bonferroni-adjust. Validation is independent of model selection; family claim is at least one, not all.",
+   "statistic": "min(1, 16 * min two-sided HAC Wald p-value)",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "text": "Validation family confirms at least one conditional phase effect, not which particular edges. The largest test statistic is the phi3 -> w2 sine term; 12 of 20 coeff p-values pass Bonferroni 0.05.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_phase_group.py",
+   "hypothesis_id": "H1",
+   "result": "min_bonferroni_p=8.095607479350798e-135; top (p=5.0597546745942485e-136, phi3, w2, coefficient=-0.10256207980659139, z=-24.82301656211004). Full coefficients printed by script; 12/20 raw tests meet p<.05/20.",
+   "value": 8.095607479350798e-135,
+   "alternatives": "Frequency and all four nonlinear sine contrasts are controlled, addressing confounding by the measured instantaneous state; Bartlett HAC lag 20 addresses substantial within-record autocorrelation, and validation was not used to select the effects. Nevertheless load noise may be serially correlated beyond 20 lags, common unobserved loads could confound phase terms, and a one-step conditional coefficient in observational data is not equivalent to an intervention; nonlinear/delayed specification errors remain plausible. This is a group claim only and does not establish each listed pair.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "Broaden coverage to the frequency -> phase-update branch, distinct from phase -> frequency dynamics. Test whether any of the 20 frequency-to-angle one-step conditional effects is nonzero on training data, controlling the complete current observed state. Use HAC with 20 within-recording lags and Bonferroni familywise adjustment. This is an at-least-one group test and does not decide individual frequency -> phase pairs.",
+   "claim": "At least one current frequency has a nonzero direct conditional coefficient for the next change in one of phi2..phi5, controlling all current state variables.",
+   "prediction": "The minimum two-sided HAC Wald p over 20 frequency coefficients, Bonferroni adjusted, is <.05.",
+   "test_plan": "For each observed target phase, regress its one-step change on a constant, all five current w and all four current phi. Compute Bartlett HAC covariance with 20 lags independently within each of the three training recordings; test all 20 w coefficients with Bonferroni adjustment. This branch tests conditional update effects, not observational cross-correlations.",
+   "statistic": "min(1, 20 * minimum two-sided HAC Wald p)",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "text": "H1's validation family identified a provisional 12-pair phase-to-frequency pattern. Use the independent training recordings to confirm this prespecified set, rather than promoting H1's at-least-one result to individual links. Claim every one of these 12 phase->w_i conditional effects is nonzero under the same physical sine-term control model. Use HAC two-sided tests, with Bonferroni across all 20 possible phase->w pairs; require the largest adjusted p among the 12 to be <.05. Pair selection was made on validation, while this confirmatory test is on training.",
+   "claim": "Every listed one of the 12 candidate phase->frequency pairs has a nonzero conditional coefficient in the one-step sine-contrast model.",
+   "prediction": "The maximum over the 12 candidates of min(1,20*p_pair) is <0.05.",
+   "test_plan": "Fit each \u0394w_i on constant, all five current w and all four physical sine contrasts on train, compute Bartlett HAC (20 lags) covariance within each recording. For the 12 listed pairs calculate individual two-sided Wald p and adjust by the full 20-pair family. This is individual conditional-effect confirmation; inference presumes the validation-based candidate selection is independent of training.",
+   "parent": "H1",
+   "statistic": "maximum Bonferroni-adjusted p-value across the 12 listed pairs (family size 20)",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "phi2",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w1",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w2",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w3",
+     "present": true
+    },
+    {
+     "source": "phi2",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi3",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w4",
+     "present": true
+    },
+    {
+     "source": "phi4",
+     "target": "w5",
+     "present": true
+    },
+    {
+     "source": "phi5",
+     "target": "w5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Carry forward the unresolved load-memory/lagged-driver rival before changing the equation fit. Test whether one extra lag of the full state improves prediction of one-step changes beyond the current full state, with recordings kept separate and evaluation on the two validation recordings. This is a predictive lag claim only, not direct causal edge existence.",
+   "claim": "The previous full state adds useful out-of-sample prediction of the next state change conditional on the current full state, as a joint lagged-driver class.",
+   "prediction": "The validation mean change-R2 gain of the current+one-lag model over the current-state model exceeds 0.001.",
+   "test_plan": "Fit pooled OLS models on train, with intercept and current state in both; the extended model adds all nine prior-state variables, forming each pair only within its recording. Compute mean across nine target variables of validation R2 for predicted changes, extended minus baseline. This addresses overfit through held-out recordings but not shared latent load dynamics or causal directness.",
+   "rival": "H1",
+   "statistic": "mean validation change-R2 gain from adding one full-state lag",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_lagged_prediction.py",
+   "hypothesis_id": "H4",
+   "result": "mean validation change-R2 gain -0.0003304237181569099; baseline R2 [0.20006779402050667, 0.3504097835222243, 0.24654794492407006, 0.319045333771218, 0.21015114712509642, 0.9925466384521817, 0.9904971452708152, 0.9911098088434985, 0.9909048577474971]; extended R2 [0.1991848588540689, 0.34953504195165586, 0.2465138469542434, 0.318397486119218, 0.20963159945096854, 0.9925333133061627, 0.9904968820647481, 0.991111617320123, 0.9909019941926197]",
+   "value": -0.0003304237181569099,
+   "alternatives": "Held-out recordings address in-sample overfitting. This is a joint predictive comparison and cannot rule out latent loads, shared trends or confounding; the high phase persistence makes incremental lag effects hard to identify. No individual causal edge is decided.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_h3_confirm.py",
+   "hypothesis_id": "H3",
+   "result": "maximum family-adjusted p across the 12 preregistered validation-selected pairs was 3.1677592356441674e-115. Individual pairs all passed Bonferroni-20; minimum all-20 family adjusted p was 1.6159227416044198e-207.",
+   "value": 3.1677592356441674e-115,
+   "alternatives": "Validation selection and training confirmation are separated. HAC(20) addresses moderate residual autocorrelation and Bonferroni controls the tested 20-pair family. But only three training recordings, HAC normal approximations, model dependence (sine contrasts), and unobserved serial load/confounding remain; these are conditional predictive coefficients, not interventions or guaranteed structural connections.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_frequency_phase.py",
+   "hypothesis_id": "H2",
+   "result": "minimum Bonferroni-20 p printed as 0.0 (floating-point underflow); strongest coefficient w1 -> phi3, beta -0.0495873, z -803.884. Four local-frequency effects w2->phi2, w3->phi3, w4->phi4, w5->phi5 and the common w1 effect each have p underflowing to zero.",
+   "value": 0.0,
+   "alternatives": "Current w and all current phases are controlled, so this is conditional one-step regression evidence; HAC(20) addresses some serial dependence and Bonferroni controls 20 frequency pairs. Very large z scores may reflect smooth deterministic kinematics and same-time measurement structure; observational load confounding persists. It supports at least one effect, not each listed pair, and does not identify direct physical connection.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "Follow up H2 with individual conditional effects on the frequency-to-phase branch, using recording-held-out validation confirmation of the structure selected on train. The physics-motivated set is the reference w1 acting on each relative angle plus each bus's own local frequency acting on its phase angle (eight ordered pairs); this is a setwise claim that all eight regression coefficients are nonzero, not proof of eight physical lines.",
+   "claim": "All eight prespecified frequency-to-phase conditional coefficients (w1 to each phi2..phi5 and w2->phi2, w3->phi3, w4->phi4, w5->phi5) are nonzero in the one-step change model controlling all current state variables.",
+   "prediction": "The largest Bonferroni-20 adjusted HAC p-value among these eight coefficients on validation is below 0.05.",
+   "test_plan": "Fit each \u0394phi target on validation using intercept and all nine contemporaneous state variables, separately respecting recording boundaries. Compute Bartlett HAC(20) coefficient standard errors within each recording and two-sided normal Wald p-values; adjust by all 20 possible w->phi pairs. Set chosen by physical kinematic form and train H2 fit; validation is unused confirmation. Claim applies to regression coefficients, not intervention edges.",
+   "parent": "H2",
+   "statistic": "maximum Bonferroni-20 adjusted p among the eight named w->phi coefficients",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "w1",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w1",
+     "target": "phi5",
+     "present": true
+    },
+    {
+     "source": "w2",
+     "target": "phi2",
+     "present": true
+    },
+    {
+     "source": "w3",
+     "target": "phi3",
+     "present": true
+    },
+    {
+     "source": "w4",
+     "target": "phi4",
+     "present": true
+    },
+    {
+     "source": "w5",
+     "target": "phi5",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "test_h5_validation.py",
+   "hypothesis_id": "H5",
+   "result": "Maximum Bonferroni-20 adjusted p among the eight predicted pairs was printed as 0.0 due underflow. Coefficients were approximately -0.0495 for w1->phi* and +0.0495 for local wk->phik; every p underflowed to 0.",
+   "value": 0.0,
+   "alternatives": "This is held-out validation confirmation after train selection, and the correction is over all 20 frequency->phase pairs. HAC(20) allows moderate residual autocorrelation. It remains an observational conditional regression, vulnerable to shared latent load dynamics and smooth deterministic kinematics; does not establish electrical bus connections or intervention effects. Underflow means the displayed zero is not an exact p-value.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the first-order fitted equations rather than add the extra state lag: H4's held-out change-R\u00b2 gain was negative, while H3 and H5 independently support the main phase-to-frequency and frequency-to-phase conditional coefficient patterns. H2 supports only an at-least-one group result, and H1 likewise is group-level; do not treat either as blanket support for all pairwise links. The existing graph lists all 72 ordered pairs, with H3's 12 supported pairs and H5's eight supported pairs ranked ahead of untested links; no pair has a tested absence. Retain the regression-based nonlinear frequency equations and kinematic phase updates, with parameters interpreted as predictive conditional equations, not confirmed structural interventions. Check: rollout change-R\u00b2 0.579 (1 step), 0.860 (10 steps); pushes: largest move 0.61/0.77 range at 1/3 SD; 74 terms; coverage 72/72. These are training diagnostics only. The score is close to the stated validation VAR(1) reference (0.588) only by a train metric; validation needs submission. Residual confounding, limited recording count, and uncertain untested pairs remain.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running observe.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running observe.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running observe.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "about: unknown variable in {'source': 'phi1', 'target': 'w2', 'present': True}; use the variable names ['w1', 'w2', 'w3', 'w4', 'w5', 'phi2', 'phi3', 'phi4', 'phi5']."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.07051,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.5872,
+   "error": "",
+   "hypothesis": "A first-order observational dynamic model is plausible: phase-to-frequency conditional coefficients in the selected sine-contrast formulation are supported for the 12 preregistered pairs (H3), while a kinematically motivated set of eight frequency-to-phase conditional coefficients is supported on held-out recordings (H5). H1 and H2 only support at-least-one effects in their respective groups, not all listed pairs. The additional-lag model did not improve held-out prediction (H4), but that predictive comparison does not establish absence of causal lagged edges. Equations are regression/kinematic descriptions, not fully identified structural interventions. Graph includes all 72 ordered pairs, ranking tested positive pairs above provisional untested pairs; there are no tested absences.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.9954545454545455,
+    "terms": {
+     "precision": 0.40540540540540543,
+     "recall": 1.0,
+     "terms_found": 74,
+     "terms_true": 30,
+     "median_rel_error": 0.022001641896253754
+    },
+    "heldout_r2": 0.5747233649897887,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.5879589935959125
+ },
+ "notes": "ing or tune this predictor first. First investigate an unexamined rival/driver class: lagged effects (conditional Granger with held-recording confirmation, suitable for load memory) or residual/load-noise confounding.\n2. If testing phase->w individual links, run H3 exactly as preregistered using training after validation-based selection, or register a proper preselected subset and correct across the tested family. Report each p and adjust; distinguish non-rejection from evidence of absence.\n3. Test specific w->phi structural pairs separately with familywise control and recording-held-out confirmation; group H2 alone supports no individual pair.\n4. Compare simple VAR and the physics-based model on held-out validation changes, rollout and pushes. Refit/prune only after the distinct branches above; keep equations consistent with tested effects and monitor term count/stability.\n\n# Episode 2 findings (final episode)\n\n## Evidence added\n- H4 / `test_lagged_prediction.py` (registered prediction comparison): adding the full previous state to a current-state change model changed mean validation change-R\u00b2 by -0.0003304 (criterion required >0.001). Refutes useful incremental prediction at that threshold on these recordings; it does **not** establish absence of lagged causal effects.\n- H3 / `test_h3_confirm.py`: training confirmation of the 12 phase\u2192frequency pairs selected from validation in H1. Every listed sine-contrast coefficient passed the Bonferroni-20 criterion; largest adjusted p = 3.17e-115. This supports all 12 *conditional regression coefficients* under that particular contrast model. HAC(20) and split confirmation help, but load confounding and model dependence remain.\n- H2 / `test_frequency_phase.py`: at least one current-frequency\u2192phase-change coefficient nonzero conditional on the current full state; adjusted minimum printed 0.0 due floating-point underflow. Group result only.\n- H5 / `test_h5_validation.py`: independent validation confirmation of eight physics-motivated frequency\u2192phase coefficients (w1\u2192all phi targets and local wk\u2192phik); largest Bonferroni-20 adjusted p printed as 0.0 due underflow. Supports these eight conditional regression coefficients, not electrical lines/interventional effects.\n\n## Submission and model diagnostics\n- Submitted #1. Validation one-step change-R\u00b2 = 0.5872, close to the stated VAR(1) benchmark 0.588. No second submission used.\n- `check` on training: mean change-R\u00b2 0.579 one-step, 0.860 at ten steps; pushes: max move 0.61 and 0.77 data ranges under 1 and 3 SD; 74 equation terms. `graph.json` lists all 72 ordered pairs; 20 links corresponding to H3/H5 are supported regression effects, the remainder are provisional ranked candidates. None is a tested absence.\n- Keep `equations.json`/`model.py` as first-order regression models with sine contrasts for frequency changes and a state-linear phase update. The lag experiment gave no useful prediction gain. Good rollout/push behavior is diagnostic, not causal proof.\n\n## Coverage ledger / unresolved questions\n- Supported regression effects: 12 H3 phase\u2192w pairs; 8 H5 w\u2192phi pairs. H1/H2 additionally support only group-level at-least-one statements; don't expand them to every pair.\n- Refuted prediction claim: full one-extra-lag block improved validation prediction >0.001 (H4). This is not edge absence.\n- Unresolved: remaining 8 phase\u2192w pairs not included in H3; remaining 12 w\u2192phi pairs not included in H5; all 20 w\u2192w and all 16 phi\u2192phi ordered pairs; whether any fitted associations are direct physical bus couplings; latent load/common-noise effects; intervention responses and uncertainty across recordings. Graph scores for unresolved links are rankings, not decisions.\n- Limitations: only 3 train and 2 validation recordings; HAC normal inference with strong autocorrelation; contemporaneous-state regression and sine-contrast parameterization do not identify physical topology. The failed lagged predictive increment cannot rule out a lagged causal mechanism.\n"
+}
