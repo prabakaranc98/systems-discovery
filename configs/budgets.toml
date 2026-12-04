@@ -1,7 +1,7 @@
 # Spending caps, checked before anything runs: actual spend in every record so far, plus the cap of what is about to start.
 # Set by you. Raise a cap here, deliberately, before a new paid experiment.
 [project]
-total = 20.00         # you, 2026-12-04: "we cannot keep burning the cost ... already reached around $19 to $20"
+total = 24.03         # you, 2026-12-04: capped at $20 after "we cannot keep burning the cost"; then "$4-5 is fine" for the next run (+$5.00)
 
 [models]
 "gpt-6-sol" = 20.00   # you, 2026-12-04: $10 for Sol experiments, then "extra $10-15" (Sol as the meta-loop analyst)

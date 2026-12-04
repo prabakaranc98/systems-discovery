@@ -1,5 +1,6 @@
 # M002: meta-search v2 on a selection set WITH headroom (checked free: Granger 0.62 and 0.80; M001's was at the ceiling).
-# Luna for both loops (D-018). Seeds reuse earlier evaluations where the setup is unchanged.
+# Luna for both loops (D-018). Seeds: the root and M001's front member (m001-g2c2), reusing their earlier evaluations.
+# Sized to your $5: 36 studies, about $2.0, worst case $4.35. Selection: 3 replicates (resolves about 0.18). Test: 1 (sanity only).
 [metasearch]
 name = "m002"
 training = ["particles", "grid", "biology"]
@@ -8,16 +9,12 @@ test = ["lorenz3", "ev", "climate"]
 root_prompt = "prompts/study_structured_0.4.md"
 root_training_campaign = "c005-v04-luna"
 replicates = 3
-test_replicates = 2
+test_replicates = 1
 children = 2
 generations = 1
 analyst = "gpt-6-luna"
 budget_per_study = 0.12
 workers = 10
-
-[metasearch.seeds.minimal]
-prompt = "prompts/study_minimal_0.4.md"
-training_campaign = "m001-minimal-sel"
 
 [metasearch.seeds.m001-g2c2]
 prompt = "results/metasearch/m001/gen-2/child-2.md"
