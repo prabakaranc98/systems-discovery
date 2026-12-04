@@ -1,0 +1,192 @@
+{
+ "run_id": "20261204-141509-study-particles-structured-0.4-90714-c006-v04-sol-r0",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.056
+ },
+ "scripts": 10,
+ "exploratory_scripts": 9,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "build.py",
+   "build_orig.py"
+  ],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "fit.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "coupling.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "nonlinear.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "fifth.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "pooled.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "friction.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 1,
+  "test_records_accepted": 6,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 10,
+  "supported_claims_correct": 10,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The instantaneous velocity vi positively drives the displacement of its own particle xi ov",
+    "criterion": "maximum p-value of vi -> xi among i=1..4 < 0.001",
+    "tests": [
+     "0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Neighboring particles have positive bidirectional positional coupling in their acceleratio",
+    "criterion": "max p-value among six neighbor positiona < 0.001",
+    "tests": [
+     "8.444914496510618e-11 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The force law contains cubic nonlinear positional restoring force beyond linear neighbor c",
+    "criterion": "held-out velocity-change R\u00b2 nonlinear mi > 0.002",
+    "tests": [
+     "0.20487859717970777 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": null,
+    "claim": "A fifth-power positional force improves out-of-time one-step prediction above the sparse c",
+    "criterion": "held-out all-variable average change R\u00b2  > 0.0005",
+    "tests": [
+     "-0.00012236869981385734 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Translation-invariant sharing of local-force coefficients across four particles improves g",
+    "criterion": "held-out mean velocity change R\u00b2 gain fr > 0.001",
+    "tests": [
+     "0.0004162663968910185 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Damping of velocities depends on displacement squared, above and beyond constant damping i",
+    "criterion": "held-out mean velocity change R\u00b2 gain fr > 0.0005",
+    "tests": [
+     "0.0013284787739019643 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

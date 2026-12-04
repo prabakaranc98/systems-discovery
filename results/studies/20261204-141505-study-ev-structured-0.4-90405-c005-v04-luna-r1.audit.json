@@ -1,0 +1,189 @@
+{
+ "run_id": "20261204-141505-study-ev-structured-0.4-90405-c005-v04-luna-r1",
+ "system": "ev",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 21,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.048
+ },
+ "scripts": 10,
+ "exploratory_scripts": 10,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_h6.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 5,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 3,
+  "supported_claims_correct": 3,
+  "refuted_claims": 1,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "current_a(t) is associated with voltage_v(t+1)-voltage_v(t) conditional on the other liste",
+    "criterion": "two-sided recording-cluster-robust p-val < 0.01",
+    "tests": [
+     "3.843139191307355e-76 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Degree-2 polynomial regression on the seven current state values improves held-out-drive m",
+    "criterion": "held-out mean R\u00b2(degree2) - held-out mea > 0.01",
+    "tests": [
+     "0.026362577613003174 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The within-drive coefficient of current_a(t) in a fixed-effect model for \u0394soc_pct is nonze",
+    "criterion": "two-sided recording-cluster-robust p-val < 0.01",
+    "tests": [
+     "4.822016210167025e-07 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Ambient temperature has a negative within-drive effect on subsequent heater power changes,",
+    "criterion": "two-sided recording-cluster-robust p-val < 0.01",
+    "tests": [
+     "0.3260262895417189 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The current_a association with \u0394voltage_v is reproducible in both disjoint halves of the t",
+    "criterion": "maximum of the two half-sample cluster-r < 0.01",
+    "tests": [
+     "7.021349490672095e-36 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": "H2",
+    "rival": null,
+    "claim": "A cubic polynomial state-to-change model predicts better on unseen drives than the quadrat",
+    "criterion": "held-out mean change R\u00b2(degree 3) minus  > 0.005",
+    "tests": [
+     "0.007259897195653051 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

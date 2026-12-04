@@ -1,0 +1,15 @@
+# C006 (E008): agent-study 0.4 with gpt-6-sol, fresh playbooks; compare with C004 (Sol, 0.3). Within your $10 for all
+# Sol work: $4.27 spent in C004, so the cap here is $5.50 (C004 studies cost $0.78 to $0.91 each).
+[campaign]
+name = "c006-v04-sol"
+systems = ["particles", "grid", "ev", "biology", "climate"]
+protocols = ["structured-0.4"]
+replicates = 1
+episodes = 2
+submissions = 2
+budget_per_study = 1.10
+budget_total = 5.50
+workers = 5
+model = "gpt-6-sol"
+experiment = "E008"
+playbook = "none"

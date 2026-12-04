@@ -1,0 +1,204 @@
+{
+ "run_id": "20261204-141501-study-climate-structured-0.4-90398-c005-v04-luna-r0",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 21,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.095
+ },
+ "scripts": 5,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "model_explore.py",
+   "granger.py",
+   "ridge_test.py"
+  ],
+  "handles_missing_values": [
+   "observe.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 63,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "granger.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "granger.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "model_explore.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "ridge_test.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 1,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 4,
+  "supported_claims_correct": 4,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Warm-water-volume anomalies have a direct predictive influence on next-month Ni\u00f1o 3.4 chan",
+    "criterion": "HAC joint Wald chi-square p-value, WWV l < 0.01",
+    "tests": [
+     "0.20797559649645683 \u2192 inconclusive",
+     "1.0578402670189588e-09 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "Recent west-Pacific trade-wind anomalies carry conditional information about next-month Ni",
+    "criterion": "HAC joint Wald chi-square p-value, wind8 < 0.01",
+    "tests": [
+     "0.0016969632397640278 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A nonlinear state-dependent change model predicts ENSO index increments better than a line",
+    "criterion": "quadratic minus linear mean R\u00b2 on 2000\u20132 > 0",
+    "tests": [
+     "-0.012465182568224403 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 history carries conditional predictive information for next-month WWV changes aft",
+    "criterion": "HAC joint Wald p-value for nino34 lags 0 < 0.000833",
+    "tests": [
+     "1.0089058112662978e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 history carries conditional predictive information for next-month SOI changes aft",
+    "criterion": "HAC joint Wald p-value for nino34 lags 0 < 0.000833",
+    "tests": [
+     "3.7210112134779363e-07 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Ridge shrinkage improves linear state-change prediction over unregularized OLS across forw",
+    "criterion": "mean across three block differences in a > 0",
+    "tests": [
+     "0.010417332556234116 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

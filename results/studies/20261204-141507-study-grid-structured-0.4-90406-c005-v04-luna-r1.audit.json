@@ -1,0 +1,151 @@
+{
+ "run_id": "20261204-141507-study-grid-structured-0.4-90406-c005-v04-luna-r1",
+ "system": "grid",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 28,
+  "failed": 4,
+  "timed_out": 0,
+  "failure_rate": 0.143
+ },
+ "scripts": 11,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.77,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_kin.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_sparse.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_sparse_cond.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 2,
+  "refined_after_failure": 1,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 2,
+  "test_records_refused": 2,
+  "test_records_accepted": 4,
+  "refusals": {
+   "other": 2,
+   "unknown hypothesis": 1,
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 15,
+  "supported_claims_correct": 14,
+  "refuted_claims": 15,
+  "refuted_claims_correct": 1,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each phase difference evolves kinematically as d(phi_i)/dt = w_i - w1 (i=2..5), in the rec",
+    "criterion": "held-out pooled R\u00b2 for phase derivatives > 0.95",
+    "tests": [
+     "0.9883435684181962 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "All five buses have nonzero pairwise phase-coupling effects in the frequency equations (a ",
+    "criterion": "maximum HAC two-sided p-value among 20 d < 0.0025",
+    "tests": [
+     "0.8052097258792784 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The swing-like frequency dynamics have a sparse symmetric coupling topology with active li",
+    "criterion": "maximum HAC two-sided p-value for the se < 0.005",
+    "tests": [
+     "2.8882805589413903e-11 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "14/15"
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Each of the seven candidate links supported by the prior phase-only screen has nonzero pha",
+    "criterion": "maximum HAC p-value among 14 selected en < 0.0036",
+    "tests": [
+     "0.45902141202870006 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/15"
+   }
+  ]
+ }
+}

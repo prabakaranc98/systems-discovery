@@ -1,0 +1,13 @@
+# C005 (E008): agent-study 0.4 with gpt-6-luna, fresh playbooks; compare with C003's 0.3 arm.
+[campaign]
+name = "c005-v04-luna"
+systems = ["particles", "grid", "ev", "biology", "climate"]
+protocols = ["structured-0.4"]
+replicates = 2
+episodes = 2
+submissions = 2
+budget_per_study = 0.30
+budget_total = 3.00
+workers = 10
+experiment = "E008"
+playbook = "none"

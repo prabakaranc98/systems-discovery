@@ -1,0 +1,217 @@
+{
+ "run_id": "20261204-141508-study-climate-structured-0.4-90716-c006-v04-sol-r0",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 10,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "build.py",
+   "recent_build.py",
+   "linear_test.py",
+   "graph_test.py",
+   "cv.py"
+  ],
+  "handles_missing_values": [
+   "report.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "linear_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "cv.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "cv.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "rbf_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "graph_test.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "recent_test.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "window_test.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 2,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 5,
+  "supported_tests": 5,
+  "test_records_refused": 1,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 5,
+  "supported_claims_correct": 5,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV drives Ni\u00f1o 3.4 monthly change and Ni\u00f1o 3.4 drives WWV change after controlling concur",
+    "criterion": "max HAC p of wwv -> nino34 and nino34 -> < 0.01",
+    "tests": [
+     "8.693885317922782e-12 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Quadratic state interactions improve out-of-period prediction of monthly index changes rel",
+    "criterion": "pooled held-out mean change R\u00b2 (quadrati > 0.01",
+    "tests": [
+     "-0.003799454479635256 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": "H2",
+    "claim": "A regularized linear four-state system predicts positive and material out-of-time monthly ",
+    "criterion": "degree 1 alpha 10 mean chronological hel > 0.15",
+    "tests": [
+     "0.2659 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": "H2",
+    "claim": "A Gaussian RBF ridge correction to the baseline linear monthly-change dynamics improves ou",
+    "criterion": "RBF-corrected minus baseline pooled chro > 0.01",
+    "tests": [
+     "0.009522964993754268 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditional monthly relationships Ni\u00f1o 3.4 \u2192 wind850 and SOI, and wind850 \u2192 WWV are nonzer",
+    "criterion": "maximum HAC p among nino34->wind850, nin < 0.01",
+    "tests": [
+     "1.893328123779851e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "3/3"
+   },
+   {
+    "id": "H6",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Ridge linear fits using only the 15 most recent years of each fold outperform the full-his",
+    "criterion": "recent-180 minus full-history pooled hel > 0.01",
+    "tests": [
+     "0.02479258641195875 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": "H6",
+    "rival": null,
+    "claim": "Most recent 120 months of training fit better than 180 months in forward prediction.",
+    "criterion": "120 minus 180 month pooled held-out mean > 0.01",
+    "tests": [
+     "0.023014387180167295 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

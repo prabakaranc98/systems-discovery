@@ -1,0 +1,207 @@
+{
+ "run_id": "20261204-141507-study-particles-structured-0.4-90401-c005-v04-luna-r0",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 20,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.15
+ },
+ "scripts": 9,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_pos.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_dx.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_neighbor.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.71,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_sparse.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_dx_cv.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_hac_edges.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_dx_slope.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 3,
+  "refined_after_failure": 1,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 4,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 14,
+  "supported_claims_correct": 14,
+  "refuted_claims": 6,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The acceleration dynamics contain reproducible position-dependent forces, beyond velocity-",
+    "criterion": "grouped-CV \u0394v R\u00b2 gain (position+velocity > 0.1",
+    "tests": [
+     "0.0524427339616358 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle's position derivative is its own recorded velocity, with negligible direct c",
+    "criterion": "pooled R\u00b2 for \u0394x predicted by linear vel > 0.9",
+    "tests": [
+     "0.9883013493127566 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Neighboring particle positions exert reproducible coupling forces on adjacent particles' v",
+    "criterion": "grouped-CV \u0394v R\u00b2 gain of adjacent-positi > 0.01",
+    "tests": [
+     "0.00456915142374162 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/6"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A sparse acceleration model using each particle's own and adjacent positions plus own velo",
+    "criterion": "LO-recording-out \u0394v R\u00b2(banded) - \u0394v R\u00b2(f > 0.001",
+    "tests": [
+     "0.0008687530861064937 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The kinematic mapping from each particle's velocity to its position increment generalizes ",
+    "criterion": "LO-recording-out pooled \u0394x R\u00b2 > 0.98",
+    "tests": [
+     "0.9882892140827815 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H6",
+    "parent": "H3",
+    "rival": null,
+    "claim": "At least one nearest-neighbor position directly contributes to a particle's acceleration a",
+    "criterion": "HAC Wald chi-square joint p-value for si < 0.01",
+    "tests": [
+     "1.0083481580909203e-12 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H7",
+    "parent": "H5",
+    "rival": null,
+    "claim": "A training-estimated position increment coefficient generalizes better than fixing the dis",
+    "criterion": "LO-recording-out \u0394x R\u00b2 gain of fitted se > 0.0001",
+    "tests": [
+     "9.703079841502042e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

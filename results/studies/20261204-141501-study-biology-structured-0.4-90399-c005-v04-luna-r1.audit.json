@@ -1,0 +1,187 @@
+{
+ "run_id": "20261204-141501-study-biology-structured-0.4-90399-c005-v04-luna-r1",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 22,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.045
+ },
+ "scripts": 11,
+ "exploratory_scripts": 11,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test1.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "ridge_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "ridge300_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "ridge_vs_mean.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "ridge_vs_zero.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "ridge1000.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 3,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The current expression state contains reproducible information about the next expression c",
+    "criterion": "leave-one-recording-out aggregate change > 0.0",
+    "tests": [
+     "-1.6834483976701806 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "A strongly regularized pooled state-to-change linear model predicts held-out recording cha",
+    "criterion": "minimum of the three held-out recording  > 0.0",
+    "tests": [
+     "-0.034355899 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": "H2",
+    "claim": "A highly shrunken linear mapping from the current expression state to one-step changes yie",
+    "criterion": "minimum held-out recording change R\u00b2 at  > 0.0",
+    "tests": [
+     "0.0376 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": null,
+    "claim": "With \u03bb fixed at 300, the pooled ridge state-to-change model generalizes better than a trai",
+    "criterion": "minimum held-recording fractional SSE re > 0",
+    "tests": [
+     "0.03931427143176647 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H3",
+    "claim": "The \u03bb=300 ridge model predicts held-out recording changes better than persistence (zero pr",
+    "criterion": "minimum leave-one-recording-out fraction > 0",
+    "tests": [
+     "0.038758991953811495 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H5",
+    "rival": null,
+    "claim": "A more strongly regularized pooled ridge model (\u03bb=1000) retains a held-recording gain over",
+    "criterion": "minimum held-recording fractional SSE re > 0",
+    "tests": [
+     "0.014422584545384365 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

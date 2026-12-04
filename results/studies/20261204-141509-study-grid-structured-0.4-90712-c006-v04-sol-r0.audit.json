@@ -1,0 +1,187 @@
+{
+ "run_id": "20261204-141509-study-grid-structured-0.4-90712-c006-v04-sol-r0",
+ "system": "grid",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.056
+ },
+ "scripts": 11,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "kin.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "links.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "physics.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "improve.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "calibrate.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "midpoint.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 4,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 5,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 16,
+  "supported_claims_correct": 16,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Phase angles are kinematic differences: d phi_i/dt = w_i - w1 for i=2..5 (up to discretiza",
+    "criterion": "holdout raw mean phase change R2 > 0.7",
+    "tests": [
+     "0.9882330543139433 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Six direct undirected bus links are 1-2, 1-5, 2-3, 2-4, 3-4, 4-5, producing restoring sinu",
+    "criterion": "maximum one-sided negative-coefficient p < 0.0001",
+    "tests": [
+     "4.853898870459571e-26 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Sparse swing equations and midpoint phase integration predict independent trajectories bet",
+    "criterion": "holdout mean change R2 sparse model > 0.55",
+    "tests": [
+     "0.5677537407244913 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": "H3",
+    "claim": "A richer discrete-time transition with all instantaneous w, sinusoidal bus-link features, ",
+    "criterion": "held-out recording 3 mean change R2 all- > 0.568",
+    "tests": [
+     "0.5675356917397385 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Calibrating the phase update as a linear regression on relative frequency and predicted ac",
+    "criterion": "held-out recording 3 mean change R2 cali > 0.56776",
+    "tests": [
+     "0.5678154117119943 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Physical midpoint evaluation of sinusoidal couplings, accounting for relative frequency ch",
+    "criterion": "held-out recording 3 mean change R2 midp > 0.56782",
+    "tests": [
+     "0.5678239810990593 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

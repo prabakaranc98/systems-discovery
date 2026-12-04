@@ -1,0 +1,149 @@
+{
+ "run_id": "20261204-141507-study-grid-structured-0.4-90400-c005-v04-luna-r0",
+ "system": "grid",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 26,
+  "failed": 4,
+  "timed_out": 0,
+  "failure_rate": 0.154
+ },
+ "scripts": 12,
+ "exploratory_scripts": 10,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.91,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_phase.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_swing.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_edge14.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_edge23.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {
+   "other": 1
+  },
+  "supported_claims": 32,
+  "supported_claims_correct": 26,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 1,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each relative phase phi_i advances according to the local frequency difference w_i-w1 at t",
+    "criterion": "pooled held-recording R\u00b2 for phase incre > 0.9",
+    "tests": [
+     "0.9884171159895472 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Frequency changes are driven in part by pairwise sinusoidal phase-difference terms, in add",
+    "criterion": "mean leave-one-recording-out held-out R\u00b2 > 0.15",
+    "tests": [
+     "0.2596142439951478 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "14/20"
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The phase difference across buses 1 and 4 contributes directly to both endpoint frequency ",
+    "criterion": "mean held-out R\u00b2(full) minus R\u00b2(model wi > 0.02",
+    "tests": [
+     "2.39405023091388e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/2"
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The 2\u20133 phase coupling is predictively important in the joint pairwise swing model beyond ",
+    "criterion": "mean LOO frequency-increment R\u00b2(full) mi > 0.02",
+    "tests": [
+     "0.021331753856006535 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   }
+  ]
+ }
+}

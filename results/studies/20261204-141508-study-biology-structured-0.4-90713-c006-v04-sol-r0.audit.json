@@ -1,0 +1,198 @@
+{
+ "run_id": "20261204-141508-study-biology-structured-0.4-90713-c006-v04-sol-r0",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 20,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 10,
+ "exploratory_scripts": 9,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "update.py",
+   "build.py",
+   "test4.py",
+   "test5.py",
+   "test6.py",
+   "test3.py",
+   "explore.py"
+  ],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test1.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test2.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test3.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test4.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test5.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test6.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 2,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 2,
+  "test_records_accepted": 6,
+  "refusals": {
+   "numbers did not reproduce": 2,
+   "other": 1
+  },
+  "supported_claims": 3,
+  "supported_claims_correct": 3,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A shrinkage-regularized linear dynamical drift predicts held-out recordings' changes bette",
+    "criterion": "mean per-gene leave-one-recording-out R2 > 0",
+    "tests": [
+     "-0.005312 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "A diagonal mean-reverting model predicts cross-recording changes better than persistence, ",
+    "criterion": "mean per-gene leave-one-recording-out R2 > 0",
+    "tests": [
+     "0.074758 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "G1 directly or indirectly influences G5's next-step change beyond G5's current value and p",
+    "criterion": "one-sided phase-and-recording-restricted < 0.01",
+    "tests": [
+     "5e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": "H2",
+    "claim": "On independent held-out recordings, adding G1 as a strongly shrunken predictor of G5 chang",
+    "criterion": "G5 LOOR change R\u00b2 coupled minus self-onl > 0",
+    "tests": [
+     "0.019233 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Shrinkage of the intercept toward zero, reflecting the transient perturbation schedule, im",
+    "criterion": "Mean per-gene LOOR change R\u00b2 intercept-s > 0",
+    "tests": [
+     "-0.000442 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "G7 adds predictive information for next-step G3 change beyond G3 expression.",
+    "criterion": "G3 LOOR R\u00b2 bivariate minus diagonal > 0",
+    "tests": [
+     "0.013609 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}
