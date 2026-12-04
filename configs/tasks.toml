@@ -1,0 +1,53 @@
+# CD² task catalog: what can be asked of each system, and how it is scored. status: active | next | later.
+# A study currently runs the active tasks of a system together (graph, equations, forecast).
+
+[systems.particles]
+data = "simulated: 4 coupled particles in double wells, Langevin (src/csd/systems/particles.py)"
+truth = "full: graph and every coefficient"
+tasks = [
+  { id = "graph",      status = "active", score = "AUROC against the true graph" },
+  { id = "equations",  status = "active", score = "term recall and precision, coefficient error" },
+  { id = "forecast",   status = "active", score = "held-out one-step R², mean over variables" },
+  { id = "partial",    status = "next",   score = "graph and dynamics from positions only (velocities hidden)" },
+]
+
+[systems.grid]
+data = "simulated: 5 swing-equation buses on 6 lines (src/csd/systems/grid.py)"
+truth = "full: line graph, sine coupling, coefficients"
+tasks = [
+  { id = "graph",      status = "active", score = "AUROC against the true graph (the lines)" },
+  { id = "equations",  status = "active", score = "term recall and precision" },
+  { id = "forecast",   status = "active", score = "held-out one-step R²" },
+  { id = "constants",  status = "next",   score = "damping D and coupling K, relative error" },
+  { id = "partial",    status = "next",   score = "topology from frequencies only (angles hidden)" },
+]
+
+[systems.ev]
+data = "real: Vehicle Energy Dataset, 3 EVs, 404 drives (src/csd/systems/ev.py)"
+truth = "partial: vehicle physics (expected edges; weather is exogenous)"
+tasks = [
+  { id = "graph",      status = "active", score = "AUROC on physics-labeled pairs (labels fixed before E005)" },
+  { id = "forecast",   status = "active", score = "held-out one-step R²" },
+  { id = "constants",  status = "next",   score = "capacity and internal resistance: plausibility and stability across drives" },
+  { id = "confounding", status = "later", score = "separate trip-level confounding from causal structure" },
+]
+
+[systems.biology]
+data = "simulated with realistic noise: DREAM4 in-silico 10-gene network 1 (src/csd/systems/biology.py)"
+truth = "gold-standard regulator -> target graph; knockout and knockdown steady states"
+tasks = [
+  { id = "graph",        status = "active", score = "AUROC against the gold standard" },
+  { id = "forecast",     status = "active", score = "held-out one-step R² (21 points per recording: little data)" },
+  { id = "intervention", status = "active", score = "knockout steady states: correlation, recall and precision against the measured ones (csd implications; evaluator-side)" },
+]
+
+[systems.climate]
+data = "real: NOAA monthly Niño 3.4, warm water volume, 850 hPa west Pacific wind, SOI, 1980 onwards (src/csd/systems/climate.py); the agent gets the original files to 2015"
+truth = "partial, from theory: recharge oscillator and Bjerknes feedback (6 expected edges, 3 non-edges); not ground truth"
+tasks = [
+  { id = "cleaning",   status = "active", score = "part of the task: the native formats and missing-value codes; checked through the model's scores and the data report" },
+  { id = "graph",      status = "active", score = "AUROC on theory-labeled pairs" },
+  { id = "forecast",   status = "active", score = "held-out one-step R² (2016 onwards); Niño 3.4 at lead 6 against persistence and VAR(1)" },
+  { id = "recall",     status = "next",   score = "the anonymized twin (x1..x4, no domain words) against the named task: discovery or recall?" },
+  { id = "identifiability", status = "next", score = "which links monthly data can direct (lagged recharge) and which not (same-month wind-SST)" },
+]

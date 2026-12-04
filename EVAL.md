@@ -8,10 +8,10 @@ The rubric is fixed before the first build. Any later change to it is logged in 
 |---|---|---|---|
 | Task | Edge-ranking score (AUROC, per D-003) on held-out Bavaria subgraphs | _Proposal:_ beats both the best published method and the Optuna-tuned baseline by more than the spread across search seeds | Best of VAR, VARLiNGAM, PCMCI, Dynotears, CDMI; the same method tuned with Optuna |
 | Task (transfer) | The same score on eastern Germany subgraphs, with no further search | _Proposal:_ no worse than the tuned baseline | As above |
-| Controls | Score on time-shuffled series; invariance to node order | ≈ 0.5 on shuffled series; identical scores under any node order | — |
+| Controls | Score on time-shuffled series; invariance to node order | ≈ 0.5 on shuffled series; identical scores under any node order | – |
 | Insight | Every change between the seed and the discovered program is named, ablated, and labeled new or known | All changes accounted for | Seed program |
 | System | API cost per run · wall-clock per run · runtime per subgraph | _Yours:_ cost cap (D-005) · overnight · within the runtime cap | Seed program |
-| Usability | Someone else reruns search and evaluation from the README; time to first result | One command per stage | — |
+| Usability | Someone else reruns search and evaluation from the README; time to first result | One command per stage | – |
 
 ## Results by version
 

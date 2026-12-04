@@ -33,7 +33,7 @@ def test_config_and_truth_graphs(exp):
 
 def test_every_config_loads_and_simulates_stably():
     for path in (ROOT / "configs").glob("*.toml"):
-        if path.name == "prices.toml":
+        if path.name in ("prices.toml", "tasks.toml", "budgets.toml"):
             continue
         ex = load_experiment(path)
         for k, m in enumerate(ex.motifs):
@@ -112,3 +112,200 @@ def test_tuned_baseline_template_is_a_valid_program(exp, tasks):
     from csd.tune import TEMPLATE
     code = TEMPLATE.format(lags=2, ridge=1.0, score="logp", config="test", fit=0.0)
     assert evaluate_code(code, tasks, exp).valid
+
+
+def test_lab_notebook_enforces_the_protocol(tmp_path):
+    from csd.study import LabNotebook
+    ws, run = tmp_path / "ws", tmp_path / "run"
+    ws.mkdir(); run.mkdir()
+    lab = LabNotebook(ws, run, strict=False)  # structured-0.2
+    assert "test it" in lab.can_submit(["H1"])
+    assert "needs a claim" in lab.record({"kind": "hypothesis", "claim": "x drives y"}, 1)
+    assert lab.record({"kind": "hypothesis", "claim": "x drives y", "prediction": "F > 10", "test_plan": "granger"}, 1) == "Recorded H1."
+    assert "name the workspace script" in lab.record({"kind": "test", "hypothesis_id": "H1", "result": "F=40", "verdict": "supported"}, 1)
+    assert "Unknown hypothesis" in lab.record({"kind": "test", "hypothesis_id": "H7", "program": "t.py", "result": "F=40", "verdict": "supported"}, 1)
+    (ws / "t.py").write_text("print(1)")
+    assert "now supported" in lab.record({"kind": "test", "hypothesis_id": "H1", "program": "t.py", "result": "F=40", "verdict": "supported"}, 1)
+    assert lab.can_submit(["H1"]) == "" and "unknown" in lab.can_submit(["H9"])
+    assert lab.summary()["status"]["supported"] == 1 and (run / "lab_programs" / "T1-t.py").exists()
+    # C001 crash: several scripts named on a decision must not raise
+    assert lab.record({"kind": "decision", "text": "ablate", "program": "a.py; b.py; c.py"}, 1).startswith("Recorded")
+
+
+def test_lab_notebook_strict_hygiene(tmp_path):
+    """agent-study 0.3: data report first, pre-registered criteria, verdicts that follow from them,
+    alternatives before 'supported', tests that reproduce when recorded, submissions cite supported only."""
+    from csd.study import LabNotebook
+    ws, run = tmp_path / "ws", tmp_path / "run"
+    ws.mkdir(); run.mkdir()
+    lab = LabNotebook(ws, run, names=["x", "y"])
+    h = {"kind": "hypothesis", "claim": "x drives y", "prediction": "F > 10", "test_plan": "granger",
+         "statistic": "F x->y", "op": ">", "threshold": 10, "about": [{"source": "x", "target": "y", "present": True}]}
+    assert "data report" in lab.record(h, 1)
+    assert "data report" in lab.record({"kind": "observation", "text": "looks smooth"}, 1)
+    assert "name the workspace script" in lab.record({"kind": "observation", "text": "T = 400", "program": "nope.py"}, 1)
+    (ws / "eda.py").write_text("print('T = 400, missing 0')")
+    assert "did not reproduce" in lab.record({"kind": "observation", "text": "T = 512", "program": "eda.py"}, 1)
+    assert lab.record({"kind": "observation", "text": "T = 400, no missing", "program": "eda.py"}, 1).startswith("Recorded")
+    assert (run / "lab_programs" / "O1-eda.py").exists()
+    assert "pre-register" in lab.record({k: v for k, v in h.items() if k != "threshold"}, 1)
+    assert "unknown variable" in lab.record(dict(h, about=[{"source": "x", "target": "q", "present": True}]), 1)
+    assert lab.record(h, 1) == "Recorded H1."
+    assert lab.record(dict(h, claim="y drives x", rival="H1"), 1) == "Recorded H2."
+    (ws / "t.py").write_text("print('F = 40.2')")
+    t = {"kind": "test", "hypothesis_id": "H1", "program": "t.py", "result": "F = 40.2", "value": 40.2, "verdict": "refuted"}
+    assert "means supported" in lab.record(t, 1)
+    assert "alternatives" in lab.record(dict(t, verdict="supported"), 1)
+    assert "did not reproduce" in lab.record(dict(t, verdict="supported", value=93.1, alternatives="no third variable; lags fixed"), 1)
+    assert "now supported" in lab.record(dict(t, verdict="supported", alternatives="only two variables, so no confounder"), 1)
+    assert lab.entries[-1]["value"] == 40.2 and lab.hypotheses()["H1"]["about"][0]["present"] is True
+    assert lab.can_submit(["H1"]) == ""
+    assert "only supported" in lab.can_submit(["H1", "H2"])
+
+
+def test_term_canonicalisation():
+    from csd.study import canonical, term_scores
+    assert canonical("sin(phi3 - phi2)", 2.0, ["phi2", "phi3"]) == ("sin(phi2-phi3)", -2.0)
+    assert canonical("x2*x1^2", 1.0, ["x1", "x2"]) == ("x1^2*x2", 1.0)
+    s = term_scores({"v1": {"x1^3": -4.0, "x1": 4.0, "v9": 0.1}}, {"v1": {"x1^3": -4.0, "x1": 4.0}}, ["x1", "v1", "v9"])
+    assert s["recall"] == 1.0 and abs(s["precision"] - 2 / 3) < 1e-9
+
+
+def test_campaign_budget_and_units(tmp_path):
+    from csd.campaign import command, load
+    cfg = tmp_path / "c.toml"
+    cfg.write_text('[campaign]\nname = "t"\nsystems = ["particles", "grid"]\nprotocols = ["structured", "free"]\n'
+                   'replicates = 2\nbudget_per_study = 0.5\nbudget_total = 3.0\n')
+    with pytest.raises(ValueError, match="exceeds budget_total"):
+        load(cfg)  # 8 studies x $0.50 > $3
+    cfg.write_text(cfg.read_text().replace("budget_total = 3.0", "budget_total = 4.0"))
+    c = load(cfg)
+    assert len(c.units()) == 8 and len({u["tag"] for u in c.units()}) == 2
+    assert "--no-playbook-update" in command(c, c.units()[0])
+
+
+def test_playbook_inheritance_withholds_findings(tmp_path):
+    from csd.study import inherit
+    pb = tmp_path / "grid.md"
+    assert "No runs yet" in inherit(pb, "grid", "strategy")
+    pb.write_text("# Playbook\nedges 1-2, 2-3\n")  # unsplit, as before 0.3.2
+    assert "1-2" not in inherit(pb, "grid", "strategy")
+    pb.write_text("# Playbook\n## Strategy\nuse bus-local fits\n## Findings\nedges 1-2, 2-3\n")
+    assert "1-2" not in inherit(pb, "grid", "strategy") and "bus-local" in inherit(pb, "grid", "strategy")
+    assert "1-2" in inherit(pb, "grid", "full") and "No runs yet" in inherit(pb, "grid", "none")
+
+
+def test_study_loop_end_to_end_with_a_scripted_model(tmp_path):
+    """The whole study loop without an API: a scripted model runs bash, sends a bad call, then stops."""
+    import json as _json
+    from pathlib import Path as _P
+    from csd.study import run_study
+
+    class Session:
+        chars = 0
+        def __init__(self):
+            self.turn = 0
+        def send(self, user=None, results=None):
+            self.turn += 1
+            calls = {1: [{"id": "a", "name": "bash", "arguments": '{"command": "ls data"}'}],
+                     2: [{"id": "b", "name": "submit", "arguments": "{not json"}]}.get(self.turn, [])
+            return "thinking", calls, 0.001, 100, 20
+
+    class FakeLLM:
+        model = "scripted"
+        def session(self, system, tools):
+            return Session()
+        def worst_case_cost(self, chars):
+            return 0.0
+
+    root = _P(__file__).resolve().parents[1]
+    s = run_study("particles", root, FakeLLM(), tmp_path, episodes=1, submissions=1, budget=1.0, max_steps=4,
+                  protocol="free", update_playbook=False)
+    trace = [_json.loads(x) for x in (tmp_path / s["run_id"] / "trace.jsonl").read_text().splitlines()]
+    calls = [e for e in trace if e["type"] == "call"]
+    assert [c["tool"] for c in calls] == ["bash", "submit"] and calls[0]["ok"] and not calls[1]["ok"]
+    assert len(s["harness_errors"]) == 1 and s["submissions"] == [] and any(e["type"] == "step" for e in trace)
+
+
+def test_model_budget_ledger(tmp_path):
+    import json as _json
+    from csd.campaign import check_model_budget
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs" / "budgets.toml").write_text('[models]\n"gpt-6-sol" = 10.0\n')
+    run = tmp_path / "runs" / "20261204-000000-study-grid"
+    run.mkdir(parents=True)
+    (run / "summary.json").write_text(_json.dumps({"model": "gpt-6-sol", "spent_usd": 6.5}))
+    assert check_model_budget(tmp_path, "gpt-6-sol", 3.0) == ""
+    assert "over the model's total budget" in check_model_budget(tmp_path, "gpt-6-sol", 4.0)
+    assert check_model_budget(tmp_path, "gpt-6-luna", 99.0) == ""
+
+
+def test_v04_existence_rule_state_brief_and_check(tmp_path):
+    from csd.selfref import self_check, state_brief
+    from csd.study import LabNotebook, build
+    from pathlib import Path as _P
+    ws, run = tmp_path / "ws", tmp_path / "run"
+    ws.mkdir(); run.mkdir()
+    lab = LabNotebook(ws, run, names=["x", "y"], typed=True)
+    (ws / "eda.py").write_text("print('T = 400')")
+    lab.record({"kind": "observation", "text": "T = 400", "program": "eda.py"}, 1)
+    h = {"kind": "hypothesis", "claim": "x drives y", "prediction": "p < 0.01", "test_plan": "F-test",
+         "statistic": "fractional MSE gain", "op": ">", "threshold": 0.01, "about": [{"source": "x", "target": "y", "present": True}]}
+    assert "test_type" in lab.record(h, 1)
+    assert "error control" in lab.record(dict(h, test_type="existence"), 1)
+    assert lab.record(dict(h, test_type="existence", statistic="F-test p-value", op="<"), 1) == "Recorded H1."
+    assert lab.record(dict(h, test_type="magnitude", claim="x drives y strongly"), 1) == "Recorded H2."
+    brief = state_brief(lab.entries, [], ["x", "y"])
+    assert "Data report O1" in brief and "never tested: H1, H2" in brief and "y→x" in brief
+    root = _P(__file__).resolve().parents[1]
+    st = build("particles", root)
+    (ws / "model.py").write_text("import numpy as np\ndef predict(X):\n    return np.asarray(X) * 1.0\n")
+    out = self_check(ws, st)
+    assert "rollout 10 step(s)" in out and "push of 3 SD" in out
+
+
+def test_meta_loop_with_a_scripted_analyst():
+    """The meta-loop path end to end without an API: placeholders kept, leaks rejected, outputs written."""
+    import json as _json
+    import shutil
+    from pathlib import Path as _P
+    from csd.llm import Reply
+    from csd.meta import _cooked, _leaks, _raw, analyze
+    root = _P(__file__).resolve().parents[1]
+    parent = root / "prompts" / "study_structured_0.4.md"
+    raw = _raw(parent.read_text())
+    assert _cooked(raw) == parent.read_text()
+    assert _leaks(raw, raw + "\nAlways test x1 against v2.", {"x1", "v2"}) and not _leaks(raw, raw + "\nReplicate.", {"x1"})
+    if not (root / "results" / "campaigns" / "c005-v04-luna.json").exists():
+        return
+
+    class Stub:
+        model = "scripted"
+        def complete(self, system, user):
+            body = {"diagnosis": [{"failure": "f", "evidence": "e", "cause": "c"}],
+                    "changes": [{"kind": "prompt", "change": "c", "why": "w", "predicted_effect": "p"}],
+                    "revised_prompt": raw + "\nReplicate every supported claim once."}
+            return Reply(_json.dumps(body), 10, 10, 0.0)
+
+    out = analyze(root, "c005-v04-luna", 999, Stub(), parent)
+    try:
+        a = _json.loads((out / "analysis.json").read_text())
+        assert a["prompt_problems"] == [] and (out / "prompt.md").read_text().format(allowed_imports="numpy", submissions=2)
+    finally:
+        shutil.rmtree(out)
+
+
+def test_metasearch_noise_aware_front_and_prescription():
+    from csd.metasearch import dominates, front, load_spec, prescription
+    from pathlib import Path as _P
+    base = {"graph AUROC": 0.8, "supported claims true": 0.8, "refuted claims false": 0.5, "causal check": 0.5}
+    a = {"id": "a", "selection": dict(base)}
+    b = {"id": "b", "selection": {**base, "graph AUROC": 0.84}}          # better, but inside the noise margin
+    c = {"id": "c", "selection": {**base, "graph AUROC": 0.95}}          # better beyond noise, nothing worse
+    d = {"id": "d", "selection": {**base, "causal check": 0.9, "graph AUROC": 0.6}}  # a trade-off
+    assert not dominates(b, a) and dominates(c, a) and not dominates(d, c)
+    assert {n["id"] for n in front([a, b, c, d])} == {"c", "d"}
+    assert prescription("Use a p-value and a bootstrap.") > prescription("Find what drives what.") == 0
+    root = _P(__file__).resolve().parents[1]
+    spec = load_spec(root / "configs" / "metasearch" / "m001.toml")
+    assert set(spec.selection).isdisjoint(spec.training + spec.test) and set(spec.training).isdisjoint(spec.test)

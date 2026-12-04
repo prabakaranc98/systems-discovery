@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .config import Experiment
 
-HARNESS = {"program-edit": "0.2", "agent-bash": "0.3"}
+HARNESS = {"program-edit": "0.2", "agent-bash": "0.3", "agent-study": "0.3.2"}
 SRC = Path(__file__).resolve().parent
 
 

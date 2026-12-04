@@ -1,0 +1,4 @@
+# Total USD a model may spend across all work: actual spend in every run record so far, plus the cap of
+# whatever is about to start. Checked by `csd campaign` and `csd study` before anything runs.
+[models]
+"gpt-6-sol" = 20.00   # you, 2026-12-04: first "overall 10 dollars ... with sol", then "we can spend extra $10-15" (Sol as the meta-loop analyst)

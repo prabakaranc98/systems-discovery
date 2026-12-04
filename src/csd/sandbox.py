@@ -39,10 +39,12 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 data = np.load(sys.argv[2])
 max_lag = int(sys.argv[4])
+fn = sys.argv[5] if len(sys.argv) > 5 else "discover"
+call = (lambda X: mod.discover(X, max_lag)) if fn == "discover" else (lambda X: getattr(mod, fn)(X))
 out, errs = {}, {}
 for key in data.files:
     try:
-        out[key] = np.asarray(mod.discover(data[key].copy(), max_lag), dtype=float)
+        out[key] = np.asarray(call(data[key].copy()), dtype=float)
     except Exception as e:
         errs[key] = f"{type(e).__name__}: {e}"
 np.savez(sys.argv[3], **out)
@@ -70,7 +72,7 @@ def profile(home: Path, processes: bool) -> str:
                            base=os.path.realpath(sys.base_prefix), processes="" if processes else "(deny process-fork)")
 
 
-def static_check(code: str) -> str | None:
+def static_check(code: str, required: str = "discover") -> str | None:
     """Return a reason the code is rejected, or None if it passes."""
     try:
         tree = ast.parse(code)
@@ -88,8 +90,8 @@ def static_check(code: str) -> str | None:
             return f"name not allowed: {node.id}"
         elif isinstance(node, ast.Attribute) and node.attr.startswith("__") and node.attr != "__init__":
             return f"dunder attribute not allowed: {node.attr}"
-    if not any(isinstance(n, ast.FunctionDef) and n.name == "discover" for n in tree.body):
-        return "no top-level function named discover"
+    if not any(isinstance(n, ast.FunctionDef) and n.name == required for n in tree.body):
+        return f"no top-level function named {required}"
     return None
 
 
@@ -116,8 +118,9 @@ def _limits(cpu_seconds: int):
     return apply
 
 
-def run_candidate(code: str, inputs: dict[str, np.ndarray], max_lag: int, timeout: float = 120.0):
-    """Run discover() on every input, confined. Returns (outputs, errors, seconds, fatal_error)."""
+def run_candidate(code: str, inputs: dict[str, np.ndarray], max_lag: int, timeout: float = 120.0, fn: str = "discover"):
+    """Run discover(X, max_lag) (or another function fn(X)) on every input, confined.
+    Returns (outputs, errors, seconds, fatal_error)."""
     with tempfile.TemporaryDirectory(prefix="csd_") as tmp_name:
         tmp = Path(os.path.realpath(tmp_name))
         (tmp / "candidate.py").write_text(code)
@@ -125,7 +128,7 @@ def run_candidate(code: str, inputs: dict[str, np.ndarray], max_lag: int, timeou
         np.savez(tmp / "inputs.npz", **inputs)
         out_path = tmp / "outputs.npz"
         env = _env(tmp)
-        cmd = _confine(tmp, [sys.executable, "-I", "runner.py", "candidate.py", "inputs.npz", str(out_path), str(max_lag)],
+        cmd = _confine(tmp, [sys.executable, "-I", "runner.py", "candidate.py", "inputs.npz", str(out_path), str(max_lag), fn],
                        processes=False, profile_path=tmp / "profile.sb")
         start = time.perf_counter()
         try:

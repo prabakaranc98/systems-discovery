@@ -3,6 +3,7 @@
 # For OpenRouter ids ("openai/gpt-6-luna") the part after the slash is looked up.
 [prices]
 "gpt-6-luna" = [0.10, 0.50]
+"gpt-6-sol" = [2.00, 10.00]        # developers.openai.com/api/docs/models/gpt-6-sol, read 2026-12-04
 "gpt-5.6-luna" = [0.20, 1.20]
 "gpt-5-nano" = [0.05, 0.40]
 "gpt-5.4-nano" = [0.20, 1.25]
