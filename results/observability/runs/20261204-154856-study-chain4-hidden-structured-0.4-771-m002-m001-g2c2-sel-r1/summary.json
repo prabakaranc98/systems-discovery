@@ -1,0 +1,339 @@
+{
+ "run_id": "20261204-154856-study-chain4-hidden-structured-0.4-771-m002-m001-g2c2-sel-r1",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-m001-g2c2-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04122,
+  "seconds": 113,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 2500-step recordings, validation 2x2500; dt=0.1, all dimensionless, no missing values. Train ranges u1 [0.756,2.864], u2 [0.001,2.118], u3 [0.001,1.027]. Strong lag-1 autocorrelation (.983-.993) means raw lag correlations are confounded by persistence; source-target lag-1 correlations indicate u1/u2 move together and u3 tends opposite u2. Report computed separately within recordings.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The observed state at time t contains repeatable information about the next change beyond persistence, such that a compact state-only dynamical model predicts held-out recordings.",
+   "prediction": "Leave-one-recording-out predictions of \u0394u1,\u0394u2,\u0394u3 from current u values will have pooled change R\u00b2 > 0.01 compared with zero-change persistence.",
+   "test_plan": "Fit a ridge-regularized polynomial degree-2 derivative model on two training recordings at a time, predict the remaining recording; pool out-of-fold residuals and calculate R\u00b2 of changes. This prevents adjacent samples from leaking across train/test and uses persistence as zero-change baseline.",
+   "statistic": "pooled leave-one-recording-out change R\u00b2",
+   "op": ">",
+   "threshold": 0.01,
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 and u2 each directly contribute to the other's observed next-step dynamics, beyond the other currently observed quantities.",
+   "prediction": "In leave-one-recording-out prediction of \u0394u1 and \u0394u2, removing all degree-2 basis terms involving the proposed source reduces held-out change R\u00b2 by more than 0.001 for each edge.",
+   "test_plan": "For each edge compare full degree-2 state model against a nested model excluding source's linear, square, and interactions for that target, fitting on two recordings and testing on the third; pre-registered statistic is the smaller of the two pooled held-out R\u00b2 gains.",
+   "parent": "H1",
+   "statistic": "min(LOO R\u00b2(full)-LOO R\u00b2(drop-source group)) over u2->u1 and u1->u2",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    },
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_H2.py",
+   "hypothesis_id": "H2",
+   "result": "Held-out change-R\u00b2 gains: u2->u1=0.00914523; u1->u2=-0.000996015; minimum=-0.000996015.",
+   "value": -0.0009960152674824581,
+   "alternatives": "u2->u1 has incremental predictive signal, but reciprocal u1->u2 does not under the registered nested-model test. Correlated observed states, latent common causes, measurement noise, and poor functional form can affect gains; held-out independent recordings reduce overfit, but they do not establish intervention-level causality. Since the joint prediction criterion requires both edges, it fails.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_H1.py",
+   "hypothesis_id": "H1",
+   "result": "Pooled LOO change R\u00b2=0.0156256; targets [0.0166421, 0.0170427, 0.0126587].",
+   "value": 0.015625603224170392,
+   "alternatives": "This is small but positive on runs excluded from fitting. Cross-recording evaluation addresses sample-level autocorrelation leakage, but three training runs provide few independent units; latent hidden state, common drivers, noise differences, or chance run-specific effects could explain the gain. It establishes only limited state-based predictability, not a causal graph or reliable detailed equations.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current u2 provides incremental predictive information about the next change in u1, conditional on u1 and u3.",
+   "prediction": "The degree-2 state model improves held-out \u0394u1 R\u00b2 by more than 0.005 over a model dropping all u2 terms.",
+   "test_plan": "Use the registered leave-one-recording-out nested-model comparison in test_H2.py for u2->u1; focus on that edge rather than requiring the reverse edge to also hold.",
+   "parent": "H1",
+   "statistic": "LOO change R\u00b2(full model)-LOO change R\u00b2(drop u2 group) for \u0394u1",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_H2.py",
+   "hypothesis_id": "H3",
+   "result": "For \u0394u1, full-model LOO R\u00b2=0.0166421 versus drop-u2 R\u00b2=0.00749686; incremental gain=0.00914523.",
+   "value": 0.009145226705238926,
+   "alternatives": "Only three independently generated training runs are available; a latent common cause or run-specific state structure can make u2 a proxy for an unobserved driver rather than a direct causal driver. Cross-run testing helps with overfitting but cannot distinguish direct causation from hidden confounding. The result supports a predictive edge, not definitive intervention causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Adding quadratic and pairwise interaction terms to a linear derivative model yields a meaningful cross-recording improvement in predicting observed changes.",
+   "prediction": "LOO pooled change R\u00b2 for the degree-2 model exceeds the linear model by more than 0.002.",
+   "test_plan": "Compare leave-one-recording-out pooled change R\u00b2 for the same feature models and ridge penalty; degree-2 features comprise squares and pairwise products in addition to intercept and linear state terms.",
+   "parent": "H1",
+   "statistic": "LOO pooled change R\u00b2(degree 2)-LOO pooled change R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0.002,
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.002,
+   "program": "test_H4.py",
+   "hypothesis_id": "H4",
+   "result": "Linear LOO change R\u00b2=0.0168205; degree-2 LOO R\u00b2=0.0156256; difference=-0.00119490.",
+   "value": -0.0011948968202916133,
+   "alternatives": "This favors the linear model for held-out runs, although the difference is small and only three runs are available. Cross-validation guards against in-sample fit gains, but hidden variables/nonstationarity and modest sample of independent runs limit interpretation. This is model selection evidence, not evidence that the true equations are linear.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use a linear state-to-derivative model: it marginally outperformed degree-2 terms in leave-one-recording-out prediction, while overall gains are small. Treat u2\u2192u1 as supported only as a predictive edge; do not infer the reverse edge. Keep untested graph pairs ranked as unresolved, and label equations provisional because observed-state models explain little change variance.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the four previously unaddressed source-target pairs (u1\u2192u3, u2\u2192u3, u3\u2192u1, u3\u2192u2) provides repeatable incremental prediction of the target's next observed change beyond the other current observed variables.",
+   "prediction": "The largest pooled leave-one-recording-out change-R\u00b2 gain from removing one source's linear predictor term, over those four pairs, exceeds 0.002.",
+   "test_plan": "For each edge fit linear derivative regressions on two recordings, predict the held-out recording, and compare the full model with a nested model dropping only that source column for the indicated target. Pool held-out residuals over recordings; report all four gains and the maximum. This screens predictive edges, not intervention-level direct causality.",
+   "parent": "H1",
+   "statistic": "max LOO change R\u00b2(full)-LOO change R\u00b2(drop source) over four unaddressed pairs",
+   "op": ">",
+   "threshold": 0.002,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    },
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    },
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    },
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.002,
+   "program": "test_H5.py",
+   "hypothesis_id": "H5",
+   "result": "LOO gains: u1\u2192u3=-0.00007447, u2\u2192u3=0.00049672, u3\u2192u1=0.00067554, u3\u2192u2=0.01426142; max=0.01426142.",
+   "value": 0.01426142275804998,
+   "alternatives": "The threshold is exceeded by the u3\u2192u2 predictive gain. Whole-recording holdout reduces leakage from temporal autocorrelation, but only three train runs are available. Shared hidden state, measurement noise, or run-specific nonstationarity can cause incremental prediction; this is not proof of direct physical causation. Max-over-four screening is exploratory and the fixed 0.002 margin is not a familywise significance test.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Continue from the prior state rather than repeat the data report. The unaddressed-edge screen shows a large recording-held-out u3\u2192u2 predictive gain in a linear model, while the other three are small; treat this as predictive evidence only. First validate the inherited corrected linear implementation, then use remaining budget for submission and stability checks rather than overfitting a richer model given the prior degree-2 result.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The u3\u2192u2 incremental predictive signal is not driven by a single held-out recording: removing u3's linear term worsens out-of-recording prediction of \u0394u2 for every one of the three held-out runs.",
+   "prediction": "The minimum of the three per-recording held-out change-R\u00b2(full minus drop-u3) gains is greater than 0.",
+   "test_plan": "For each held-out recording separately, train linear derivative models on the other two recordings and compute that fold's \u0394u2 R\u00b2 difference using the fold's sum of squared observed changes as denominator. Report all gains and their minimum.",
+   "parent": "H5",
+   "statistic": "minimum of three per-recording LOO change-R\u00b2 gains for u3\u2192u2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_H6.py",
+   "hypothesis_id": "H6",
+   "result": "Per-recording gains (recordings 0,1,2) were 0.00866931, 0.01515552, and 0.01901095; minimum=0.00866931.",
+   "value": 0.008669314931967948,
+   "alternatives": "All three independent held-out runs show a positive predictive gain, making dependence on one anomalous fold less likely. However, training sets share recordings between folds, there are only three runs, and shared hidden state or correlated measurement noise could still produce the pattern; this establishes predictive robustness, not direct causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the inherited pooled linear derivative equations: they pass the training stability/rollout check, and the degree-2 comparison from episode 1 did not improve cross-recording prediction. The first submission scored 0.0198 validation one-step change R\u00b2, matching the supplied VAR(1) reference. Preserve the linear model rather than spend the second submission on an unsupported complexity increase. Rank u2\u2192u1 and u3\u2192u2 highest as predictive edges; keep the remaining ordered pairs in the graph but mark their scores provisional, since no evidence here establishes direct causal mechanisms.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04122,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The observed state supports a compact linear derivative model, but predicts changes only weakly. Recording-held-out evidence supports incremental predictive information from u2 to u1 (H3) and, in an exploratory four-edge screen, from u3 to u2 (H5). Neither establishes direct physical causation given possible hidden variables. Other edge scores are provisional and the linear equations are a predictive approximation; the prior test found no cross-recording advantage for degree-2 terms.",
+   "supported_by": [
+    "H1",
+    "H3",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.6875,
+    "heldout_r2": 0.011492825301255874,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "Episode 1: The system is weakly predictable in observed one-step changes; linear derivative model cross-recording R\u00b2\u22480.0168. Degree-2 terms failed to improve on linear. Evidence supports predictive dependence u2\u2192u1 only, not reciprocal dependence; this is not conclusive direct causality because hidden common causes are plausible. Fit linear coefficients by OLS with tiny ridge; data report in report.py, CV tests in test_H1.py/test_H2.py/test_H4.py. `check` exposed a bug: model.py originally used the u1 intercept for all three targets. Fixed to vector intercept at episode end, but not rechecked and not submitted. Next episode: inspect inherited files, rerun check, submit early, inspect validation one-step R\u00b2, and consider noise/hidden state plus a cautious screen of remaining edges.\n\nEpisode 2 (final): Continued from Episode 1's O1 report and tests. Fixed linear model passed `check`: one-step training change R\u00b2 0.027, 10-step change R\u00b2 0.128, modest pushes stable; 12 terms total. First submission scored validation one-step change R\u00b2 0.0198, equal to the provided VAR(1) reference. Retained the linear derivative fit; degree-2 terms had already failed LOO improvement.\n\nScreened four formerly unaddressed edges using source-drop linear LOO on whole recordings (H5): u3\u2192u2 gain 0.01426; u3\u2192u1 0.000676; u2\u2192u3 0.000497; u1\u2192u3 -0.000074. The u3\u2192u2 signal was positive in each of the three held-out runs (gains 0.00867, 0.01516, 0.01901; H6). Along with H3, rank u2\u2192u1 and u3\u2192u2 highest in graph. These are predictive edges only; hidden common causes and small number of recordings leave direct causality unresolved. Graph retains all six pairs with provisional scores rather than claiming absence. No second submission; use the same compact linear dynamics because nonlinear CV evidence was negative and validation gave no advantage over the VAR reference.\n"
+}

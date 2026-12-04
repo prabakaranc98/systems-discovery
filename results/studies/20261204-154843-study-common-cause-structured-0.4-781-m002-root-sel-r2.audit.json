@@ -1,0 +1,227 @@
+{
+ "run_id": "20261204-154843-study-common-cause-structured-0.4-781-m002-root-sel-r2",
+ "system": "common-cause",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 21,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.048
+ },
+ "scripts": 10,
+ "exploratory_scripts": 10,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 8,
+  "tested": 8,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.73,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "screen_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "screen_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "screen_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "test_quadratic.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 8,
+  "preregistered": 8,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 6,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 2,
+  "test_records_refused": 0,
+  "test_records_accepted": 8,
+  "refusals": {},
+  "supported_claims": 2,
+  "supported_claims_correct": 0,
+  "refuted_claims": 5,
+  "refuted_claims_correct": 4,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly influences the instantaneous dynamics of u3 beyond u3 and u2; a source-specifi",
+    "criterion": "held-out u3 derivative R\u00b2(full u1,u2,u3) > 0.005",
+    "tests": [
+     "-1.69215e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly influences u3 dynamics beyond u1 and u3.",
+    "criterion": "blocked-CV u3 derivative R\u00b2(full linear  > 0.005",
+    "tests": [
+     "0.0026877296244444127 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly influences u2 dynamics beyond u2 and u3.",
+    "criterion": "blocked-CV u2 derivative R\u00b2(full linear  > 0.005",
+    "tests": [
+     "0.0119322057 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly influences u2 dynamics beyond u1 and u2.",
+    "criterion": "blocked-CV u2 derivative R\u00b2(full linear  > 0.001",
+    "tests": [
+     "-6.27017e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly predicts u1 dynamics beyond u1 and u3 in a linear instantaneous drift model.",
+    "criterion": "blocked-CV u1 derivative R\u00b2(full)-R\u00b2(u1, > 0.005",
+    "tests": [
+     "0.00026155974194563836 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly predicts u1 dynamics beyond u1 and u2 in a linear instantaneous drift model.",
+    "criterion": "blocked-CV u1 derivative R\u00b2(full)-R\u00b2(u1, > 0.005",
+    "tests": [
+     "-8.80876388675689e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H3",
+    "rival": null,
+    "claim": "The predictive u1-to-u2 relationship replicates when entire recordings are held out, reduc",
+    "criterion": "LO-recording-out u2 derivative R\u00b2(full)- > 0.005",
+    "tests": [
+     "0.010921750225233562 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic polynomial state basis improves mean blocked-CV one-step derivative prediction",
+    "criterion": "mean target blocked-CV derivative R\u00b2(deg > 0.001",
+    "tests": [
+     "-0.0004635839976749514 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

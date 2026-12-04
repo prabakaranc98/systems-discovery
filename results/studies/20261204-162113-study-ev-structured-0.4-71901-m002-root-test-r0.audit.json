@@ -1,0 +1,147 @@
+{
+ "run_id": "20261204-162113-study-ev-structured-0.4-71901-m002-root-test-r0",
+ "system": "ev",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 23,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.043
+ },
+ "scripts": 10,
+ "exploratory_scripts": 10,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 28,
+    "reproduced_share": 0.57,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_current.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_speed.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_poly.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {},
+  "supported_claims": 4,
+  "supported_claims_correct": 4,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current at t improves prediction of the next-step voltage and SOC changes, beyond ",
+    "criterion": "held-out mean R\u00b2 improvement (with curre > 0.002",
+    "tests": [
+     "0.079561 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Current at time t improves prediction of the next speed change beyond the other six state ",
+    "criterion": "held-out R\u00b2 gain for \u0394speed from includi > 0.05",
+    "tests": [
+     "0.331762 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic state-to-change model predicts held-out one-step changes better than a linear ",
+    "criterion": "quadratic mean held-out R\u00b2 minus linear  > 0.015",
+    "tests": [
+     "0.024654 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Current_a improves whole-drive held-out prediction of the next voltage_v change beyond the",
+    "criterion": "held-out \u0394voltage R\u00b2 gain from current_a > 0.05",
+    "tests": [
+     "0.18311120386437651 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

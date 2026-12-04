@@ -1,0 +1,22 @@
+## Strategy
+- Start with an executable data report that keeps independent recordings separate and includes sizes, ranges/units, missingness, sampling intervals, autocorrelation, and lagged state-to-change relationships. Never difference across recording boundaries.
+- Pre-register a measurable statistic, threshold, and error criterion before testing. For existence claims use p-values/CI/e-values, not model-fit magnitude cutoffs. Record scripts that run standalone and print the reported statistic.
+- For time series with serial dependence, use HAC/Newey-West uncertainty with an explicitly chosen lag and check coefficient sign/size consistency across independent recordings. State clearly that this does not remove hidden confounding or establish causal direction.
+- Grouped leave-one-recording-out validation is a strong test against temporal leakage and offers limited-sample protection against overfit. Compare against persistence and compare modest feature families (linear vs polynomial) using change-MSE normalized consistently. Three runs provide weak certainty, so keep conclusions cautious.
+- Polynomial libraries can be highly collinear and overfit; in the examined workflow degree 4/5 generalized poorly, so prefer simpler models unless held-out recordings support complexity. Normalize/regularize features if expanding the basis.
+- Separate graph evidence from prediction evidence. Rank all pairs using screening statistics, and omit a pair only after a test of its absence. Include all pairs with cautious scores if absence has not been established.
+- Build model.py with only sandbox-allowed imports and make predict return the same shape as X. equations.json terms represent derivatives, so convert fitted change-per-step coefficients by dividing by dt. Use the truth-free check for rollout/stability/coverage before submitting when budget permits.
+- Keep notebook provenance complete: observation first, then hypotheses, runnable tests, and supported IDs for submission. Check remaining steps before spending a tool call; preserve time for required submission.
+
+## Findings
+- Data report in episode 1 found 3 training and 2 validation runs, each 2500 samples at dt=0.1; all three observed variables are dimensionless and complete. Lag-1 autocorrelation was high (roughly 0.96-0.997), so serial dependence matters.
+- Supported H1/T1: u3's conditional linear association with its local drift is negative (coefficient -0.4458; HAC p=4.92e-47; negative in all three training runs). This is evidence of a local self-restoring effect, while hidden confounding remains possible.
+- Supported H2/T2: u1 is conditionally positively associated with u2 drift (coefficient +0.1812; HAC p=2.49e-24; positive in all runs). Evidence supports u1→u2 as an observed-variable local effect, not definitive intervention-based causality.
+- Supported H3/T3: u2 is conditionally positively associated with u3 drift (coefficient +0.0967; HAC p=1.34e-7; positive in all runs). Evidence supports u2→u3 as an observed-variable local effect, subject to hidden-driver caveats.
+- Supported H4/T4: leave-one-recording-out linear drift prediction reduced normalized change MSE by 1.195%; degree 2 and 3 yielded smaller improvements (1.031%, 0.864%). Thus prediction is weak and added polynomial terms were not justified by this CV.
+- Submitted a linear Euler drift model; validation one-step R² was 0.0125, matching the stated linear VAR(1) reference. This validates modest predictive utility only, not the graph or equation structure. All graph pairs were retained because absence was not adequately tested.
+
+## Episode 2 update
+- When screening multiple untested directions, pre-register a familywise criterion (e.g. Bonferroni threshold) and report the maximum p-value, but treat a failed existence test as inconclusive for absence; retain such pairs in graph.json and rank them below supported directions rather than deleting them.
+- The pooled conditional linear HAC screen (lag 100) was useful for ranking: the established u1→u2 and u2→u3 links remained strongly nonzero; the four remaining cross-directions were not significant and showed runwise sign instability. This is not proof against nonlinear or hidden-state causal paths.
+- Prefer the compact linear drift in this system: grouped leave-one-recording-out CV favored degree 1, and the training rollout check was stable. Do not spend a second submission on unsupported polynomial complexity when the first model's score matches the linear VAR reference.

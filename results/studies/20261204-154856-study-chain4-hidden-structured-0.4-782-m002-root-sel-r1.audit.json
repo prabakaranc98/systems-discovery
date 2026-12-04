@@ -1,0 +1,199 @@
+{
+ "run_id": "20261204-154856-study-chain4-hidden-structured-0.4-782-m002-root-sel-r1",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 21,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.143
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 6,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 19,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "coef.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "coef.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "h4_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "coef.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "coef.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "coef.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 6,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 6,
+  "test_records_refused": 1,
+  "test_records_accepted": 6,
+  "refusals": {
+   "numbers did not reproduce": 2
+  },
+  "supported_claims": 4,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditioning on current u1 and u3, current u2 has a positive direct linear effect on the n",
+    "criterion": "0.5th percentile of block-bootstrap coef > 0",
+    "tests": [
+     "0.123622 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditioning on current u1 and u2, current u3 has a negative direct linear effect on the n",
+    "criterion": "negative of 99.5th percentile of block-b > 0",
+    "tests": [
+     "0.17765622470831513 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A linear state-dependent derivative model predicts held-out independent recordings better ",
+    "criterion": "mean across variables of leave-one-recor > 0.005",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A pooled linear state-dependent derivative model predicts held-out independent recordings ",
+    "criterion": "mean of three pooled leave-one-recording > 0.005",
+    "tests": [
+     "0.016251193946935194 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditioning on current u2 and u3, current u1 has a negative direct linear effect on the n",
+    "criterion": "negative of the 99.5th percentile block- > 0",
+    "tests": [
+     "0.021399036770326216 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditioning on current u1 and u3, current u2 has a positive direct linear effect on the n",
+    "criterion": "0.5th percentile block-bootstrap coeffic > 0",
+    "tests": [
+     "0.007181924848895844 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "Each observed quantity has a negative linear self-effect on its own derivative when condit",
+    "criterion": "minimum negative upper 99% bootstrap end > 0",
+    "tests": [
+     "0.034825743325117564 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

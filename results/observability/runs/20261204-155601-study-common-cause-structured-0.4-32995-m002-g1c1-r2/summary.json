@@ -1,0 +1,348 @@
+{
+ "run_id": "20261204-155601-study-common-cause-structured-0.4-32995-m002-g1c1-r2",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c1-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04337,
+  "seconds": 162,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train: 3 independent recordings, 2500 samples each at dt=0.1; validation 2x2500. No missing values. Dimensionless ranges train u1 [-2.992,2.498], u2 [-2.500,3.625], u3 [-1.061,1.277]. Lag-1 autocorrelations are high (u1 .992-.997, u2 .990-.997, u3 .962-.969); contemporaneous lagged cross-correlations positive, particularly u1/u2 (.63-.87), so simple correlations are confounded by persistence. Validation ranges similar. This script computed lengths, ranges, units, missingness, within-run lag-1 autocorrelation and source-at-t/target-at-t+1 correlations.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2: after conditioning on u2 and u3 at time t, u1(t) has a nonzero linear effect on the short-term change in u2.",
+   "prediction": "The HAC-robust two-sided p-value for the u1 coefficient in the regression \u0394u2/0.1 ~ 1 + u1 + u2 + u3, computed within recordings, is below 0.01.",
+   "test_plan": "Fit the pooled transition regression, compute Newey-West/HAC covariance with lag 20 separately within each run (no cross-run lag products), then test the u1 coefficient. This controls target persistence and measured u3, though cannot exclude hidden common causes.",
+   "statistic": "HAC Wald two-sided p-value for u1 coefficient in u2 change regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_H1.py",
+   "hypothesis_id": "H1",
+   "result": "beta=0.18250523, HAC SE=0.019199786, z=9.5055865, p=1.98923808217e-21",
+   "value": 1.98923808217e-21,
+   "alternatives": "Run-specific HAC lag-20 covariance addresses serial correlation and the regression conditions on u2 and u3, but an unobserved common driver or omitted nonlinear response can still create the association. The large effect and many transitions across three independent recordings make chance under this fitted null unlikely; not proof against hidden confounding.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u3: controlling for u3 and u1 at time t, u2(t) has a nonzero linear effect on the immediate change in u3.",
+   "prediction": "The run-HAC two-sided p-value for the u2 coefficient in \u0394u3/0.1 ~ 1 + u1 + u2 + u3 is below 0.01.",
+   "test_plan": "Use the same pooled one-step derivative regression, with HAC covariance computed independently per recording (lag 20), testing the u2 partial coefficient.",
+   "statistic": "HAC Wald two-sided p-value for u2 coefficient in u3 change regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_H2.py",
+   "hypothesis_id": "H2",
+   "result": "beta=0.096042718, HAC SE=0.019764266, z=4.8594122, p=1.17734763458e-06",
+   "value": 1.17734763458e-06,
+   "alternatives": "The linear partial association remains significant with run-wise HAC correction and controls for the other two observed states. An omitted common cause or nonlinear conditional dependence could still explain it; this test establishes evidence of predictive direct dependence under the observed-state model, not definitive physical causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 has a nonzero linear direct effect on the immediate change in u1, conditional on the current u1 and u3.",
+   "prediction": "The run-HAC two-sided p-value for u2 in the u1 change regression is below 0.01.",
+   "test_plan": "Pooled transition regression \u0394u1/0.1 ~ 1 + u1 + u2 + u3; Newey-West covariance with 20 lags computed only within runs. This tests a specific linear mechanism; a failure is inconclusive about nonlinear effects.",
+   "statistic": "HAC Wald two-sided p-value for u2 coefficient in u1 change regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_H3.py",
+   "hypothesis_id": "H3",
+   "result": "beta=0.036547668, HAC SE=0.017669803, z=2.0683687, p=0.03860536338",
+   "value": 0.0386053633799,
+   "alternatives": "HAC handles substantial within-run autocorrelation, and the model includes u1 and u3, but hidden common causes and nonlinear effects remain. The pre-registered 0.01 criterion is not met; this does not establish absence, especially given a modest signal and only three training runs.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The linear u3\u2192u1 influence is small: the absolute coefficient of u3 in the conditional u1-change equation is below 0.1 derivative units per state unit.",
+   "prediction": "A conservative 95% upper confidence bound |beta_u3| + 1.96*HAC_SE is below 0.1.",
+   "test_plan": "Use the same current-state linear transition regression, with run-specific Newey-West covariance through lag 20. This is an equivalence-style magnitude check for the observed linear component, not a test for all nonlinear or hidden-variable influence.",
+   "statistic": "|estimated u3 coefficient| + 1.96 \u00d7 HAC standard error in u1 derivative regression",
+   "op": "<",
+   "threshold": 0.1,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u2 through a nonzero linear effect on the immediate change in u2, conditional on current u1 and u2.",
+   "prediction": "In a pooled transition regression with recording-specific HAC covariance, the coefficient of u3 in \u0394u2/0.1 differs from zero at two-sided p<0.01.",
+   "test_plan": "Fit the current-state linear model separately differenced within each recording, with intercept and all three current states; compute a Newey-West HAC standard error with 20 lags summing within recordings. This probes the previously unexamined ordered pair u3\u2192u2.",
+   "statistic": "HAC Wald two-sided p-value for u3 coefficient in u2 change regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_H5.py",
+   "hypothesis_id": "H5",
+   "result": "beta=-0.035139837, HAC SE=0.035231866, z=-0.99738791, two-sided p=0.318576257255",
+   "value": 0.318576257255,
+   "alternatives": "The result does not meet the preregistered existence criterion, so it is inconclusive rather than evidence of absence. HAC addresses serial correlation within the three runs; conditioning on the other observed states reduces confounding among measured variables, but hidden drivers, nonlinear dependence, low power, and model misspecification could obscure a direct effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly drives u3 through a nonzero linear effect on the immediate change in u3, conditional on current u2 and u3.",
+   "prediction": "The conditional current-state regression has a u1 coefficient in \u0394u3/0.1 with two-sided HAC p<0.01.",
+   "test_plan": "Regress within-recording one-step changes in u3 on intercept and u1,u2,u3 at time t. Use Newey-West covariance with 20 lags summed separately within each recording, and test the u1 coefficient.",
+   "statistic": "HAC Wald two-sided p-value for u1 coefficient in u3 change regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_H6.py",
+   "hypothesis_id": "H6",
+   "result": "beta=-0.0079628529, HAC SE=0.018400647, z=-0.43274854, two-sided p=0.665197463731",
+   "value": 0.665197463731,
+   "alternatives": "This fails the preregistered detection criterion and is inconclusive, not evidence that u1\u2192u3 is absent. The model conditions on measured states and HAC handles serial correlation, but hidden common drivers, nonlinear pathways, or insufficient power remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.1,
+   "program": "test_H4.py",
+   "hypothesis_id": "H4",
+   "result": "beta=0.009763753, HAC SE=0.034393282, |beta|+1.96*SE=0.077174586",
+   "value": 0.077174586,
+   "alternatives": "This supports a small linear u3 coefficient in the observed conditional equation, but does not rule out nonlinear u3 effects, hidden drivers, or cancellation across regimes. The upper confidence bound incorporates HAC uncertainty across serially dependent observations within runs; only three training recordings are available.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A linear current-state change model generalizes better across recordings than a quadratic current-state model for predicting one-step changes.",
+   "prediction": "In leave-one-recording-out cross-validation on the three training recordings, pooled one-step-change R\u00b2 for the linear model exceeds that of the quadratic model.",
+   "test_plan": "Fit linear and full quadratic polynomial regressions on two complete recordings and evaluate squared error on the held-out recording, summing squared errors across all variables and folds. Compare pooled R\u00b2 values against each held-out dataset's mean-change baseline. This is a predictive model-selection test, not evidence that nonlinear causal effects are absent.",
+   "statistic": "LO recording-out pooled R\u00b2(linear) minus pooled R\u00b2(quadratic)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_H7.py",
+   "hypothesis_id": "H7",
+   "result": "linear LORO pooled R\u00b2=0.0119367135926, quadratic LORO pooled R\u00b2=0.0102980100606, difference=0.00163870353206",
+   "value": 0.00163870353206,
+   "alternatives": "The three-fold comparison favors linear weakly but its magnitude is small and fold variation may be substantial; finite recordings and shared system patterns can affect selection. Whole-recording holdout prevents leakage between adjacent transitions, but three runs are insufficient to claim nonlinear terms never exist.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the sparse linear current-state derivative model: whole-recording cross-validation slightly favored linear over quadratic (H7), the two best-supported edges are u1\u2192u2 and u2\u2192u3 (H1/H2), and H4 bounds only the linear u3\u2192u1 component as small. Do not interpret failed screening for u1\u2192u3 or u3\u2192u2 as evidence of no edge; rank these uncertain pairs lower rather than omit them. Use the existing Euler one-step implementation and run the stability/rollout check before submission.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04337,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "The strongest evidence supports u1\u2192u2 and u2\u2192u3: each had a nonzero conditional linear coefficient in one-step change regressions with run-wise HAC errors. The remaining directions are retained as lower-confidence candidates rather than omitted because absence is not established. The submitted equations are a pooled linear VAR derivative fit using current states; higher-degree polynomial models did not improve leave-one-recording-out performance.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012829683357313012,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "The observed transition dynamics are weak and approximately linear at the one-step scale. There is strong conditional linear evidence for u1\u2192u2 (H1) and u2\u2192u3 (H2); the linear u3\u2192u1 coefficient is bounded small (H4). Leave-one-recording-out prediction slightly favors a linear model over a quadratic model (H7). u2\u2192u1, u3\u2192u2, and u1\u2192u3 remain uncertain: failed stringent tests do not establish absence, and hidden drivers/nonlinear effects cannot be excluded. Equations use fitted linear derivative coefficients and one Euler step at dt=0.1.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012829683357313012,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Episode 2 of 2 \u2014 system study notes\n\n## What I learned\n- The inherited notebook was useful: do not redo the required observation when O1 exists; build upon existing hypotheses. The training data have three independent recordings, 2500 samples each, dt=0.1, and high autocorrelation.\n- Conditional regressions of one-step changes on current observed states with Newey\u2013West/HAC errors (20 lags summed separately within runs) reproduced strong u1\u2192u2 and u2\u2192u3 evidence. The important cautions are that the tests concern linear observed-state dependence, and hidden common drivers, nonlinear pathways and limited independent runs remain alternatives.\n- The u3\u2192u2 and u1\u2192u3 linear screens did not meet p<0.01 (p=.319 and .665 respectively). These are inconclusive, not evidence for absent edges. The conditional u2\u2192u1 estimate gave p=.0386 in episode 1, also inconclusive under the pre-set stringent cutoff.\n- The conditional linear u3 coefficient in the u1 derivative was small: beta=.00976, HAC SE=.03439; the 95% upper magnitude bound was .0772 < .1. This supports a small linear component, not no overall causal effect.\n- Leave-one-recording-out CV produced R\u00b2=.01194 for linear and .01030 for quadratic current-state models (difference .00164). This is a slight predictive preference, not a strong claim that the process is truly linear. Polynomial models were more complex and did worse.\n- A linear Euler transition model scored validation one-step R\u00b2=.0125, matching the reported VAR(1) reference. The training check was stable: rollout change R\u00b2 .009 at 1 step and .118 at 10 steps; pushes moved at most .20 and .31 data ranges for 1 and 3 SD pushes over 10 steps.\n\n## What to try next\n- Replicate the supported edges with run-wise or held-out-run tests, especially tests that are robust to the few independent recordings. Consider longer-lag distributed effects and nonlinear conditional models, but pre-register each and control multiple screening tests.\n- Better separate direct causal effects from hidden common causes: if allowed, use interventions, known system structure, or negative controls. Correlated time series alone do not identify causality conclusively.\n- Seek additional independent recordings; many thousands of adjacent observations do not replace independent runs.\n- Keep graph ranks honest: supported edges first, uncertain pairs retained but assigned lower confidence, and omit pairs only after a reasonably powered absence test.\n- Keep the simple linear model unless held-out whole-recording predictive improvement supports added terms. Always use the truth-free rollout/stability/coverage check before submission.\n"
+}

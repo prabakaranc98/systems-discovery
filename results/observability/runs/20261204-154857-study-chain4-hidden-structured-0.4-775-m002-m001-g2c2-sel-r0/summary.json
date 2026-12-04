@@ -1,0 +1,393 @@
+{
+ "run_id": "20261204-154857-study-chain4-hidden-structured-0.4-775-m002-m001-g2c2-sel-r0",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-m001-g2c2-sel-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 3,
+  "spent_usd": 0.06,
+  "seconds": 158,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 3,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 rows each; validation has 2 of 2500. u1/u2/u3 are dimensionless, all positive, no missing values. Train ranges are u1 0.756\u20132.864, u2 0.001\u20132.118, u3 0.001\u20131.027; validation ranges are 0.635\u20132.801, 0.001\u20131.792, 0.001\u20131.050. One-step autocorrelations are high (roughly 0.98\u20130.994). Lagged cross-correlations show u1/u2 positive association and u3 often negative association with u1/u2; these are descriptive only and likely affected by slow state dynamics. Each recording is an independent run; no cross-boundary differences used.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2, beyond u2's own state and u3.",
+   "prediction": "The full polynomial model's u2-change coefficients on features involving u1 are jointly nonzero after accounting for serial dependence.",
+   "test_plan": "Fit pooled degree-3 polynomial regression for u2 one-step change using all three states and recording-specific intercepts. Test the block of terms involving u1 (u1, u1\u00b2, u1\u00b3, u1*u2, u1*u3) with a heteroskedasticity/autocorrelation-consistent covariance (Newey-West lag 50); use a chi-square Wald p-value. Criterion p<0.01, a conservative threshold for this initial prespecified edge test. This tests conditional association, not intervention causality.",
+   "statistic": "HAC Wald chi-square p-value for five u1-associated terms predicting u2 change",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "HAC Wald chi-square=26.1573 (5 df), p=8.31798e-05; standardized u1-associated coefficients=[0.1811,-0.3532,0.1718,-0.0636,0.0177].",
+   "value": 8.31797797255294e-05,
+   "alternatives": "The association could reflect an unobserved common driver, measurement error, or polynomial misspecification rather than direct causation. HAC covariance addresses heteroskedasticity and short-range serial dependence (lag 50), and recording-specific intercepts absorb run-level offsets, but cannot rule out hidden confounding or longer-memory effects. Support is therefore for conditional predictive association only.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1 and u3 directly drives u2, conditional on the other observed states.",
+   "prediction": "The blocks of polynomial terms involving u2 for u1-change prediction and u3 for u2-change prediction are jointly significant under an autocorrelation-robust test.",
+   "test_plan": "Fit pooled degree-3 polynomial regressions with run intercepts and test the five terms containing each source using Newey-West lag 50 Wald tests. Test the two claims as a family with Bonferroni control at 1%: statistic is the larger of the two p-values, criterion <0.005.",
+   "statistic": "maximum HAC Wald p-value across u2->u1 and u3->u2",
+   "op": "<",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    },
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H2",
+   "result": "u2->u1: Wald chi-square=84.0587 (5 df), p=1.18571e-16; u3->u2: Wald chi-square=126.1039 (5 df), p=1.59618e-25; family statistic=max p=1.18571e-16.",
+   "value": 1.185705697e-16,
+   "alternatives": "An unobserved factor could drive both source and target; the polynomial screening may also partly track shared slow trajectories. HAC lag 50 and separate run intercepts help with serial dependence and run offsets but cannot eliminate hidden confounding, longer memory, or measurement error. The two associations are exceptionally strong under this model, but direct causal interpretation remains provisional.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u3, conditional on u1 and u3's own state.",
+   "prediction": "The u2-associated terms jointly predict u3's one-step change beyond u1 and u3 terms.",
+   "test_plan": "Fit the same pooled degree-3 polynomial change regression with recording intercepts and Newey-West lag 50; compute joint Wald p-value for u2, u2\u00b2, u2\u00b3, u1*u2, and u2*u3. Use p<0.01 as the prespecified single-edge criterion.",
+   "statistic": "HAC Wald chi-square p-value for five u2-associated terms predicting u3 change",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H3",
+   "result": "u2->u3: HAC Wald chi-square=15.9156 (5 df), p=0.00708926.",
+   "value": 0.007089261904,
+   "alternatives": "The result may reflect hidden common causes, nonlinear association with the trajectory phase, or approximation error. HAC handles serial dependence through lag 50, but this does not identify intervention-level causality. P-value is marginal and near the threshold, so treat the edge as weaker than H1/H2.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use a pooled cubic polynomial equation for each observed derivative, with linear, quadratic, cubic univariate and pairwise interaction terms. Leave-one-recording-out training tests favored this compact polynomial basis over adding sin(variable differences) (mean one-step change R\u00b2 0.0135 vs 0.0111). Keep all six graph arrows provisionally because screened non-significance for u1->u3/u3->u1 is not evidence of absence; rank the three supported edges above these two uncertain arrows. Fit coefficients on all training recordings, but treat the causal interpretation as conditional predictive structure only because hidden confounding cannot be excluded.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly drives u3 conditional on u2 and u3's own state under the cubic state-derivative screen.",
+   "prediction": "The HAC joint test for five u1-associated terms in the u3 derivative has p<0.005, using Bonferroni control for the two previously untested ordered pairs.",
+   "test_plan": "Use the pooled cubic derivative regression with recording intercepts and Newey-West lag 50 in screen_edges.py; interpret association as predictive conditional dependence, not intervention-proof causality.",
+   "statistic": "HAC Wald chi-square p-value for five u1-associated terms predicting u3 change",
+   "op": "<",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u1 conditional on u2 and u1's own state under the cubic state-derivative screen.",
+   "prediction": "The HAC joint test for five u3-associated terms in the u1 derivative has p<0.005, using Bonferroni control for the two previously untested ordered pairs.",
+   "test_plan": "Use the pooled cubic derivative regression with recording intercepts and Newey-West lag 50 in screen_edges.py; interpret association as predictive conditional dependence, not intervention-proof causality.",
+   "statistic": "HAC Wald chi-square p-value for five u3-associated terms predicting u1 change",
+   "op": "<",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.005,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H4",
+   "result": "u1->u3 HAC chi-square=9.301207 (5 df), p=0.09763651121.",
+   "value": 0.09763651121,
+   "alternatives": "The non-significant result could reflect low power, collinearity among state terms, or a nonlinear/lagged effect outside the screened cubic basis. It fails the preregistered existence criterion and does not establish absence; hidden causes and measurement error also remain possible.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.005,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H5",
+   "result": "u3->u1 HAC chi-square=6.831820 (5 df), p=0.233451549.",
+   "value": 0.233451549,
+   "alternatives": "The non-significant result could reflect low power, collinearity among state terms, or a nonlinear/lagged effect outside the screened cubic basis. It fails the preregistered existence criterion and does not establish absence; hidden causes and measurement error also remain possible.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A cubic derivative model built from log(u1), log(u2), and log(u3) states predicts one-step changes on unseen recordings better than the existing raw-state cubic model.",
+   "prediction": "Leave-one-recording-out mean change R\u00b2 for the log-state cubic basis exceeds the already measured raw-cubic benchmark 0.013512.",
+   "test_plan": "For each held-out training recording, fit ordinary least squares on the other two recordings using intercept, each log-state through degree 3, and pairwise products of log states; pool pointwise residual sums and total sums across folds and targets to compute average target R\u00b2, then compare with fixed benchmark 0.013512. Use only training recordings.",
+   "statistic": "Mean of three target-wise pooled leave-one-recording-out change R\u00b2 for log-state cubic model",
+   "op": ">",
+   "threshold": 0.013512,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.013512,
+   "program": "test_logbasis.py",
+   "hypothesis_id": "H6",
+   "result": "target_R2 [0.01761779, 0.01513897, 0.01881098], mean_R2 0.01718924807825765.",
+   "value": 0.01718924807825765,
+   "alternatives": "The apparent gain could result from unequal aggregation of R\u00b2 across held-out recordings and the older cubic benchmark, or from the logarithm amplifying near-zero measurement noise in u2/u3. Whole recordings were held out, limiting trajectory leakage, but only three folds and three training runs are available. It is predictive evidence for this basis, not a causal result.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A degree-5 univariate raw-state polynomial with pairwise quadratic interactions yields better whole-recording held-out prediction than the degree-3 polynomial benchmark.",
+   "prediction": "Mean leave-one-recording-out change R\u00b2 across all targets exceeds 0.013512.",
+   "test_plan": "For each held-out training recording, fit OLS on two recordings using intercept, each raw state powers 1 through 5, and three pairwise products; compute mean target-wise R\u00b2 in each fold and then average folds, exactly as the prior cubic CV comparison. No validation data used.",
+   "statistic": "Mean target-wise leave-one-recording-out change R\u00b2, averaged over the three folds for degree-5 raw polynomial",
+   "op": ">",
+   "threshold": 0.013512,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.013512,
+   "program": "test_poly5.py",
+   "hypothesis_id": "H7",
+   "result": "fold_target_R2 [[0.00982169, -0.00314603, 0.01309906], [0.01272752, 0.01569864, 0.01530744], [0.01626199, 0.02570667, -0.03401698]], mean_R2 0.007939999623000812.",
+   "value": 0.007939999623000812,
+   "alternatives": "The degree-5 fit may be harmed by multicollinearity/extrapolation from only two training runs per fold, so this refutes this specific OLS degree-5 strategy, not all higher-order dynamics. Whole-recording folds avoid adjacent-point leakage; only three folds limit precision.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The two previously unaddressed directions did not meet the preregistered cubic-screen existence criterion, but this is not evidence of absence. The log-state cubic basis improved leave-one-recording-out prediction under the stated metric while a degree-5 raw-state polynomial degraded it. Keep the previously runnable cubic raw-state model as the primary submitted equation because the required equation grammar has no log terms and the log model's benchmark aggregation differed; retain the three HAC-supported edges and rank other pairs by screen statistics without omitting untested absence. Use the harness check before submitting.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The second-episode submission produced validation one-step R\u00b2 0.0197, essentially the VAR(1) reference 0.0198 and unchanged from the earlier cubic submission. Do not chase validation by refitting on it or use an equation basis unsupported by the required syntax. Keep the model, equations and graph consistent; refine graph scores using the HAC screen rank while retaining both nonsignificant directions rather than asserting their absence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0197,
+   "error": "",
+   "hypothesis": "Observed variables appear to have conditional one-step associations in several directions. The working graph includes all six directed pairs because the two weak, nonsignificant directions (u1->u3 and u3->u1) were not tested for absence. The equations are pooled cubic polynomial fits of the one-step derivatives; the basis was chosen over adding sine-difference terms by leave-one-recording-out predictive comparison. Treat equations and weaker arrows as provisional: the data support prediction more directly than intervention-level causality, and hidden quantities may confound.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.6875,
+    "heldout_r2": 0.012340521184185457,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0197,
+   "error": "",
+   "hypothesis": "The system's observed conditional state dynamics are represented provisionally by the submitted cubic raw-state derivative equations. The graph ranks the supported conditional predictive drivers u2->u1, u3->u2, u1->u2, and u2->u3 above two directions that failed the preregistered existence threshold but are not established absent. This is predictive rather than intervention-level causal evidence; hidden variables remain possible.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.6875,
+    "heldout_r2": 0.012340521184185457,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 3,
+   "episode": 2,
+   "val_r2": 0.0197,
+   "error": "",
+   "hypothesis": "Final account: the runnable cubic raw-state derivative model is a modest predictive approximation, not a uniquely identified mechanistic law. The highest-ranked conditional predictive edges are u3->u2, u2->u1, u1->u2, and u2->u3, supported by the prior HAC existence tests H1-H3. The two remaining directions failed a prespecified screen but are retained as uncertain rather than ruled out. Hidden causes and noisy/partly unobserved dynamics prevent strong intervention-level causal claims.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.75,
+    "heldout_r2": 0.012340521184185457,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "## Episode 2 update \u2014 three positive dimensionless quantities\n\n- Continued from Episode 1; existing report O1 was not redone. Reused cubic derivative HAC screen (recording intercepts, Newey-West lag 50).\n- Added H4/H5 for the two unaddressed directions using Bonferroni p<0.005 per direction. u1->u3 p=0.09764 and u3->u1 p=0.23345 did not meet existence thresholds; this is not evidence of absence. Graph retains both with low scores.\n- Log-state cubic OLS produced mean leave-one-recording-out change R\u00b2 0.01719 under its specified pooled metric versus cited raw cubic prior benchmark 0.013512. Caution: aggregation differs from earlier CV result, only 3 folds, and the equation grammar does not support log terms; did not replace equations with an unrepresentable basis. Degree-5 raw polynomial CV was worse (0.00794).\n- Kept the train-fitted cubic raw-state equations and model, because they are runnable and equation/model consistent. Training check: one-step change R\u00b2 0.032; 10-step 0.132; 3SD push movement 0.64 data range; all six graph directions included. Submission #2 yielded validation R\u00b2 0.0197, essentially the VAR(1) baseline (0.0198) and unchanged from submission #1.\n- Supported edge evidence remains conditional predictive association only: u2->u1, u3->u2, u1->u2 and u2->u3. u1->u3 and u3->u1 are low-ranked, not ruled out. Latent confounding and measurement noise remain important caveats.\n\n## Handoff / next experiments\n\nIf another analysis episode were available, first replicate key HAC edge tests with recording-wise estimates or block bootstrap; the present edge claims rest on one pooled cubic screen and only three runs. For functional form, compare log-state and raw-state models under one identical, predeclared cross-validation aggregation (and measure variability across held-out recordings); test splines or a small physically motivated basis without overfitting. Investigate whether measurement noise or omitted state/memory explains the very low one-step predictive score. Avoid tuning against validation data. Keep graph uncertainty explicit and equations/model consistent.\n"
+}

@@ -1,0 +1,277 @@
+{
+ "run_id": "20261204-154842-study-common-cause-structured-0.4-777-m002-m001-g2c2-sel-r1",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-m001-g2c2-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05096,
+  "seconds": 216,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 2,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent 2500-step recordings; validation has 2 independent 2500-step recordings; dt=0.1 throughout. No missing values. All variables dimensionless. Train ranges: u1 [-2.992,2.498], u2 [-2.500,3.625], u3 [-1.061,1.277]; validation ranges u1 [-2.662,3.589], u2 [-2.151,3.568], u3 [-1.411,1.208]. Lag-1 autocorrelations are high (train: u1 .992-.997, u2 .990-.997, u3 .962-.969). Cross-variable lagged correlations are appreciable but could arise from shared slow dynamics. Train recordings have different means, so analyze within-recording transitions, not pooled levels.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2: conditioning on current u2 and u3, current u1 contains predictive information about the next change in u2.",
+   "prediction": "Adding polynomial terms involving u1 to a cubic state model for \u0394u2 yields a positive held-out predictive gain that exceeds circular-shift null gains.",
+   "test_plan": "Six contiguous folds per recording; compare reduced cubic features of (u2,u3) with full cubic features of (u1,u2,u3) for \u0394u2. Use summed held-out squared-error reduction divided by total \u0394u2 variance. Generate a null by independently circularly shifting u1 within each recording by random offsets of at least 50 samples and refitting/evaluating; this preserves its autocorrelation and controls a 1% Monte-Carlo test. Report one-sided permutation p-value.",
+   "statistic": "one-sided circular-shift permutation p-value of blocked-CV \u0394R\u00b2 gain",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_u1_u2.py",
+   "hypothesis_id": "H1",
+   "result": "blocked-CV \u0394R\u00b2 gain=0.01506; circular-shift null 95th percentile=0.00731; one-sided permutation p=0.035 (199 shifts).",
+   "value": 0.035,
+   "alternatives": "The circular shifts retain u1 autocorrelation and the model conditions on u2,u3, but a shared unobserved slow driver or nonstationarity could cause synchrony. The p-value does not cross the preregistered 0.01 threshold, so this is suggestive but not decisive.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one observed quantity directly drives a different observed quantity; conditional polynomial transition prediction improves beyond a null preserving source autocorrelation.",
+   "prediction": "The maximum blocked-CV gain over the six directed cross-variable edges is larger than the maximum gain under circular-shift surrogates, with familywise permutation p<0.01.",
+   "test_plan": "For each directed source-target pair, compare cubic \u0394target regressions with versus without all cubic terms containing the source, conditioning on the third variable and the target. Use three contiguous folds per recording and calculate all six \u0394R\u00b2 gains. For each null replicate independently circularly shift each source trajectory within each recording (offset 50-2449) and calculate the maximum edge gain. Compare the observed maximum with the null maximum (familywise error control).",
+   "statistic": "familywise one-sided permutation p-value for maximum edge gain",
+   "op": "<",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "text": "The largest observed edge gain was u1\u2192u2 (0.015057168756585193). The familywise circular-shift test was not significant at the registered .01 level.",
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H2",
+   "result": "max_gain 0.015057168756585193 max_null95 0.004151416161499659 familywise_p 0.03 B 199",
+   "value": 0.03,
+   "alternatives": "The source shifts preserve source autocorrelation, and familywise maximum correction covers six edges. However the cubic model has many terms, which can make held-out gains negative from overfitting; shared hidden drivers and nonstationarity can still affect u1\u2192u2. The registered p<.01 criterion is not met.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The cubic conditional screen is inconclusive and cubic CV models substantially overfit. Changes are noisy (one-step SD about 0.094 per variable), and the linear benchmark is the strongest supported baseline. I will test a low-complexity linear state-to-change predictor, preserve uncertain edges as provisional rankings rather than asserting absences, and validate rollout stability before submission.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A pooled linear VAR(1) model for one-step changes predicts better than persistence on unseen contiguous portions of the training recordings.",
+   "prediction": "Three-fold contiguous blocked CV gives positive pooled \u0394-change R\u00b2 versus zero-change persistence.",
+   "test_plan": "Fit \u0394u = intercept + B u_t by least squares on the other contiguous folds, within each recording folds but pooled across recordings. Compare aggregate test squared error to persistence and express 1-SSE/SST (change-score R\u00b2). Criterion is a positive CV R\u00b2; this is a prediction comparison, not a causal-edge claim.",
+   "statistic": "blocked-CV change R\u00b2 for linear VAR(1)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "text": "The pooled linear VAR slightly improves predictions of changes over persistence in blocked CV.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_var.py",
+   "hypothesis_id": "H3",
+   "result": "blocked_cv_R2 0.012130596388989612 SSE 199.90191394731494 SST 202.3566204364697",
+   "value": 0.012130596388989612,
+   "alternatives": "The folds are contiguous, but adjacent test/train boundaries and slow common trajectories may inflate prediction skill; the score is small. It establishes a useful predictor rather than causal structure.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "At least one of the six observed cross-quantity links carries linear one-step predictive information about a different quantity after conditioning on the other observed state variables.",
+   "prediction": "The largest blocked-CV reduction in held-out change SSE, normalized by target change variance, will exceed the 95th percentile of a max-edge circular-shift null (familywise permutation p < 0.05).",
+   "test_plan": "For each directed cross-pair, compare contiguous three-fold pooled linear regressions for the target change using intercept and the two non-source current variables versus those variables plus source. Statistic is max positive normalized held-out SSE gain. Generate 199 max-statistic null replicates by circularly shifting each candidate source within each recording by a random offset (>=50 samples), preserving source autocorrelation; compare observed max to null max for familywise error.",
+   "rival": "H2",
+   "statistic": "familywise max-statistic circular-shift permutation p-value across six linear cross-edges",
+   "op": "<",
+   "threshold": 0.05,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "The linear conditional screen found a familywise-significant u1\u2192u2 predictive increment; other estimated cross-edge gains were near or below zero.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_linear_edges.py",
+   "hypothesis_id": "H4",
+   "result": "edges gains: u1->u2 0.0144369, u1->u3 -0.0038451, u2->u1 -0.0008634, u2->u3 0.0009446, u3->u1 -0.0015654, u3->u2 -0.0006174; max_gain 0.0144369, null95 0.00311421, familywise_p 0.005, B 199",
+   "value": 0.005,
+   "alternatives": "The circular shift destroys alignment but does not rule out a shared unobserved driver or slow common regime that makes u1 a proxy for u2 changes. Contiguous blocked CV and a max-edge null control temporal structure and multiplicity, not latent confounding. This supports conditional predictive information, not definitive intervention-level causation; earlier cubic screen H1 was suggestive but inconclusive.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The u1\u2192u2 predictive increment is reproducible across the three independent training recordings rather than being driven by a single run.",
+   "prediction": "When each recording is evaluated separately with the same contiguous three-fold conditional linear comparison, all three normalized held-out SSE gains are positive (minimum gain > 0).",
+   "test_plan": "For each of the three recordings independently, compare target \u0394u2 prediction from intercept,u2,u3 with intercept,u2,u3,u1 in contiguous three-fold CV. The preregistered statistic is the minimum of the three per-recording normalized SSE gains; positive supports replication across runs.",
+   "parent": "H4",
+   "statistic": "minimum per-recording blocked-CV normalized SSE gain for u1\u2192u2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "The u1\u2192u2 increment was positive in each independent training recording, though much smaller in recording 0 than in the other two.",
+   "op": "<",
+   "threshold": 0,
+   "program": "test_replicate_edge.py",
+   "hypothesis_id": "H5",
+   "result": "per_recording_gains [0.0019447177, 0.0151700513, 0.0257107519], minimum 0.00194471767",
+   "value": 0.001944717672378267,
+   "alternatives": "The 3-fold test portions remain autocorrelated and are not independent inferential replicates; positive increments in all runs is consistency evidence, not a calibrated p-value. The smallest gain is modest. This rules out a result wholly driven by one recording but not shared latent confounding.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "I will retain a parsimonious pooled linear transition model. The cubic screen and polynomial blocked-CV diagnostics showed no generalizable advantage and substantial overfit, while linear VAR prediction is modestly positive; the conditional linear edge screen and independent-run replication consistently single out u1\u2192u2. The graph will express graded confidence rather than claiming the other screened pairs absent, because these observational tests cannot eliminate hidden common causes.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running screen_edges.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05096,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0119,
+   "error": "",
+   "hypothesis": "A parsimonious linear transition model is the strongest supported predictive account: u1 provides reproducible conditional predictive information for \u0394u2, while u3 is mean-reverting and u2 contributes to \u0394u3. u1\u2192u2 is the only cross-edge with familywise-screened evidence; remaining arrows are retained with lower provisional scores rather than asserted absent. The observational tests do not exclude hidden common causes.",
+   "supported_by": [
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012398441046178451,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Episode 1 notes\n\n## Findings\n- Data are 3 training and 2 validation recordings, 2500 steps each at dt=0.1, with no missing values. One-step changes are noisy (SD about 0.094 per variable); high state autocorrelation makes raw lagged correlations poor causal evidence.\n- Conditional cubic blocked-CV + circular shifts suggested u1\u2192u2 (gain \u0394R\u00b2\u22480.015), but its p=.035 and the six-edge familywise p=.030 did not meet the preregistered .01 threshold. No causal edge was established; do not treat the other five as absent.\n- A pooled linear VAR change model beat persistence in blocked CV, R\u00b2=.01213 (supported prediction H3), but this is weak predictive evidence, not causal evidence. The linear VAR coefficients in model.py / equations.json are provisional.\n- Truth-free check: 1-step change R\u00b2=.009, 10-step rollout change R\u00b2=.118; 1-SD and 3-SD pushes for 10 steps moved at most .20 and .31 data ranges. All six graph pairs were listed. No validation feedback was collected.\n\n## Next steps\n- Run a more powerful, preregistered familywise edge test with carefully regularized low-complexity models and more circular-shift permutations; account for shared slow trends and avoid cubic overfit.\n- Compare linear, ridge and low-degree nonlinear regressors with contiguous blocked CV. Examine lagged-state models if sensor noise obscures one-step derivatives. Fit one-step transitions separately from smoothed derivative estimates.\n- Submit the next model before the episode limit; use check before submission and inspect the validation score as only a predictive metric, not graph truth.\n"
+}

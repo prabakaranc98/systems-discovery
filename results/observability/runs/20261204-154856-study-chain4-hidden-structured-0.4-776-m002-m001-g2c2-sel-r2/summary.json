@@ -1,0 +1,348 @@
+{
+ "run_id": "20261204-154856-study-chain4-hidden-structured-0.4-776-m002-m001-g2c2-sel-r2",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-m001-g2c2-sel-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05063,
+  "seconds": 139,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 3,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "data/train.csv rows 7500 recordings 3 lengths {0: 2500, 1: 2500, 2: 2500}\nranges {'u1': (np.float64(0.755731), np.float64(2.86357)), 'u2': (np.float64(0.001), np.float64(2.11827)), 'u3': (np.float64(0.001), np.float64(1.02715))}\nmissing {'recording': 0, 't': 0, 'u1': 0, 'u2': 0, 'u3': 0}\nmeans {'u1': 1.7488181673333334, 'u2': 0.9141279179626667, 'u3': 0.28733949889733335} sd {'u1': 0.36837423738243114, 'u2': 0.3365945864657895, 'u3': 0.20421489908171864}\nlag1 {0: {'u1': 0.9930454962145274, 'u2': 0.9931234616987296, 'u3': 0.9808740373587477}, 1: {'u1': 0.9927903819097191, 'u2': 0.991578176032453, 'u3': 0.9803517764465263}, 2: {'u1': 0.9930209164651772, 'u2': 0.9933717120786945, 'u3': 0.9869822864163279}}\ndelta_sd {0: {'u1': 0.0436145668685057, 'u2': 0.039565916982383986, 'u3': 0.03653970711339464}, 1: {'u1': 0.04290447360249599, 'u2': 0.039003797420907024, 'u3': 0.0370522808805493}, 2: {'u1': 0.04338320380151902, 'u2': 0.03945617398076429, 'u3': 0.03790999750931377}}\ndata/validation.csv rows 5000 recordings 2 lengths {0: 2500, 1: 2500}\nranges {'u1': (np.float64(0.634658), np.float64(2.80108)), 'u2': (np.float64(0.001), np.float64(1.79169)), 'u3': (np.float64(0.001), np.float64(1.049",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 has a nonzero direct inhibitory effect on the rate of u2 (larger u3 lowers du2/dt after conditioning on u1,u2).",
+   "prediction": "Within-run circular-shift randomization of the u3 signal, preserving its serial structure while breaking its local alignment with the u2 derivative, will give a one-sided p-value below 0.01 for the observed cross-recording predictive improvement from u3.",
+   "test_plan": "Use Gaussian smoothing (sigma 20 samples), smoothed derivative, three-fold held-out-recording linear prediction; statistic is the randomization p-value from 199 independent circular shifts of u3 within each run (offset at least 200 samples), testing observed incremental pooled held-out R\u00b2 against shifted-source null. This is one pre-specified edge test; the source shift retains much autocorrelation but doesn't remove shared, periodic hidden drivers.",
+   "statistic": "one-sided circular-shift randomization p-value for \u0394 held-out R\u00b2 on du2/dt from adding u3",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "observed incremental held-out R\u00b2=0.2307758421; full model R\u00b2=0.3670874398, reduced=0.1363115977; shifted-null 95th percentile=0.0105616438; one-sided randomization p=0.005 (199 circular shifts).",
+   "value": 0.005,
+   "alternatives": "A common hidden periodic input or unmodeled run-specific structure could make the shift test significant, since phase-shifting breaks shared local timing as well as a direct causal link. Holding out whole recordings rules out a single-run artifact; circular-shift null preserves source serial structure, but does not rule out shared forcing. Thus evidence supports predictive association/direct-effect candidate, not definitive causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly suppresses the rate of u1, conditional on the present observed state.",
+   "prediction": "Adding u3 to a model of smoothed du1/dt conditioned on u1,u2 yields a positive held-out-recording improvement beyond the circular-shift null, with one-sided p<0.01.",
+   "test_plan": "Repeat the run-held-out linear regression and within-run circular-shift randomization from H1 for target du1/dt; use 199 shifts of u3 (offset >=200 samples). The hypothesis is an existence claim for a single pre-specified edge; common hidden forcing remains a potential alternative.",
+   "statistic": "one-sided circular-shift p-value for incremental held-out R\u00b2 on du1/dt from adding u3",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "observed incremental held-out R\u00b2=0.1009260213; full R\u00b2=0.1008316983, reduced R\u00b2=-0.0000943231; shifted-null 95th percentile=0.0056213120; one-sided randomization p=0.005 (199 circular shifts).",
+   "value": 0.005,
+   "alternatives": "As with H1, a hidden shared periodic driver can make u3 phase alignment predictive, and smoothed derivative is not a randomized intervention. Leaving out each entire run and preserving the source's serial structure in the null mitigates run-specific overfit and autocorrelation, but not common forcing. Supports a robust predictive edge candidate, not proof of direct causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly increases the rate of u3 conditional on u1 and u3.",
+   "prediction": "Adding u2 to smoothed du3/dt prediction conditioned on u1,u3 improves leave-one-recording-out performance beyond the within-run circular-shift null, p<0.01.",
+   "test_plan": "Use sigma=20 Gaussian smoothing and smoothed derivatives. Compare reduced linear regression (intercept,u1,u3) and full (intercept,u1,u3,u2) in held-out recordings; randomize u2 by 199 within-recording circular shifts >=200 samples.",
+   "statistic": "one-sided circular-shift p-value for incremental held-out R\u00b2 on du3/dt from adding u2",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "observed_delta_R2=-0.00468694; full_R2=0.11970454; reduced_R2=0.12439148; null_95pct=0.00800794; pvalue=0.455",
+   "value": 0.455,
+   "alternatives": "Consistent with no incremental u2 association under this smoothed held-out-run analysis, but only three training recordings limit power; hidden forcing and collinearity may conceal an effect. The circular-shift null preserves u2 autocorrelation but not shared latent phase coupling.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly changes the rate of u2 after conditioning on u2 and u3.",
+   "prediction": "Adding u1 to a smoothed derivative model for du2/dt improves leave-one-recording-out held-out R\u00b2 beyond the circular-shift null (p<0.01).",
+   "test_plan": "Gaussian smooth states with sigma=20 samples; predict smoothed du2/dt leave-one-recording-out from (intercept,u2,u3), compare with adding u1. Compute incremental held-out R\u00b2 and one-sided randomization p using 199 independent within-run circular shifts of u1 by at least 200 samples.",
+   "statistic": "one-sided circular-shift p-value for incremental held-out R\u00b2 on du2/dt after adding u1",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "observed_delta_R2=0.09972894; full_R2=0.36708744; reduced_R2=0.26735850; null_95pct=0.00863180; pvalue=0.005",
+   "value": 0.005,
+   "alternatives": "Circular shift retains u1's autocorrelation and whole runs are held out, reducing serial dependence and run-specific overfit; shared hidden drivers can still create phase-locked prediction, and smoothing can induce associations. Supports a predictive edge candidate rather than intervention-identified direct causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly affects the rate of u1 after conditioning on u1 and u3.",
+   "prediction": "Adding u2 improves held-out-run prediction of smoothed du1/dt beyond circular-shift null (p<0.01).",
+   "test_plan": "Sigma-20 smoothed states and derivatives. Compare leave-one-recording-out models for du1/dt with (intercept,u1,u3) versus adding u2; 199 within-run circular shifts of u2 of at least 200 samples.",
+   "statistic": "one-sided circular-shift p-value for incremental held-out R\u00b2 on du1/dt after adding u2",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H5",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "observed_delta_R2=0.01846792; full_R2=0.11929962; reduced_R2=0.10083170; null_95pct=0.00331547; pvalue=0.005",
+   "value": 0.005,
+   "alternatives": "The shifted null preserves source serial structure and leave-one-run-out limits run-specific fitting, yet a latent shared periodic input or smoothing leakage could still explain predictive alignment. Only three runs mean low independent replication; evidence is predictive rather than definitive direct causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly affects the rate of u3 after conditioning on u2 and u3.",
+   "prediction": "Adding u1 improves held-out-run prediction of smoothed du3/dt beyond the circular-shift null (p<0.01).",
+   "test_plan": "Sigma-20 smoothed states and derivatives. Compare leave-one-recording-out models for du3/dt with (intercept,u2,u3) versus adding u1; 199 within-run circular shifts of u1 of at least 200 samples.",
+   "statistic": "one-sided circular-shift p-value for incremental held-out R\u00b2 on du3/dt after adding u1",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H6",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "observed_delta_R2=0.00903071; full_R2=0.11970454; reduced_R2=0.11067382; null_95pct=0.00732522; pvalue=0.025",
+   "value": 0.025,
+   "alternatives": "This fails the preregistered threshold, but p=0.025 is not evidence of no effect; limited three-run power, correlated inputs and hidden forcing remain. Circular shifts preserve u1 autocorrelation but not shared latent coupling.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Completed the three remaining ordered-pair screens. H4 and H5 show strong conditional predictive increments; H3 and H6 did not meet their registered existence threshold, so keep these as lower-confidence possibilities rather than asserting their absence. For submission switch from the episode-1 smoothed-derivative fit to a linear raw one-step delta VAR: recording-held-out CV favored linear over quadratic by a small margin and it directly optimizes the scored change prediction. Interpret supported edges as predictive evidence only, given three training runs and possible hidden forcing.",
+   "op": ">",
+   "threshold": 0,
+   "program": "cvmodels.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "H1",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05063,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0107,
+   "error": "",
+   "hypothesis": "The observed dynamics appear weakly predictable at a one-step horizon and are consistent with slow, approximately linear rates plus substantial noise or omitted forcing. Smoothed derivative regressions across training runs suggest inhibitory u3 associations with du1/dt and du2/dt, the most robust being u3\u2192u2; other fitted linear terms are provisional and all untested graph pairs remain included with lower confidence rather than asserted absent. Equations use a linear-in-state derivative fit to Gaussian-smoothed training trajectories (sigma=20 samples), then Euler step dt=0.1. Supported evidence is predictive association, not definitive causal intervention evidence, since common hidden forcing remains possible.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.875,
+    "heldout_r2": 0.004574906171272615,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "Observed dynamics are weakly predictable from the current state. The final equations use a pooled linear raw one-step-delta VAR fit to all training runs (Euler step 0.1). Conditional held-out smoothed-derivative screens support predictive edges u3\u2192u2, u3\u2192u1, u1\u2192u2 and u2\u2192u1; H3 (u2\u2192u3) and H6 (u1\u2192u3) did not meet their registered existence thresholds and remain low-confidence rather than confirmed absences. These are predictive edge candidates, not conclusive intervention-based causal identifications; hidden shared forcing and the small number of recordings remain plausible alternatives.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": 0.01149282509419606,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "Episode 1 summary: Positive dimensionless u1,u2,u3, 3\u00d72500 train and 2\u00d72500 validation, dt=.1, no missing. Observed high state persistence (~.98\u2013.99) and noisy one-step changes (~.04 SD). H1 supported u3 -> u2 as inhibitory predictive association, with smoothed-derivative held-out-run incremental R\u00b2=.2308 and circular-shift p=.005 (199 shifts). H2 supported u3 -> u1 similarly, incremental R\u00b2=.1009, p=.005. Important caveat: shift randomization does not rule out shared hidden forcing; these are predictive links, not definitive causal effects. No other edges were formally tested. A global linear derivative fit to sigma=20 Gaussian-smoothed training states was submitted as Euler model. Validation one-step R\u00b2=.0107, below VAR(1) reference .0198. For episode 2, build on these findings but do not overtrust smoothing-derived derivatives or the causal interpretation. Try raw one-step-change regressions with recording-aware validation, and compare scale choices/smoothing; screen the remaining pairs, especially u2->u3 and u1->u2. Consider directly optimizing training one-step delta prediction with regularization and testing generalization by leaving out whole recordings. Keep all graph pairs unless their absence is actually tested. Run truth-free check before submit if budget allows; prioritize validation performance over polished unsupported structure.\n"
+}

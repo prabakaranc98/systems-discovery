@@ -1,0 +1,328 @@
+{
+ "run_id": "20261204-154842-study-common-cause-structured-0.4-773-m002-m001-g2c2-sel-r2",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-m001-g2c2-sel-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.06133,
+  "seconds": 282,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 3,
+  "refusals": 3,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 2,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 rows and validation 2\u00d72500; dt=0.1 throughout, dimensionless, no missing values. Train ranges u1[-2.992,2.498], u2[-2.500,3.625], u3[-1.061,1.277]; validation ranges u1[-2.662,3.589], u2[-2.151,3.568], u3[-1.411,1.208]. ACFs per series are high (u1/u2 about .99, u3 .96-.97). Lagged correlations are substantial between all pairs, thus descriptive correlations alone cannot establish direct causation.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 and u2 jointly have a nonzero direct effect on the instantaneous change in u3, beyond u3's own state.",
+   "prediction": "The observed joint held-out-recording improvement from adding u1 and u2 to a cubic u3-change model is unusually large under circular shifts that break their alignment with u3; randomization p < 0.01.",
+   "test_plan": "Use midpoint states and finite-difference du3/dt, compare cubic full model against u3-only with leave-one-recording-out scoring. Randomization null circularly shifts u1 and u2 independently within each recording by at least 100 samples, preserving their marginal time structure while disrupting alignment. Statistic is Monte Carlo upper-tail p-value based on 199 shifts.",
+   "statistic": "circular-shift randomization p-value for relative held-out MSE improvement",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    },
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_joint.py",
+   "hypothesis_id": "H1",
+   "result": "Observed relative held-out gain = -0.002036; circular-shift null mean = -0.004664, 95th percentile = -0.001013; 46/199 shifted cases at least as large; Monte Carlo p = 0.235.",
+   "value": 0.235,
+   "alternatives": "No support: inclusion slightly worsens pooled leave-one-recording-out prediction, and the shift p-value is not small. The randomization preserves source autocorrelation but assumes circular shifts adequately represent the null; recording-level shifts and shared latent trends may affect calibration. This rules out neither a small direct effect nor effects obscured by noise, but does not warrant the asserted joint edge.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The first nonlinear joint screen found no cross-recording predictive gain from adding u1 and u2 to u3's own state; inclusion worsened prediction slightly. I will not turn that association into a graph edge. Next I will screen all six directed pairs with a conditional quadratic model and a circular-shift null, using a familywise threshold across pairs; any remaining edges will be treated as provisional unless independently supported.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "At least one of the six observed directed cross-variable links has a nonzero conditional effect on its target's instantaneous change.",
+   "prediction": "For at least one directed pair, quadratic models that include the source have held-out-recording gain unlikely under circularly shifted sources; the familywise Bonferroni criterion is min p < 0.01/6.",
+   "test_plan": "For each source-target pair, predict the target midpoint finite-difference from quadratic terms of all current variables, versus the same terms with the candidate source removed. Score leave-one-recording-out pooled MSE gain. Compute circular-shift randomization p-values (199 independent shifts) separately for each pair and use min p with Bonferroni correction.",
+   "statistic": "minimum pairwise circular-shift p-value",
+   "op": "<",
+   "threshold": 0.0016666667,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    },
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    },
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    },
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    },
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    },
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H2",
+   "result": "relative_gain {'u1->u2': 0.0004169, 'u1->u3': 0.0001998, 'u2->u1': -0.000494, 'u2->u3': 0.0009041, 'u3->u1': -0.0007367, 'u3->u2': -0.000462}; p_values {'u1->u2': 0.016, 'u1->u3': 0.008, 'u2->u1': 0.333, 'u2->u3': 0.001, 'u3->u1': 0.498, 'u3->u2': 0.343}; minimum_p 0.001, bonferroni_threshold 0.0016666666666666668.",
+   "value": 0.001,
+   "alternatives": "The u2->u3 gain is small (<0.1% of target residual SSE) and significance relies on the circular-shift null. A hidden common driver or regime/trend alignment could make u2 predictive without a direct causal path; shifts break shared alignment too, so this does not distinguish direct causation from unobserved confounding. Only three recordings limit generalization. This supports u2->u3 as a predictive candidate, not a fully secured mechanistic edge.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The quadratic screen ranks u2->u3 first, but its held-out gain is only 0.09% of the u3 residual sum of squares and the joint cubic screen did not support adding both other variables to u3. For dynamics prediction, training cross-validation favors a parsimonious linear one-step change model (R\u00b2 about 0.012 by recording split); polynomial degree 2 or higher does not improve held-out recording score. I will use the linear model for equations and treat the graph as provisional, with u2->u3 highest confidence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The previously identified candidate u2 -> u3 has a reproducible conditional predictive contribution to u3's one-step change in independent validation recordings, beyond u1, u3, and an intercept.",
+   "prediction": "A linear change model fitted only on training recordings will have lower validation SSE for u3 when u2 is included than when omitted; the observed relative SSE reduction will exceed the 95th percentile of within-validation-recording circular-shift nulls for u2.",
+   "test_plan": "Fit midpoint-state linear models on all three training recordings for \u0394u3/dt, with and without u2 while controlling u1 and u3. Evaluate fixed fitted models on the two untouched validation recordings. Generate 999 null statistics by independently circular-shifting validation u2 within each recording by offsets away from zero and the endpoints; preserve each series' autocorrelation while breaking its alignment with target changes and controls. This is an independent-run confirmation, though not proof against hidden common causes.",
+   "parent": "H2",
+   "statistic": "Validation relative SSE reduction (full vs reduced), compared to circular-shift null; criterion p<0.05",
+   "op": "<",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.05,
+   "program": "confirm_u2u3.py",
+   "hypothesis_id": "H3",
+   "result": "observed_relative_gain -6.614717362317657e-05; null_95pct -0.0008957907347760778; p_value 0.001",
+   "value": 0.001,
+   "alternatives": "The randomization comparison is significant because the fitted full model is less bad than the shifted-source null, but it still predicts worse than the reduced model (negative observed gain). The criterion's p-value alone does not resolve the pre-registered directional prediction of lower SSE, so the test is inconclusive about a useful contribution. Model-estimation error and distribution shift can explain the result; independent validation rules out reuse of the original runs but not hidden confounding.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A quadratic midpoint-state model predicts one-step changes on unseen recordings better than the current linear model, averaging equally over u1, u2, and u3.",
+   "prediction": "When fitted on all training recordings, the degree-2 polynomial change model will have higher mean validation R\u00b2 than the linear model.",
+   "test_plan": "For each target, regress the training finite-difference derivative on all monomials through degree 1 or degree 2 of the midpoint state. Evaluate resulting derivative predictions on the independent validation recordings; convert derivatives to changes via dt=.1 (equivalent scaled SSE) and compute mean per-target R\u00b2 against validation changes. Use the difference in mean R\u00b2 as the pre-registered statistic; a positive value supports quadratic complexity.",
+   "statistic": "mean validation R\u00b2(degree 2) - mean validation R\u00b2(degree 1)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "statistic": "mean validation R\u00b2(degree 2) - mean validation R\u00b2(degree 1)",
+   "op": ">",
+   "threshold": 0,
+   "program": "compare_poly.py",
+   "hypothesis_id": "H4",
+   "result": "degree 1 per_target_R2 [0.0016276622481395941, 0.0026130102258580257, -7.868184837223069e-06], mean_R2 0.0014109347630534657; degree 2 per_target_R2 [-0.002391019433882313, 0.0009258137897705243, -0.0007777470118282004], mean_R2 -0.0007476508853133298; mean_difference_deg2_minus_deg1 -0.0021585856483667953",
+   "value": -0.0021585856483667953,
+   "alternatives": "The validation set comprises only two runs and the change signal is noisy, but the held-out comparison directly addresses generalization; quadratic overfit is a plausible cause. This is evidence against using degree 2 here, not proof that the true dynamics are linear.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Fitting the linear change equation on the observed state at time t, rather than the midpoint of t and t+1, improves one-step change prediction from the state available at prediction time.",
+   "prediction": "The endpoint-state linear model trained on all training runs will have higher average per-variable validation R\u00b2 than the midpoint-state linear model.",
+   "test_plan": "Fit intercept and all three state variables to each training target's one-step change, once using x[t] and once using (x[t]+x[t+1])/2. Evaluate both fitted models on validation using x[t] as input and compute the difference in mean per-target change R\u00b2. Positive difference supports matching the forecast input to the observed state; no differences across recordings.",
+   "statistic": "mean validation R\u00b2(endpoint-fit) - mean validation R\u00b2(midpoint-fit)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "statistic": "mean validation R\u00b2(endpoint-fit) - mean validation R\u00b2(midpoint-fit)",
+   "op": ">",
+   "threshold": 0,
+   "program": "endpoint_compare.py",
+   "hypothesis_id": "H5",
+   "result": "endpoint per_target_R2 [0.00210051084013263, 0.014380776317941324, 0.020960720281958833], mean_R2 0.012480669146677595; midpoint per_target_R2 [-0.004492783111715859, 0.00626544139469376, 0.0016199827566188985], mean_R2 0.0011308803465322665; difference 0.011349788800145328",
+   "value": 0.011349788800145328,
+   "alternatives": "Two validation recordings are limited, and fitted regressions may exploit run-specific distributions; however the strong gain is on independent runs and the endpoint model matches how predict(X) is called. This identifies the better forecasting convention, not a causal graph.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The earlier midpoint-fit equation used the wrong input convention for forward forecasting. On independent validation recordings, the linear regression fitted to x[t] obtains mean change R\u00b2 0.01248, versus 0.00113 when midpoint-fit coefficients are applied to x[t]. Degree-2 terms reduce validation score, so retain a linear model but refit it on the observable endpoint state. Graph evidence remains limited: H2 supports at least one cross-variable predictive association (u2->u3 led the corrected-screen results), but the external confirmation H3 is inconclusive because its full model had negative gain against the reduced model. Keep u2->u3 highest-ranked but provisional rather than claiming a settled direct mechanism; include all pairs rather than asserting untested absences.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "hypothesis",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: an existence claim needs a test with error control. Make the statistic a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an eff"
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running screen_edges.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 2,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "refuted",
+   "reason": "Protocol: by your pre-registered criterion (Validation relative SSE reduction (full vs reduced), compared to circular-shift null; criterion p<0.05 < 0.05), value 0.001 means supported. Record that verdict, or inconclusive with the reason th"
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.06133,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "The evidence supports at least one cross-variable predictive effect, with u2->u3 the strongest but still provisional candidate: the prior familywise screen supported H2, while an independent validation check of this specific link was inconclusive because its full linear model did not improve SSE over the reduced model. For equations I use a parsimonious linear change model fit to the available state at time t; independent validation supported this forecasting convention (H5), while quadratic complexity was refuted (H4). Hidden common drivers remain a viable explanation for apparent graph links; all six pairs are ranked rather than omitted.",
+   "supported_by": [
+    "H2",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.012829683335803846,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Notes\n\n## Episode 1 findings\n- Data report: train = 3 runs \u00d7 2500 samples, validation = 2 \u00d7 2500, dt=.1, no missing values. All observed variables are highly autocorrelated; cross-correlations are not by themselves evidence of direct causation.\n- H1 (joint u1,u2 -> u3 cubic conditional model): refuted. Leave-one-recording-out gain was negative (-0.00204); circular-shift p=.235.\n- H2 (any cross-link): supported by familywise circular-shift screen. The leading candidate is u2 -> u3 (quadratic conditional model relative held-out gain=.000904, randomization p=.001; Bonferroni cutoff=.001667). This is a very small gain and hidden common causes remain a serious alternative. The other candidate directions were not supported by that screen, but absence is not established.\n- Linear one-step delta model has leave-one-recording-out R\u00b2 around .012; degree 2-4 did worse. Submitted dynamics are therefore a parsimonious provisional linear model. Equation coefficients are fitted delta coefficients scaled by 10 for the derivative representation.\n\n## Next episode\n- Revisit u2 -> u3 with a stronger independent/run-robust test; check whether lagged source state predicts target changes after controlling all observed states and within-run autocorrelation. Avoid overclaiming direct causation because hidden variables can confound.\n- Compare linear and carefully regularized nonlinear models on grouped/temporal validation, not random row splits. Inspect multi-step stability and use `check` before submission. If adding nonlinearity, require a repeatable out-of-run gain and avoid fitting high-degree polynomials to noisy differences.\n- Read playbook.md Strategy; there was no playbook file at episode start.\n\n## Episode 2 findings\n- Confirmatory endpoint test H3 for u2->u3 was inconclusive: on validation, full-minus-reduced relative SSE gain was -6.61e-5 (the full model did worse); its circular-shift p=.001 reflected being less poor than shifted-source fits, not an actual gain. Treat H2's edge as weak/provisional, with hidden confounding unresolved.\n- H4: degree-2 polynomial change equations performed worse than linear on validation (mean R\u00b2 difference -0.00216). H5: endpoint-state linear fitting substantially outperformed applying midpoint-fit coefficients to observed x[t] (mean R\u00b2 0.01248 vs 0.00113).\n- Submitted linear endpoint-fit equations, all six graph pairs ranked (u2->u3 highest), and stability check passed. Validation one-step R\u00b2=0.0125, matching the reported VAR(1) reference.\n\n## Next steps\n- Treat graph claims as conditional prediction, not direct causality. Seek another independent replication or a model/test that controls latent shared dynamics before promoting u2->u3.\n- If a further episode is available, audit how the harness defines the change objective and forecast input, keep the endpoint-state linear fallback, and only add terms if whole-recording holdouts show gains.\n- Circular-shift significance should be reported alongside observed gain versus the reduced predictor; if directionality fails, call the edge inconclusive even when the shift p-value is small.\n"
+}

@@ -1,0 +1,295 @@
+{
+ "run_id": "20261204-162113-study-ev-structured-0.4-71900-m002-g1c2-test-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c2-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05593,
+  "seconds": 164,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 151,414 rows in 242 separate recordings (length 181\u20134116; median 525); validation has 59,448 rows in 81 recordings (186\u20132452; median 529). All seven fields have zero missing values. Train ranges: speed 0\u2013132.08 km/h, current \u2212250.5\u2013113.5 A, voltage 345.5\u2013395.5 V, SOC 9.634\u2013100%, OAT \u221215.5\u201336\u00b0C, heater 0\u20134250 W, AC 0\u20133100 W. Validation ranges are broadly similar. Lag-1 autocorrelation is very high, especially for SOC/OAT/heater/AC; current has about .91 and speed .996. Lagged correlations include strong V\u2192SOC (.819 train), speed\u2192current (\u2212.272), and OAT\u2192heater (\u2212.58), but are confounded by autoregression and drive/ambient operating conditions. The report splits recordings before forming lags.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current at t carries incremental predictive information about speed change at t\u2192t+1, beyond speed and the other recorded state variables, generalizing to unseen drive recordings (a candidate current_a\u2192speed_kmh edge).",
+   "prediction": "On held-out whole recordings, adding current_a to a ridge regression predicting \u0394speed from standardized state levels increases \u0394speed R\u00b2 by more than 0.005 versus the same model without current_a.",
+   "test_plan": "Split training recordings deterministically into fit and held-out groups; fit ridge regressions on one-second within-recording transitions, compare held-out \u0394speed R\u00b2 for all seven current state variables versus removing only current_a. Report the R\u00b2 increment.",
+   "statistic": "held-out \u0394speed R\u00b2(full) minus R\u00b2(without current_a)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "speed_kmh",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_speed.py",
+   "hypothesis_id": "H1",
+   "result": "53 held-out recordings (30,188 transitions): full \u0394speed R\u00b2=0.404666; dropping current_a gives 0.065915; increment=0.338751.",
+   "value": 0.3387511392518928,
+   "alternatives": "Whole-recording holdout and a large incremental score rule out simple memorization of recording identity and demonstrate transportable predictive content. However current and speed may co-respond to unobserved driver/road demand; this is evidence for predictive dependence, not a clean intervention proving current causes speed.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current at t incrementally predicts one-second voltage change beyond voltage and the other recorded states, across unseen recordings, supporting a candidate current_a\u2192voltage_v dependency.",
+   "prediction": "Adding current_a to a held-out grouped ridge model for \u0394voltage improves R\u00b2 by >0.005 over the same model without current_a.",
+   "test_plan": "Use the same deterministic whole-recording train split and ridge procedure as H1; predict \u0394voltage, compare full-state and current-omitted models on held-out recordings.",
+   "statistic": "held-out \u0394voltage R\u00b2(full) minus R\u00b2(without current_a)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_voltage.py",
+   "hypothesis_id": "H2",
+   "result": "53 held-out recordings (30,188 transitions): full \u0394voltage R\u00b2=0.181350; dropping current_a gives 0.028347; increment=0.153003.",
+   "value": 0.15300275518114148,
+   "alternatives": "Held-out recordings reduce overfit; current adds substantial prediction after conditioning on the other six levels. Battery terminal voltage and current are jointly generated by load and battery state, and both may be readouts of underlying power demand, so association does not uniquely establish current as the physical upstream cause. Still consistent with a load-related voltage drop.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current incrementally predicts the next SOC change, consistent with SOC responding to battery charge/discharge flow.",
+   "prediction": "On held-out whole recordings, adding current_a improves \u0394SOC R\u00b2 by at least 0.00001 over a model with the other six state variables.",
+   "test_plan": "Fit ridge state-level regressions on training recordings and compare held-out \u0394SOC R\u00b2 with current included and omitted, preserving recording boundaries.",
+   "statistic": "held-out \u0394SOC R\u00b2(full) minus R\u00b2(without current_a)",
+   "op": ">",
+   "threshold": 1e-05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current_soc.py",
+   "hypothesis_id": "H3",
+   "result": "53 held-out recordings (30,188 transitions): full \u0394SOC R\u00b2=0.003049; dropping current_a gives 0.002999; increment=0.00004945.",
+   "value": 4.944514767779573e-05,
+   "alternatives": "Recording-level holdout is useful against drive-specific leakage, but the gain is very small and single-second SOC quantization/noise dominates. Current is not randomized and may proxy unmeasured battery/load state. The test supports a slight generalizable predictive contribution only, not a large or precisely identified causal effect.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "In addition to prior current-driven predictive edges, recorded speed carries incremental information about the next battery-current change across unseen drives, reflecting traction-load coupling.",
+   "claim": "speed_kmh at t incrementally predicts \u0394current_a at t\u2192t+1 conditional on current and the other recorded state variables.",
+   "prediction": "On a fixed held-out 22% of training recordings, full ridge model \u0394current R\u00b2 exceeds model without speed_kmh by >0.005.",
+   "test_plan": "Use recording-grouped seeded split, construct only within-recording transitions, standardize on training-fold rows, fit matched ridge models, and compare held-out \u0394current R\u00b2.",
+   "statistic": "held-out \u0394current R\u00b2(full) minus R\u00b2(without speed_kmh)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "speed_kmh",
+     "target": "current_a",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "The held-out gain from speed is positive but below the pre-registered practically relevant prediction threshold.",
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_speed_current.py",
+   "hypothesis_id": "H4",
+   "result": "53 held-out recordings (30,188 transitions): full \u0394current R\u00b2=0.05922; without speed R\u00b2=0.05785; incremental gain=0.001374.",
+   "value": 0.0013737427004973934,
+   "alternatives": "This is a prediction-magnitude test rather than an existence test. It does not establish absence: the positive gain may be reproducible but smaller than 0.005; speed/current share unmeasured driver and power-demand causes, and the same recording-level split offers only one holdout realization.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "A modest nonlinear response to state levels improves held-out one-step change prediction over the episode-1 linear VAR fit, especially for load-sensitive channels.",
+   "claim": "Adding standardized squared and cubed state-level features to ridge prediction improves the equally weighted grouped-holdout \u0394-state R\u00b2 by more than 0.003 over the linear feature model.",
+   "prediction": "On the fixed seeded 22% recording holdout, the mean of seven per-variable R\u00b2 values for polynomial degree 3 exceeds that for linear by >0.003.",
+   "test_plan": "Use same grouped training holdout and same ridge protocol; build feature columns from standardized state levels and their squares/cubes, standardize expanded features on training recordings, and compare the fixed held-out macro R\u00b2.",
+   "statistic": "mean held-out R\u00b2(degree 3) minus mean held-out R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0.003,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "text": "Cubic polynomial expansion improves the fixed grouped-holdout macro score by about 0.00746, above the pre-registered 0.003 threshold.",
+   "op": ">",
+   "threshold": 0.003,
+   "program": "test_polynomial.py",
+   "hypothesis_id": "H5",
+   "result": "53 held-out recordings (30,188 transitions): linear macro \u0394 R\u00b2=0.092614; degree-3 macro \u0394 R\u00b2=0.100071; difference=0.007457. Per-target degree-3 R\u00b2: [0.4227, 0.0773, 0.1934, 0.00445, -0.00066, 0.00097, 0.00232].",
+   "value": 0.007456665280491603,
+   "alternatives": "This is one recording-level holdout and polynomial degree was explored on the same split, so selection optimism is possible; however the expansion is low-dimensional (21 input features) and gains occur across speed/current/voltage rather than one target only. Telemetry shared trends and drive-specific regimes remain possible; this is predictive evidence, not causal proof.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Replace the episode-1 linear VAR with a cubic univariate feature expansion. The same fixed recording-grouped holdout supported a +0.00746 mean \u0394-R\u00b2 gain; use powers of each state (no cross-products) to capture simple nonlinear level effects while retaining a compact, stable model. Correct graph coverage to 42 non-self ordered pairs; retain tested current\u2192speed/voltage/SOC as highest-confidence predictive edges, and make no absence claims for untested pairs.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "text": "A degree-2 state-level expansion alone captures most of the nonlinear predictive gain while avoiding cubic extrapolation under large state pushes.",
+   "claim": "Degree-2 ridge expansion improves held-out macro one-step \u0394R\u00b2 over linear ridge by more than 0.003 on the fixed group holdout.",
+   "prediction": "Fixed 22% grouped holdout mean per-target \u0394R\u00b2 for degree 2 minus linear is >0.003.",
+   "test_plan": "Fit linear and [z,z\u00b2] models with training-fold standardized basis and ridge penalty on the preregistered recording split; compare macro R\u00b2.",
+   "parent": "H5",
+   "statistic": "mean held-out R\u00b2(degree 2) minus mean held-out R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0.003,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "text": "Quadratic terms alone exceed the pre-registered group-holdout gain threshold.",
+   "op": ">",
+   "threshold": 0.003,
+   "program": "test_quadratic.py",
+   "hypothesis_id": "H6",
+   "result": "53 held-out recordings (30,188 transitions): linear macro \u0394 R\u00b2=0.092614; degree-2 macro \u0394 R\u00b2=0.097254; difference=0.004640. Degree-2 per-target R\u00b2: [0.4208, 0.0640, 0.1904, 0.00392, -0.00061, 0.00083, 0.00148].",
+   "value": 0.004639703711096677,
+   "alternatives": "The expansion was compared on the same fixed holdout where degree 3 was explored, so model-selection optimism is possible. Degree 2 is simpler and still gains on speed/current/voltage; the per-target small gains on SOC, temperature, and HVAC are fragile. No validation labels were used.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05593,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0971,
+   "error": "",
+   "hypothesis": "One-step changes in these drive telemetry traces have strong persistence/recording-level dependence; current is a robust held-out predictor of next speed and voltage changes, and weakly predicts SOC change. The submitted equations are ridge-regularized linear state-change equations fit over within-recording training transitions. Graph confidence is concentrated on those tested current_a outgoing links; all other listed pairs remain low-confidence, untested screening candidates rather than absences.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.6875,
+    "heldout_r2": 0.0933331012058171,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Episode 2 notes\n\n- Episode-1 observation O1 remains the authoritative data report: 242 training drives / 151,414 rows, 81 validation drives / 59,448 rows, clean; transitions must stay within recording.\n- Carried forward supported prediction hypotheses: H1 current_a\u2192speed_kmh (heldout \u0394speed R\u00b2 gain 0.33875), H2 current_a\u2192voltage_v (gain 0.15300), H3 current_a\u2192soc_pct (gain 0.00004945). They are predictive, not identified causal interventions.\n- H4 tested speed_kmh\u2192current_a: incremental heldout \u0394current R\u00b2 0.001374, below the pre-registered >0.005 predictive magnitude criterion. This is not an existence/absence test; keep it low-confidence rather than claim absent.\n- H5 cubic state-level expansion improved macro heldout one-step \u0394R\u00b2 from 0.092614 (linear) to 0.100071 (+0.007457) on a fixed 53-recording group holdout. H6 quadratic-only improved it to 0.097254 (+0.004640). Same-split exploration means gains may be optimistic.\n- Changed final candidate to quadratic expansion to temper cubic extrapolation. Initial cubic check: rollout R\u00b2 0.110 (one-step), 0.142 (10-step); largest 3-SD push move 1.62 data ranges. This motivated testing quadratic.\n- Important tooling error: quadratic builder updated coefficients/equations but model.py's generated predictor still concatenated cubic features (21 features against 14 coefficient rows). The subsequent check correctly failed/non-finite due this shape mismatch. Fixed model.py by changing feature construction to [Z, Z**2], matching build_quad.py. No time remained to re-run check or submit; the quadratic artifact is therefore unverified by check and has no validation score. Run check and submit next opportunity.\n- Current graph.json lists 42 non-self ordered pairs. It ranks the three previously tested current\u2192target links highest, all other links as screened/uncertain; no pairs omitted. Screening ranks are not causal proof.\n"
+}

@@ -1,0 +1,165 @@
+{
+ "run_id": "20261204-162111-study-climate-structured-0.4-71903-m002-root-test-r0",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 29,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.103
+ },
+ "scripts": 8,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "edge_tests.py",
+   "build_model.py",
+   "model_select.py",
+   "build_ridge.py",
+   "nonlinear_test.py",
+   "corrected_nonlinear_test.py"
+  ],
+  "handles_missing_values": [
+   "observe.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 29,
+    "reproduced_share": 0.69,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "edge_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "edge_tests.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "nonlinear_test.py",
+    "exit": 0,
+    "recorded_numbers": 19,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "corrected_nonlinear_test.py",
+    "exit": 0,
+    "recorded_numbers": 18,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 1,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 3,
+  "supported_claims_correct": 3,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Warm-water-volume anomaly at month t has a nonzero conditional linear effect on next-month",
+    "criterion": "HAC p-value for wwv coefficient in \u0394nino < 0.0042",
+    "tests": [
+     "3.117536226984079e-11 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Current Ni\u00f1o 3.4 anomaly has a nonzero conditional linear effect on next-month SOI change,",
+    "criterion": "HAC p-value for nino34 coefficient in \u0394s < 0.0042",
+    "tests": [
+     "2.2039932903837036e-13 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Current Ni\u00f1o 3.4 anomaly has a nonzero conditional linear effect on next-month wind850 cha",
+    "criterion": "HAC p-value for nino34 coefficient in \u0394w < 0.0042",
+    "tests": [
+     "1.401287148015344e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A regularized quadratic state-dependent model predicts next-month changes better than the ",
+    "criterion": "mean validation change R\u00b2(quadratic ridg > 0.01",
+    "tests": [
+     "0.031792626486326386 \u2192 supported",
+     "0.01491208971832711 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

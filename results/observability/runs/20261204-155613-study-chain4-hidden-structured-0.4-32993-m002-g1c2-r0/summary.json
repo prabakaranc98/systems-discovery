@@ -1,0 +1,401 @@
+{
+ "run_id": "20261204-155613-study-chain4-hidden-structured-0.4-32993-m002-g1c2-r0",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c2-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05442,
+  "seconds": 155,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 3
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 samples each; validation has 2 x 2500. All three variables are complete and positive, with observed ranges u1 0.756\u20132.864, u2 0.001\u20132.118, u3 0.001\u20131.027 in train; dimensionless at dt=0.1. All are strongly autocorrelated (lag-1 self-corr .983\u2013.993); cross lagged correlations are notable u1\u2192u2 \u2248.502, u2\u2192u1 \u2248.521, u2\u2192u3 \u2248\u2212.300, u3\u2192u2 \u2248\u2212.276, while u1\u2194u3 are relatively small. This is descriptive only, strongly vulnerable to autocorrelation/shared dynamics.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives the next-step change in u1, beyond the other observed state variables.",
+   "prediction": "A model including current u2 and u3 plus u1 will lower out-of-recording squared prediction error for \u0394u1 compared with the same model omitting u2; the block-bootstrap 95% lower bound on normalized error reduction will exceed zero.",
+   "test_plan": "Leave one whole training recording out at a time; fit nested OLS delta models on the other recordings. Compute paired loss reduction on held-out recordings and use resampled contiguous blocks (length 100) within each held-out run for a 95% bootstrap lower bound.",
+   "statistic": "95% bootstrap lower bound of normalized \u0394u1 MSE reduction from adding u2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives the next-step change in u2, beyond u1 and u2.",
+   "prediction": "A model including u1 and u3 will lower out-of-recording squared prediction error for \u0394u2 compared with the model omitting u3; the block-bootstrap 95% lower bound on normalized error reduction will exceed zero.",
+   "test_plan": "Leave one whole training recording out at a time; fit nested OLS delta models on other recordings and compare their paired losses on the held-out run. Bootstrap contiguous length-100 blocks within recordings for a lower confidence bound.",
+   "statistic": "95% bootstrap lower bound of normalized \u0394u2 MSE reduction from adding u3",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The current observed state has repeatable predictive information for one-step changes beyond persistence, and a linear state-to-change model generalizes across runs.",
+   "prediction": "Leave-one-recording-out linear regression of each \u0394u on all three current variables will achieve pooled R\u00b2 above 0.01 on held-out training recordings.",
+   "test_plan": "Fit OLS on two training recordings and evaluate changes in the third, rotating held-out recordings; calculate pooled R\u00b2 across targets and held-out samples.",
+   "statistic": "pooled leave-one-recording-out R\u00b2 of linear \u0394u predictor",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H1",
+   "result": "LO-recording \u0394u1 loss reduction=0.01389117 of target variance; block-bootstrap 90% interval [0.00845689, 0.01940479], lower bound=0.00845689, 72 blocks.",
+   "value": 0.00845689,
+   "alternatives": "Leaving out the complete run guards against fitting run-specific levels and conditional inclusion of u1,u3 addresses the other measured states. Block resampling partly accommodates serial dependence. A hidden common driver or persistent latent state can still induce apparent direct u2\u2192u1 dependence; this does not establish causal identification against unobserved variables.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H2",
+   "result": "LO-recording \u0394u2 loss reduction=0.01353345 of target variance; block-bootstrap 90% interval [0.00920794, 0.01792956], lower bound=0.00920794, 72 blocks.",
+   "value": 0.00920794,
+   "alternatives": "Whole-run holdout and conditioning on u1 reduce overfit and confounding by measured state, and block resampling partly addresses autocorrelation. A hidden common driver or latent state can still generate this predictive association, so the direct causal interpretation remains provisional.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "prediction_test.py",
+   "hypothesis_id": "H3",
+   "result": "Pooled leave-one-recording-out R\u00b2=0.01681261; per-variable R\u00b2 [u1=0.02057200, u2=0.01952017, u3=0.00867799].",
+   "value": 0.01681260679648322,
+   "alternatives": "Whole recordings are held out, limiting leakage from highly autocorrelated adjacent samples and run-specific overfitting. The score is modest and may reflect unobserved persistent drivers; training and evaluation runs share the same system regime. It establishes predictive utility, not mechanistic sufficiency.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Whole-recording tests support predictive links u2\u2192u1 and u3\u2192u2; the linear state-to-change model also modestly beats persistence out of recording. Because nonlinear state-polynomial models did not improve derivative fits in exploratory within-run checks, use a conservative linear drift model, retain weak screened pair rankings rather than asserting untested absences, and treat remaining associations cautiously given possible hidden drivers.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly predicts the next-step change in u2 beyond u2 and u3.",
+   "prediction": "The leave-one-recording-out normalized \u0394u2 MSE reduction from including u1 will have a one-sided 95% block-bootstrap lower bound above zero.",
+   "test_plan": "Fit full versus omission-of-u1 linear models on the other recordings, evaluate paired losses on each held-out recording, aggregate 100-sample block means, and bootstrap blocks; inspect whether the 5th percentile of normalized loss reduction exceeds zero.",
+   "statistic": "one-sided 95% block-bootstrap lower bound of normalized \u0394u2 MSE reduction for u1\u2192u2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly predicts the next-step change in u3 beyond u1 and u2.",
+   "prediction": "The leave-one-recording-out normalized \u0394u3 MSE reduction from including u1 will have a one-sided 95% block-bootstrap lower bound above zero.",
+   "test_plan": "Fit full versus omission-of-u1 linear models on the other recordings, evaluate paired losses on each held-out recording, aggregate 100-sample block means, and bootstrap blocks; inspect whether the 5th percentile of normalized loss reduction exceeds zero.",
+   "statistic": "one-sided 95% block-bootstrap lower bound of normalized \u0394u3 MSE reduction for u1\u2192u3",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly predicts the next-step change in u3 beyond u1 and u3.",
+   "prediction": "The leave-one-recording-out normalized \u0394u3 MSE reduction from including u2 will have a one-sided 95% block-bootstrap lower bound above zero.",
+   "test_plan": "Fit full versus omission-of-u2 linear models on the other recordings, evaluate paired losses on each held-out recording, aggregate 100-sample block means, and bootstrap blocks; inspect whether the 5th percentile of normalized loss reduction exceeds zero.",
+   "statistic": "one-sided 95% block-bootstrap lower bound of normalized \u0394u3 MSE reduction for u2\u2192u3",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly predicts the next-step change in u1 beyond u1 and u2.",
+   "prediction": "The leave-one-recording-out normalized \u0394u1 MSE reduction from including u3 will have a one-sided 95% block-bootstrap lower bound above zero.",
+   "test_plan": "Fit full versus omission-of-u3 linear models on the other recordings, evaluate paired losses on each held-out recording, aggregate 100-sample block means, and bootstrap blocks; inspect whether the 5th percentile of normalized loss reduction exceeds zero.",
+   "statistic": "one-sided 95% block-bootstrap lower bound of normalized \u0394u1 MSE reduction for u3\u2192u1",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_remaining.py",
+   "hypothesis_id": "H4",
+   "result": "u1\u2192u2 point normalized reduction=0.002203825; one-sided 95% block-bootstrap lower bound=0.000175993, upper 95%=0.004296484, 72 blocks.",
+   "value": 0.000175993,
+   "alternatives": "The held-out-recording setup limits adjacent-sample leakage and the loss comparison conditions on u2,u3. The lower bound is only slightly above zero; autocorrelated block resampling with three runs is uncertain, and latent common drivers or correlated measurement noise can produce predictive dependence. This supports predictive dependence, not definitive direct causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_remaining.py",
+   "hypothesis_id": "H5",
+   "result": "u1\u2192u3 point normalized reduction=-0.000091987; one-sided 95% block-bootstrap lower bound=-0.000386316, upper 95%=0.000201424, 72 blocks.",
+   "value": -0.000386316,
+   "alternatives": "The procedure uses held-out runs and block bootstrap, but the interval crosses zero; it may lack power for a small effect and latent dynamics/nonlinear effects are not excluded. Failure to obtain a positive lower bound does not establish absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_remaining.py",
+   "hypothesis_id": "H6",
+   "result": "u2\u2192u3 point normalized reduction=0.000435272; one-sided 95% block-bootstrap lower bound=-0.001184513, upper 95%=0.002022554, 72 blocks.",
+   "value": -0.001184513,
+   "alternatives": "The interval crosses zero, so a small effect is possible and the three-run bootstrap has limited resolution; nonlinear dynamics or latent common causes could also mask or mimic an effect. This is not a valid absence test.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_remaining.py",
+   "hypothesis_id": "H7",
+   "result": "u3\u2192u1 point normalized reduction=0.000312499; one-sided 95% block-bootstrap lower bound=-0.001608722, upper 95%=0.002160968, 72 blocks.",
+   "value": -0.001608722,
+   "alternatives": "The interval crosses zero; with only three training runs, block-bootstrap uncertainty and nonlinear/latent-state effects can hide an association. Failure to detect a positive reduction is not evidence that the edge is absent.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Screened the four unaddressed ordered pairs with leave-one-recording-out conditional linear loss reductions and block-bootstrap intervals. Only u1\u2192u2 has a positive lower bound (small effect); the other three remain unresolved, not absent. I will preserve a conservative full linear drift as initial model, but now run the required training-only structural/rollout check and make a targeted adjustment if it fails.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A regularized quadratic state-to-change model predicts one-step changes better across independent recordings than the pooled linear drift model.",
+   "prediction": "Leave-one-recording-out pooled \u0394-state R\u00b2 for standardized quadratic features with fixed ridge penalty 0.01 will exceed the linear-model R\u00b2 by more than 0.005.",
+   "test_plan": "Compare fixed linear and quadratic regressions in three-fold leave-one-recording-out prediction of \u0394u. Standardize candidate features using each fold's training states, ridge-penalize nonconstant terms at alpha=0.01, and compute the paired pooled R\u00b2 difference. This is a screening test with only three run-level folds; no hyperparameter tuning on held-out runs.",
+   "parent": "H3",
+   "statistic": "LO-recording pooled R\u00b2(quadratic ridge) minus LO-recording pooled R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.005,
+   "program": "nonlinear_cv.py",
+   "hypothesis_id": "H8",
+   "result": "LO-recording pooled R\u00b2 linear=0.016817644; quadratic ridge=0.015623501; difference=-0.001194144.",
+   "value": -0.001194144,
+   "alternatives": "Holding out entire runs prevents adjacent-sample leakage and the quadratic model was fixed in advance, but only three folds exist and observed-state models may miss latent variables or other nonlinear functional forms. The quadratic candidate under this specification predicts worse; this does not rule out all nonlinear mechanisms.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The initial training-only check found no failed rollout, push-response stability, or graph-coverage consequence (10-step change R\u00b2=0.128; 3-SD push moved at most 0.21 data range; all six ordered pairs listed). The targeted model-selection test found no justification for a quadratic revision, so I retain the linear equations/model. I updated graph ranks only: u1\u2192u2 joins the top evidenced links; the three remaining pairs stay in the graph with lower scores because their tests were inconclusive. Re-run check after this graph edit before submission.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05442,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The observed series support modest repeatable one-step predictability from current states. Leave-one-recording-out tests support u2\u2192u1 and u3\u2192u2 as conditional predictive effects; unobserved common drivers remain possible, so these are provisional direct-causality claims. The equations are a conservative linear drift fit to pooled training transitions. All other pairs are retained at lower confidence because their absences were not established.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.75,
+    "heldout_r2": 0.01149282509419606,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "Conservative linear state-to-change dynamics provide modest cross-recording predictive information. Conditional leave-one-recording-out tests support u2\u2192u1 (H1) and u3\u2192u2 (H2); the full observed state linear predictor generalizes beyond persistence (H3). A screening test also found small but positive conditional predictive evidence for u1\u2192u2 (H4). The remaining three distinct ordered pairs were tested but inconclusive, so they remain low-ranked rather than declared absent. A fixed ridge quadratic alternative did not improve held-out prediction (H8), and the training-only stability/rollout/coverage checks passed. Treat all edge labels as observational conditional dependencies rather than proof against latent common causes.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.625,
+    "heldout_r2": 0.01149282509419606,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Episode 1 notes\n\n- Data: three 2500-point train recordings and two 2500-point validation recordings, dt=0.1, no missing values, all three dimensionless variables positive. Lag-1 self-correlations are about 0.983\u20130.993, so naive random row splits would leak temporal structure.\n- `report.py` captured lengths, ranges, missingness, autocorrelation, and cross-lag correlations.\n- `edge_test.py` used leave-one-recording-out nested OLS on one-step changes and 100-sample block bootstrap. H1 u2\u2192u1 supported: normalized heldout MSE reduction 0.01389, 90% bootstrap interval [0.00846,0.01940]. H2 u3\u2192u2 supported: reduction 0.01353, interval [0.00921,0.01793]. These establish conditional predictive dependence beyond measured contemporaneous states, but hidden common causes/latent state remain plausible.\n- H3 linear state-to-change model had pooled leave-one-recording-out R\u00b2 0.01681 (per variable 0.02057, 0.01952, 0.00868), just above its pre-registered 0.01 criterion. `explore.py` polynomial derivative fits were poor/unstable; retained linear equations.\n- Submitted graph ranks u2\u2192u1 and u3\u2192u2 highest, retains all other pairs at low confidence because their absences were not tested. Submitted linear derivative equations were pooled OLS. Validation one-step R\u00b2 = 0.0198, essentially equal to stated VAR(1) reference, indicating no gain over a linear VAR baseline. No `check` was run due the episode step budget.\n- Next episode: begin from this evidence, not from scratch. If possible, spend steps on `check` before submit; evaluate whether any principled alternate model improves held-out changes without overfitting. Treat graph directness as provisional and do not convert untested pairs to absent.\n\n## Episode 2 findings\n\n- Continued from the episode-1 notebook; did not repeat O1.\n- Conditional leave-one-recording-out/block-bootstrap screening of the four previously unaddressed distinct pairs: u1\u2192u2 normalized loss reduction 0.00220, one-sided 95% lower bound 0.000176 (supported as a small predictive association); u1\u2192u3 reduction -0.000092 (CI crosses zero); u2\u2192u3 +0.000435 (CI crosses zero); u3\u2192u1 +0.000312 (CI crosses zero). The latter three remain inconclusive, not absent. All tests condition on other observed variables but cannot eliminate latent drivers.\n- A fixed standardized quadratic ridge model performed slightly worse than linear in LO-recording CV (R\u00b2 .01562 vs .01682; difference -.00119), so kept the linear model. Training `check` passed: 10-step rollout-change R\u00b2 .128; push tests moved \u2264.21 data range at 3 SD; all six ordered pairs listed. Rechecked after graph rank update with same result.\n- Updated graph scores to rank u2\u2192u1 and u3\u2192u2 strongest, u1\u2192u2 next; unresolved edges remain lower-ranked and included (no absence claims).\n- Submission #2 validation one-step R\u00b2 .0198, equal to VAR(1) reference .0198. Model is stable and modestly predictive but does not outperform the stated simple baseline; graph directness remains provisional given only three training runs and potential latent dynamics.\n"
+}

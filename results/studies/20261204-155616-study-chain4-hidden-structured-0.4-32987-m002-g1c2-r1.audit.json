@@ -1,0 +1,247 @@
+{
+ "run_id": "20261204-155616-study-chain4-hidden-structured-0.4-32987-m002-g1c2-r1",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.111
+ },
+ "scripts": 7,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 9,
+  "tested": 9,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 10,
+  "reproduced": 10,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.62,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "replicate.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "replicate.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "directcv.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 9,
+  "preregistered": 9,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 5
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 9,
+  "refusals": {},
+  "supported_claims": 3,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives the instantaneous dynamics of u2, beyond u2's own state and u3; allowin",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "0.009361963444710604 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u1 dynamics conditional on u1 and u3.",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "-0.03346379 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u1 dynamics conditional on u1 and u2.",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "-0.00316713 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u3 dynamics conditional on u2 and u3.",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "-0.01777892 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u3 dynamics conditional on u1 and u3.",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "-0.02729465 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u2 dynamics conditional on u1 and u2.",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "0.02470035 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The conditional u1 contribution to u2 dynamics found in H1 replicates with a wider derivat",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "-0.00284478 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": "H6",
+    "rival": null,
+    "claim": "The conditional u3 contribution to u2 dynamics found in H6 replicates with a wider derivat",
+    "criterion": "95% block-bootstrap lower bound on fract > 0",
+    "tests": [
+     "0.03643711 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H9",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic state-dependent regression fitted directly to one-step changes predicts held-o",
+    "criterion": "blocked held-out R\u00b2 of one-step changes  > 0",
+    "tests": [
+     "0.01287037 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

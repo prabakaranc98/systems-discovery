@@ -1,0 +1,361 @@
+{
+ "run_id": "20261204-155613-study-chain4-hidden-structured-0.4-32990-m002-g1c1-r1",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c1-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.03675,
+  "seconds": 126,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 4,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train/validation each consist of independent recordings (3\u00d72500 and 2\u00d72500), sampled every 0.1 time units. All three dimensionless quantities are positive with no missing values; u1 range 0.756\u20132.864 train, u2 0.001\u20132.118, u3 0.001\u20131.027. Lagged level correlations are persistent (lag 1 diagonal-like mean 0.457/0.397/0.204) and cross-variable correlations exist. This suggests use within-recording differences and control state autocorrelation, not pooled level correlations.",
+   "op": ">",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives the instantaneous dynamics of u3 after conditioning on u2, u3, and quadratic state dependence.",
+   "prediction": "In a quadratic derivative regression for du3/dt, the joint coefficients on u1, u1^2, u1*u2, and u1*u3 are nonzero beyond serially correlated residual variation.",
+   "test_plan": "Fit OLS to within-recording one-step finite differences; use Newey\u2013West HAC covariance (lag 10) and a four-degree-of-freedom Wald chi-square test for the u1-related block. This screens direct conditional dependence, though finite-difference measurement noise and omitted latent variables remain possible.",
+   "statistic": "HAC Wald chi-square p-value for the u1 terms in du3/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Wald chi-square=9.6832, df=4, HAC p=0.04612; coefficients [u1,u1^2,u1*u2,u1*u3]=[0.2572,-0.0518,-0.0505,-0.0507].",
+   "value": 0.0461154498342456,
+   "alternatives": "The HAC test adjusts for short-memory autocorrelation, but the 3 runs are few independent trajectories; omitted hidden state, measurement noise in differenced variables, model misspecification, and residual longer memory could create apparent association. At the pre-registered 0.01 criterion the evidence is not sufficient, so this does not support the asserted direct edge.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u2's instantaneous dynamics, conditional on u1, u2 and quadratic state terms.",
+   "prediction": "The block of u3, u3^2, u1*u3, and u2*u3 coefficients in a quadratic regression for du2/dt has a HAC Wald p-value below 0.01.",
+   "test_plan": "Apply the same within-recording finite-difference quadratic OLS and Newey\u2013West lag-10 joint Wald procedure to du2/dt; test all terms involving u3 jointly.",
+   "statistic": "HAC Wald chi-square p-value for the u3 terms in du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Wald chi-square=104.8830, df=4, HAC p=8.97e-22; coefficients [u3,u3^2,u1*u3,u2*u3]=[0.0452,-0.1061,0.0231,-0.3249].",
+   "value": 8.97059015722347e-22,
+   "alternatives": "HAC handles short-memory autocorrelation, but few independent recordings and latent states or shared measurement artifacts remain. The strong u2*u3 coefficient plus direct state conditioning supports dependence, though omitted confounding is not ruled out by observational data.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Quadratic state dependence improves out-of-recording one-step change prediction over a linear state model.",
+   "prediction": "Leave-one-recording-out average R\u00b2 for quadratic polynomial derivative regression exceeds that of linear derivative regression.",
+   "test_plan": "Compare leave-one-recording-out target-delta R\u00b2 averaged over three variables for degree-2 versus degree-1 polynomial regressions, fitting only the other two recordings each fold.",
+   "statistic": "LOO recording-averaged R\u00b2(quadratic) minus R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Linear LOO R\u00b2=0.0162691; quadratic LOO R\u00b2=0.0154524; difference=-0.00081676.",
+   "value": -0.0008167618968281855,
+   "alternatives": "The comparison is properly recording-held-out but only three folds, so small ranking differences may be sample noise. The quadratic expansion is modestly overfit under these data; it provides no evidence of predictive benefit.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly influences the dynamics of u1, conditional on u1, u3 and quadratic state dependence.",
+   "prediction": "A joint HAC test of u2, u2^2, u1*u2 and u2*u3 terms in the du1/dt model rejects the zero block.",
+   "test_plan": "Use within-recording finite differences, quadratic OLS and the same Newey\u2013West lag-10 joint Wald test; apply p<0.01 as the existence criterion.",
+   "statistic": "HAC Wald p-value for terms involving u2 in du1/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Wald chi-square=48.4564, df=4, HAC p=7.58e-10; coefficients [u2,u2^2,u1*u2,u2*u3]=[0.0510,0.0906,-0.0418,0.1476].",
+   "value": 7.580754035337654e-10,
+   "alternatives": "HAC handles short-lag autocorrelation, though few runs, latent variables and measurement artifacts remain potential explanations. The coefficients indicate conditional predictive dependence, not proof that u2 is an autonomous causal parent rather than a proxy for hidden state.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly influences u2's instantaneous dynamics conditional on all observed states and quadratic state terms.",
+   "prediction": "A HAC Wald joint test of u1, u1^2, u1*u2, and u1*u3 coefficients in du2/dt will have p<0.01.",
+   "test_plan": "Fit the same quadratic finite-difference regression and recording-separated Newey-West HAC covariance used in prior edge screens; test this block jointly.",
+   "statistic": "HAC Wald chi-square p-value for the u1 terms in du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly influences u3's instantaneous dynamics conditional on all observed states and quadratic state terms.",
+   "prediction": "A HAC Wald joint test of u2, u2^2, u1*u2, and u2*u3 coefficients in du3/dt will have p<0.01.",
+   "test_plan": "Fit the same quadratic finite-difference regression and recording-separated Newey-West HAC covariance; test this block jointly.",
+   "statistic": "HAC Wald chi-square p-value for the u2 terms in du3/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly influences u1's instantaneous dynamics conditional on all observed states and quadratic state terms.",
+   "prediction": "A HAC Wald joint test of u3, u3^2, u1*u3, and u2*u3 coefficients in du1/dt will have p<0.01.",
+   "test_plan": "Fit the same quadratic finite-difference regression and recording-separated Newey-West HAC covariance; test this block jointly.",
+   "statistic": "HAC Wald chi-square p-value for the u3 terms in du1/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H5",
+   "result": "u1->u2 chi2=23.3325923 pvalue=0.00010865296664 coeff=[0.06783021807015266, -0.019728050829677126, -0.07669065115595193, 0.0230834052207061]",
+   "value": 0.00010865296664,
+   "alternatives": "The association could reflect hidden common causes, correlated measurement error, or misspecified dynamics; conditioning on all three observed states and using HAC addresses observed-state confounding and serial correlation but not latent causes or errors-in-variables. Three recordings limit independent replication.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H6",
+   "result": "u2->u3 chi2=12.0446715 pvalue=0.0170221498377 coeff=[0.017855485102079502, 0.030510229098681115, -0.050514231554554936, 0.21740823167805465]",
+   "value": 0.0170221498377,
+   "alternatives": "A p-value above the preregistered threshold is not evidence that the effect is exactly zero; limited power, collinearity, model misspecification and residual autocorrelation could obscure an effect. HAC and conditioning mitigate serial correlation and observed confounding but cannot resolve latent causes.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H7",
+   "result": "u3->u1 chi2=5.75626536 pvalue=0.218104949917 coeff=[-0.10252174692316786, 0.20942526908239312, -0.14497725665911665, 0.14761178301601174]",
+   "value": 0.218104949917,
+   "alternatives": "Failure to pass the threshold does not establish absence; effects may be nonlinear beyond quadratic terms or weak relative to noise. HAC addresses within-recording autocorrelation and the full observed state is conditioned on, but hidden confounding and only three training runs remain.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A ridge-regularized linear state-to-change model predicts one-step changes better across held-out recordings than ordinary least squares linear state-to-change regression.",
+   "prediction": "Leave-one-recording-out average per-variable R\u00b2 difference (ridge minus OLS), with ridge alpha selected on the training folds from a preregistered grid, will exceed zero.",
+   "test_plan": "Run recording-held-out CV on linear features, select alpha within each training fold using an internal recording holdout where available, evaluate held-out recording R\u00b2 and compare with OLS.",
+   "parent": "H3",
+   "statistic": "LOO recording-averaged R\u00b2(ridge) minus R\u00b2(OLS)",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "ridge_cv.py",
+   "hypothesis_id": "H8",
+   "result": "mean_ols=0.01626913415094391 mean_ridge=0.016325388160116267 difference=5.6254009172355957e-05; selected alpha=100 in all folds",
+   "value": 5.6254009172355957e-05,
+   "alternatives": "The extremely small difference may be CV noise and fold selection is unstable with only three recordings; nested selection within two training recordings is weak. It does show slight improvement under this procedure but does not establish robust generalization.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the compact linear derivative VAR for prediction and retain every ordered pair in graph.json. Conditional quadratic screening adds a supported u1\u2192u2 association, while the quadratic model failed LOO prediction comparison and the ridge advantage was practically negligible. Rank all six edges by conditional evidence rather than equating a nonsignificant screen with tested absence; equations should be treated as a predictive approximation, not confirmed mechanism.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.03675,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The observed dynamics are best approximated for one-step prediction by a compact linear derivative VAR fitted to finite differences; conditional quadratic HAC tests support u3\u2192u2, u2\u2192u1, and u1\u2192u2. Remaining ordered pairs are included but ranked lower because the screens did not pass p<0.01. These are conditional observational dependencies, not definitive structural causal claims, and the weak held-out change R\u00b2 means the model is only a modest predictive approximation.",
+   "supported_by": [
+    "H2",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 0.75,
+    "heldout_r2": 0.01149282509419606,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Episode 1 notes \u2014 observed u1, u2, u3 system\n\n## Evidence and conclusions\n- Data report (`observe.py`): 3 training and 2 validation recordings, 2500 rows each, dt=0.1, dimensionless positive values, no missing observations. Levels are autocorrelated, so pooled level correlations are not causal evidence.\n- H1 tested u1\u2192u3 using quadratic finite-difference regression and HAC lag-10 joint Wald. p=0.0461, which misses the preregistered 0.01 threshold: not supported (this is not evidence that the edge is absent).\n- H2 tested u3\u2192u2 in the same way. p=8.97e-22, supporting conditional dependence/edge as an observational inference. The coefficient block was [u3, u3\u00b2, u1*u3, u2*u3]=[0.0452,-0.1061,0.0231,-0.3249]. Hidden causes and measurement artifacts are not excluded.\n- H3 compared linear and quadratic derivative regressions using leave-one-recording-out prediction. Linear average R\u00b2=0.01627; quadratic=0.01545 (difference -0.000817), so the quadratic expansion did not improve held-out recording prediction.\n- H4 tested u2\u2192u1 with HAC quadratic finite-difference regression. p=7.58e-10, supporting conditional dependence/edge as an observational inference. Block coefficients [u2,u2\u00b2,u1*u2,u2*u3]=[0.0510,0.0906,-0.0418,0.1476].\n- A linear derivative VAR fitted on train data was saved in model.py/equations.json. `check` found training one-step change R\u00b2=0.027 and 10-step rollout change R\u00b2=0.128; pushes were stable (maximum 0.21 data range at 3 SD, over 10 steps). These are training-only checks, not validation evidence.\n\n## Next episode agenda\n- Start by reading the Strategy in playbook.md, then check whether the saved submission was accepted/what the brief reports.\n- Probe remaining directed edges with preregistered tests. Distinguish failure to pass p<0.01 from evidence of absence; do not omit an edge without testing absence.\n- Try robust ways of predicting one-step changes from measured state (e.g. regularized linear, smooth/nonlinear basis with recording-held-out CV); noisy finite differences make highly expressive fits dangerous. Derivative coefficients from quadratic regressions identify association, not structural equations.\n- For model selection, use train recordings as folds and check both one-step changes and multi-step stability; reserve validation for the harness submission.\n\n## Episode 2 update\n- Screening the remaining directed pairs with the same conditional quadratic finite-difference/HAC procedure supported u1\u2192u2 (p=1.09e-4; H5). u2\u2192u3 (p=0.0170; H6) and u3\u2192u1 (p=0.218; H7) did not meet the preregistered 0.01 existence criterion. These failures are not proof of absence.\n- A nested-ish, very small-sample leave-one-recording-out ridge comparison yielded a tiny positive R\u00b2 difference over OLS, +5.63e-5 (H8); the predictive benefit is negligible and unstable, so retain the all-training OLS linear dynamics for the submitted one-step model. Quadratic terms did not help recording-held-out prediction (H3).\n- Graph lists all six directed pairs (none omitted), ranking conditional evidence: strongest u3\u2192u2, u2\u2192u1, u1\u2192u2; weaker/nonconfirmed u2\u2192u3, u1\u2192u3, u3\u2192u1. Statistical conditional dependence is not proof of structural causation; hidden causes and measurement noise remain possible.\n"
+}

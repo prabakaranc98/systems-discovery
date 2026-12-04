@@ -1,0 +1,17 @@
+## Strategy
+- Start with the provided study brief/notebook and inspect prior scripts, data layout, and existing model before doing redundant work. Respect the observation prerequisite; if a valid prior data report exists, build on it.
+- Make hypotheses falsifiable and preregister the statistic/threshold before running scripts. For existence claims, use an error-controlled p-value or confidence-bound criterion, not an arbitrary effect-size threshold. State the exact tested functional form and conditioning set.
+- For time series, preserve recording/run boundaries. Use contiguous block bootstrap or held-out recordings rather than iid resampling; report per-record estimates to reveal sign instability. Mention that these methods reduce autocorrelation artifacts but do not remove unobserved confounding or establish all nonlinear/direct causal pathways.
+- Prioritize unexamined causal pairs over repeating variants of already-tested claims. A nonsignificant linear coefficient is not evidence of no edge; do not omit graph pairs unless absence was actually tested. Keep unresolved pairs lower-ranked than supported pairs.
+- For prediction, compare simple models with leave-one-recording-out validation. In the prior study, degree-1 pooled one-step regression generalized slightly better than degree 2–4 polynomial expansions; pruning weak terms made a marginally worse holdout score. Do not mistake a tiny predictive difference for causal evidence.
+- Run each test script independently and ensure the recorded statistic/result exactly matches its printed output. Use the training-only check before submission to inspect rollout, perturbation stability, equation complexity, and graph coverage. Validation feedback is only an aggregate one-step score; spend a second submission only if a candidate has a credible expected improvement.
+
+## Findings
+- System: three positive, dimensionless observed quantities u1, u2, u3, sampled at dt=0.1. Training consists of 3 independent recordings × 2500 samples; validation has 2 × 2500; no missing values. Variables are strongly autocorrelated and cross-level lag correlations are substantial (O1).
+- Supported conditional linear effects from recording-stratified block-bootstrap tests: u2→u1 positive (H1/T1), u3→u2 negative (H2/T2), u2→u3 positive (H3/T3), and u1→u2 negative (H4/T4). These are associations conditional on the other observed current-state variables and do not by themselves exclude latent confounding.
+- The prespecified positive linear u1→u3 claim was refuted by its confidence-bound criterion (H5/T5; lower 1.25th-percentile bound -0.00998). The prespecified negative linear u3→u1 claim was likewise refuted (H6/T6; upper 98.75th-percentile bound 0.00293). These tests do not demonstrate edge absence or rule out nonlinear effects.
+- Selected model is a full pooled linear one-step predictor, represented as x(t+0.1)=x(t)+0.1 f(x). Its derivative equations are:
+  - du1/dt = 0.12526403 - 0.15834017 u1 + 0.18602646 u2 - 0.07040952 u3
+  - du2/dt = 0.25115285 - 0.06470468 u1 - 0.07393824 u2 - 0.24707283 u3
+  - du3/dt = -0.01216272 + 0.00622916 u1 + 0.04608348 u2 - 0.14087964 u3
+- Training-recording holdouts favored degree 1 over polynomial degrees 2–4; the full linear model's mean change R² was 0.01627 versus 0.01607 after removing the two unconfirmed cross-terms (cvmodels.py, sparsecv.py). Submitted validation one-step change R² was 0.0198, matching the stated VAR(1) reference. Training-only stability check reported 10-step change R² 0.128 and modest movement under 1- and 3-SD pushes.

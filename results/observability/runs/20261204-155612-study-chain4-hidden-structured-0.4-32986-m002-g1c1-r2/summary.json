@@ -1,0 +1,343 @@
+{
+ "run_id": "20261204-155612-study-chain4-hidden-structured-0.4-32986-m002-g1c1-r2",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c1-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04803,
+  "seconds": 162,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train and validation each contain 3 observed dimensionless positive variables, with 3 and 2 independent recordings respectively, 2500 samples per recording at 0.1 time units, no missing values. Training ranges u1 0.756\u20132.864, u2 0.001\u20132.118, u3 0.001\u20131.027; validation ranges 0.635\u20132.801, 0.001\u20131.792, 0.001\u20131.050. Lag-one autocorrelations are very high (train .993,.993,.983); cross-lag correlations show u1/u2 positive and u3 negatively associated with u2, but these may reflect state persistence/common dynamics.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1: conditional on current u1 and u3, u2 has a nonzero positive linear effect on the instantaneous rate of change of u1.",
+   "prediction": "In a pooled regression of \u0394u1/0.1 on intercept, u1, u2, u3, the HAC-robust 95% lower confidence bound for the u2 coefficient is above zero.",
+   "test_plan": "Fit the stated linear derivative regression on train data and calculate Newey\u2013West HAC standard error with Bartlett weights through 50 lags separately summed within the three recordings; use the t-based one-sided p-value for positive coefficient as the error-control statistic.",
+   "statistic": "one-sided HAC p-value for beta(u2 in du1/dt)",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "hac_test.py",
+   "hypothesis_id": "H1",
+   "result": "beta=0.18603, HAC SE=0.02506, t=7.4236, one-sided p=6.33e-14, 95% one-sided lower bound=0.14480.",
+   "value": 6.326559327148264e-14,
+   "alternatives": "Persistence and contemporaneous correlation are addressed by regressing the rate on all three current variables and using within-recording HAC errors through 5 time units. A hidden common cause, nonlinear omitted terms, measurement error, or longer-lag dependence could still make this partial predictive coefficient differ from a direct causal effect; the test alone does not eliminate these alternatives.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u2 negatively, conditional on current u1 and u2.",
+   "prediction": "The linear conditional derivative coefficient of u3 in \u0394u2/0.1 is negative with a one-sided HAC p-value below 0.01.",
+   "test_plan": "Regress \u0394u2/0.1 on an intercept and all three contemporaneous states; compute the negative-direction Newey\u2013West HAC one-sided p-value with Bartlett lag 50 within each recording.",
+   "statistic": "one-sided HAC p-value for beta(u3 in du2/dt) in negative direction",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "hac_h2.py",
+   "hypothesis_id": "H2",
+   "result": "beta=-0.24707, HAC SE=0.02523, t=-9.7926, one-sided p=8.27e-23, 95% one-sided upper bound=-0.20557.",
+   "value": 8.265679842945653e-23,
+   "alternatives": "The response includes u2's own state and u1, and HAC accounts for short-range serial dependence. Nonlinear omitted terms, hidden common drivers, and observation noise may explain some association; the regression is not an intervention and its causal interpretation remains conditional on these assumptions.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2 negatively, conditional on current u2 and u3.",
+   "prediction": "The u1 coefficient in the linear conditional rate equation for u2 is negative with one-sided HAC p<0.01.",
+   "test_plan": "Fit \u0394u2/0.1 on all current states; compute one-sided negative-direction Newey\u2013West HAC p-value with Bartlett lag 50, summing within recordings.",
+   "statistic": "one-sided HAC p-value for beta(u1 in du2/dt) in negative direction",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "hac_h3.py",
+   "hypothesis_id": "H3",
+   "result": "beta=-0.06470, HAC SE=0.01530, t=-4.2277, negative-direction one-sided p=1.19e-5.",
+   "value": 1.19440606353534e-05,
+   "alternatives": "The effect is conditional on other current variables and short-range autocorrelation is addressed by lag-50 HAC. Hidden drivers, nonlinear effects, or longer memory could explain a partial association; the linear regression is not an intervention. The coefficient is small relative to the u3\u2192u2 effect.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly drives u3 positively, conditional on current u1 and u3, in the linear instantaneous-rate equation.",
+   "prediction": "The coefficient of u2 in pooled \u0394u3/0.1 regressed on an intercept and all three current states is positive, with a one-sided Newey\u2013West p-value below 0.01.",
+   "test_plan": "Fit the conditional rate regression separately across recording transitions pooled for estimation; compute Newey\u2013West covariance with Bartlett lag 50 summed within recording boundaries, and test the positive coefficient using a one-sided t tail.",
+   "statistic": "one-sided HAC p-value for positive beta(u2 in du3/dt)",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u1 negatively, conditional on current u1 and u2, in the linear instantaneous-rate equation.",
+   "prediction": "The coefficient of u3 in pooled \u0394u1/0.1 regressed on an intercept and all three current states is negative, with a one-sided Newey\u2013West p-value below 0.01.",
+   "test_plan": "Fit the conditional rate regression pooled across recordings and compute Newey\u2013West covariance with Bartlett lag 50 summed within recording boundaries; test the negative coefficient using a one-sided t tail.",
+   "statistic": "one-sided HAC p-value for negative beta(u3 in du1/dt)",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "beta=0.04608348, HAC_SE=0.01476272, t=3.121612, positive_p=0.000902740082927",
+   "value": 0.000902740082927,
+   "alternatives": "Conditioning on the other observed states and lag-50 HAC addresses linear confounding by those states and short-range autocorrelation. A hidden common driver, omitted nonlinear response, measurement noise, or dependence beyond 50 lags could still induce this association; with only three recordings this remains observational evidence rather than intervention.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "beta=-0.07040952, HAC_SE=0.04120304, t=-1.708843, negative_p=0.0437607500455",
+   "value": 0.0437607500455,
+   "alternatives": "The linear partial test accounts for the other observed states and short-range serial correlation, but limited independent recordings, hidden drivers, nonlinear effects, measurement error, and long memory remain. Failure to meet p<.01 is not evidence of no edge; the result is inconclusive for existence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Adding quadratic state terms to the linear conditional rate equations improves prediction of unseen training recordings, indicating systematic nonlinear dynamics beyond the identified linear effects.",
+   "prediction": "A degree-2 polynomial rate model trained on two recordings will improve equally weighted held-out rate R\u00b2 by more than 0.01 versus a linear rate model, averaged across leave-one-recording-out folds and targets.",
+   "test_plan": "Use \u0394x/0.1 targets and current states; compare least-squares linear and quadratic polynomial models in leave-one-recording-out predictions using training data only. Report macro-averaged held-out R\u00b2 difference. Quadratic feature count and fold scheme are fixed in advance.",
+   "statistic": "LO-recording-out macro R\u00b2(quadratic)-R\u00b2(linear) on instantaneous rates",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "quadratic_R2=0.01545237, linear_R2=0.01626913, difference=-0.00081676",
+   "value": -0.00081676,
+   "alternatives": "Leave-one-recording-out evaluation is a meaningful guard against fitting temporal autocorrelation or polynomial noise; however there are only three recordings and instantaneous rate estimates are noisy. This does not rule out nonlinear equations, only failure of this quadratic model to improve held-out prediction.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly drives u3 positively, conditional on current u2 and u3, in the linear instantaneous-rate equation.",
+   "prediction": "The coefficient of u1 in pooled \u0394u3/0.1 regressed on an intercept and all three current states is positive, with a one-sided HAC p-value below 0.01.",
+   "test_plan": "Fit pooled conditional rate regression using training transitions and Newey\u2013West covariance with Bartlett lag 50 summed within recording boundaries; compute a one-sided positive-direction t p-value.",
+   "statistic": "one-sided HAC p-value for positive beta(u1 in du3/dt)",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "beta=0.00622916, HAC_SE=0.01353323, t=0.460286, positive_p=0.322662032821",
+   "value": 0.322662032821,
+   "alternatives": "Conditioning and HAC address the other observed states and limited serial dependence, but the low precision and only three training recordings mean this cannot establish absence; hidden drivers, nonlinear effects, measurement noise and longer memory remain possible.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The quadratic expansion did not improve recording-held-out rate prediction, so I retain a sparse first-order conditional-rate model rather than fitting high-order polynomial terms to noisy finite differences. I add the newly supported u2\u2192u3 association to the strongest graph tier; u3\u2192u1 remains uncertain and u1\u2192u3 has no positive evidence, but neither is omitted because nonsignificance does not test absence.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H3",
+   "verdict": "supported",
+   "reason": "The test must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04803,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The observed dynamics are adequately represented by first-order conditional rate equations: u2 positively drives u1 and u3; u1 and u3 negatively drive u2. The u3\u2192u1 linear coefficient is negative but uncertain, and u1\u2192u3 has no reliable positive evidence; neither is asserted absent. Quadratic terms failed to improve leave-one-recording-out rate prediction. The submitted equations are pooled training OLS rates stepped forward by dt=0.1.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.6875,
+    "heldout_r2": 0.0114928247053571,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Episode 2 notes / handoff\n\n## What was learned\n- Used the existing data report O1; no need to repeat it. The data are three independent training recordings and two validation recordings, 2500 samples each, dt=0.1, with high lag-one autocorrelation and no missing values.\n- The conditional linear-rate/HAC workflow from episode 1 was extended to cover all ordered pairs. Lag-50 Newey\u2013West tests supported u2\u2192u3 (positive; beta 0.04608, SE 0.01476, p=0.000903). The tested u3\u2192u1 negative association was inconclusive at the predeclared 0.01 threshold (beta=-0.07041, p=0.04376). The u1\u2192u3 positive test was also inconclusive (beta=0.00623, p=0.32266). Do not treat either as demonstrated absence.\n- Conditional rates for u1/u2/u3 fitted linearly by pooled OLS. A quadratic model did not improve leave-one-recording-out instantaneous-rate R\u00b2: quadratic 0.01545 vs linear 0.01627, difference -0.00082. This is limited evidence against that specific quadratic predictor, not proof that true dynamics are linear.\n- The check reported change R\u00b2 0.027 at one step and 0.128 at 10 steps; 1- and 3-SD pushes remained bounded (largest move 0.15 and 0.21 data range). Submitted model validation one-step R\u00b2 was 0.0198, matching the supplied VAR(1) reference. Do not overstate it as a validation improvement.\n- There was no second submission. All six pairs were ranked in graph.json; none were omitted.\n\n## What to try next (if more data/time become available)\n1. Replicate the existing H1\u2013H4 edge evidence by estimating effects independently per recording and with a second method. Add explicit block/recording uncertainty rather than relying only on a pooled HAC standard error.\n2. Revisit u3\u2192u1 and u1\u2192u3 with nonlinear conditional terms, a smoothed-rate/longer-horizon analysis, and more independent recordings; distinguish weak evidence from evidence of absence.\n3. Investigate measurement/process noise and latent common drivers. High autocorrelation and noisy instantaneous differences make causal attribution and derivative fitting difficult.\n4. Try carefully regularized mechanistic/sparse models, evaluated by recording-held-out prediction and rollout stability. Compare against a linear-rate baseline and do not select complex terms from in-sample fit alone.\n5. A validation score equal to the baseline suggests trying improved estimation only when justified by training/held-out evidence; avoid tuning to the validation score, which is only returned as a scalar.\n"
+}

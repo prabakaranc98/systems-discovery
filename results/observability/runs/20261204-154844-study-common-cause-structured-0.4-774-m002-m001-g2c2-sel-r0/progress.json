@@ -1,0 +1,17 @@
+{
+ "episodes_run": 2,
+ "submissions": 2,
+ "spent_usd": 0.04446,
+ "seconds": 126,
+ "observations": 1,
+ "hypotheses": 7,
+ "tests": 7,
+ "decisions": 2,
+ "refusals": 1,
+ "status": {
+  "open": 0,
+  "supported": 3,
+  "refuted": 4,
+  "inconclusive": 0
+ }
+}

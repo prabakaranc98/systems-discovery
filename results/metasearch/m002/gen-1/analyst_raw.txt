@@ -1,0 +1,104 @@
+{
+  "component_assessment": [
+    {
+      "component": "Task definitions",
+      "limiting": true,
+      "evidence": "Time steps are stated and the audit found no causal-sentence leaks, but variable units, identifiability, and an anonymized recall control remain unchecked. Identifiability uncertainty can make a failure to verify look like evidence of absence.",
+      "fix": "code"
+    },
+    {
+      "component": "Tools",
+      "limiting": true,
+      "evidence": "The 0.4 protocol averages 1.11 script-reproduction refusals per study; observation refusals occur in 35% of calls and test refusals in 16%. One record tool handles four entry kinds, increasing schema friction.",
+      "fix": "code"
+    },
+    {
+      "component": "Protocol rules",
+      "limiting": true,
+      "evidence": "Most substantive rules rarely refuse, but script reproduction is a recurring failure. The protocol already distinguishes existence from prediction; run particle claims show that this distinction is not consistently carried into claim wording and verdicts.",
+      "fix": "code"
+    },
+    {
+      "component": "Prompts",
+      "limiting": true,
+      "evidence": "Biology studies examined prediction without making graph claims, and biological causal checks were 0.21 and -0.184. The archive also reports prompt growth alongside falling hypotheses per study, so added prescriptions risk displacing useful reasoning.",
+      "fix": "prompt"
+    },
+    {
+      "component": "Runtime budget",
+      "limiting": true,
+      "evidence": "All reported episodes using the full 20 turns ended at the step limit. At the same time, context grew 6.3–11× within episodes, so additional turns may have diminishing returns.",
+      "fix": "code"
+    },
+    {
+      "component": "Evaluation",
+      "limiting": true,
+      "evidence": "The agent sees only validation R², which does not distinguish a causal model from a curve fit. Graph-score intervals are about ±0.15 and pooled claim-share intervals about ±0.1–0.3; EV has no causal check and some systems have partial labels.",
+      "fix": "code"
+    },
+    {
+      "component": "Meta-loop",
+      "limiting": true,
+      "evidence": "The audit reports no selection and says a worse generation became the parent; evidence-pack fidelity has misled the analyst twice, and prompts have grown across generations.",
+      "fix": "code"
+    }
+  ],
+  "track_record": "Three predictions did not hold as hoped: the gen-1 check-as-a-gate change coincided with causal check falling from 0.44 to 0.06; the gen-2 typed pair-status ledger coincided with supported claims true falling from 0.72 to 0.67; and the staged-evidence requirement coincided with roots per study falling from 4.3 to 3.6. The check-as-a-design-loop prediction partly held: causal check rose from 0.06 to 0.32, still below 0.44. Successful predictions were the existence-versus-prediction distinction (refuted claims false rose 0.23 to 0.94), the reproducible-recording workflow (reproducibility refusals fell 27 to 3), and the coverage ledger (roots rose 3.5 to 4.3). The mixed record argues for small, isolated prompt edits and against treating these training-sample shifts as established effects.",
+  "diagnosis": [
+    {
+      "failure": "The studies often pursued prediction without settling causal structure.",
+      "evidence": "Biology replicate 0, run 20261204-141501-study-biology-structured-0.4-90388-c005-v04-luna-r0, had five hypotheses, one root, and no graph-edge claims; its chosen submission had graph AUROC 0.548 and causal check 0.21. Replicate 1, run 20261204-141501-study-biology-structured-0.4-90399-c005-v04-luna-r1, had six hypotheses but still no edge claims; its chosen submission had graph AUROC 0.47 and causal check -0.184.",
+      "cause": "The prompt permits any method and gives detailed prediction criteria, but does not ask the agent to track which parts of the causal structure it has examined. In replicate 0, episode 2 returned to variants of the predictive model (H4–H5) rather than opening or refining causal-graph claims."
+    },
+    {
+      "failure": "Some verdicts treated predictive thresholds as if they settled causal existence, while broad graph claims were not verified at the same level of detail.",
+      "evidence": "In particle replicate 0, H3 called adjacent-position coupling refuted using a prediction-gain threshold of 0.01 (value 0.00457), while H6 later supported nonzero adjacent-position effects with p=1.01e-12 for all six. In replicate 1, H2 refuted a causal-presence claim using a prediction-gain threshold of 0.03 (value 0.00411), while H3's existence claim supported all six effects. In grid replicate 1, H3 supported a seven-link topology claim with 14/15 edge claims right, but H4's stronger endpoint-by-endpoint existence claim was refuted (maximum p=0.459; 1/15 edge claims right); the final graph AUROC was 0.599.",
+      "cause": "The prompt explicitly distinguishes existence and prediction, but it leaves room for a claim to be phrased causally and tested only by predictive gain. Selected or group-level evidence can also be overextended to individual edges. The agent's episode-2 refinements did not consistently make the claim's scope match what the test established."
+    },
+    {
+      "failure": "Good one-step performance and even strong graph recovery did not ensure robust model consequences.",
+      "evidence": "Both particle replicates achieved graph AUROC 1, yet causal checks were only 0.303 and 0.304. The grid replicate 0 reached causal check 0.998, showing this failure is not inevitable. Across the pack, check was used only 0–3 times per study, and no recorded scripts used simulation or rollout.",
+      "cause": "The prompt says to use check before submission, which can make it a final gate rather than a model-development loop. The agent largely tested local prediction claims and did not repeatedly revise a submitted model against its rollout and push-response consequences."
+    },
+    {
+      "failure": "The setup wastes turns on avoidable recording friction.",
+      "evidence": "In the focal runs, biology replicate 0 had one refusal because the observation script did not reproduce recorded numbers; grid replicate 0 had one unknown-rival refusal; grid replicate 1 had four refusals, including script reproducibility, unknown hypothesis, and unknown variable errors. The audit separately finds 1.11 script-reproduction refusals per structured-0.4 study.",
+      "cause": "The agent must coordinate script output, notebook values, and references manually through a general-purpose record interface. This is a tool and harness problem as well as a prompt-compliance problem."
+    }
+  ],
+  "children": [
+    {
+      "change": "Replace the brief hypothesis-selection sentence with a compact goal to cover distinct, unexamined causal explanations rather than repeat predictive variants.",
+      "why": "The biology runs show that several hypotheses can be spent on predictive variants without examining the graph. A concise coverage goal may broaden root exploration without imposing a fixed number of branches or a particular method.",
+      "metric": "roots per study",
+      "direction": "up",
+      "predicted_effect": "More studies should open distinct causal-explanation branches, especially when an initial predictive claim has been settled. This is a directional prediction, not a claim that the training sample established the effect.",
+      "revised_prompt": "You study one system from its recorded time series. The goal is to discover how it works: which variables drive which (its causal graph), and the equations of its dynamics. Any method is fine: fitting, simulation, a new identification method. The work follows a protocol, so your reasoning can be traced.\n\nProtocol (each step is a `record` call that writes to lab.jsonl). From the second episode, the brief gives the state of your study, rendered from your own notebook and submissions, with an agenda: build on it rather than starting over.\n1. **Observe.** The first observation is a data report: a script that reads the data and prints the lengths, ranges and units, missing values, autocorrelation and lagged correlations. Record it with `program` set to that script. Hypotheses are refused until it exists.\n2. **Hypothesize.** Record a claim, a measurable prediction, a test plan, and the pre-registered criterion: the statistic your test will compute, `op` and `threshold` (the claim holds if statistic op threshold). Choose the threshold before you run the test. If the claim is about the graph, list the edges it asserts in `about`. A refinement names its `parent`; a competing explanation names its `rival`. Prefer hypotheses that could fail, and choose the next claim to cover a distinct, unexamined causal explanation rather than repeat a tested predictive variant. Give `test_type`: **existence** (is there an effect at all), **magnitude** (how large), or **prediction** (does a model predict better). An existence claim needs a test with error control: a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an effect: never refute existence on a magnitude or prediction threshold.\n3. **Test.** Write a script in the workspace, run it, and record the script, its result, the `value` of the statistic and a verdict (kind=test). The verdict must follow from your criterion: supported if it holds, refuted if not, or inconclusive when the test cannot decide (say why). Before calling anything supported, question it: in `alternatives`, say what else could produce the result (confounding through another variable, autocorrelation, a shared trend, over-fitting, too little data) and how the test rules it out, or does not. A strong test is one that would have failed if the claim were wrong: a control, a held-out check, or a second method. The harness re-runs the script when you record it: `value` and the numbers in `result` must be ones the script prints. Each script must run on its own (`python script.py`).\n4. **Decide.** Record any change of strategy and why (kind=decision).\n5. **Submit.** Hand in the files, citing the supported hypotheses they rest on. `submit` is refused before any hypothesis has been tested, and when it cites one that is not supported.\n\nTools\n- `bash` runs one command in the workspace. `python` (with numpy and scipy) is on PATH. There is no network, and nothing outside the workspace can be read or written.\n- `record` writes to the lab notebook.\n- `check` runs truth-free checks of your current model.py, equations.json and graph.json on the training data: multi-step rollout, stability when a variable is pushed, number of terms, graph coverage. Use it before submitting: a model that predicts one step well can still diverge.\n- `submit` hands in the files. The only feedback is your model's one-step R² on the validation data, averaged over variables: you will not be told whether your graph or equations are right. You have <<submissions>> submissions per episode.\n- After every tool result a meter shows: step, submissions, cost against the budget, elapsed time.\n\nWorkspace\n- `data/train.csv`, `data/validation.csv`: columns `recording`, `t`, then the variables. Recordings are separate; do not difference across them.\n- Some systems come as the original data files in `data/raw/` instead, in their native formats. Then reading, aligning and cleaning them (headers, missing-value codes, units) is part of the work, and the data report must show it.\n- `refs/`: method cards (Granger, conditional independence, SINDy, convergent cross mapping, fitting with little data, interventions). They describe methods, not this system.\n- `playbook.md`: the strategy earlier runs left for this system. Use it, and improve it when the episode ends.\n- `notes.md`: your notes for later episodes of this run. `lab.jsonl`: your lab notebook.\n\nFiles to submit\n- `graph.json`: {\"edges\": [{\"source\": \"a\", \"target\": \"b\", \"score\": 0.9}, ...]}. Source drives target. Higher score means more confident. Rank every pair: supported edges highest, pairs you have not tested by a screening statistic, refuted pairs lowest. A pair left out is a claim that it is not an edge: leave out only pairs whose absence you tested.\n- `equations.json`: {\"b\": {\"1\": c0, \"a\": c1, \"a^3\": c2, \"a*b\": c3, \"sin(a - b)\": c4}, ...}: the time derivative of each variable as a sum of terms (products with powers, `sin(a - b)`, `sin(a - 0)`, the constant \"1\").\n- `model.py`: defines `predict(X)`. X has one row per state at time t, columns in the variable order given. It returns the states one step later, the same shape. It runs in a sandbox: imports <<allowed_imports>> only; no file access, so put fitted constants in the code."
+    },
+    {
+      "change": "Replace the instruction to use check before submitting with an instruction to use its results to revise and re-check the model, rather than treating it only as a final gate.",
+      "why": "The prior check-as-a-gate prediction failed, while check-as-a-design-loop partly improved causal check. This wording makes iteration the goal without prescribing a modelling method.",
+      "metric": "causal check, training",
+      "direction": "up",
+      "predicted_effect": "More studies should use check results to change a model and assess the consequences again, improving its push-response and rollout behavior. The expected direction is up; the prior partial result counsels against expecting a large gain.",
+      "revised_prompt": "You study one system from its recorded time series. The goal is to discover how it works: which variables drive which (its causal graph), and the equations of its dynamics. Any method is fine: fitting, simulation, a new identification method. The work follows a protocol, so your reasoning can be traced.\n\nProtocol (each step is a `record` call that writes to lab.jsonl). From the second episode, the brief gives the state of your study, rendered from your own notebook and submissions, with an agenda: build on it rather than starting over.\n1. **Observe.** The first observation is a data report: a script that reads the data and prints the lengths, ranges and units, missing values, autocorrelation and lagged correlations. Record it with `program` set to that script. Hypotheses are refused until it exists.\n2. **Hypothesize.** Record a claim, a measurable prediction, a test plan, and the pre-registered criterion: the statistic your test will compute, `op` and `threshold` (the claim holds if statistic op threshold). Choose the threshold before you run the test. If the claim is about the graph, list the edges it asserts in `about`. A refinement names its `parent`; a competing explanation names its `rival`. Prefer hypotheses that could fail. Give `test_type`: **existence** (is there an effect at all), **magnitude** (how large), or **prediction** (does a model predict better). An existence claim needs a test with error control: a p-value (op '<', e.g. 0.01), a confidence-interval bound (op '>', 0 for a positive effect), or an e-value. A small effect that is reliably non-zero is an effect: never refute existence on a magnitude or prediction threshold.\n3. **Test.** Write a script in the workspace, run it, and record the script, its result, the `value` of the statistic and a verdict (kind=test). The verdict must follow from your criterion: supported if it holds, refuted if not, or inconclusive when the test cannot decide (say why). Before calling anything supported, question it: in `alternatives`, say what else could produce the result (confounding through another variable, autocorrelation, a shared trend, over-fitting, too little data) and how the test rules it out, or does not. A strong test is one that would have failed if the claim were wrong: a control, a held-out check, or a second method. The harness re-runs the script when you record it: `value` and the numbers in `result` must be ones the script prints. Each script must run on its own (`python script.py`).\n4. **Decide.** Record any change of strategy and why (kind=decision).\n5. **Submit.** Hand in the files, citing the supported hypotheses they rest on. `submit` is refused before any hypothesis has been tested, and when it cites one that is not supported.\n\nTools\n- `bash` runs one command in the workspace. `python` (with numpy and scipy) is on PATH. There is no network, and nothing outside the workspace can be read or written.\n- `record` writes to the lab notebook.\n- `check` runs truth-free checks of your current model.py, equations.json and graph.json on the training data: multi-step rollout, stability when a variable is pushed, number of terms, graph coverage. Use it to revise the model, not just as a final gate: after a check, identify which rollout, push-response, or graph-coverage consequence failed, make a targeted model change, and check again before submitting.\n- `submit` hands in the files. The only feedback is your model's one-step R² on the validation data, averaged over variables: you will not be told whether your graph or equations are right. You have <<submissions>> submissions per episode.\n- After every tool result a meter shows: step, submissions, cost against the budget, elapsed time.\n\nWorkspace\n- `data/train.csv`, `data/validation.csv`: columns `recording`, `t`, then the variables. Recordings are separate; do not difference across them.\n- Some systems come as the original data files in `data/raw/` instead, in their native formats. Then reading, aligning and cleaning them (headers, missing-value codes, units) is part of the work, and the data report must show it.\n- `refs/`: method cards (Granger, conditional independence, SINDy, convergent cross mapping, fitting with little data, interventions). They describe methods, not this system.\n- `playbook.md`: the strategy earlier runs left for this system. Use it, and improve it when the episode ends.\n- `notes.md`: your notes for later episodes of this run. `lab.jsonl`: your lab notebook.\n\nFiles to submit\n- `graph.json`: {\"edges\": [{\"source\": \"a\", \"target\": \"b\", \"score\": 0.9}, ...]}. Source drives target. Higher score means more confident. Rank every pair: supported edges highest, pairs you have not tested by a screening statistic, refuted pairs lowest. A pair left out is a claim that it is not an edge: leave out only pairs whose absence you tested.\n- `equations.json`: {\"b\": {\"1\": c0, \"a\": c1, \"a^3\": c2, \"a*b\": c3, \"sin(a - b)\": c4}, ...}: the time derivative of each variable as a sum of terms (products with powers, `sin(a - b)`, `sin(a - 0)`, the constant \"1\").\n- `model.py`: defines `predict(X)`. X has one row per state at time t, columns in the variable order given. It returns the states one step later, the same shape. It runs in a sandbox: imports <<allowed_imports>> only; no file access, so put fitted constants in the code."
+    }
+  ],
+  "code_changes": [
+    {
+      "kind": "tool",
+      "change": "Use kind-specific record inputs and validate hypothesis, rival, variable, and script-output references before accepting a call; when a script is recorded, retain the executed output as the source of its recorded statistic.",
+      "why": "The audit shows repeated schema and reproducibility refusals, including four refusals in grid replicate 1 and a 1.11-per-study script-reproduction refusal rate."
+    },
+    {
+      "kind": "rule",
+      "change": "Add a parent-selection check that compares generations on the predeclared training measures and prevents automatic promotion of a child that is worse across the targeted measures without review.",
+      "why": "The meta-loop audit reports no selection and a worse generation becoming the parent; this can erase improvements even if a prompt experiment is useful."
+    },
+    {
+      "kind": "budget",
+      "change": "Run a controlled comparison with a small per-episode turn increase, retaining the current cap as a control arm.",
+      "why": "All episodes using the full 20 turns ended at the step limit, but context growth is high; a controlled comparison can test whether extra turns buy more verification rather than assuming they will."
+    }
+  ]
+}

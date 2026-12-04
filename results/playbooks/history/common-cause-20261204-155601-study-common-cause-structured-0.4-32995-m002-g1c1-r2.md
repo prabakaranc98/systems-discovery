@@ -1,0 +1,19 @@
+## Strategy
+- Begin with a reproducible data report: per-recording lengths, sampling intervals, units, missingness, ranges, autocorrelation, and lagged cross-correlations. Never difference across recordings. If the inherited notebook already contains the required observation report, build on it rather than duplicating it.
+- For causal screening, regress one-step changes on all measured states at time t, with an intercept. Compute HAC/Newey–West standard errors within each independent recording and sum the covariance contributions across runs; do not treat adjacent samples as independent. Pre-register stringent p-value criteria for existence, and interpret a failed test as inconclusive rather than absence.
+- For magnitude/absence-style claims, use a confidence bound with a meaningful equivalence threshold. A small reliably nonzero effect is still an effect; do not use a magnitude or prediction threshold to refute existence.
+- Prefer the next hypothesis to cover an unexamined ordered pair or a distinct causal explanation. Record alternatives explicitly: autocorrelation, hidden common drivers, shared trends, nonlinear omissions, overfitting, and too few independent runs. A supported predictive dependence is not definitive causal identification.
+- Compare simple linear and nonlinear candidate dynamics using leave-one-recording-out validation, not random transitions. Preserve within-run transitions only. More complex polynomial models can overfit; retain them only if held-out predictive performance improves meaningfully.
+- Use measured dt to convert fitted derivatives to one-step states. Keep model.py, equations.json and graph.json consistent. Rank all ordered pairs: evidence-supported edges highest, uncertain or untested pairs lower; omit a pair only if its absence was tested.
+- Run the truth-free rollout, perturbation-stability, term-count and graph-coverage check before submission. A good one-step score can conceal rollout divergence. Validation feedback is aggregate one-step R² only and does not confirm graph correctness; reserve time for the final check and submission.
+
+## Findings
+- Data report O1: train has 3 independent recordings of 2500 points each, validation 2 recordings of 2500, dt=0.1, dimensionless u1/u2/u3, and no missing values. Training ranges were u1 [-2.992, 2.498], u2 [-2.500, 3.625], u3 [-1.061, 1.277]. Lag-1 autocorrelations were high (u1 .992–.997, u2 .990–.997, u3 .962–.969).
+- H1 supported (conditional linear existence): u1→u2, coefficient .1825 in the u2 derivative; HAC SE .0192, p=1.99e-21. Conditions on the other current observed states; not proof against hidden causes.
+- H2 supported (conditional linear existence): u2→u3, coefficient .0960 in the u3 derivative; HAC p=1.18e-6. Same limitations concerning hidden confounding and linear specification.
+- H3 inconclusive: conditional u2→u1 coefficient .03655, HAC SE .01767, p=.0386; it misses the pre-registered .01 criterion and does not establish presence or absence.
+- H4 supported (magnitude): conditional linear u3 coefficient for u1 derivative .00976, HAC SE .03439; |beta|+1.96 SE=.0772, below the .1 bound. This is only about the linear component.
+- H5 inconclusive: u3→u2 linear conditional screen beta=-.03514, HAC SE=.03523, p=.319. Do not call absent.
+- H6 inconclusive: u1→u3 linear conditional screen beta=-.00796, HAC SE=.01840, p=.665. Do not call absent.
+- H7 supported as a modest prediction comparison: leave-one-recording-out pooled R² was .01194 linear vs .01030 quadratic, difference .00164. This weak preference is not proof that nonlinear dynamics are absent.
+- Final linear Euler model achieved validation one-step R²=.0125, matching the provided VAR(1) reference. Training check: 1-step change R²=.009, 10-step rollout change R²=.118; largest 10-step push was .20 data ranges at 1 SD and .31 at 3 SD. Graph lists all six pairs; only u1→u2 and u2→u3 have strong support, while the remaining pairs are uncertain.

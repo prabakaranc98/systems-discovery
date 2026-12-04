@@ -1,0 +1,209 @@
+{
+ "run_id": "20261204-154857-study-chain4-hidden-structured-0.4-775-m002-m001-g2c2-sel-r0",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.105
+ },
+ "scripts": 8,
+ "exploratory_scripts": 8,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "screen_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_logbasis.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_poly5.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {
+   "existence test without error control": 1
+  },
+  "supported_claims": 4,
+  "supported_claims_correct": 2,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 2,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u2, beyond u2's own state and u3.",
+    "criterion": "HAC Wald chi-square p-value for five u1- < 0.01",
+    "tests": [
+     "8.31797797255294e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u1 and u3 directly drives u2, conditional on the other observed states.",
+    "criterion": "maximum HAC Wald p-value across u2->u1 a < 0.005",
+    "tests": [
+     "1.185705697e-16 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/2"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u3, conditional on u1 and u3's own state.",
+    "criterion": "HAC Wald chi-square p-value for five u2- < 0.01",
+    "tests": [
+     "0.007089261904 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u3 conditional on u2 and u3's own state under the cubic state-derivativ",
+    "criterion": "HAC Wald chi-square p-value for five u1- < 0.005",
+    "tests": [
+     "0.09763651121 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u1 conditional on u2 and u1's own state under the cubic state-derivativ",
+    "criterion": "HAC Wald chi-square p-value for five u3- < 0.005",
+    "tests": [
+     "0.233451549 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "A cubic derivative model built from log(u1), log(u2), and log(u3) states predicts one-step",
+    "criterion": "Mean of three target-wise pooled leave-o > 0.013512",
+    "tests": [
+     "0.01718924807825765 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "A degree-5 univariate raw-state polynomial with pairwise quadratic interactions yields bet",
+    "criterion": "Mean target-wise leave-one-recording-out > 0.013512",
+    "tests": [
+     "0.007939999623000812 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

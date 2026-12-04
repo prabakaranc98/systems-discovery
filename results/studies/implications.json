@@ -3848,5 +3848,69 @@
    "h10": -0.795,
    "h10_push3sd": -2.498
   }
+ },
+ {
+  "run_id": "20261204-162124-study-lorenz3-structured-0.4-71899-m002-root-test-r0",
+  "system": "lorenz3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m002",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.9799,
+    "heldout_r2": 0.9804636740755512,
+    "graph_auroc": 1.0,
+    "h1": 0.979,
+    "h10": 0.949,
+    "h10_push3sd": 0.825
+   },
+   {
+    "id": 2,
+    "val_r2": 0.9799,
+    "heldout_r2": 0.9804636740755512,
+    "graph_auroc": 1.0,
+    "h1": 0.979,
+    "h10": 0.949,
+    "h10_push3sd": 0.825
+   }
+  ],
+  "var1": {
+   "h1": -0.173,
+   "h10": -0.795,
+   "h10_push3sd": -2.498
+  }
+ },
+ {
+  "run_id": "20261204-162124-study-lorenz3-structured-0.4-71904-m002-g1c2-test-r0",
+  "system": "lorenz3",
+  "protocol": "structured-0.4",
+  "experiment": "meta:m002",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.9963,
+    "heldout_r2": 0.9963064852617735,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 0.999
+   },
+   {
+    "id": 2,
+    "val_r2": 0.9963,
+    "heldout_r2": 0.9963064852617735,
+    "graph_auroc": 1.0,
+    "h1": 1.0,
+    "h10": 1.0,
+    "h10_push3sd": 0.999
+   }
+  ],
+  "var1": {
+   "h1": -0.173,
+   "h10": -0.795,
+   "h10_push3sd": -2.498
+  }
  }
 ]

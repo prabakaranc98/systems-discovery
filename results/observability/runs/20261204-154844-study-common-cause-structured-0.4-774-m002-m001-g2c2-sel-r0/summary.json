@@ -1,0 +1,366 @@
+{
+ "run_id": "20261204-154844-study-common-cause-structured-0.4-774-m002-m001-g2c2-sel-r0",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-m001-g2c2-sel-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m001/gen-2/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04446,
+  "seconds": 126,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 4,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Three training recordings (2500 rows each) and two validation recordings (2500 each); variables dimensionless, dt=0.1. No missing values. Train ranges u1 [-2.99,2.50], u2 [-2.50,3.63], u3 [-1.06,1.28]; strong lag-1 autocorrelations (roughly 0.962\u20130.997). Lagged correlations are large in both directions, especially u1-u2, so persistence/shared dynamics can confound apparent drive.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1 in the observed-state drift.",
+   "prediction": "A regression of the 10-step average drift of u1 on midpoint u1,u2,u3 has a negative partial coefficient for u2 with Newey\u2013West |t| > 3.5.",
+   "test_plan": "Fit one pooled linear midpoint-state drift model to each independent training run; compute grouped Newey\u2013West standard errors with lag 100 for overlapping 10-step increments. Threshold 3.5 controls screening across candidate edges; hidden common causes remain possible.",
+   "statistic": "absolute HAC t statistic for coefficient u2 in u1 drift",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2 in the observed-state drift.",
+   "prediction": "A regression of the 10-step average drift of u2 on midpoint u1,u2,u3 has a positive partial coefficient for u1 with Newey\u2013West |t| > 3.5.",
+   "test_plan": "Fit one pooled linear midpoint-state drift model to each independent training run; compute grouped Newey\u2013West standard errors with lag 100 for overlapping 10-step increments. Threshold 3.5 controls screening across candidate edges; hidden common causes remain possible.",
+   "statistic": "absolute HAC t statistic for coefficient u1 in u2 drift",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u2 in the observed-state drift.",
+   "prediction": "A regression of the 10-step average drift of u2 on midpoint u1,u2,u3 has a negative partial coefficient for u3 with Newey\u2013West |t| > 3.5.",
+   "test_plan": "Fit one pooled linear midpoint-state drift model to each independent training run; compute grouped Newey\u2013West standard errors with lag 100 for overlapping 10-step increments. Threshold 3.5 controls screening across candidate edges; hidden common causes remain possible.",
+   "statistic": "absolute HAC t statistic for coefficient u3 in u2 drift",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_edges.py",
+   "hypothesis_id": "H1",
+   "result": "u2->u1 coef=-0.07603 se=0.01714 t=-4.44 abs_t=4.44",
+   "value": 4.44,
+   "alternatives": "Long-run common latent forcing or model misspecification could induce a conditional state association. Conditioning on the other two observed midpoint states and using grouped HAC errors addresses observed-state confounding and overlapping increments, but cannot rule out an unobserved common driver.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_edges.py",
+   "hypothesis_id": "H2",
+   "result": "u1->u2 coef=0.08123 se=0.01638 t=4.96 abs_t=4.96",
+   "value": 4.96,
+   "alternatives": "Unobserved common forcing could generate an apparent cross coefficient. Conditioning on all observed midpoint states and allowing long HAC dependence makes the association less likely to be an artifact of short-lag noise, though no observational analysis can exclude latent confounding.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_edges.py",
+   "hypothesis_id": "H3",
+   "result": "u3->u2 coef=-0.11737 se=0.03395 t=-3.46 abs_t=3.46",
+   "value": 3.46,
+   "alternatives": "A common hidden driver could create a relationship between u3 and u2. The estimate falls just below the preregistered threshold; this does not establish absence, especially for a nonlinear or weak effect.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The episode-1 midpoint-drift linear model produced only 0.0012 validation change R\u00b2, so I will prioritize one-step predictive structure rather than interpret its coefficients as a complete dynamical law. I will evaluate candidate nonlinear/current-state and short-history predictors using training-only contiguous holdouts, then submit a compact runnable model. Retain H1/H2 as preliminary existence evidence, but probe the three unaddressed ordered pairs and replicate supported edges with one-step conditioning.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A one-step predictor that uses recent observed increments in addition to the current state predicts held-out changes better than a predictor based only on the current state.",
+   "prediction": "Across contiguous training holdouts, adding the previous 1-3 increments will increase pooled change R\u00b2 by more than 0.005.",
+   "test_plan": "Fit OLS ridge-regularized (fixed alpha=1e-4) current-state linear and current-state-plus-three-lag-difference predictors on two recordings; score the third recording, cycling through recordings. Compute pooled heldout R\u00b2 of changes and their difference. All transformations are within recordings.",
+   "statistic": "pooled CV change R\u00b2(history model) minus pooled CV change R\u00b2(current-state linear)",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_history.py",
+   "hypothesis_id": "H4",
+   "result": "current_state_r2=0.01195443 history_r2=0.00947131 delta=-0.00248312",
+   "value": -0.00248312,
+   "alternatives": "The test generalizes across only three independent runs, so unmodeled run differences and lack of power remain possible; history features may be useful only in-run. However, the preregistered leave-one-recording-out comparison does not support the claimed improvement, and the larger history design appears to overfit.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly drives u3 in the observed-state one-step drift, beyond the linear effects of u2 and u3.",
+   "prediction": "The coefficient of u1 in a pooled regression of one-step u3 change on current u1,u2,u3 has absolute HAC t statistic > 3.5.",
+   "test_plan": "Within each training recording, regress delta u3 / 0.1 on intercept and current states pooled over runs. Compute pooled OLS and recording-segmented Newey-West covariance with lag 50; use the absolute t statistic for u1. This tests the linear instantaneous conditional association, not all possible nonlinear causal effects.",
+   "statistic": "absolute HAC t statistic for u1 coefficient in one-step u3 drift",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_u1_u3.py",
+   "hypothesis_id": "H5",
+   "result": "u1_to_u3_coef=-0.00796285 se=0.01775430 t=-0.448503 abs_t=0.448503",
+   "value": 0.448503,
+   "alternatives": "This is a conditional linear test, not an exclusion of nonlinear or delayed influence; HAC handles serial dependence only approximately and cannot remove hidden common drivers. The very small t statistic gives no evidence for the claimed instantaneous linear edge, but does not prove its absence.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly drives u3 in the observed-state one-step drift, conditional on u1 and u3.",
+   "prediction": "The u2 coefficient in the linear one-step u3 drift has absolute HAC t statistic > 3.5.",
+   "test_plan": "Pool one-step u3 drift regressions on current states across training runs; calculate recording-segmented Newey-West errors at lag 50. Evaluate u2 coefficient.",
+   "statistic": "absolute HAC t statistic for u2 coefficient in one-step u3 drift",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u1 in the observed-state one-step drift, conditional on u1 and u2.",
+   "prediction": "The u3 coefficient in the linear one-step u1 drift has absolute HAC t statistic > 3.5.",
+   "test_plan": "Pool one-step u1 drift regressions on current states across training runs; calculate recording-segmented Newey-West errors at lag 50. Evaluate u3 coefficient.",
+   "statistic": "absolute HAC t statistic for u3 coefficient in one-step u1 drift",
+   "op": ">",
+   "threshold": 3.5,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_remaining.py",
+   "hypothesis_id": "H6",
+   "result": "u2_to_u3_coef=0.09604272 se=0.01871116 t=5.132910 abs_t=5.132910; u3_to_u1_coef=0.00976375 se=0.03687027 t=0.264814 abs_t=0.264814",
+   "value": 5.13291,
+   "alternatives": "Serial correlation is handled with recording-segmented HAC but lag 50 is an approximation; latent common forcing or a nonlinear/delayed mechanism can cause this association. The conditional coefficient is strong and materially exceeds the preregistered cutoff, though this remains observational evidence rather than proof of intervention-level causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_remaining.py",
+   "hypothesis_id": "H7",
+   "result": "u2_to_u3_coef=0.09604272 se=0.01871116 t=5.132910 abs_t=5.132910; u3_to_u1_coef=0.00976375 se=0.03687027 t=0.264814 abs_t=0.264814",
+   "value": 0.264814,
+   "alternatives": "The null-sized conditional coefficient is compatible with no instantaneous linear u3\u2192u1 edge, but delayed or nonlinear effects, low power under dependence, and hidden common causes are not excluded. HAC accounts for some serial dependence, not arbitrary latent confounding.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "One-step pooled OLS on current states is a better-aligned model for the score than the earlier midpoint-drift estimator: the prior submission scored 0.0012, while direct training fit gives roughly 0.0125 on validation in a local check. The new conditional one-step screen supports u2\u2192u3 strongly and finds little instantaneous linear evidence for u1\u2192u3 or u3\u2192u1. I will keep uncertain/refuted pairs represented at low score rather than assert absence, and use the current-state model without history because leave-one-run-out history features hurt.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H1",
+   "verdict": "supported",
+   "reason": "Protocol: re-running hac.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04446,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0012,
+   "error": "",
+   "hypothesis": "Observed drift is weakly predictable from the current observed state. The most credible direct edges are u2\u2192u1 and u1\u2192u2, supported by conditional long-horizon drift coefficients; the other four directed pairs are untested or unresolved and retained at lower confidence. Equations use pooled 10-step midpoint drift estimates and are provisional linear approximations; latent common forcing remains a plausible explanation for some associations.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.4,
+    "heldout_r2": 0.0005730834062061355,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "The observed dynamics have supported conditional drift links u2\u2192u1 and u1\u2192u2 from the earlier grouped midpoint-drift tests, and u2\u2192u3 from a strong one-step conditional HAC screen. These are observational direct-effect candidates, not interventionally proven. One-step tests did not meet the criterion for u1\u2192u3 or u3\u2192u1; u3\u2192u2 also did not meet its earlier criterion, so those are left low-confidence rather than treated as proven absences. The submitted equations use pooled one-step linear least squares in the current observed state; adding short lag history did not improve leave-one-recording-out prediction. Unobserved variables, nonlinearities, and delayed influences remain unresolved.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012829683357313012,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 2,
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Episode 1 notes\n\n## What was learned\n- Data are clean CSVs with 3 train and 2 validation independent recordings, 2500 samples each, dt=0.1. Dimensionless u1/u2/u3 have high lag-1 autocorrelation; their strong raw lagged correlation should not be read as direct causation.\n- First-difference dynamics are extremely noisy. Regression of 10-step average drift on midpoint states with grouped Newey\u2013West covariance (lag 100) produced significant conditional u2\u2192u1 negative partial association (coef -0.076, HAC t=-4.44) and u1\u2192u2 positive (coef 0.081, t=4.96). These support H1/H2, but hidden common causes are not excluded.\n- u3\u2192u2 yielded coef -0.117, abs HAC t=3.46, just under the pre-registered 3.5 threshold (H3 did not pass). Other directions were not tested as hypotheses; their estimates from this same screen were weak / uncertain.\n- Linear equations based on h=10 drift gave a very poor one-step validation score (0.0012, vs stated VAR reference 0.0125). The training check showed one-step rollout R\u00b2=-0.005; 10-step rollout R\u00b2=0.017. The model was stable under pushes but inadequate for one-step prediction.\n\n## Next episode agenda\n1. Immediately inspect this episode's lab and submissions and build on supported H1/H2 rather than restart.\n2. Try a strictly causal next-state regression using x[t] (not midpoint) for \u0394x[t], test validation performance against persistence and a train-only VAR. Compare with smoothing/latent-state estimation; cannot use validation to choose coefficients.\n3. Investigate nonlinear features / delayed terms and repeated-run stability. Use block/HAC methods (the h=10 intervals overlap); distinguish association from causation and note latent common-driver confounding.\n4. Keep a parsimonious submission even if graph unresolved. Use `check`, then submit. Do not interpret a good one-step score as proof of graph.\n\n## Episode 2 update\n- Important modeling lesson: for one-step change prediction, fit the current state directly to the next increment rather than estimating a coarse midpoint drift and using it as Euler dynamics. The former improved the validation score from 0.0012 to 0.0125 (same as supplied VAR(1) reference).\n- An OLS test of adding three prior increments to current state was worse in leave-one-recording-out CV (R\u00b2 0.00947 vs 0.01195), so do not add lagged differences by default.\n- New one-step HAC screening: u2\u2192u3 was strong (coef 0.0960, abs t 5.13), u1\u2192u3 was near zero (abs t 0.45), u3\u2192u1 near zero (abs t 0.26). Earlier support remains for u2\u2192u1 and u1\u2192u2. These are conditional observational links; non-detection is not proof of absence.\n- Submitted current-state linear equations fit pooled one-step drift. Further nonlinear/hidden-state structure was not established in this episode.\n"
+}

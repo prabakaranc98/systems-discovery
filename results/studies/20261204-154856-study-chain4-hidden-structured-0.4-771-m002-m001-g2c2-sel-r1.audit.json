@@ -1,0 +1,187 @@
+{
+ "run_id": "20261204-154856-study-chain4-hidden-structured-0.4-771-m002-m001-g2c2-sel-r1",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 17,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.118
+ },
+ "scripts": 8,
+ "exploratory_scripts": 2,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.78,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_H2.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_H1.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_H2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_H4.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_H5.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_H6.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 5,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 6,
+  "supported_claims_correct": 3,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 2,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The observed state at time t contains repeatable information about the next change beyond ",
+    "criterion": "pooled leave-one-recording-out change R\u00b2 > 0.01",
+    "tests": [
+     "0.015625603224170392 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "u1 and u2 each directly contribute to the other's observed next-step dynamics, beyond the ",
+    "criterion": "min(LOO R\u00b2(full)-LOO R\u00b2(drop-source grou > 0.001",
+    "tests": [
+     "-0.0009960152674824581 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Current u2 provides incremental predictive information about the next change in u1, condit",
+    "criterion": "LOO change R\u00b2(full model)-LOO change R\u00b2( > 0.005",
+    "tests": [
+     "0.009145226705238926 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Adding quadratic and pairwise interaction terms to a linear derivative model yields a mean",
+    "criterion": "LOO pooled change R\u00b2(degree 2)-LOO poole > 0.002",
+    "tests": [
+     "-0.0011948968202916133 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H1",
+    "rival": null,
+    "claim": "At least one of the four previously unaddressed source-target pairs (u1\u2192u3, u2\u2192u3, u3\u2192u1, ",
+    "criterion": "max LOO change R\u00b2(full)-LOO change R\u00b2(dr > 0.002",
+    "tests": [
+     "0.01426142275804998 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/4"
+   },
+   {
+    "id": "H6",
+    "parent": "H5",
+    "rival": null,
+    "claim": "The u3\u2192u2 incremental predictive signal is not driven by a single held-out recording: remo",
+    "criterion": "minimum of three per-recording LOO chang > 0",
+    "tests": [
+     "0.008669314931967948 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

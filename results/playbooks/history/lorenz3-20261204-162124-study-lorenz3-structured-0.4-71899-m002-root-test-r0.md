@@ -1,0 +1,18 @@
+## Strategy
+- Begin with a self-contained data report: dimensions, independent recording lengths, units, ranges, missingness, autocorrelation and lagged state/change associations. Never difference across recording boundaries.
+- For dense smooth time series, raw finite differences can amplify measurement noise. Compare direct-difference polynomial regression to centered Savitzky–Golay smoothed-state derivatives, and check coefficient stability across smoothing windows and independent recordings.
+- Screen vector fields with low-degree polynomial terms, especially pairwise products. Use HAC/Newey–West covariance calculated separately within each recording; report effect signs and per-recording fits. Strong coefficient significance alone does not establish mechanism; consider omitted states, autocorrelation beyond chosen lag, and measurement error.
+- For existence tests, preregister the statistic/threshold before the formal script run. Ensure the exact statistic used for the verdict is printed by the script and repeated in the record; harness checks exact reproducibility. A failed/mismatched record cannot support submission.
+- Reserve an explicit held-out prediction comparison: fit only on training recordings and compare a compact nonlinear model with a baseline on validation, pooling transitions but not crossing run boundaries. Print per-variable scores and the pre-registered score difference itself. Do not mistake exploratory outputs for an accepted notebook test.
+- Write model.py, equations.json and graph.json, then run truth-free check for rollout/stability/coverage when budget allows. Euler one-step prediction may be excellent but long-term rollout can be unstable. Keep equation coefficients and model.py exactly synchronized.
+- Keep the complete 2-episode workflow in view: each episode has a hard step budget; allocate time for records, files, check, submit and the mandatory end-of-episode notes/playbook update. If playbook.md is absent, create it.
+
+## Findings
+- The system is a Lorenz-like three-variable nonlinear dynamical system. Evidence: supported H1 shows conditional z2 coefficient in dz1 = 9.911 (HAC p reported as 0; coefficients replicate across three training runs); supported H2 finds negative z1*z3 term in dz2 = -0.880 (p=0, all three run signs consistent); supported H3 finds positive z1*z2 term in dz3 = 0.637 (p=0, all run signs consistent). Models condition on full quadratic bases and use within-recording HAC lag 50.
+- The submitted sparse vector field uses fitted smoothed derivative coefficients: dz1=-.01559-9.95097z1+9.98891z2; dz2=.00831+27.4669z1-.7355z2-.98984z1z3; dz3=-1.95688-2.58544z3+z1z2.
+- Validation submission #1 obtained one-step R² 0.9799, compared with reference VAR(1) 0.4849. Exploratory compare.py gave mean validation ΔR² .979895 versus .484870, but the formal prediction-test record was refused because the exact gain statistic wasn't printed by the script. H1–H3 are the accepted evidence supporting the submission.
+
+## Episode 2 update
+- Replicated the structured-vs-linear comparison with an accepted, separately printed held-out statistic: mean ΔR²=0.4955. Report per-target performance; average gains can conceal a baseline that is already superior for one target.
+- For an unaddressed candidate edge, nested held-out improvement is a useful screening test. A negligible or negative gain is evidence only against predictive contribution in the tested model class, not definitive causal absence; state this limitation and omit only that screened pair.
+- The compact model's training rollout remained strong (10-step change R²=.963), with pushes up to 3 SD remaining finite. Avoid adding extra polynomial terms just to improve in-sample fit.

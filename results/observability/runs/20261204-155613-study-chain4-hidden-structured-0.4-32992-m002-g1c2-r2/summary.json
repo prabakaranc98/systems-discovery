@@ -1,0 +1,611 @@
+{
+ "run_id": "20261204-155613-study-chain4-hidden-structured-0.4-32992-m002-g1c2-r2",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c2-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.0629,
+  "seconds": 198,
+  "observations": 1,
+  "hypotheses": 13,
+  "tests": 13,
+  "decisions": 4,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 5,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 3 independent recordings (7500 rows total), validation 2 (5000 rows); all three variables are complete, positive, and dimensionless. Train ranges: u1 0.756\u20132.864, u2 0.001\u20132.118, u3 0.001\u20131.027. Lag-1 autocorrelations are 0.993, 0.993, 0.983. Lagged cross-correlations show u1(t)->u2(t+1) 0.502, u2(t)->u1(t+1) 0.521, u2(t)->u3(t+1) -0.276, u3(t)->u2(t+1) -0.300; correlations may reflect co-movement/autocorrelation rather than direct drives. Performed by report.py.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2 dynamics.",
+   "prediction": "A conditional polynomial derivative model allowing current u1 terms for u2 will reduce held-recording error by >0.001 of the baseline squared error, averaged over three leave-one-recording-out folds.",
+   "test_plan": "Compare nested ridge regressions for d(u2)/dt, conditioned on current u2 and u3, with/without terms containing u1; fit on two recordings and score the excluded recording. Candidate library includes polynomial terms through degree 3; compare held-out MSE.",
+   "statistic": "mean held-out fractional MSE reduction for u1 -> u2",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1 dynamics.",
+   "prediction": "A conditional polynomial derivative model allowing current u2 terms for u1 will reduce held-recording error by >0.001 of the baseline squared error, averaged over three leave-one-recording-out folds.",
+   "test_plan": "Compare nested ridge regressions for d(u1)/dt, conditioned on current u1 and u3, with/without terms containing u2; fit on two recordings and score the excluded recording. Candidate library includes polynomial terms through degree 3; compare held-out MSE.",
+   "statistic": "mean held-out fractional MSE reduction for u2 -> u1",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u3 dynamics.",
+   "prediction": "A conditional polynomial derivative model allowing current u1 terms for u3 will reduce held-recording error by >0.001 of the baseline squared error, averaged over three leave-one-recording-out folds.",
+   "test_plan": "Compare nested ridge regressions for d(u3)/dt, conditioned on current u2 and u3, with/without terms containing u1; fit on two recordings and score the excluded recording. Candidate library includes polynomial terms through degree 3; compare held-out MSE.",
+   "statistic": "mean held-out fractional MSE reduction for u1 -> u3",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u1 dynamics.",
+   "prediction": "A conditional polynomial derivative model allowing current u3 terms for u1 will reduce held-recording error by >0.001 of the baseline squared error, averaged over three leave-one-recording-out folds.",
+   "test_plan": "Compare nested ridge regressions for d(u1)/dt, conditioned on current u1 and u2, with/without terms containing u3; fit on two recordings and score the excluded recording. Candidate library includes polynomial terms through degree 3; compare held-out MSE.",
+   "statistic": "mean held-out fractional MSE reduction for u3 -> u1",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u3 dynamics.",
+   "prediction": "A conditional polynomial derivative model allowing current u2 terms for u3 will reduce held-recording error by >0.001 of the baseline squared error, averaged over three leave-one-recording-out folds.",
+   "test_plan": "Compare nested ridge regressions for d(u3)/dt, conditioned on current u1 and u3, with/without terms containing u2; fit on two recordings and score the excluded recording. Candidate library includes polynomial terms through degree 3; compare held-out MSE.",
+   "statistic": "mean held-out fractional MSE reduction for u2 -> u3",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u2 dynamics.",
+   "prediction": "A conditional polynomial derivative model allowing current u3 terms for u2 will reduce held-recording error by >0.001 of the baseline squared error, averaged over three leave-one-recording-out folds.",
+   "test_plan": "Compare nested ridge regressions for d(u2)/dt, conditioned on current u1 and u2, with/without terms containing u3; fit on two recordings and score the excluded recording. Candidate library includes polynomial terms through degree 3; compare held-out MSE.",
+   "statistic": "mean held-out fractional MSE reduction for u3 -> u2",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H1",
+   "result": "mean held-out fractional MSE gain = -0.01426822; folds [-0.04254467, -0.00549423, 0.00523426]. The expanded u1-containing library increased error on two of three held-out recordings.",
+   "value": -0.01426822,
+   "alternatives": "Blocked holdout across independent recordings addresses fitting overfit and much within-recording autocorrelation. However, only three training runs give noisy fold estimates; omitted hidden state can generate conditional predictive association, and a polynomial library may not match the true equation. Gain does not meet the registered >0.001 criterion.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H2",
+   "result": "mean held-out fractional MSE gain = 0.00471314; folds [-0.01394690, 0.00912731, 0.01895901].",
+   "value": 0.00471314,
+   "alternatives": "Two of three folds improved but one worsened substantially; three recordings provide limited independent replication. Holding out whole runs limits leakage/overfit and controls other observed state variables, but latent common drivers or nonlinear form mismatch may explain residual predictive gain and this is not proof of direct causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H3",
+   "result": "mean held-out fractional MSE gain = -0.00203667; folds [-0.00840662, -0.00171621, 0.00401282].",
+   "value": -0.00203667,
+   "alternatives": "Blocked holdout addresses overfit and within-run autocorrelation, but only three folds and an imperfect polynomial model mean a true effect could be missed. This prediction test does not establish absence of a direct edge.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H4",
+   "result": "mean held-out fractional MSE gain = -0.00325102; folds [-0.00595668, -0.00245208, -0.00134430].",
+   "value": -0.00325102,
+   "alternatives": "All three held-out runs worsen when u3 terms are added, giving consistent evidence against predictive utility in this library. Limited runs, hidden-state confounding and polynomial misspecification mean this cannot refute existence of a direct causal effect in general.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H5",
+   "result": "mean held-out fractional MSE gain = -0.00030405; folds [0.00046465, 0.00074599, -0.00212278].",
+   "value": -0.00030405,
+   "alternatives": "Observed held-out performance varies across recordings and gains are tiny; blocked holdout reduces overfit but three independent runs give limited power, and a hidden driver or model misspecification remains possible. The registered meaningful predictive gain was not reached.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H6",
+   "result": "mean held-out fractional MSE gain = 0.00398444; folds [-0.02142761, 0.01666389, 0.01671704].",
+   "value": 0.00398444,
+   "alternatives": "The gain is concentrated in two runs and one fold has a notable loss; only three runs are available. Holding out whole recordings and conditioning on other observed state variables controls overfit and observed confounding, but a latent driver and noisy derivative targets could produce this association; it is predictive support, not definitive causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A quadratic autonomous polynomial vector field predicts one-step changes better than a linear vector field across independent runs.",
+   "prediction": "Leave-one-recording-out fractional squared-error reduction averaged across all outputs and held-out recordings for degree-2 over degree-1 derivative regressions exceeds 0.002.",
+   "test_plan": "Fit linear and full quadratic instantaneous-state polynomial regressions to finite-difference derivatives, leave one of the three recordings out at a time, score each held-out run, average the per-output MSE reduction normalized by its held-run derivative variance.",
+   "statistic": "mean held-out fractional MSE reduction (linear to quadratic)",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "degree_test.py",
+   "hypothesis_id": "H7",
+   "result": "Mean held-out fractional MSE reduction from linear to quadratic = -0.0008167612. Fold gains: recording 0 [-0.0078352,-0.0108292,0.0022738]; recording 1 [-0.0033631,0.0011978,0.0023728]; recording 2 [-0.0005898,0.0023223,0.0070996].",
+   "value": -0.0008167611819982908,
+   "alternatives": "Whole-recording holdout controls overfitting on individual trajectories, but only three folds and noisy finite differences limit power. Quadratic terms may be useful in specific regions or with omitted basis functions; result only rejects the pre-registered >0.002 average predictive advantage and does not show exact linearity.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The linear conditional effect of u2 on the instantaneous change of u1 is positive and nonzero after controlling for u1 and u3.",
+   "prediction": "A Newey-West HAC Wald test on the pooled finite-difference linear regression will give a two-sided p-value below 0.01 for the u2 coefficient in the u1 equation.",
+   "test_plan": "Fit d(u1)/dt on an intercept and all three current states, compute heteroskedasticity/autocorrelation-consistent covariance with Bartlett lag window 50 separately within recordings, and test the u2 coefficient using normal approximation.",
+   "parent": "H2",
+   "statistic": "HAC two-sided p-value for u2 coefficient in du1/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The linear conditional effect of u3 on the instantaneous change of u2 is negative and nonzero after controlling for u1 and u2.",
+   "prediction": "A Newey-West HAC Wald test on the pooled finite-difference linear regression will give a two-sided p-value below 0.01 for the u3 coefficient in the u2 equation.",
+   "test_plan": "Fit d(u2)/dt on an intercept and all three current states, compute heteroskedasticity/autocorrelation-consistent covariance with Bartlett lag 50 separately within recordings, and test the u3 coefficient using normal approximation.",
+   "parent": "H6",
+   "statistic": "HAC two-sided p-value for u3 coefficient in du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 1,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "hac_test.py",
+   "hypothesis_id": "H8",
+   "result": "u2 coefficient in du1/dt = 0.186026457, HAC SE 0.025058813, z=7.423594, two-sided p=1.13984101722e-13 (Bartlett HAC lag 50).",
+   "value": 1.13984101722e-13,
+   "alternatives": "HAC covariance with a 5-time-unit window reduces false precision from short-memory autocorrelation and the model conditions on the other two observed states. However, persistent/unobserved common drivers and model misspecification can still produce this noncausal conditional association; only three independent recordings are available and the normal asymptotic p-value is approximate.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "hac_test.py",
+   "hypothesis_id": "H9",
+   "result": "u3 coefficient in du2/dt = -0.247072829, HAC SE 0.025230689, z=-9.792552, two-sided p=1.21197807261e-22 (Bartlett HAC lag 50).",
+   "value": 1.21197807261e-22,
+   "alternatives": "HAC covariance with a 5-time-unit window reduces false precision from short-memory autocorrelation and the model conditions on the other two observed states. However, persistent/unobserved common drivers and model misspecification can still produce this noncausal conditional association; only three independent recordings are available and the normal asymptotic p-value is approximate.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Use the pooled affine vector field as the primary equation: quadratic polynomial terms failed the pre-registered whole-recording predictive comparison, while the affine coefficients are interpretable and several cross-effects are consistent across runs. Give highest graph confidence to u2\u2192u1 and u3\u2192u2, which have both blocked-CV predictive support and autocorrelation-robust conditional coefficients. Keep the other directed pairs in the ranked graph with lower confidence rather than claiming their absence; the screening tests did not establish causal absence. Clamp one-step predictions at the observed positive floor as concentrations are strictly positive and recordings reach 0.001.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "I will continue from O1 and the prior supported edge evidence, not repeat the data report. The earlier edge screen was predictive and the absence claims were not existence tests. I will use HAC conditional-effect tests for the four unresolved directions, treating these as tests of linear effects rather than proof of edge absence. I will also evaluate compact alternate equation forms by leave-one-recording-out training CV before changing the submitted model.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H10",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The linear conditional effect of u1 on the instantaneous change of u2 is nonzero after controlling for u2 and u3.",
+   "prediction": "The two-sided Bartlett-HAC p-value for the u1 coefficient in du2/dt is below 0.01.",
+   "test_plan": "Fit pooled affine regressions for each target on a constant and all three current states, with recording boundaries respected; calculate Bartlett HAC covariance with lag 50 within recordings, then test the source coefficient.",
+   "rival": "H1",
+   "statistic": "HAC two-sided p-value for u1 coefficient in du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "The coefficient could reflect a latent common driver or a nonlinear/misspecified conditional mean; measured-state adjustment and within-recording HAC handle measured confounders and short autocorrelation but cannot rule out latent confounding.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H11",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The linear conditional effect of u1 on the instantaneous change of u3 is nonzero after controlling for u2 and u3.",
+   "prediction": "The two-sided Bartlett-HAC p-value for the u1 coefficient in du3/dt is below 0.01.",
+   "test_plan": "Fit pooled affine regressions for each target on a constant and all three current states, with recording boundaries respected; calculate Bartlett HAC covariance with lag 50 within recordings, then test the source coefficient.",
+   "rival": "H3",
+   "statistic": "HAC two-sided p-value for u1 coefficient in du3/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "The coefficient could reflect a latent common driver or a nonlinear/misspecified conditional mean; measured-state adjustment and within-recording HAC handle measured confounders and short autocorrelation but cannot rule out latent confounding.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H12",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The linear conditional effect of u3 on the instantaneous change of u1 is nonzero after controlling for u1 and u2.",
+   "prediction": "The two-sided Bartlett-HAC p-value for the u3 coefficient in du1/dt is below 0.01.",
+   "test_plan": "Fit pooled affine regressions for each target on a constant and all three current states, with recording boundaries respected; calculate Bartlett HAC covariance with lag 50 within recordings, then test the source coefficient.",
+   "rival": "H4",
+   "statistic": "HAC two-sided p-value for u3 coefficient in du1/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "The coefficient could reflect a latent common driver or a nonlinear/misspecified conditional mean; measured-state adjustment and within-recording HAC handle measured confounders and short autocorrelation but cannot rule out latent confounding.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H13",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The linear conditional effect of u2 on the instantaneous change of u3 is nonzero after controlling for u1 and u3.",
+   "prediction": "The two-sided Bartlett-HAC p-value for the u2 coefficient in du3/dt is below 0.01.",
+   "test_plan": "Fit pooled affine regressions for each target on a constant and all three current states, with recording boundaries respected; calculate Bartlett HAC covariance with lag 50 within recordings, then test the source coefficient.",
+   "rival": "H5",
+   "statistic": "HAC two-sided p-value for u2 coefficient in du3/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "alternatives": "The coefficient could reflect a latent common driver or a nonlinear/misspecified conditional mean; measured-state adjustment and within-recording HAC handle measured confounders and short autocorrelation but cannot rule out latent confounding.",
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T10",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "unresolved_hac.py",
+   "hypothesis_id": "H10",
+   "result": "u1->u2 coef=-0.064704680 se=0.015304886 p=2.36077670767e-05",
+   "value": 2.36077670767e-05,
+   "alternatives": "The partial effect is statistically clear under the affine measured-state model and HAC lag-50 covariance. A latent common driver or nonlinear misspecification can still explain it, so it supports a nonzero conditional linear effect but not an unqualified direct causal edge.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T11",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "unresolved_hac.py",
+   "hypothesis_id": "H11",
+   "result": "u1->u3 coef=0.006229161 se=0.013533230 p=0.645310709166",
+   "value": 0.645310709166,
+   "alternatives": "Failure to reject does not exclude a small or nonlinear effect; the affine HAC test has limited power for those alternatives and latent variables may confound the estimate.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T12",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "unresolved_hac.py",
+   "hypothesis_id": "H12",
+   "result": "u3->u1 coef=-0.070409519 se=0.041203043 p=0.0874800881393",
+   "value": 0.0874800881393,
+   "alternatives": "Failure to reject at the preregistered threshold does not rule out an effect; the estimate is imprecise and latent drivers/nonlinear effects are not resolved.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T13",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "unresolved_hac.py",
+   "hypothesis_id": "H13",
+   "result": "u2->u3 coef=0.046083482 se=0.014762718 p=0.00179863683653",
+   "value": 0.00179863683653,
+   "alternatives": "HAC-adjusted significance supports a conditional linear effect, but autocorrelation is handled approximately and a latent common driver or misspecified functional form can create a partial coefficient; direct causal interpretation remains tentative.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The training-only check found stable 1- and 3-SD rollouts and complete six-pair graph coverage; no equation instability warrants changing the affine vector field, and the prior held-recording quadratic comparison was negative. However, this check cannot judge confidence ranking. I will revise graph scores to put directions with replicated predictive/HAC evidence ahead of the remaining screened-but-inconclusive directions, keep all pairs represented, and rerun the check.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The revised submission matches the episode's earlier VAR(1) validation R\u00b2 of 0.0198, so it provides no evidence-based reason to consume the second submission. Keep the affine model and present uncertainty rather than tuning to the validation scalar.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.0629,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The observed dynamics are approximately affine in the measured state, with u2 positively driving u1 and u3 negatively driving u2. The other observed cross-pairs remain lower-confidence possibilities: the expanded polynomial edge-screening model did not show consistent held-recording gains, while linear coefficients provide preliminary estimates. Equations use the pooled affine finite-difference fit; predictions are clipped at the observed positive floor.",
+   "supported_by": [
+    "H2",
+    "H6",
+    "H8",
+    "H9"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": 0.011495205272111675,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The observed dynamics are moderately predicted by an affine continuous-time vector field fit to within-recording finite differences. Conditional linear evidence supports u2\u2192u1 and u3\u2192u2, while this episode's HAC tests also detect u1\u2192u2 and u2\u2192u3 effects. u1\u2192u3 and u3\u2192u1 remain unresolved; prior predictive screens did not establish their usefulness, but nonsignificance is not treated as proof of absence. Equations are kept affine because the prior leave-one-recording-out quadratic test did not improve prediction; the training check found stable rollouts and all six ordered pairs are ranked in the graph.",
+   "supported_by": [
+    "H2",
+    "H6",
+    "H8",
+    "H9",
+    "H10",
+    "H13"
+   ],
+   "truth": {
+    "graph_auroc": 0.625,
+    "heldout_r2": 0.011495205272111675,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Episode 1 notes\n\n- Data report: 3 train recordings (2500 rows each), 2 validation (2500 each), no missing values, step 0.1. Variables are positive/dimensionless and are strongly autocorrelated (lag-1 about 0.983\u20130.993); values reach the apparent floor 0.001.\n- `report.py` reports ranges, missingness, autocorrelation and lagged correlations. Raw cross-correlations are not enough to infer edges.\n- `edge_test.py`: leave-one-recording-out nested polynomial (degree \u22643) screening for each directed pair, conditioning on the other observed states. Only u2\u2192u1 and u3\u2192u2 crossed the preregistered mean fractional-MSE gain threshold; benefits were uneven across folds. This is predictive support, not a causal identification.\n- `degree_test.py`: quadratic did not beat linear by the preregistered CV threshold (mean gain -0.000817). Favor affine parsimony over adding quadratic terms without held-run evidence.\n- `hac_test.py`: pooled affine finite-difference regression with Bartlett HAC lag 50 gave u2 coefficient in du1/dt = 0.1860 (SE 0.0251, p=1.14e-13), and u3 coefficient in du2/dt = -0.2471 (SE 0.0252, p=1.21e-22). These condition on measured states but latent common drivers remain possible.\n- Submitted affine derivative model with all six directed pairs listed in the graph, strong confidence for u2\u2192u1 and u3\u2192u2, lower for the rest. One-step prediction clips at 0.001. `check` reported change R\u00b2 0.027 at one step and 0.128 at 10 steps; 1-SD/3-SD pushes stayed bounded (largest move 0.15/0.21 data ranges). 12 equation terms, all six graph pairs represented.\n- Submission #1 validation one-step change R\u00b2 = 0.0198, exactly the stated VAR(1) reference. This is modest and no improvement over baseline. The submitted files are `model.py`, `equations.json`, `graph.json`.\n- Next episode: start from these findings/files rather than re-run basic data reporting; investigate whether noise, flooring or latent state limits the affine one-step performance. Recheck changed models with `check`; keep coefficients/equations consistent and rank all six graph pairs. Use second allowed submission only if a training-based revision offers a defensible gain; validation feedback is only scalar and may be uninformative.\n\n## Episode 2\n\n- Continued from O1 and prior hypotheses; did not repeat the report. `unresolved_hac.py` tested conditional affine coefficients with within-recording Bartlett HAC (lag 50). The new conditional linear effects u1\u2192u2 (coef -0.06470, p=2.36e-5; H10) and u2\u2192u3 (coef 0.04608, p=0.00180; H13) were supported. For u1\u2192u3 (p=0.645) and u3\u2192u1 (p=0.0875), existence tests were inconclusive, not refuted. HAC significance does not rule out latent confounding or functional-form misspecification.\n- Prior H2/H6 (held-run predictive), H8/H9 (HAC conditional effects), and H7 (quadratic CV failure) remain important. New graph scores rank u2\u2192u1, u3\u2192u2, u1\u2192u2, u2\u2192u3 above the inconclusive directions; all six pairs stay listed because an omitted pair asserts absence.\n- Re-ran `check`: affine model rollout change R\u00b2 0.027 one-step / 0.128 ten-step; 1-SD/3-SD pushes bounded (max movement 0.15/0.21 data ranges); 12 equation terms and full graph coverage. Graph ranking was revised; second check gave same stable metrics.\n- Episode 2 submission #2 validation R\u00b2 0.0198, matching the stated VAR(1) reference. No further validation-driven tuning or second submission.\n"
+}

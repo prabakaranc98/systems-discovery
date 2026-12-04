@@ -1,0 +1,342 @@
+{
+ "run_id": "20261204-155613-study-chain4-hidden-structured-0.4-32994-m002-g1c1-r0",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04816,
+  "seconds": 188,
+  "observations": 1,
+  "hypotheses": 6,
+  "tests": 6,
+  "decisions": 4,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 3 independent recordings of 2500 samples each (dt=0.1), validation 2\u00d72500; no missing values. Positive variables ranges train u1 0.756\u20132.864, u2 0.001\u20132.118, u3 0.001\u20131.027. Strong lag-1 autocorrelation (~.983\u2013.993); cross-level lag correlations substantial, while pooled contemporaneous change correlations are weak. All appear dimensionless.",
+   "op": ">",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1 positively in the observed dynamics, conditional on contemporaneous u1 and u3.",
+   "prediction": "In a centered finite-difference model of du1/dt on the three current state variables, the coefficient of standardized u2 is positive; its 95% block-bootstrap lower confidence bound exceeds zero.",
+   "test_plan": "Fit linear derivative regression, resample contiguous 100-sample blocks within each training recording, and compute the 2.5th percentile of the u2 coefficient; compare with zero. Also report per-record coefficients to expose instability.",
+   "statistic": "2.5th percentile of block-bootstrap coefficient for standardized u2 in du1/dt",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Standardized u2 coefficient 0.04255; per-recording coefficients 0.03094, 0.04190, 0.05943; 95% block-bootstrap CI [0.02715, 0.05647].",
+   "value": 0.027147233492204298,
+   "alternatives": "State autocorrelation and measurement noise can bias finite-difference regression, and an omitted common driver could associate u2 with du1. Conditioning on u1/u3 and resampling long contiguous blocks addresses state confounding and serial dependence partly, but cannot eliminate an unobserved common cause; same sign in all recordings is supportive but not definitive.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u2 negatively, conditional on u1 and u2.",
+   "prediction": "The coefficient of standardized u3 in linear du2/dt regression has a 95% block-bootstrap upper confidence bound below zero.",
+   "test_plan": "Use centered finite differences, regress du2/dt on intercept and all three standardized contemporaneous states, and bootstrap contiguous blocks of length 100 within each training recording. Criterion is the negative of the 97.5th coefficient percentile being positive.",
+   "statistic": "negative of 97.5th percentile of block-bootstrap standardized-u3 coefficient in du2/dt",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Standardized u3 coefficient -0.04377; per-recording coefficients -0.03456, -0.04756, -0.05154; 95% block-bootstrap CI [-0.05126, -0.03468]. Criterion statistic = 0.03468.",
+   "value": 0.03467600932921338,
+   "alternatives": "An omitted latent common cause, state measurement error, or nonlinear effects could account for the association. Conditioning on u1/u2, same-signed coefficients in independent recordings, and block resampling mitigate but do not remove these alternatives; the linear coefficient is not the complete equation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u3 positively, conditional on u1 and u3.",
+   "prediction": "The coefficient of standardized u2 in linear du3/dt regression has a positive 95% block-bootstrap lower confidence bound.",
+   "test_plan": "Fit centered finite-difference du3/dt on intercept and all current states; bootstrap length-100 contiguous blocks per training recording. Criterion lower 2.5th percentile >0.",
+   "statistic": "2.5th percentile of block-bootstrap standardized-u2 coefficient in du3/dt",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Standardized u2 coefficient 0.02595; per-recording coefficients 0.01522, 0.03050, 0.03590; 95% block-bootstrap CI [0.01784, 0.03450].",
+   "value": 0.017842934890627066,
+   "alternatives": "Finite-difference noise and latent common forcing could create association; regression conditions on u1/u3 and block-bootstrap accounts partly for serial dependence. The consistent sign across three runs is reassuring, but hidden causes and nonlinear state dependence remain possible.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2 negatively, conditional on u2 and u3.",
+   "prediction": "The coefficient of standardized u1 in linear du2/dt regression has a negative 95% block-bootstrap upper confidence bound.",
+   "test_plan": "Centered finite-difference regression of du2/dt on all current states and intercept; bootstrap contiguous 100-observation blocks within each recording. Criterion is minus the upper 97.5th coefficient quantile > 0.",
+   "statistic": "negative of 97.5th percentile of block-bootstrap standardized-u1 coefficient in du2/dt",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H4",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Standardized u1 coefficient -0.04184; per-recording -0.03420, -0.03197, -0.05791; block-bootstrap 95% CI [-0.05273, -0.03238]; criterion statistic 0.03238.",
+   "value": 0.032383538943157826,
+   "alternatives": "An omitted driver common to u1 and du2, measurement noise, or nonlinear coupling can generate this association. Conditioning on other measured variables, consistent sign across recordings and block resampling reduce ordinary confounding/autocorrelation but cannot exclude unobserved confounding.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "Adopt the lowest-complexity linear vector field: degree-1 models generalized better across held-out training recordings than degree 2\u20134 polynomial expansions. Build a one-step model as x + 0.1 f(x), retaining weak untested terms because absence was not established and because they can aid prediction.",
+   "op": ">",
+   "threshold": 0,
+   "program": "cvmodels.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Continue with the two unexamined ordered pairs, u1\u2192u3 and u3\u2192u1, rather than replicating already-supported edges. Use the same conditional centered-derivative setup and recording-stratified block bootstrap so the tests address the remaining direct-edge claims; then fit/validate a compact dynamical model.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly drives u3 positively, conditional on contemporaneous u2 and u3.",
+   "prediction": "The standardized u1 coefficient in a centered finite-difference model of du3/dt has a positive recording-stratified block-bootstrap lower bound.",
+   "test_plan": "Fit linear du3/dt on intercept and all current states; block-bootstrap 100-sample contiguous blocks within each training recording. To account for screening the two remaining edges, use a 98.75% one-sided lower bound (0.0125 quantile); report coefficient and per-record estimates.",
+   "statistic": "1.25th percentile of block-bootstrap standardized-u1 coefficient for du3/dt",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u1 negatively, conditional on contemporaneous u1 and u2.",
+   "prediction": "The standardized u3 coefficient in a centered finite-difference model of du1/dt has a negative recording-stratified block-bootstrap upper bound.",
+   "test_plan": "Fit linear du1/dt on intercept and all current states; block-bootstrap 100-sample contiguous blocks within each training recording. To account for screening the two remaining edges, use a 98.75% one-sided upper bound (0.9875 quantile); report coefficient and per-record estimates.",
+   "statistic": "negative of 98.75th percentile of block-bootstrap standardized-u3 coefficient for du1/dt",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "Pooled standardized coefficient 0.0017417115; per-recording 0.0089085062, -0.0012159594, -0.0006246417; block-bootstrap 98.75% one-sided lower bound -0.0099759555 (quantiles [-0.0099759555, 0.0013132050, 0.0124545191]); criterion statistic -0.0099759555.",
+   "value": -0.009975955532833161,
+   "alternatives": "Block resampling addresses temporal autocorrelation and the recordings show inconsistent signs, but shared unobserved causes or nonlinear effects remain possible. This test only assesses a linear conditional coefficient; failure of its positive-sign bound is not proof that every nonlinear or indirect pathway is absent.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "Pooled standardized coefficient -0.0155699832; per-recording -0.0253308248, -0.0170602020, -0.0044172875; block-bootstrap 98.75% one-sided upper bound 0.0029346273 (quantiles [-0.0326123598, -0.0152608733, 0.0029346273]); criterion statistic -0.0029346273.",
+   "value": -0.002934627283504704,
+   "alternatives": "The coefficient is negative in each recording, but its bootstrap upper bound crosses zero, so the directional existence criterion is unmet. Block resampling handles serial dependence, but three recordings and shared unobserved drivers can still affect inference; nonlinear direct effects are not ruled out by this linear test.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The remaining conditional linear edge tests did not establish positive u1\u2192u3 or negative u3\u2192u1 coefficients; their intervals and per-record signs are uncertain, so I will not treat those as confirmed causal edges or claim their absence. For prediction, retain a compact linear state model: training-recording holdouts favored degree 1 over polynomial degrees 2\u20134 (which generalized worse), and all four supported conditional linear effects stay represented. Keep untested/refuted-screening pairs ranked below these confirmed links rather than omit them.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D4",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the full pooled degree-1 one-step regression already submitted rather than prune the two weak cross-terms: leave-one-recording-out mean change R\u00b2 was 0.01627 for the full model versus 0.01607 when omitting u3\u2192u1 and u1\u2192u3. This small difference is not evidence for those edges, but does not support pruning either. The submitted validation score matched the supplied VAR(1) reference (0.0198), while the training rollout check was stable; no evidence supports spending the second submission on a less predictive polynomial or pruned model.",
+   "op": ">",
+   "threshold": 0,
+   "program": "sparsecv.py and cvmodels.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04816,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The measured system is adequately predicted, at one step, by a parsimonious linear vector field; conditional linear effects support u2\u2192u1, u3\u2192u2, u2\u2192u3 and u1\u2192u2. Tests on the remaining directions did not establish the prespecified signed linear effects, but do not establish absence, so both remain listed with low confidence. Degree-1 models generalized better than higher-degree polynomial models on recording holdouts; current model passed the training stability/rollout check.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": 0.0114928247053571,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Episode 2 notes\n\n## What we learned about this system\n- Conditional, centered finite-difference linear regressions with recording-stratified 100-sample block bootstrap supported u2\u2192u1 positively, u3\u2192u2 negatively, u2\u2192u3 positively, and u1\u2192u2 negatively (H1\u2013H4). They were consistent enough across the three training recordings to meet the one-sided confidence-bound criteria.\n- The remaining signed linear claims were not established: u1\u2192u3 positive had bootstrap 1.25th percentile -0.00998; u3\u2192u1 negative had upper 98.75th percentile 0.00293. These tests do not establish absence or rule out nonlinear effects.\n- A full pooled linear one-step model generalized marginally better in leave-one-recording-out comparison (mean change R\u00b2 0.01627) than removing the two unconfirmed cross-terms (0.01607). Polynomial degrees 2\u20134 generalized worse than degree 1.\n- Submitted full linear model scored validation one-step change R\u00b2 0.0198, equal to the supplied VAR(1) reference. The training check found acceptable rollout/stability.\n\n## What to try next\n- If another opportunity to study this system appears, replicate the four supported edge tests on independent recordings or with a distinct method; test nonlinear conditional effects for the two unresolved pairs before making any absence claim.\n- Improve prediction only with training-recording holdout tests that preserve recording boundaries. The marginal advantage of the full linear model over pruning was tiny, so don't interpret it as causal support.\n- Preserve the written equations/model and use them as a baseline; validation feedback was limited to a single aggregate score.\n"
+}

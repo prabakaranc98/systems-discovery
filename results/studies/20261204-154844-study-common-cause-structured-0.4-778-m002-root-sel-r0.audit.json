@@ -1,0 +1,299 @@
+{
+ "run_id": "20261204-154844-study-common-cause-structured-0.4-778-m002-root-sel-r0",
+ "system": "common-cause",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 10,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 12,
+  "tested": 12,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 12,
+  "reproduced": 12,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.54,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "fit.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "allhac.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "linear_cv.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "screening.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "screening.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "screening.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "screening.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "robust_hac.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T10",
+    "program": "robust_hac.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T11",
+    "program": "self_hac.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 12,
+  "preregistered": 12,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 7,
+   "refuted": 1,
+   "inconclusive": 4
+  },
+  "supported_with_alternatives": 7,
+  "supported_naming_a_specific_threat": 7,
+  "supported_tests": 7,
+  "test_records_refused": 0,
+  "test_records_accepted": 12,
+  "refusals": {},
+  "supported_claims": 4,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The observed dynamics have reproducible state-dependent drift beyond persistence, with non",
+    "criterion": "pooled leave-one-recording-out increment > 0.05",
+    "tests": [
+     "0.008643 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u2 with a positive linear contribution to its one-step change, conditio",
+    "criterion": "HAC two-sided p-value for conditional u1 < 0.01",
+    "tests": [
+     "1.9252354212549913e-22 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u3 positively, conditional on u1 and current u3.",
+    "criterion": "HAC two-sided p-value for conditional u2 < 0.01",
+    "tests": [
+     "2.1482364859181145e-07 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A simple linear state-dependent drift model generalizes across runs and predicts one-step ",
+    "criterion": "pooled leave-one-recording-out linear in > 0.005",
+    "tests": [
+     "0.01195272007616166 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly contributes a nonzero linear term to the conditional one-step change in u1, gi",
+    "criterion": "HAC two-sided p-value for u2 coefficient < 0.01",
+    "tests": [
+     "0.107254357606 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly contributes a nonzero linear term to the conditional one-step change in u2, gi",
+    "criterion": "HAC two-sided p-value for u3 coefficient < 0.01",
+    "tests": [
+     "0.31007071382 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly contributes a nonzero linear term to the conditional one-step change in u3, gi",
+    "criterion": "HAC two-sided p-value for u1 coefficient < 0.01",
+    "tests": [
+     "0.655005053729 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly contributes a nonzero linear term to the conditional one-step change in u1, gi",
+    "criterion": "HAC two-sided p-value for u3 coefficient < 0.01",
+    "tests": [
+     "0.807954348218 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H9",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The positive conditional u1\u2192u2 association from H2 is robust to a substantially different ",
+    "criterion": "maximum two-sided HAC p-value over lags  < 0.01",
+    "tests": [
+     "3.34137428947e-21 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H10",
+    "parent": "H3",
+    "rival": null,
+    "claim": "The positive conditional u2\u2192u3 association from H3 is robust to a substantially different ",
+    "criterion": "maximum two-sided HAC p-value over lags  < 0.01",
+    "tests": [
+     "2.54194460605e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H11",
+    "parent": null,
+    "rival": null,
+    "claim": "Each observed variable has a nonzero conditional self-effect on its own next-step change a",
+    "criterion": "maximum two-sided HAC p-value across u1\u2192 < 0.01",
+    "tests": [
+     "1.74429908774e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H12",
+    "parent": "H4",
+    "rival": null,
+    "claim": "Excluding four weak cross-variable terms (u2\u2192u1, u3\u2192u1, u3\u2192u2, u1\u2192u3) while retaining the ",
+    "criterion": "LOO pooled increment R\u00b2 sparse model min > 0",
+    "tests": [
+     "0.00018753106402 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,227 @@
+{
+ "run_id": "20261204-155613-study-chain4-hidden-structured-0.4-32993-m002-g1c2-r0",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 22,
+  "failed": 4,
+  "timed_out": 0,
+  "failure_rate": 0.182
+ },
+ "scripts": 8,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 8,
+  "tested": 8,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.54,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "prediction_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "screen_remaining.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "screen_remaining.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "screen_remaining.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "screen_remaining.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "nonlinear_cv.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 8,
+  "preregistered": 8,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 3
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 8,
+  "refusals": {},
+  "supported_claims": 3,
+  "supported_claims_correct": 1,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives the next-step change in u1, beyond the other observed state variables.",
+    "criterion": "95% bootstrap lower bound of normalized  > 0",
+    "tests": [
+     "0.00845689 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives the next-step change in u2, beyond u1 and u2.",
+    "criterion": "95% bootstrap lower bound of normalized  > 0",
+    "tests": [
+     "0.00920794 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The current observed state has repeatable predictive information for one-step changes beyo",
+    "criterion": "pooled leave-one-recording-out R\u00b2 of lin > 0.01",
+    "tests": [
+     "0.01681260679648322 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly predicts the next-step change in u2 beyond u2 and u3.",
+    "criterion": "one-sided 95% block-bootstrap lower boun > 0",
+    "tests": [
+     "0.000175993 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly predicts the next-step change in u3 beyond u1 and u2.",
+    "criterion": "one-sided 95% block-bootstrap lower boun > 0",
+    "tests": [
+     "-0.000386316 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly predicts the next-step change in u3 beyond u1 and u3.",
+    "criterion": "one-sided 95% block-bootstrap lower boun > 0",
+    "tests": [
+     "-0.001184513 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly predicts the next-step change in u1 beyond u1 and u2.",
+    "criterion": "one-sided 95% block-bootstrap lower boun > 0",
+    "tests": [
+     "-0.001608722 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": "H3",
+    "rival": null,
+    "claim": "A regularized quadratic state-to-change model predicts one-step changes better across inde",
+    "criterion": "LO-recording pooled R\u00b2(quadratic ridge)  > 0.005",
+    "tests": [
+     "-0.001194144 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

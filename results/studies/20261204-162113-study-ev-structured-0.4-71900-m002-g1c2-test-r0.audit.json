@@ -1,0 +1,189 @@
+{
+ "run_id": "20261204-162113-study-ev-structured-0.4-71900-m002-g1c2-test-r0",
+ "system": "ev",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 23,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.13
+ },
+ "scripts": 13,
+ "exploratory_scripts": 13,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": [
+   "observe.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 28,
+    "reproduced_share": 0.61,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_current_speed.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_current_voltage.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_current_soc.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.6,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_speed_current.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_polynomial.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.85,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_quadratic.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.85,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 3,
+  "supported_claims_correct": 3,
+  "refuted_claims": 1,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Current at t carries incremental predictive information about speed change at t\u2192t+1, beyon",
+    "criterion": "held-out \u0394speed R\u00b2(full) minus R\u00b2(withou > 0.005",
+    "tests": [
+     "0.3387511392518928 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Current at t incrementally predicts one-second voltage change beyond voltage and the other",
+    "criterion": "held-out \u0394voltage R\u00b2(full) minus R\u00b2(with > 0.005",
+    "tests": [
+     "0.15300275518114148 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current incrementally predicts the next SOC change, consistent with SOC responding",
+    "criterion": "held-out \u0394SOC R\u00b2(full) minus R\u00b2(without  > 1e-05",
+    "tests": [
+     "4.944514767779573e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "speed_kmh at t incrementally predicts \u0394current_a at t\u2192t+1 conditional on current and the o",
+    "criterion": "held-out \u0394current R\u00b2(full) minus R\u00b2(with > 0.005",
+    "tests": [
+     "0.0013737427004973934 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Adding standardized squared and cubed state-level features to ridge prediction improves th",
+    "criterion": "mean held-out R\u00b2(degree 3) minus mean he > 0.003",
+    "tests": [
+     "0.007456665280491603 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H5",
+    "rival": null,
+    "claim": "Degree-2 ridge expansion improves held-out macro one-step \u0394R\u00b2 over linear ridge by more th",
+    "criterion": "mean held-out R\u00b2(degree 2) minus mean he > 0.003",
+    "tests": [
+     "0.004639703711096677 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

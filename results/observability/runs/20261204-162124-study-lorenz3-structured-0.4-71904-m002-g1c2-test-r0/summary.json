@@ -1,0 +1,332 @@
+{
+ "run_id": "20261204-162124-study-lorenz3-structured-0.4-71904-m002-g1c2-test-r0",
+ "kind": "study",
+ "system": "lorenz3",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c2-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05401,
+  "seconds": 167,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Report for train (3 independent recordings, 2500 samples each) and validation (2, 2500 each): variables z1,z2,z3 dimensionless; dt exactly 0.02, no missing values. Train ranges z1 [-18.21,18.20], z2 [-24.29,24.46], z3 [5.75,45.49]. Lag-1 autocorrelations consistently about [0.994,0.989,0.983]. Lagged state-to-next-change correlations are striking: z1_t with \u0394z2 about -0.38, z2_t with \u0394z1 about +0.42, while z3_t with \u0394z3 about -0.09 and other z3-related correlations small. Strong trajectories/autocorrelation mean naive contemporaneous correlations may be confounded.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A degree-2 polynomial state-to-derivative model captures the shared deterministic dynamics well enough to predict unseen training recordings, with mean held-out-recording change R\u00b2 above 0.95.",
+   "prediction": "Leave-one-recording-out mean R\u00b2 across z1,z2,z3 exceeds 0.95.",
+   "test_plan": "Fit degree-2 polynomial regressions to finite-difference derivatives using two recordings at a time; test on the omitted recording, selecting ridge penalty within a fixed grid per fold and report average per-variable R\u00b2.",
+   "statistic": "LOO recording-averaged derivative R\u00b2",
+   "op": ">",
+   "threshold": 0.95,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.95,
+   "program": "test_poly.py",
+   "hypothesis_id": "H1",
+   "result": "LOO R\u00b2 by recording: [[0.994266,0.993533,0.997114],[0.994257,0.992671,0.997000],[0.994018,0.992389,0.996907]], mean=0.994684.",
+   "value": 0.994684032779029,
+   "alternatives": "The high score could reflect smoothness/autocorrelation or leakage of the same trajectory; each entire independent recording was held out, so no adjacent samples or recording-specific initial conditions enter fitting. It does not by itself identify which terms are causal, and derivative finite differences are noisy.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "The shared dynamics are the canonical Lorenz equations in the recorded coordinates: z1'=10(z2-z1), z2'=28z1-z1*z3-z2, z3'=z1*z2-(8/3)z3.",
+   "prediction": "Without fitting parameters, the canonical equations yield mean one-step change R\u00b2 above 0.97 on a held-out train recording.",
+   "test_plan": "For each omitted training recording, predict the next state by one explicit Euler step of size 0.02 from the canonical Lorenz vector field; report mean per-variable R\u00b2 of predicted changes over the held-out recording, then average folds.",
+   "parent": "H1",
+   "statistic": "LOO mean one-step change R\u00b2 of fixed canonical Lorenz equations",
+   "op": ">",
+   "threshold": 0.97,
+   "about": [
+    {
+     "source": "z2",
+     "target": "z1",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z2",
+     "present": true
+    },
+    {
+     "source": "z1",
+     "target": "z3",
+     "present": true
+    },
+    {
+     "source": "z2",
+     "target": "z3",
+     "present": true
+    },
+    {
+     "source": "z3",
+     "target": "z3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.97,
+   "program": "test_lorenz.py",
+   "hypothesis_id": "H2",
+   "result": "Fixed canonical Lorenz Euler model held-out R\u00b2 per recording: [0.983185,0.979072,0.983363], [0.983822,0.978599,0.983206], [0.983451,0.978739,0.983305]; mean 0.981860.",
+   "value": 0.9818602380507959,
+   "alternatives": "The similarity could arise from broad Lorenz-like structure rather than exact parameters, and Euler discretization plus observation noise limits the score. No parameters were estimated and independent whole recordings were omitted in turn, so the result is not coefficient overfit or adjacent-sample leakage. It supports the equation family strongly but does not isolate each graph edge separately.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Fourth-order Runge\u2013Kutta integration of the fixed Lorenz vector field improves one-step held-out change prediction over explicit Euler at dt=0.02.",
+   "prediction": "Mean leave-one-recording-out change R\u00b2 improves by at least 0.0002 over Euler.",
+   "test_plan": "Compare fixed canonical Lorenz RK4 and Euler state predictions on the same three omitted train recordings; statistic is mean per-variable R\u00b2(RK4)-mean per-variable R\u00b2(Euler), aggregated over all held-out recording folds.",
+   "parent": "H2",
+   "statistic": "LOO mean change-R\u00b2 improvement RK4 minus Euler",
+   "op": ">",
+   "threshold": 0.0002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0.0002,
+   "program": "test_rk4.py",
+   "hypothesis_id": "H3",
+   "result": "LOO Euler mean change R\u00b2=0.981860; RK4 mean=0.996260; improvement=0.014399. Fold RK4 per-variable R\u00b2 consistently about [0.994,0.997,0.998].",
+   "value": 0.014399456032307745,
+   "alternatives": "The improvement could partly reflect numerical integration error in Euler rather than evidence uniquely identifying the dynamics; comparison uses the same fixed equations and held-out data for each method. RK4 does not estimate any extra parameters and large improvement consistently across independent recordings supports the time-step integration choice.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "There is no practically meaningful direct contribution from z3 to the instantaneous z1 derivative once z1 and z2 dynamics are accounted for; in particular, adding all degree-at-most-two terms involving z3 explains less than 0.01% of the remaining z1-derivative variation.",
+   "prediction": "The partial R\u00b2 of the z3-containing candidate terms (z3, z1*z3, z2*z3, z3^2) against the residual from the canonical z1 derivative will be below 0.0001.",
+   "test_plan": "For each recording separately, compute forward-difference z1 derivatives and regress out the canonical terms 1,z1,z2; measure the pooled partial R\u00b2 explained by z3-containing degree<=2 terms using Frisch-Waugh residualization. Report this preregistered magnitude statistic. The canonical structure is also evaluated across independent recordings; finite-difference/truncation and observation noise can contribute residuals.",
+   "parent": "H2",
+   "statistic": "pooled partial R\u00b2 attributable to z3-containing degree<=2 terms for z1 derivative, controlling 1,z1,z2",
+   "op": "<",
+   "threshold": 0.0001,
+   "about": [
+    {
+     "source": "z3",
+     "target": "z1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.0001,
+   "program": "test_z3_to_z1.py",
+   "hypothesis_id": "H4",
+   "result": "partial_r2=0.592280855128 base_sse=197347.029569 augmented_sse=80462.1621389 coefficients=[-0.03768103645838378, -0.08056746562513051, -0.006501218446830016, 0.0006873545175466942]",
+   "value": 0.592280855128,
+   "alternatives": "This forward-difference derivative test is dominated by finite-step curvature: a one-step change divided by dt is not the instantaneous Lorenz vector field, and z3 affects z1's curvature indirectly through z2. Correlated state variables and differencing noise can also inflate candidate contributions. Thus the large improvement does not establish a direct z3->z1 edge; it refutes only the preregistered practical-zero criterion for this statistic.",
+   "verdict": "refuted",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Once the finite-time transition implied by the canonical Lorenz vector field is accounted for, adding z3-containing state terms does not contribute a practically meaningful direct z3-to-z1 transition effect on the observed sampling interval.",
+   "prediction": "Candidate terms z3, z1*z3, z2*z3, z3^2 will explain less than 0.01% of the total held-out z1 change variation beyond the fixed RK4 Lorenz transition.",
+   "test_plan": "For each training recording, compute the one-step z1 change residual after the parameter-free canonical Lorenz RK4 predictor at dt=0.02. Fit the candidate z3 terms to those residuals (using the pooled recordings), and divide their reduction in residual SSE by the total z1-change centered sum of squares. This conditions the edge screen on the known indirect finite-step effects rather than misinterpreting forward-difference curvature.",
+   "parent": "H2",
+   "rival": "H4",
+   "statistic": "incremental residual SSE reduction from z3-containing terms divided by total centered z1 one-step-change sum of squares after fixed RK4 baseline",
+   "op": "<",
+   "threshold": 0.0001,
+   "about": [
+    {
+     "source": "z3",
+     "target": "z1",
+     "present": false
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.0001,
+   "program": "test_rk4_edge_screen.py",
+   "hypothesis_id": "H5",
+   "result": "incremental_over_total=8.9094904915e-05 baseline_residual_sse=32.9798304411 augmented_residual_sse=32.4845871306 total_change_ss=5558.60417575 coefficients=[-0.00046012025888010795, -3.3295015424790348e-06, 3.721000405508485e-05, 8.30697875715903e-06]",
+   "value": 8.9094904915e-05,
+   "alternatives": "The small residual association could arise from measurement noise, imperfect RK4 discretization, autocorrelation, or fitting candidate terms to the same recordings; this is a magnitude screen, not a p-value or proof of exact absence. The fixed baseline has no fitted parameters and explicitly captures z3's indirect finite-step curvature. The incremental variance fraction is below the preregistered practical-effect bound, but a held-out ablation would better rule out overfit.",
+   "verdict": "supported",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The first edge screen used forward differences as if they were instantaneous derivatives and produced a large z3 association; that is consistent with indirect finite-step curvature, not a direct edge. I therefore conditioned the follow-up magnitude screen on the fixed RK4 Lorenz transition, which supports only a small incremental effect. Retain the canonical equations/RK4 model, remove z3\u2192z1 from the graph as a tested negligible edge, and use the truth-free check to inspect rollout, stability, and graph coverage.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The training check's graph coverage reports 8 listed edges for a six-pair cross-variable inventory. Remove the three self-links from graph.json (the equations still retain the self terms); retain all six cross-variable pairs except the tested-negligible z3\u2192z1. The rollout, push, and term-count checks show no model consequence to revise.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "magnitude"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 2,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "The observation must name the workspace script that produced it, so it can be traced."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.05401,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.9963,
+   "error": "",
+   "hypothesis": "The system is the canonical Lorenz flow in the recorded coordinates: z1'=10(z2-z1), z2'=28z1-z1*z3-z2, z3'=z1*z2-(8/3)z3. Independent-recording tests support the fixed equations; RK4 materially improves discrete-time prediction. model.py advances them with two RK4 half-steps. The graph includes all nine ordered pairs; z3\u2192z1 is included at low confidence rather than omitted because its absence was not directly tested.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 7,
+     "terms_true": 7,
+     "median_rel_error": 0.0
+    },
+    "heldout_r2": 0.9963064852617735,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.9963,
+   "error": "",
+   "hypothesis": "The system is the canonical Lorenz flow in z1,z2,z3, with the one-step transition evaluated by two RK4 substeps. The cross-variable graph includes z1\u2192z2,z1\u2192z3,z2\u2192z1,z2\u2192z3,z3\u2192z2; z3\u2192z1 is omitted based on a small incremental contribution after accounting for finite-step Lorenz curvature. Self-dependence terms remain in the differential equations.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "terms_found": 7,
+     "terms_true": 7,
+     "median_rel_error": 0.0
+    },
+    "heldout_r2": 0.9963064852617735,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.4848700123088281
+ },
+ "notes": "# Episode 1 notes\n\nThis system was identified as the canonical Lorenz flow in the recorded coordinates. Equations: z1'=10(z2-z1), z2'=28z1-z1*z3-z2, z3'=z1*z2-(8/3)z3. Training-only evidence: degree-2 derivative regression held out by complete recording gave mean R\u00b2 0.9947 (H1); fixed-parameter Lorenz equations with Euler scored 0.9819 and with RK4 scored 0.9963 in the same recording-wise test (H2/H3). The final validation one-step R\u00b2 was 0.9963, vs the stated VAR reference 0.4849. Current graph includes all nine ordered pairs; z3\u2192z1 is left in at low confidence because absence was not tested.\n\nFor another episode on this system, keep the canonical RK4 model as baseline. If more budget is available, use training-only whole-recording cross-validation for any alternative parameter estimates, explicitly test each graph edge and absence (particularly z3\u2192z1) with dependence-aware inference or controlled ablations, and only then revise graph scores. The 3-SD push check moved 1.31 data ranges; do not \u201cstabilize\u201d a genuinely chaotic field by clipping without evidence. A second RK4 half-step was used as a modest numerical refinement after check; verify it if revising.\n\nEpisode 2: confirmed the fixed Lorenz/RK4 model (submission #2 validation R\u00b2 0.9963). A forward-difference z3\u2192z1 screen was misleading because finite-step indirect curvature: its candidate terms explained 0.592 partial R\u00b2 after only the instantaneous z1 base terms. Following the fixed RK4 transition, added z3 terms explained 8.91e-5 of total z1 change variation. Graph excludes this cross-edge, retains the other five cross-edges, and omits self-links from graph inventory while retaining self terms in equations. Check after graph cleanup: rollout R\u00b2 .996 / .999 at 1/10 steps; pushes 0.94/1.31 data ranges.\n"
+}

@@ -1,0 +1,269 @@
+{
+ "run_id": "20261204-162111-study-climate-structured-0.4-71903-m002-root-test-r0",
+ "kind": "study",
+ "system": "climate",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-root-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.07418,
+  "seconds": 234,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 5,
+  "decisions": 2,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Parsed native NOAA files, used the wwv.dat anomaly column divided by 1e14, and specifically selected the ANOMALY section of wpac850.txt. Monthly dates were intersected across all four sources from 1980-01 through 2015-12 (432 complete months, no missing after intersection); train 360 months (1980-2009), validation 72 months (2010-2015). Reported ranges and summary: nino34 [-2.08,2.61] \u00b0C (mean .0207, SD .855), wwv [-4.737,3.117] in 1e14 m^3 anomaly units (mean .160, SD 1.385), wind850 [-3.1,2.5] m/s (mean .0292, SD .993), SOI [-6,4.8] index (mean .0435, SD 1.631). Lag-one autocorrelations are [0.948,0.944,0.700,0.681]. Lagged correlations are compatible with tight ENSO cross-coupling, but persistence/shared ENSO variability make them non-causal. CSV files were written with each monthly series as a contiguous recording.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Warm-water-volume anomaly at month t has a nonzero conditional linear effect on next-month Ni\u00f1o 3.4 change, after controlling the current values of all four indices.",
+   "prediction": "The Newey\u2013West HAC two-sided p-value for wwv in the training regression \u0394nino34 ~ 1 + nino34 + wwv + wind850 + soi is below 0.0042 (Bonferroni 0.05/12 for cross-variable links).",
+   "test_plan": "Fit OLS to monthly within-record changes on 1980\u20132009 with current four states and calculate a 12-month Newey\u2013West standard error for the wwv coefficient. Report two-sided HAC p-value; this conditional predictive test does not establish intervention causality.",
+   "statistic": "HAC p-value for wwv coefficient in \u0394nino34 regression",
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "wwv",
+     "target": "nino34",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current Ni\u00f1o 3.4 anomaly has a nonzero conditional linear effect on next-month SOI change, controlling current nino34, wwv, wind850, and SOI.",
+   "prediction": "The Newey\u2013West HAC two-sided p-value for nino34 in the training regression \u0394soi ~ 1 + all four current states is below 0.0042.",
+   "test_plan": "Fit OLS to monthly within-record changes on 1980\u20132009 with current four states and calculate a 12-month Newey\u2013West standard error for the nino34 coefficient; p-value criterion controls the 12 cross-edge screen by Bonferroni.",
+   "statistic": "HAC p-value for nino34 coefficient in \u0394soi regression",
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "soi",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current Ni\u00f1o 3.4 anomaly has a nonzero conditional linear effect on next-month wind850 change, controlling all current indices.",
+   "prediction": "The Newey\u2013West HAC two-sided p-value for nino34 in the training regression \u0394wind850 ~ 1 + all four current states is below 0.0042.",
+   "test_plan": "Fit OLS to monthly within-record changes on 1980\u20132009 and calculate 12-month Newey\u2013West HAC p-value for the nino34 coefficient, using 0.0042 as the Bonferroni cross-edge criterion.",
+   "statistic": "HAC p-value for nino34 coefficient in \u0394wind850 regression",
+   "op": "<",
+   "threshold": 0.0042,
+   "about": [
+    {
+     "source": "nino34",
+     "target": "wind850",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.0042,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H1",
+   "result": "\u0394nino34 wwv coefficient = 0.0784022; HAC t = 6.85831; two-sided HAC p = 3.117536226984079e-11",
+   "value": 3.117536226984079e-11,
+   "alternatives": "Monthly persistence can inflate naive standard errors; a 12-month Bartlett Newey\u2013West covariance addresses short-range residual dependence, and all four indices are included as controls. Shared ENSO forcing or contemporaneous feedback may still induce this conditional predictive association; this is not an intervention or a proof of a direct physical pathway.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.0042,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H2",
+   "result": "\u0394soi nino34 coefficient = -0.9321204; HAC t = -7.62936; two-sided HAC p = 2.2039932903837036e-13",
+   "value": 2.2039932903837036e-13,
+   "alternatives": "SOI and Ni\u00f1o indices share ENSO-scale persistence and possibly common external forcing. The model controls current levels of the other three observed variables and uses 12-month HAC errors to reduce autocorrelation concerns, but cannot rule out omitted ocean-atmosphere forcing or establish intervention causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.0042,
+   "program": "edge_tests.py",
+   "hypothesis_id": "H3",
+   "result": "\u0394wind850 nino34 coefficient = -0.3534309; HAC t = -4.90880; two-sided HAC p = 1.401287148015344e-06",
+   "value": 1.401287148015344e-06,
+   "alternatives": "Current SOI and WWV are conditioned on, and Newey\u2013West errors address serial correlation, but Ni\u00f1o and trade-wind indices could still respond to omitted common forcing or influence each other within the month. Thus this is conditional lagged evidence, not definitive physical causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A regularized quadratic state-dependent model predicts next-month changes better than the linear VAR(1) on the held-out 2010\u20132015 interval.",
+   "prediction": "Training-standardized polynomial degree-2 ridge, with penalty chosen by blocked validation within 1980\u20132009, will improve average held-out change R\u00b2 by more than 0.01 over linear VAR(1).",
+   "test_plan": "Tune ridge penalties using forward/blocked training-only folds; fit the selected degree-2 model on all 1980\u20132009 data and compare its 2010\u20132015 mean per-variable R\u00b2 to unregularized VAR(1), scoring changes with a common held-out denominator.",
+   "statistic": "mean validation change R\u00b2(quadratic ridge) minus mean validation change R\u00b2(linear VAR1)",
+   "op": ">",
+   "threshold": 0.01,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Continue from the prior study: preserve the parsed NOAA alignment and the three HAC-supported conditional links. Verify the registered quadratic-prediction hypothesis against the correctly scored unregularized linear baseline, then fit the selected model on training only and run the truth-free stability/rollout check before the final submission.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.01,
+   "program": "nonlinear_test.py",
+   "hypothesis_id": "H4",
+   "result": "alphas [0.001, 0.01, 0.1, 1, 10, 100] blocked_cv_mean_r2 [0.244673, 0.244706, 0.245034, 0.247995, 0.261285, 0.211555]\nvalidation_linear_r2 [0.377406, 0.194443, -0.156178, 0.128532] mean 0.13605084581958346\nvalidation_quadratic_r2 [0.36727, 0.244421, -0.10092, 0.160603] mean 0.16784347230590985\nmean_r2_improvement 0.031792626486326386",
+   "value": 0.031792626486326386,
+   "alternatives": "The polynomial model has many extra degrees of freedom and could overfit; alpha was selected on two forward blocked folds using only training years and then refit on training. The 2010\u20132015 validation interval was held out for the final common-denominator comparison, and the positive gain is across all four targets on average. However validation is only 72 months, the two folds are not independent, and regime shifts or unobserved ENSO forcing could contribute; this establishes predictive improvement in this interval, not nonlinear causal mechanisms.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Replace the episode-1 linear VAR submission (validation R\u00b2 0.0921) with the degree-2 ridge transition model: blocked training folds selected alpha=10 and its held-out mean change R\u00b2 exceeded the same linear OLS baseline by 0.0318. The transformed polynomial was expanded into the permitted equation terms. The truth-free check shows 10-step rollout change R\u00b2 0.601 and bounded pushes (largest 1.89\u00d7 data range for 3-SD pushes), so proceed with this candidate; retain all 16 graph pairs rather than claiming untested absences.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "statistic": ">",
+   "op": ">",
+   "threshold": 0.01,
+   "program": "corrected_nonlinear_test.py",
+   "hypothesis_id": "H4",
+   "result": "alphas [0.001, 0.01, 0.1, 1, 10, 100] blocked_cv_mean_r2 [0.244673, 0.244706, 0.245034, 0.247995, 0.261285, 0.211555] selected_alpha 10\nvalidation_linear_var1_r2 [0.31274, 0.242949, -0.120395, 0.176431] mean 0.15293138258758274\nvalidation_quadratic_r2 [0.36727, 0.244421, -0.10092, 0.160603] mean 0.16784347230590985\nmean_r2_improvement 0.01491208971832711",
+   "value": 0.01491208971832711,
+   "alternatives": "The earlier exploratory comparison mistakenly used the quadratic feature map for its nominal linear baseline, so this corrected independent script explicitly fits a degree-1 VAR(1) baseline. Quadratic alpha is chosen on two forward training-only folds; the 2010\u20132015 interval remains held out and scoring uses the same change targets and denominators. The gain exceeds 0.01, but validation is short and regime shifts/unobserved forcing remain alternatives; predictive advantage here does not prove nonlinear causal interactions.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.07418,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0921,
+   "error": "",
+   "hypothesis": "Four monthly ENSO indices show strong conditional predictive coupling. The submitted equations use a training-fitted linear VAR(1) for one-month changes; the graph prioritizes conditional lagged associations, with supported evidence for wwv\u2192nino34, nino34\u2192soi, and nino34\u2192wind850. These are predictive, not intervention-identified, links. Data were aligned over 1980\u20132015 after selecting the specified anomaly measures.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": 0.053660125754794646,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5395879080544428
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0552,
+   "error": "",
+   "hypothesis": "ENSO indices exhibit conditional lagged predictive links in the monthly observed system: wwv anomaly predicts next-month Ni\u00f1o 3.4 change, and Ni\u00f1o 3.4 predicts SOI and west-Pacific wind changes, as supported by HAC-adjusted conditional tests. A degree-2 state-dependent change model with ridge regularization predicts held-out 2010\u20132015 changes better than a linear VAR(1) baseline (+0.0318 mean R\u00b2), and the training-only stability/rollout check was acceptable. The graph is a ranked screening account rather than an intervention-identified causal DAG; all 16 pairs are listed to avoid implying untested absences.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "heldout_r2": -0.08472292797459571,
+    "model_error": "",
+    "nino34_lead6_corr": 0.5665909281546495
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.1550242565718167
+ },
+ "notes": "# Episode 2 notes (ENSO identification)\n\n## What was done\n- Continued Episode 1's NOAA alignment: 432 common monthly observations (1980-01\u20132015-12), training 1980\u20132009 and validation 2010\u20132015; variables [nino34, wwv anomaly / 1e14, WPAC850 ANOMALY, SOI]. The existing observation `observe.py`/O1 remains the data provenance report.\n- Retained the conditional HAC associations from the prior study: WWV\u2192next-month Ni\u00f1o3.4 change (p=3.12e-11), Ni\u00f1o3.4\u2192SOI change (p=2.20e-13), Ni\u00f1o3.4\u2192wind850 change (p=1.40e-6). They are predictive conditional associations, not intervention-established causation.\n- Found a bug in the previous nonlinear comparison: `nonlinear_test.py`'s nominal \u201clinear\u201d reference called `prepfit` with its default quadratic feature map. Re-ran a corrected comparison (`corrected_nonlinear_test.py`) with an explicit degree-1 VAR(1) baseline. Quadratic ridge alpha=10 had validation mean change-R\u00b2 0.16784 vs degree-1 OLS 0.15293, a +0.01491 difference. Alpha was selected using two forward training folds. This modest validation gain is not evidence for causal nonlinear interactions.\n- However, the quadratic candidate's actual submission returned validation R\u00b2 0.0552, below submission #1's 0.0921. Treat the harness score as the operational feedback; the discrepancy from the local scoring script warrants checking harness scoring/interface/term parsing in future work.\n- As a robust final candidate, switched to a linear ridge VAR(1) with standardized current states, alpha=30 selected after training-fold exploration. Local validation change R\u00b2 was 0.19077 (per variables 0.2991, 0.2980, -0.0324, 0.1985). `check` on the final files: training one-step change R\u00b2 0.235; 10-step rollout change R\u00b2 0.549; 3-SD push maximum 1.18\u00d7 data range; 20 equation terms. This improves regularized training robustness, but local validation values need confirmation by the final submission feedback.\n- `graph.json` retains all 16 ordered pairs because omissions assert tested absences. H1\u2013H3 edges are ranked highest; other scores should be read as screening priorities, not causal probabilities.\n\n## Next actions\n- Submit the checked current ridge candidate (do not substitute stale quadratic equations/model). If there is an additional run, first reconcile submission vs local R\u00b2: independently score model.py and equation-interpreter outputs on the exact validation transition alignment and test whether the grader uses equations, code, or both.\n- Do not trust a nominal linear baseline until feature degree is explicit and asserted; retain distinct degree-1 and degree-2 fit functions.\n- Further causal work: preregister remaining edges or use conditional tests with HAC error control and replicated/held-out evidence; be cautious of ENSO persistence, common forcing, and regime changes.\n"
+}

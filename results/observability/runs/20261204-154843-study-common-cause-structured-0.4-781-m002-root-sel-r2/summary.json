@@ -1,0 +1,382 @@
+{
+ "run_id": "20261204-154843-study-common-cause-structured-0.4-781-m002-root-sel-r2",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-root-sel-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04753,
+  "seconds": 156,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 2,
+   "refuted": 6,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 rows each and validation 2 of 2500; dt=0.1, all dimensionless, no missing values. Train ranges u1 [-2.992,2.498], u2 [-2.500,3.625], u3 [-1.061,1.277]. Lag-1 autocorrelations are very high (u1/u2 roughly .99, u3 .96-.97); lagged cross-correlations are also substantial. This makes raw cross-correlation confounded by slow dynamics; analyze within-run one-step increments and nonlinear fits.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly influences the instantaneous dynamics of u3 beyond u3 and u2; a source-specific nonlinear term for u1 improves prediction of u3 changes on unseen training recordings.",
+   "prediction": "Leave-one-recording-out derivative prediction R\u00b2 for u3 improves by more than 0.005 when u1 polynomial terms are added to a u2,u3 baseline.",
+   "test_plan": "Fit least-squares models to within-recording one-step derivatives, with polynomial terms up to cubic for each included variable. Compare pooled held-out-recording SSE for target u3 with versus without u1, using identical training folds and a fixed ridge-free basis; report delta held-out R\u00b2.",
+   "statistic": "held-out u3 derivative R\u00b2(full u1,u2,u3) minus R\u00b2(baseline u2,u3)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_edges.py",
+   "hypothesis_id": "H1",
+   "result": "u3 baseline u2,u3 held-out R\u00b2=-0.0004416; adding u1 gives -0.0004585; improvement=-0.0000169 (criterion >0.005 not met).",
+   "value": -1.69215e-05,
+   "alternatives": "The cubic additive basis may miss interactions or oscillatory terms, while recording-to-recording regime differences may mask a real edge; the result is a failed prediction criterion, not evidence of no causal effect. High autocorrelation is partly mitigated by predicting within-recording increments and holding out whole recordings, but only three folds gives limited power.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly influences u3 dynamics beyond u1 and u3.",
+   "prediction": "In within-recording blocked cross-validation, adding a linear u2 term to a linear u1,u3 derivative model improves held-out u3 derivative R\u00b2 by >0.005.",
+   "test_plan": "Use five contiguous held-out folds within each recording; fit ordinary least squares on remaining transitions. Compare u3 derivative prediction R\u00b2 for the u1,u3 baseline and the same model plus u2. All folds are held out as contiguous blocks to reduce adjacent-sample leakage.",
+   "statistic": "blocked-CV u3 derivative R\u00b2(full linear state) - R\u00b2(linear u1,u3 only)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly influences u2 dynamics beyond u2 and u3.",
+   "prediction": "Adding u1 to a linear u2,u3 model improves within-recording blocked-CV prediction R\u00b2 for u2 derivative by >0.005.",
+   "test_plan": "Five contiguous folds per recording, fit linear state regressions excluding each fold, compare pooled held-out u2 derivative R\u00b2 between u2,u3 baseline and u1,u2,u3.",
+   "statistic": "blocked-CV u2 derivative R\u00b2(full linear state) - R\u00b2(linear u2,u3 only)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "baseline u2,u3 R\u00b2=0.001748; adding u1 gives R\u00b2=0.013680; improvement=0.011932.",
+   "value": 0.0119322057,
+   "alternatives": "This is held-out predictive evidence, not intervention evidence; u1 may proxy an unobserved common driver, and state measurement noise and autocorrelation remain. Contiguous within-run folds reduce adjacent-sample leakage, but the random-looking transition noise dominates and no intervention is available.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly influences u2 dynamics beyond u1 and u2.",
+   "prediction": "Adding u3 to a linear u1,u2 model improves within-recording blocked-CV u2 derivative R\u00b2 by >0.001.",
+   "test_plan": "Use five contiguous held-out folds within each recording; compare held-out u2 derivative R\u00b2 of u1,u2 versus u1,u2,u3.",
+   "statistic": "blocked-CV u2 derivative R\u00b2(full linear state) - R\u00b2(linear u1,u2 only)",
+   "op": ">",
+   "threshold": 0.001,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "baseline u1,u2 R\u00b2=0.013743; adding u3 gives R\u00b2=0.013680; improvement=-0.0000627.",
+   "value": -6.27017e-05,
+   "alternatives": "A weak nonlinear u3 effect or proxying hidden variables could be missed by a linear model; this CV result indicates no linear predictive gain at the registered threshold. Contiguous folds curb temporal leakage but do not eliminate common causes.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "base_R2=0.019447913443442322; full_R2=0.022135643067886734; improvement=0.0026877296244444127",
+   "value": 0.0026877296244444127,
+   "alternatives": "The gain is positive but below the pre-registered >0.005 predictive threshold. Five contiguous folds reduce adjacent-step leakage, but autocorrelation, hidden common causes, noisy finite differences, and nonlinear or delayed effects remain; this neither proves nor disproves a small causal effect.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly predicts u1 dynamics beyond u1 and u3 in a linear instantaneous drift model.",
+   "prediction": "Adding u2 improves blocked-CV u1 derivative R\u00b2 by >0.005.",
+   "test_plan": "On each recording, create one-step derivatives and compare models with predictors u1,u3 versus u1,u2,u3 using the existing five contiguous folds. Use held-out pooled derivative R\u00b2 gain.",
+   "statistic": "blocked-CV u1 derivative R\u00b2(full)-R\u00b2(u1,u3 baseline)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly predicts u1 dynamics beyond u1 and u2 in a linear instantaneous drift model.",
+   "prediction": "Adding u3 improves blocked-CV u1 derivative R\u00b2 by >0.005.",
+   "test_plan": "On each recording, create one-step derivatives and compare models with predictors u1,u2 versus u1,u2,u3 using the existing five contiguous folds. Use held-out pooled derivative R\u00b2 gain.",
+   "statistic": "blocked-CV u1 derivative R\u00b2(full)-R\u00b2(u1,u2 baseline)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The predictive u1-to-u2 relationship replicates when entire recordings are held out, reducing dependence on within-run blocked folds.",
+   "prediction": "Leave-one-recording-out R\u00b2 gain for adding u1 to a u2,u3 u2-drift model exceeds 0.005.",
+   "test_plan": "Train on two complete recordings and predict the held-out third recording, rotating held-out run. Compare u2,u3 baseline against u1,u2,u3 using pooled held-out predictions.",
+   "parent": "H3",
+   "statistic": "LO-recording-out u2 derivative R\u00b2(full)-R\u00b2(baseline)",
+   "op": ">",
+   "threshold": 0.005,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_episode2.py",
+   "hypothesis_id": "H5",
+   "result": "blocked-CV base=0.0015789337533852477, full=0.001840493495330886, gain=0.00026155974194563836",
+   "value": 0.00026155974194563836,
+   "alternatives": "Contiguous folds limit neighbor leakage, but the gain is under the pre-registered threshold; autocorrelation and hidden confounding remain, and weak or nonlinear/delayed coupling can be missed.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_episode2.py",
+   "hypothesis_id": "H6",
+   "result": "blocked-CV base=0.001928581134206575, full=0.001840493495330886, gain=-0.0000880876388675689",
+   "value": -8.80876388675689e-05,
+   "alternatives": "Contiguous folds limit neighbor leakage, but no useful linear predictive gain appears; this cannot exclude weak nonlinear/delayed effects, and hidden causes or derivative measurement noise limit causal interpretation.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "screen_episode2.py",
+   "hypothesis_id": "H7",
+   "result": "LO-recording-out base=0.001204134356064479, full=0.012125884581298041, gain=0.010921750225233562; held-run R2 gains differ strongly across runs",
+   "value": 0.010921750225233562,
+   "alternatives": "Holding out entire runs avoids temporal-neighbor leakage and the gain replicates in two of three held-out runs, but the first held-out run shows no benefit. Run heterogeneity, hidden common causes, and the predictive rather than interventional design mean this supports a transportable predictive relation only provisionally.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A quadratic polynomial state basis improves mean blocked-CV one-step derivative prediction over a linear drift model.",
+   "prediction": "The aggregate mean u1/u2/u3 blocked-CV derivative R\u00b2 gain from degree-2 polynomial features exceeds 0.001.",
+   "test_plan": "Use five contiguous folds within each recording and identical folds to compare degree-1 versus all total-degree-2 monomials, fitting each target separately; report average target R\u00b2 difference.",
+   "statistic": "mean target blocked-CV derivative R\u00b2(degree2)-mean R\u00b2(degree1)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_quadratic.py",
+   "hypothesis_id": "H8",
+   "result": "mean_linear=0.012552132036129926; mean_quadratic=0.012088548038454975; gain=-0.0004635839976749514",
+   "value": -0.0004635839976749514,
+   "alternatives": "The matched contiguous folds limit adjacent-sample leakage and the quadratic basis has no aggregate gain, but this test may lack power for weak nonlinear effects and does not rule out hidden-variable confounding or non-polynomial/delayed dynamics.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the compact linear derivative/VAR model: it has the best matched blocked-CV aggregate score against quadratic features, captured the validation score in submission #1 (0.0125), and the truth-free check found it stable with no rollout blow-up. Rank u1\u2192u2 strongest (H3 and leave-one-recording-out H7); rank u2\u2192u3 next because its conditional predictive gain is positive but sub-threshold. Keep all other ordered pairs listed at low confidence rather than asserting absence, since prediction screens do not establish causal absence. Limitations: causal claims remain observational, and held-out-run gains for u1\u2192u2 vary by recording.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04753,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "Observed increments are noisy and modestly predictable from current state. The strongest tested directed relationship is u1 -> u2, supported by a 0.0119 increase in within-recording blocked-CV derivative R\u00b2. Other candidate cross-effects were weak under the registered tests; the submitted equations are a conservative linear drift fit to all training transitions. Causal interpretation is limited because there are no interventions and unobserved common drivers may exist.",
+   "supported_by": [
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012829683335805328,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "Use the fitted linear instantaneous drift equations, with the strongest observed predictive edge u1\u2192u2, and a weaker positive predictive screen for u2\u2192u3. Other ordered pairs remain low-confidence candidates rather than asserted absences. This is a predictive account only: observational time series, noisy finite differences, hidden confounding, and run-to-run variation prevent definitive causal attribution. Linear drift is retained because matched blocked CV did not favor quadratic terms, the first validation submission scored 0.0125, and the training-only rollout/stability checks were acceptable.",
+   "supported_by": [
+    "H3",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012829683335805328,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Episode 1 notes\n\n## Workflow and evidence\n- Data report: `report.py` found 3 training recordings and 2 validation recordings, 2500 rows each, dt=0.1, no missingness, dimensionless variables. All variables are highly autocorrelated (u1/u2 ~.99; u3 ~.96-.97), and cross-lag correlations are large. Do not interpret raw cross-correlations as edges.\n- Derivative target `(x[t+1]-x[t])/0.1` is very noisy (per-run derivative SD ~0.94 for all three variables). Prediction signal is weak; model cross-validation choices matter.\n- H1 (u1 -> u3) tested using leave-one-recording-out cubic additive regression: improvement -0.000017 versus registered >.005; refuted as a predictive criterion only. Three runs and an imperfect basis make this inconclusive about causal absence.\n- H2 (u2 -> u3) using within-recording five contiguous folds, linear derivative model: R\u00b2 gain .00269, below registered .005; refuted as a thresholded prediction claim, not proof of no effect.\n- H3 (u1 -> u2), same blocked CV: baseline u2,u3 R\u00b2=.001748; full linear model R\u00b2=.013680; gain=.011932, supported. This is predictive evidence, not intervention proof.\n- H4 (u3 -> u2), same CV: gain -0.000063, below threshold .001; refuted as a predictive claim only.\n- A linear drift model fit on all training transitions was submitted. Validation one-step R\u00b2=.0125, equal to the reported linear VAR(1) reference. No `check` was run because only one step remained after writing deliverables; next time reserve a step for it.\n- Submission files: graph ranks u1->u2 highest; equations are a fitted linear derivative regression; model.py uses Euler one-step updates.\n\n## Next episode agenda\n1. Re-read the data report and lab; retain the high-noise/high-autocorrelation caveat and supported H3 rather than restart.\n2. Explicitly test the other untested directed pairs with one consistent blocked-CV protocol and report source-specific gains. Consider nonlinear terms and interactions only with blocked held-out evaluation; avoid fitting solely on in-sample derivative R\u00b2.\n3. Consider denoising/smoothing states or estimating an errors-in-variables/state-space model because finite-difference derivatives amplify observation noise. Keep run boundaries separate.\n4. Compare candidate models by grouped/block CV on training only; fit chosen final model on all train. Always run `check` before submitting and reserve enough steps for submission.\n\n## Episode 2 update\n- Retained O1; no need to repeat the data report. Re-tested H2 using its registered within-recording blocked-CV test: adding u2 improved u3 drift R\u00b2 by 0.00269, positive but below the preregistered 0.005 threshold. This refutes that prediction criterion, not causal existence.\n- Screened both remaining inputs to u1. u2 addition gain was +0.000262; u3 addition gain -0.000088. Neither reaches 0.005.\n- Replicated H3 using leave-one-recording-out testing. The aggregate held-run gain for adding u1 to u2's drift was +0.01092; run-level gains were heterogeneous, with one held-out run showing no gain and two showing gains. Predictive support only, not proof of direct causation.\n- Matched blocked CV of quadratic vs linear drift gave mean R\u00b2 0.01209 vs 0.01255, so keep the linear equations. Existing model's first submission scored 0.0125 on validation. `check` showed rollout R\u00b2 0.009 at 1 step and 0.118 at 10, with bounded pushes (largest move 0.31 data ranges at 3 SD).\n- Final graph lists all six ordered pairs and ranks u1\u2192u2 highest; do not treat low-ranked edges as established absences. Supported hypotheses cited for final submission: H3 and H7.\n"
+}

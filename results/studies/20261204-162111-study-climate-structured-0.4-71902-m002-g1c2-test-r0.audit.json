@@ -1,0 +1,200 @@
+{
+ "run_id": "20261204-162111-study-climate-structured-0.4-71902-m002-g1c2-test-r0",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.053
+ },
+ "scripts": 9,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "build.py",
+   "build_final.py",
+   "h3_test.py",
+   "ridge_test.py",
+   "dropwind_test.py",
+   "hac_test.py",
+   "wind_hac.py"
+  ],
+  "handles_missing_values": [
+   "report.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 42,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "hac_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "lag_test.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "h3_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "ridge_test.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "dropwind_test.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "wind_hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 3,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 1,
+  "test_records_accepted": 6,
+  "refusals": {
+   "numbers did not reproduce": 1,
+   "script missing or not in the workspace": 2
+  },
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 2,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV anomaly has a direct one-month predictive effect on Ni\u00f1o 3.4 change, conditional on th",
+    "criterion": "HAC two-sided p-value for lagged wwv coe < 0.01",
+    "tests": [
+     "5.025793332e-53 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "A linear VAR using multiple preceding monthly states predicts one-step changes better than",
+    "criterion": "mean held-out change-R\u00b2 difference (VAR3 > 0.01",
+    "tests": [
+     "0.07742635 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A nonlinear quadratic instantaneous state model predicts ENSO monthly changes better than ",
+    "criterion": "mean held-out change-R\u00b2 difference quadr > 0.01",
+    "tests": [
+     "-0.04384184 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": "H3",
+    "claim": "A moderately regularized linear current-state model (ridge penalty 0.1 after standardizing",
+    "criterion": "mean held-out change-R\u00b2 (ridge minus OLS > 0.01",
+    "tests": [
+     "4.946e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H4",
+    "claim": "The current wind850 index contributes estimation noise to one-step ENSO change forecasts; ",
+    "criterion": "mean held-out change-R\u00b2 (drop wind850 mi > 0.01",
+    "tests": [
+     "-0.01990807 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": "H1",
+    "claim": "Current wind850 has a direct conditional one-month predictive effect on Ni\u00f1o 3.4 change, b",
+    "criterion": "HAC two-sided p-value for wind850 coeffi < 0.01",
+    "tests": [
+     "3.500297883e-22 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

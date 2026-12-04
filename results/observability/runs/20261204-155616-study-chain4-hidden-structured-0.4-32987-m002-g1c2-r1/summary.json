@@ -1,0 +1,406 @@
+{
+ "run_id": "20261204-155616-study-chain4-hidden-structured-0.4-32987-m002-g1c2-r1",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05033,
+  "seconds": 155,
+  "observations": 1,
+  "hypotheses": 9,
+  "tests": 9,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 5
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 rows; validation has 2 of 2500. All three dimensionless variables complete, dt=0.1. Train ranges u1 .756\u20132.864, u2 .001\u20132.118, u3 .001\u20131.027. Lag-1 autocorrelations are about .993,.993,.981 (u1,u2,u3); strong serial dependence means raw lagged correlations are confounded. Lagged cross correlations suggest strong u1/u2 association and negative u3/u2 association, variable by recording. Report also includes per-recording lag-1,2,5 autocorrelations and lag-one cross-time correlations.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives the instantaneous dynamics of u2, beyond u2's own state and u3; allowing u1-dependent terms improves prediction of smoothed u2 derivative out of time blocks.",
+   "prediction": "A quadratic conditional derivative model for u2 using all observed states has lower held-out squared error than the model using only u2 and u3; the 95% block-bootstrap lower bound on the fractional MSE reduction is above zero.",
+   "test_plan": "Smooth each train recording with a fixed Savitzky\u2013Golay filter, estimate derivatives, compare nested quadratic regressions on held-out contiguous blocks, then bootstrap paired block loss differences while resampling 50-step blocks within recordings. This tests conditional predictive contribution, not latent-confounding-free causality.",
+   "statistic": "95% block-bootstrap lower bound on fractional held-out MSE reduction adding u1 to u2 derivative prediction",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "30 contiguous held-out blocks; baseline MSE 0.0243535, full MSE 0.0233886, fractional improvement 0.03710; block-bootstrap 95% interval [0.00936, 0.06362].",
+   "value": 0.009361963444710604,
+   "alternatives": "Block holdout and 50-step block bootstrap reduce leakage and account for local autocorrelation; improvement repeats across blocks, but all variables may share an unobserved driver and derivative smoothing can induce shared structure, so this supports conditional predictive dependence rather than proving intervention-level causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1 dynamics conditional on u1 and u3.",
+   "prediction": "Adding u2-dependent quadratic terms improves held-out smoothed-derivative prediction, with a positive 95% block-bootstrap lower bound on fractional MSE reduction.",
+   "test_plan": "Use the same 21-point Savitzky\u2013Golay derivative and quadratic conditional regression, held-out 250-step blocks with a 15-step exclusion margin, and 50-step-block bootstrap; compare u1 model with and without all terms involving u2.",
+   "statistic": "95% block-bootstrap lower bound on fractional held-out MSE reduction adding u2 to u1 derivative model",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u1 dynamics conditional on u1 and u2.",
+   "prediction": "Adding u3-dependent quadratic terms improves held-out smoothed-derivative prediction, with a positive 95% block-bootstrap lower bound on fractional MSE reduction.",
+   "test_plan": "Use smoothed derivatives and held-out blocks; compare quadratic u1 derivative regressions with and without terms containing u3, bootstrap block-level paired losses.",
+   "statistic": "95% block-bootstrap lower bound on fractional held-out MSE reduction adding u3 to u1 derivative model",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u3 dynamics conditional on u2 and u3.",
+   "prediction": "Adding u1-dependent quadratic terms improves held-out smoothed-derivative prediction, with a positive 95% block-bootstrap lower bound on fractional MSE reduction.",
+   "test_plan": "Use smoothed derivatives and held-out blocks; compare quadratic u3 derivative regressions with and without terms containing u1, bootstrap block-level paired losses.",
+   "statistic": "95% block-bootstrap lower bound on fractional held-out MSE reduction adding u1 to u3 derivative model",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u3 dynamics conditional on u1 and u3.",
+   "prediction": "Adding u2-dependent quadratic terms improves held-out smoothed-derivative prediction, with a positive 95% block-bootstrap lower bound on fractional MSE reduction.",
+   "test_plan": "Use smoothed derivatives and held-out blocks; compare quadratic u3 derivative regressions with and without terms containing u2, bootstrap block-level paired losses.",
+   "statistic": "95% block-bootstrap lower bound on fractional held-out MSE reduction adding u2 to u3 derivative model",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u2 dynamics conditional on u1 and u2.",
+   "prediction": "Adding u3-dependent quadratic terms improves held-out smoothed-derivative prediction, with a positive 95% block-bootstrap lower bound on fractional MSE reduction.",
+   "test_plan": "Use smoothed derivatives and held-out blocks; compare quadratic u2 derivative regressions with and without terms containing u3, bootstrap block-level paired losses.",
+   "statistic": "95% block-bootstrap lower bound on fractional held-out MSE reduction adding u3 to u2 derivative model",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H2",
+   "result": "30 blocks; base MSE 0.05729593, full MSE 0.05669910, mean fractional improvement -0.00671239, bootstrap 95% interval [-0.03346379, 0.02038285].",
+   "value": -0.03346379,
+   "alternatives": "Held-out temporal blocks and block bootstrap address local autocorrelation and overfitting, but the interval includes positive effects and possible shared latent drivers remain. This does not rule out a smaller direct effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H3",
+   "result": "30 blocks; base MSE 0.05562342, full MSE 0.05669910, mean fractional improvement -0.02821405, bootstrap 95% interval [-0.05841170, -0.00316713].",
+   "value": -0.00316713,
+   "alternatives": "Temporal blocking reduces autocorrelation leakage, but adding terms can hurt due to estimation noise/model misspecification; this is evidence against predictive contribution in this quadratic basis, not definitive evidence of no causal influence. Latent confounding is not resolved.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H4",
+   "result": "30 blocks; base MSE 0.01610682, full MSE 0.01659697, mean fractional improvement -0.03298270, bootstrap 95% interval [-0.04855591, -0.01777892].",
+   "value": -0.01777892,
+   "alternatives": "The added terms harm this fitted model consistently, but quadratic basis misspecification, noisy derivative estimates, and hidden variables could mask a true effect. Thus the predictive test argues against this edge in the chosen representation but does not prove absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H5",
+   "result": "30 blocks; base MSE 0.01692235, full MSE 0.01659697, fractional improvement 0.00535014, bootstrap 95% interval [-0.02729465, 0.03470177].",
+   "value": -0.02729465,
+   "alternatives": "The interval includes no improvement and moderate effects; contiguous blocks and bootstrap reduce autocorrelation/overfitting issues, but derivative smoothing, limited independent runs, model misspecification, and hidden drivers can still obscure causal influence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "screen_edges.py",
+   "hypothesis_id": "H6",
+   "result": "30 blocks; base MSE 0.02495911, full MSE 0.02338862, fractional improvement 0.05781463, bootstrap 95% interval [0.02470035, 0.08771234].",
+   "value": 0.02470035,
+   "alternatives": "Held-out blocks and resampling support a repeatable conditional contribution, though unobserved common causes, smoothed-derivative estimation and only three independent training runs prevent causal certainty. The added u3 terms predict u2 derivative beyond u1,u2 in this representation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional u1 contribution to u2 dynamics found in H1 replicates with a wider derivative-smoothing window, reducing dependence on one filter choice.",
+   "prediction": "Adding quadratic terms in u1 to a conditional quadratic model for the smoothed u2 derivative yields a positive 95% block-bootstrap lower bound on fractional held-out MSE reduction using a 31-point Savitzky\u2013Golay window.",
+   "test_plan": "Repeat the nested block holdout from test_h1.py with a 31-point filter; fit all coefficients outside contiguous test blocks plus 15-point buffer, bootstrap paired block improvements.",
+   "parent": "H1",
+   "statistic": "95% block-bootstrap lower bound on fractional MSE improvement",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The conditional u3 contribution to u2 dynamics found in H6 replicates with a wider derivative-smoothing window, reducing dependence on one filter choice.",
+   "prediction": "Adding quadratic terms in u3 to a conditional quadratic model for the smoothed u2 derivative yields a positive 95% block-bootstrap lower bound on fractional held-out MSE reduction using a 31-point Savitzky\u2013Golay window.",
+   "test_plan": "Repeat the nested block holdout with a 31-point filter; compare the model with u1,u2 and their quadratic terms against the full quadratic model, fitting outside test blocks plus buffer; bootstrap paired block improvements.",
+   "parent": "H6",
+   "statistic": "95% block-bootstrap lower bound on fractional MSE improvement",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "replicate.py",
+   "hypothesis_id": "H7",
+   "result": "30 blocks; fractional improvement 0.03513513; bootstrap 95% CI [-0.00284478, 0.07277207] using 31-point smoothing and correctly nested baseline excluding all u1-dependent terms.",
+   "value": -0.00284478,
+   "alternatives": "The wider filter and correct nested baseline address sensitivity to smoothing and baseline specification, but adjacent blocks and recordings remain dependent; the confidence interval spans zero, so the replication cannot decide whether u1 has an effect. H1's original custom baseline included some u1 terms but omitted some baseline nonlinear terms, so this is a more appropriate replication.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "replicate.py",
+   "hypothesis_id": "H8",
+   "result": "30 blocks; fractional improvement 0.07703822; bootstrap 95% CI [0.03643711, 0.11428322] using 31-point smoothing and all non-u3 baseline terms.",
+   "value": 0.03643711,
+   "alternatives": "The filter change and conditional quadratic baseline provide a robustness check against one-window dependence and omitted baseline nonlinearities. Still, blocks within three recordings are not fully independent and hidden common drivers or smoothing artifacts could produce predictive dependence; this supports conditional predictability, not intervention-level causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A quadratic state-dependent regression fitted directly to one-step changes predicts held-out state changes better than persistence, offering a robust alternative to a smoothed derivative field.",
+   "prediction": "Blocked out-of-sample coefficient of determination for the direct one-step quadratic model's predictions of \u0394u will exceed zero on training recordings.",
+   "test_plan": "For each recording, hold out contiguous 250-row blocks with a 20-row exclusion buffer, fit a quadratic model to next-minus-current changes on remaining rows, then aggregate held-out squared errors against zero-change persistence. Never pair across recordings.",
+   "statistic": "blocked held-out R\u00b2 of one-step changes against persistence",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T9",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "directcv.py",
+   "hypothesis_id": "H9",
+   "result": "Blocked one-step quadratic prediction achieved overall held-out change R\u00b2=0.01287037 across 6297 transitions; recording-specific R\u00b2 values printed by the script were positive but modest.",
+   "value": 0.01287037,
+   "alternatives": "Contiguous blocks and 20-row gaps reduce leakage from local autocorrelation, but there are only three recordings and the changes are noisy; mild positive R\u00b2 may be sampling/model-selection variation. This establishes some predictive value over persistence, not a superior model nor causal structure.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Kept the joint quadratic smoothed-derivative model because the truth-free check showed positive 1- and 10-step change R\u00b2, stable responses to 1/3 SD pushes, and complete pair coverage; no stated stability or coverage failure required a change. A wider-filter replication strengthened u3\u2192u2, while u1\u2192u2 was less robust under the corrected nested baseline, so graph confidence is ranked accordingly. Retained all six edges as uncertain/present-ranked candidates rather than claiming absences; the evidence is conditional predictability, not intervention proof.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05033,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0141,
+   "error": "",
+   "hypothesis": "The best-supported observed conditional dependencies are u3\u2192u2 and u1\u2192u2; u3\u2192u2 replicated with an alternative derivative-smoothing window, whereas u1\u2192u2 is plausible but less robust under a corrected nested baseline. Other pairwise directions were screened but remain unresolved; all are retained at low confidence rather than interpreted as proven absent. Submitted equations use a quadratic polynomial approximation to the smoothed joint vector field, trained on the three recordings. This is a predictive account of observed dynamics, not proof of intervention-level causality; latent common drivers, measurement noise, and model misspecification remain possible.",
+   "supported_by": [
+    "H1",
+    "H6",
+    "H8",
+    "H9"
+   ],
+   "truth": {
+    "graph_auroc": 0.875,
+    "heldout_r2": 0.0054413484324175405,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Run notes\n\n## Episode 1 carryover\n- Train/validation each have respectively 3/2 independent recordings, 2500 rows each, dt=0.1. Variables are complete and positive with high lag autocorrelation (~.98-.99). Do not difference across recording boundaries.\n- Initial blocked smoothed-derivative tests supported u1\u2192u2 and u3\u2192u2. They are conditional predictive evidence, not intervention proof. In particular, review baseline feature construction when testing incremental effects.\n- The joint quadratic derivative model in `model.py` / `equations.json` was a provisional fit.\n\n## Episode 2 results\n- Tested robustness with a 31-point Savitzky\u2013Golay derivative and a correctly nested baseline. For u1\u2192u2, the fractional held-out MSE improvement was 3.51%, but its 95% block-bootstrap interval [-0.28%, 7.28%] crossed zero (H7/T7 inconclusive). This matters because the original H1 custom baseline accidentally included some u1-dependent terms while omitting some baseline quadratic terms; retain H1 as evidence but do not overstate it.\n- For u3\u2192u2, the wider-filter test gave 7.70% improvement, CI [3.64%, 11.43%] (H8/T8 supported), corroborating the earlier H6 result (5.78%, CI [2.47%, 8.77%]).\n- Other directions remain unresolved. Their earlier tests were inconclusive; negative predictive gains are not proof of no causal edge. All six pairs are listed in graph.json, ranked by evidence rather than omitted.\n- A blocked direct quadratic regression on one-step changes beat persistence modestly in train data (R\u00b2 0.01287; H9/T9). Current smoothed-derivative quadratic model passed truth-free checks: one-step change R\u00b2 .024, 10-step .048, push response at 1 and 3 SD remained within .19 and .40 data ranges, with 30 terms and all six graph pairs covered.\n- Submitted current model once; validation one-step change R\u00b2 was 0.0141, below the stated VAR(1) reference 0.0198. This is an important limitation: the model's train check and supported derivative predictions did not translate into the best validation one-step score. No second submission was made.\n\n## Next steps\n- On a future run, use training-only blocked CV to compare simple ridge/linear VAR, polynomial direct-change regression, and smoothed derivative fields. Select for blocked one-step change prediction, not only derivative fit or truth-free rollout stability.\n- Re-check all feature index sets for genuine nested comparisons. Replicate directional tests across filter widths and preferably independent recordings; use recording-level uncertainty in addition to block resampling.\n- Consider regularization and lower-complexity models before submitting. Keep equations.json and model.py consistent, run check iteratively, and avoid using validation except for the permitted final submission feedback.\n"
+}

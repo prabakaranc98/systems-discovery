@@ -1,0 +1,227 @@
+{
+ "run_id": "20261204-155604-study-common-cause-structured-0.4-32988-m002-g1c2-r1",
+ "system": "common-cause",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 21,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.048
+ },
+ "scripts": 9,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 8,
+  "tested": 8,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.78,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "self_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "cross_screen.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "cross_screen.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "cross_screen.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "cross_screen.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "cv_intercept.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 8,
+  "preregistered": 8,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 4
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 8,
+  "refusals": {},
+  "supported_claims": 2,
+  "supported_claims_correct": 1,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditional on all three current observed quantities and recording-specific offsets, u1 ha",
+    "criterion": "two-sided HAC p-value for u1 coefficient < 0.01",
+    "tests": [
+     "4.425404200574283e-21 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditional on all three current observed quantities and recording-specific offsets, u2 ha",
+    "criterion": "two-sided HAC p-value for u2 coefficient < 0.01",
+    "tests": [
+     "1.1936437126818368e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Each observed quantity has a negative self-feedback term in its conditional one-step chang",
+    "criterion": "maximum two-sided HAC p-value among the  < 0.01",
+    "tests": [
+     "2.4586891887889445e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditional on all current observed quantities and recording-specific offsets, u1 has a di",
+    "criterion": "two-sided HAC p-value for u1 coefficient < 0.0125",
+    "tests": [
+     "0.6677854066422206 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditional on all current observed quantities and recording-specific offsets, u2 has a di",
+    "criterion": "two-sided HAC p-value for u2 coefficient < 0.0125",
+    "tests": [
+     "0.09191527693627759 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditional on all current observed quantities and recording-specific offsets, u3 has a di",
+    "criterion": "two-sided HAC p-value for u3 coefficient < 0.0125",
+    "tests": [
+     "0.7942918302784431 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditional on all current observed quantities and recording-specific offsets, u3 has a di",
+    "criterion": "two-sided HAC p-value for u3 coefficient < 0.0125",
+    "tests": [
+     "0.31482757394606886 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "A pooled constant drift term improves linear one-step change prediction across held-out tr",
+    "criterion": "leave-one-recording-out aggregate \u0394R\u00b2 of > 0",
+    "tests": [
+     "-7.391640194820415e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

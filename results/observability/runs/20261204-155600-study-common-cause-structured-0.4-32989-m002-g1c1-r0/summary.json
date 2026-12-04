@@ -1,0 +1,342 @@
+{
+ "run_id": "20261204-155600-study-common-cause-structured-0.4-32989-m002-g1c1-r0",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c1-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-1.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04472,
+  "seconds": 146,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 4
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train/validation each have contiguous 2500-row recordings (3/2 independent), no missing values; all units dimensionless, dt=0.1. Train ranges u1 [-2.992,2.498], u2 [-2.500,3.625], u3 [-1.061,1.277]. Per-recording means differ substantially; lag-1 autocorrelations very high (train u1/u2 0.990\u20130.997, u3 0.962\u20130.969). Lagged correlations x(t) to x(t+1) train matrix [[.995,.816,.407],[.811,.995,.482],[.405,.476,.967]], vulnerable to persistence/common-state confounding. No playbook.md present.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives the rate of change of u2 (conditional on u2, u3 and recording-specific offsets).",
+   "prediction": "Adding u1-containing linear and quadratic terms to a smoothed-derivative model for du2/dt gives a significant joint improvement after HAC autocorrelation correction.",
+   "test_plan": "Within each training recording, estimate Savitzky\u2013Golay derivatives and fit a pooled degree-2 polynomial regression for du2/dt with recording intercepts. Use a Newey\u2013West/HAC covariance with lag 50 for the joint Wald test of all u1-containing terms; report chi-square tail p-value.",
+   "statistic": "HAC Wald-test p-value for u1-containing terms in du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "HAC Wald=25.5514, df=4, p=3.8967e-05; joint u1-term coefficients [0.09003,-0.01888,-0.01654,0.02035], n=7500.",
+   "value": 3.896674316194733e-05,
+   "alternatives": "The test controls estimated temporal autocorrelation with a Newey-West lag-50 sandwich and adjusts for u2/u3 linear and quadratic terms and recording intercepts. Smoothing and model misspecification, latent common causes, and shared slow trends can still induce apparent conditional influence; only three training runs are available, so this supports but does not prove direct causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives the rate of change of u1, conditional on u1, u3 and recording-specific offsets.",
+   "prediction": "Adding u2-containing linear and quadratic terms to a smoothed-derivative model for du1/dt is jointly significant after HAC autocorrelation correction.",
+   "test_plan": "Estimate Savitzky\u2013Golay derivatives per recording, regress du1/dt on the other observed variables through degree 2 plus recording intercepts, and conduct a Newey\u2013West lag-50 joint Wald test of terms involving u2.",
+   "rival": "H1",
+   "statistic": "HAC Wald-test p-value for u2-containing terms in du1/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "HAC Wald=33.4980, df=4, p=9.4445e-07; joint u2-term coefficients [-0.09123,0.00624,-0.13342,0.02863], n=7500.",
+   "value": 9.444493199977455e-07,
+   "alternatives": "HAC lag 50 addresses serial correlation and recording intercepts/target+u3 polynomial terms are included. Omitted latent variables, smooth common environmental trends, and measurement/smoothing artifacts could still create a non-direct association; limited recording count prevents strong between-run replication.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives the rate of change of u1 conditional on u1, u2, and recording offsets.",
+   "prediction": "The terms involving u3 in a degree-2 smoothed derivative regression for du1/dt are jointly nonzero after autocorrelation correction.",
+   "test_plan": "Same HAC Wald test with u3's linear, target-interaction, other-interaction, and square terms added beyond u1/u2 terms; lag-50 Newey\u2013West covariance.",
+   "statistic": "HAC Wald-test p-value for u3-containing terms in du1/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "HAC Wald=12.0813, df=4, p=0.0167565; tested coefficients [0.00833,0.04017,-0.13342,-0.04679], n=7500.",
+   "value": 0.016756510439626757,
+   "alternatives": "Lag-50 HAC and controls for u1/u2 quadratic terms mitigate autocorrelation and measured-state confounding, but omitted latent causes and only three runs limit inference. Non-significance does not establish absence; this is inconclusive for a direct edge.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly drives the rate of change of u3, conditional on u2, u3, and recording-specific intercepts.",
+   "prediction": "The joint contribution of u1, u1*u2, u1*u3, and u1^2 in a degree-2 smoothed-derivative regression for du3/dt has a Newey-West HAC Wald p-value below 0.01.",
+   "test_plan": "Use the existing per-recording Savitzky-Golay derivative procedure (window 51, cubic, dt=0.1), degree-2 target/other/driver terms and recording intercepts; test the four u1-containing coefficients jointly with lag-50 Newey-West covariance, never crossing recording boundaries.",
+   "statistic": "HAC Wald-test p-value for u1-containing terms in du3/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly drives the rate of change of u3, conditional on u1, u3, and recording-specific intercepts.",
+   "prediction": "The joint contribution of u2, u2*u1, u2*u3, and u2^2 in a degree-2 smoothed-derivative regression for du3/dt has a Newey-West HAC Wald p-value below 0.01.",
+   "test_plan": "Use per-recording Savitzky-Golay derivative (window 51, cubic, dt=0.1), degree-2 target/other/driver terms and recording intercepts; test the four u2-containing coefficients jointly with lag-50 Newey-West covariance, never crossing recording boundaries.",
+   "statistic": "HAC Wald-test p-value for u2-containing terms in du3/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives the rate of change of u2, conditional on u1, u2, and recording-specific intercepts.",
+   "prediction": "The joint contribution of u3, u3*u1, u3*u2, and u3^2 in a degree-2 smoothed-derivative regression for du2/dt has a Newey-West HAC Wald p-value below 0.01.",
+   "test_plan": "Use per-recording Savitzky-Golay derivative (window 51, cubic, dt=0.1), degree-2 target/other/driver terms and recording intercepts; test the four u3-containing coefficients jointly with lag-50 Newey-West covariance, never crossing recording boundaries.",
+   "statistic": "HAC Wald-test p-value for u3-containing terms in du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_remaining.py",
+   "hypothesis_id": "H4",
+   "result": "u1->u3: HAC Wald=4.06181, df=4, p=0.397704814987; coefficients [-0.01196, 0.03489, 0.02153, -0.00819], n=7500.",
+   "value": 0.397704814987,
+   "alternatives": "The p-value does not pass the existence criterion, but this is not evidence of absence. HAC lag-50 and measured-state controls address serial dependence and observed conditional associations; latent common drivers, smoothing/model misspecification, low power and few recordings remain. No direct edge is established.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_remaining.py",
+   "hypothesis_id": "H5",
+   "result": "u2->u3: HAC Wald=7.99082, df=4, p=0.0919150627562; coefficients [0.02116, -0.05870, 0.02153, 0.00006], n=7500.",
+   "value": 0.0919150627562,
+   "alternatives": "The result is not significant at the preregistered level and cannot establish the edge or its absence. HAC lag-50 and measured-state controls mitigate serial correlation and observed confounding; hidden common causes, smoothing/model misspecification, and few recordings remain.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_remaining.py",
+   "hypothesis_id": "H6",
+   "result": "u3->u2: HAC Wald=19.4436, df=4, p=0.000642899472555; coefficients [-0.11629, -0.09345, -0.01654, 0.04732], n=7500.",
+   "value": 0.000642899472555,
+   "alternatives": "Serial dependence is addressed by lag-50 HAC, and u1/u2 polynomial terms and recording intercepts are controlled. However the smoothed-derivative polynomial screen cannot rule out an unobserved common driver, shared smooth trends, or artifacts; only three independent training runs limit replication, so this is evidence for conditional predictive dependence, not definitive causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The u3\u2192u2 association is not merely a Savitzky-Golay smoothing artifact: current u3 also contributes to unsmoothed next-step du2/dt conditional on current u1, u2, and recording intercepts.",
+   "prediction": "In a raw one-step finite-difference regression with degree-2 state terms, the joint HAC Wald p-value for u3, u3*u1, u3*u2, u3^2 terms will be below 0.01.",
+   "test_plan": "Use current observed states and forward one-step differences within each recording (dt=0.1), pooled regression with per-recording intercepts and all quadratic terms needed for the same target/other/driver design. Newey-West HAC lag 50 with no cross-recording lags; joint Wald test for the four u3-containing terms.",
+   "parent": "H6",
+   "statistic": "Raw-increment HAC Wald-test p-value for u3 terms predicting du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "Raw increments HAC Wald=10.956, df=4, p=0.0270628806417; coefficients [-0.027258, -0.090739, -0.060346, 0.140109], n=7497.",
+   "value": 0.0270628806417,
+   "alternatives": "Unlike the smoothed analysis this test avoids derivative smoothing artifacts but has much noisier response differences, so failure to reach 0.01 is inconclusive, not refutation. HAC lag-50 addresses residual autocorrelation and recording intercepts/current u1-u2 controls measured context. Hidden causes and limited independent runs remain; threshold was not met.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Extend graph evidence to the remaining ordered pairs using preregistered conditional HAC derivative tests. Results support u3\u2192u2, while u1\u2192u3 and u2\u2192u3 remain inconclusive (not absent); a raw-increment follow-up for u3\u2192u2 was directionally suggestive but did not reach the strict 0.01 criterion. Retain a linear VAR change model: train-fitted degree-2 and degree-3 polynomial models underperformed linear on validation (mean change R\u00b2 0.00964 and 0.00467 versus 0.01248 for degree 1), consistent with episode-1 overfit warnings. Preserve all six graph pairs because no absence was established; rank supported directions highest and untested/inconclusive directions lower.",
+   "op": "<",
+   "threshold": 0,
+   "program": "fitcheck.py",
+   "result": "Validation change R\u00b2 means by degree: linear 0.0124807; degree 2 0.0096351; degree 3 0.0046691.",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04472,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "The clearest measured conditional dependencies are bidirectional u1\u2194u2 and u3\u2192u2. Evidence is based on conditional HAC smoothed-derivative tests; u3\u2192u1 and the two arrows into u3 remain inconclusive, not disproven. Retain a stable, train-fitted linear VAR for next-step changes because quadratic/cubic polynomial alternatives generalized worse on validation. All six pairs remain in graph.json because no edge absence was established.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H6"
+   ],
+   "truth": {
+    "graph_auroc": 0.2,
+    "heldout_r2": 0.012829683335805439,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Episode 1 notes\n\n## What was learned about the system\n- Three train runs and two validation runs have 2500 contiguous samples each at dt=0.1; no missing data, dimensionless values. Strong persistence and marked between-run mean shifts make raw cross-correlations misleading.\n- H1: supported evidence for u1 -> u2. A smoothed-derivative regression controlling u2/u3 quadratics and run intercepts gave HAC lag-50 joint Wald p=3.90e-5.\n- H2: supported evidence for u2 -> u1. Same framework gave p=9.44e-7.\n- H3: u3 -> u1 was inconclusive (p=0.0168 at preregistered 0.01); do not infer absence.\n- No evidence established for other directions. All six pairs were retained in graph.json because absence was not tested.\n- Linear VAR fitted to increments only slightly improves validation score (about 0.0125), similar to the provided reference; polynomial fits generalized worse. Simple linear model was submitted. Training check: one-step change R\u00b2 0.009, 10-step 0.118, perturbations remained bounded (largest move 0.31 data range for 3-SD pushes).\n\n## Next episode agenda\n1. Start from this notebook and explicitly test remaining directions, especially u3 -> u2 and the effects of u1/u2 on u3; use a prespecified error-controlled conditional test and interpret nonsignificance as inconclusive, not absence.\n2. Check whether hidden common causes/run-dependent offsets or measurement noise explain the low derivative fit. Consider alternate smoothing windows and held-out-recording tests, but avoid validation-based repeated tuning.\n3. Improve equations using sparse/regularized derivative models and compare one-step validation change prediction, while prioritizing stability and the training rollout check.\n4. Existing graph lists all ordered pairs; revise confidence only with evidence. Existing simple linear equations and model are in workspace.\n\n## Episode 2 update\n- Continued from O1 and H1-H3; did not repeat the data report.\n- Conditional smoothed-derivative/HAC tests of the three unexamined arrows: u3\u2192u2 supported (H6, p=0.0006429); u2\u2192u3 inconclusive (H5, p=0.09192); u1\u2192u3 inconclusive (H4, p=0.3977). No nonsignificant result is treated as evidence of absence.\n- Independent specification follow-up for u3\u2192u2 using raw one-step increments was suggestive but failed the preregistered 0.01 cutoff (H7, p=0.0271); smoothing sensitivity remains a caveat.\n- H1 and H2 remain supported from episode 1; H3 (u3\u2192u1) remains inconclusive. Thus graph preserves all six directed pairs, ranking evidence-based supported edges highest.\n- Fitcheck comparison (linear / degree 2 / degree 3 train OLS) gave validation mean change R\u00b2 0.01248 / 0.00964 / 0.00467, so retain the sparse linear VAR and matching derivative equations. This modest score underscores that most one-step change is noisy/unexplained.\n"
+}

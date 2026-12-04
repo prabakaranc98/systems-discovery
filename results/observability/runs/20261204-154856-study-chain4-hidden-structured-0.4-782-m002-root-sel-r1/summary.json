@@ -1,0 +1,346 @@
+{
+ "run_id": "20261204-154856-study-chain4-hidden-structured-0.4-782-m002-root-sel-r1",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-root-sel-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04557,
+  "seconds": 187,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 6,
+  "decisions": 0,
+  "refusals": 2,
+  "status": {
+   "open": 1,
+   "supported": 6,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Data report from report.py: train rows=7500 recordings=3, columns u1,u2,u3; missing each=0; ranges u1=(0.755731,2.86357), u2=(0.001,2.11827), u3=(0.001,1.02715); dt=0.1 dimensionless. Lag-1 autocorr: u1 0.9924959704839144, u2 0.9924919570253428, u3 0.9830650110111044. Lagged correlations source at t to target at t+1 (u1,u2,u3 columns): [[0.9931,0.5019,-0.1226],[0.5208,0.9932,-0.2761],[-0.1362,-0.3003,0.9834]]. Validation rows=5000 recordings=2, missing all zero; ranges u1=(0.634658,2.80108), u2=(0.001,1.79169), u3=(0.001,1.04965); autocorr [0.9931385369670737,0.9926107881765867,0.9847785820399968].",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditioning on current u1 and u3, current u2 has a positive direct linear effect on the next derivative of u1 (u2\u2192u1).",
+   "prediction": "The coefficient of u2 in a pooled linear derivative regression is positive, with a 99% block-bootstrap percentile interval whose lower endpoint exceeds zero.",
+   "test_plan": "Fit dX/dt on intercept and all three current states; moving-block bootstrap within each recording (50-row blocks, 2000 replicates), calculate 0.5th percentile for coefficient u2 in u1 equation.",
+   "statistic": "0.5th percentile of block-bootstrap coefficient for u2\u2192u1",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditioning on current u1 and u2, current u3 has a negative direct linear effect on the next derivative of u2 (u3\u2192u2).",
+   "prediction": "The coefficient of u3 in a pooled linear derivative regression is negative, with the 99% block-bootstrap percentile interval entirely below zero.",
+   "test_plan": "Use same OLS and within-recording 50-row moving-block bootstrap; statistic is negative of the 99.5th percentile for u3 coefficient in u2 equation.",
+   "statistic": "negative of 99.5th percentile of block-bootstrap coefficient for u3\u2192u2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "coef.py",
+   "hypothesis_id": "H1",
+   "result": "OLS u2\u2192u1 coefficient=0.186026; 99% within-run moving-block bootstrap CI=[0.123622,0.248804].",
+   "value": 0.123622,
+   "alternatives": "Block resampling preserves local temporal dependence, and the coefficient controls the other two measured states. A hidden common driver or state-dependent measurement noise can still create conditional lag prediction and is not ruled out by observational data; only three recordings limit independent-run generalization.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "coef.py",
+   "hypothesis_id": "H2",
+   "result": "OLS u3\u2192u2 coefficient=\u22120.247073; 99% within-run moving-block bootstrap CI=[\u22120.311904,\u22120.177656]; printed statistic negative upper endpoint=0.17765622470831513.",
+   "value": 0.17765622470831513,
+   "alternatives": "Block resampling addresses local autocorrelation and the regression adjusts for the other two observed variables, but hidden common drivers can still generate the conditional association. Only three independent runs limit generalizability, so this is observational evidence rather than definitive intervention evidence.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A linear state-dependent derivative model predicts held-out independent recordings better than persistence.",
+   "prediction": "Leave-one-recording-out mean R\u00b2 for predicting changes with an intercept and current u1,u2,u3 exceeds 0.005.",
+   "test_plan": "For each training recording, fit OLS derivative on the other two recordings, predict held-out derivative, pool held-out squared errors by variable, then average three per-variable R\u00b2. Compare to persistence change prediction zero.",
+   "statistic": "mean across variables of leave-one-recording-out pooled R\u00b2 for derivative prediction",
+   "op": ">",
+   "threshold": 0.005,
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "open"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A pooled linear state-dependent derivative model predicts held-out independent recordings better than persistence.",
+   "prediction": "The mean across variables of leave-one-recording-out pooled R\u00b2 exceeds 0.005.",
+   "test_plan": "Fit derivatives on two training recordings and evaluate the omitted recording, cycling over all three recordings; compare squared error with each held-out target's mean baseline, pool sums of squares by variable, and average the three R\u00b2 values. This tests prediction, not causal identification.",
+   "statistic": "mean of three pooled leave-one-recording-out R\u00b2 values",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "h4_test.py",
+   "hypothesis_id": "H4",
+   "result": "per_variable_oof_r2 [0.02057169635702527, 0.019513729374746158, 0.008668156109034153]; mean_oof_r2 0.016251193946935194",
+   "value": 0.016251193946935194,
+   "alternatives": "The three held-out runs are the strongest available independent-run control and the signal is positive in all targets, reducing concern about a single run. However there are only three runs, potential common hidden drivers and temporal dependence remain; pooled R\u00b2 quantifies prediction and does not establish observed-state causality.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditioning on current u2 and u3, current u1 has a negative direct linear effect on the next derivative of u2.",
+   "prediction": "The negative of the 99.5th percentile of a within-recording moving-block bootstrap coefficient for u1\u2192u2 is greater than zero.",
+   "test_plan": "Fit pooled linear derivative regression with all three current states, resample within-run non-overlapping blocks of length 50 for 2000 replicates, and compute the 99% bootstrap upper endpoint for the u1 coefficient in the u2 derivative.",
+   "statistic": "negative of the 99.5th percentile block-bootstrap coefficient u1\u2192u2",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "coef.py",
+   "hypothesis_id": "H5",
+   "result": "u1\u2192u2 99% bootstrap CI [\u22120.104947, \u22120.021399]; H5_stat_negative_upper_u1_to_u2 0.021399036770326216",
+   "value": 0.021399036770326216,
+   "alternatives": "The block bootstrap preserves local temporal dependence, but correlated states, hidden common causes and only three independent runs can still produce a stable conditional coefficient. This supports a conditional predictive edge under the observed-state model, not intervention-level proof.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditioning on current u1 and u3, current u2 has a positive direct linear effect on the next derivative of u3.",
+   "prediction": "The 0.5th percentile of a within-recording moving-block bootstrap coefficient for u2\u2192u3 is greater than zero.",
+   "test_plan": "Use the full-state linear derivative regression and within-recording 50-row block bootstrap with 2000 replicates; evaluate the lower 99% bootstrap endpoint for u2's coefficient in the u3 derivative.",
+   "statistic": "0.5th percentile block-bootstrap coefficient u2\u2192u3",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "coef.py",
+   "hypothesis_id": "H6",
+   "result": "u2\u2192u3 99% bootstrap CI [0.007182, 0.084114]; H6_stat_lower_u2_to_u3 0.007181924848895844",
+   "value": 0.007181924848895844,
+   "alternatives": "Block resampling accounts for short-range dependence, and the coefficient is conditional on the other measured states. Hidden causes and the small number of runs remain possible explanations; this is evidence of a reproducible conditional linear association, not definitive intervention causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Each observed quantity has a negative linear self-effect on its own derivative when conditioning on the other observed quantities.",
+   "prediction": "The minimum across u1\u2192u1, u2\u2192u2, and u3\u2192u3 of the negative 99.5th-percentile block-bootstrap coefficient exceeds zero.",
+   "test_plan": "Fit pooled full-state linear derivative regressions and use a shared within-recording length-50 moving-block bootstrap; report the smallest of the three negative upper 99% coefficient endpoints, a conservative intersection criterion.",
+   "statistic": "minimum negative upper 99% bootstrap endpoint across the three self coefficients",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u1",
+     "present": true
+    },
+    {
+     "source": "u2",
+     "target": "u2",
+     "present": true
+    },
+    {
+     "source": "u3",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "coef.py",
+   "hypothesis_id": "H7",
+   "result": "self coefficient upper 99% endpoints: u1\u2192u1 \u22120.126546, u2\u2192u2 \u22120.034826, u3\u2192u3 \u22120.094477; H7_stat_min_negative_upper_self 0.034825743325117564",
+   "value": 0.034825743325117564,
+   "alternatives": "The intersection criterion ensures each endpoint is negative under this bootstrap, but shared trends, hidden common causes and state measurement noise may still contribute. Each run is long, yet only three independent recordings limit run-level generalization; these are conditional self-dependence findings.",
+   "verdict": "supported",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  },
+  {
+   "episode": 1,
+   "kind": "test",
+   "hypothesis_id": "H2",
+   "verdict": "supported",
+   "reason": "Protocol: re-running coef.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04557,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The best-supported parsimonious dynamics are a linear state-dependent drift plus unmodeled noise: each derivative is an intercept plus current u1,u2,u3. Moving-block bootstrap intervals support positive u2\u2192u1 and negative u3\u2192u2 conditional effects. Other coefficients are pooled OLS estimates and edge rankings are provisional; hidden common drivers remain possible.",
+   "supported_by": [
+    "H1",
+    "H2"
+   ],
+   "truth": {
+    "graph_auroc": 0.6875,
+    "heldout_r2": 0.0114928247053571,
+    "model_error": ""
+   }
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The observed-state dynamics have reproducible conditional linear effects: u2 positively affects u1, u1 and u3 negatively affect u2, u2 positively affects u3, and all three variables have negative self-effects. A pooled linear derivative model predicts held-out recordings modestly better than persistence. These findings remain observational and do not rule out hidden common drivers.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H5",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.6875,
+    "heldout_r2": 0.0114928247053571,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Episode 2 notes\n\n## What was done\n- Continued the episode-1 study; did not repeat the data report (O1 remains the report from `report.py`).\n- Registered and tested H4: a pooled linear state-dependent derivative model predicts held-out recordings better than persistence. Leave-one-recording-out pooled R\u00b2 by variable was [0.02057, 0.01951, 0.00867], mean 0.01625; supported at the preregistered >0.005 criterion. This is predictive evidence, not causal proof.\n- Added bootstrap existence tests using `coef.py`, whose length-50 within-recording block bootstrap retains temporal structure: H5, u1\u2192u2 negative (99% interval [\u22120.10495, \u22120.02140]); H6, u2\u2192u3 positive ([0.00718, 0.08411]); H7, all three self coefficients negative, with the conservative minimum negative upper endpoint 0.03483. Supported by their registered criteria. H1 (u2\u2192u1 positive) and H2 (u3\u2192u2 negative) were supported in episode 1 using the same framework. Hidden causes, shared trends, state noise, and the low number of independent recordings remain limitations.\n- Kept the linear derivative model; degree-2 and higher polynomial models had no convincing leave-one-recording-out advantage, with worse results as degree increased. `equations.json` and `model.py` remain pooled linear OLS coefficients from episode 1.\n- `check()` on submitted files: training rollout change R\u00b2 0.027 at one step and 0.128 at 10 steps; pushes through 3 SD moved at most 0.21 data ranges; 12 equation terms. Graph listed all 9 including self-pairs (the check reports 9 listed vs 6 non-self ordered pairs).\n- Submission #2 validation one-step change R\u00b2 = 0.0198, matching the provided VAR(1) reference and episode-1 submission; no predictive improvement was achieved. Submitted graph retains all ordered pairs ranked, since absence of edges was not established.\n\n## Next steps / caveats\n- This was the final episode. If work continues, first investigate model error and measurement/latent-state effects, and test alternatives on independent recordings before changing the model. Avoid adding polynomial complexity based only on in-sample fit.\n- Bootstrap intervals reflect temporal resampling within just three runs, not broad run-to-run uncertainty. Treat findings as conditional predictive dependencies, not intervention-identified causality.\n"
+}

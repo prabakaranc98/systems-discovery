@@ -1,0 +1,402 @@
+{
+ "run_id": "20261204-155604-study-common-cause-structured-0.4-32988-m002-g1c2-r1",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-g1c2-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/results/metasearch/m002/gen-1/child-2.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05594,
+  "seconds": 161,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 3,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 4
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 rows; validation 2 of 2500; all u1/u2/u3 dimensionless and complete. Ranges train u1 [-2.992,2.498], u2 [-2.500,3.625], u3 [-1.061,1.277]. Strong persistence (lag-1 autocorr .962-.997) and sizable pairwise lag correlations. Report includes per-recording summaries and source(t)-target(t+1) correlations; recordings must be segmented.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional on all three current observed quantities and recording-specific offsets, u1 has a positive direct predictive effect on the next change in u2.",
+   "prediction": "The pooled OLS coefficient of current u1 in \u0394u2 is positive with Newey-West HAC p<0.01; the separately fitted coefficient is positive in all three recordings.",
+   "test_plan": "Regress within-recording transitions \u0394u2 on recording intercepts and current u1,u2,u3; compute lag-20 Newey-West sandwich standard error for u1 coefficient and per-record slopes as a consistency check.",
+   "statistic": "two-sided HAC p-value for u1 coefficient in \u0394u2",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H1",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Conditional on all three current observed quantities and recording-specific offsets, u2 has a positive direct predictive effect on the next change in u3.",
+   "prediction": "The pooled OLS coefficient of current u2 in \u0394u3 is positive with Newey-West HAC p<0.01; the separately fitted coefficient is positive in all three recordings.",
+   "test_plan": "Use the same regression and lag-20 Newey-West sandwich procedure for \u0394u3; report per-record slopes to guard against a pooled association driven by run means.",
+   "statistic": "two-sided HAC p-value for u2 coefficient in \u0394u3",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H2",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H1",
+   "result": "HAC p=4.43e-21; pooled coefficient 0.01812 per step; run-specific slopes 0.00918, 0.02254, 0.02279 (all positive).",
+   "value": 4.425404200574283e-21,
+   "alternatives": "Autocorrelation is addressed with lag-20 Newey-West errors; recording-specific intercepts remove run offsets, and all three run slopes agree in sign. A shared unobserved cause or measurement-driven association could still explain the conditional effect, so this is evidence for direct predictive drive, not proof against latent confounding.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H2",
+   "result": "HAC p=1.19e-6; pooled coefficient 0.00967 per step; run-specific slopes 0.00988, 0.00886, 0.01124 (all positive).",
+   "value": 1.1936437126818368e-06,
+   "alternatives": "Lag-20 Newey-West errors address serial dependence, and run intercepts plus three positive within-run slopes reduce concern that pooled run differences create the signal. Latent common causes or indirect paths remain possible, so the relation is not by itself definitive causal identification.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each observed quantity has a negative self-feedback term in its conditional one-step change, after conditioning on the other observed variables.",
+   "prediction": "For each target, its own-state coefficient in a pooled regression of its change on all current variables and run intercepts is negative with HAC p<0.01; maximum of the three p-values is below 0.01.",
+   "test_plan": "Fit the same run-intercept regression with lag-20 Newey-West covariance, report own-state coefficients and p-values for u1,u2,u3.",
+   "statistic": "maximum two-sided HAC p-value among the three self coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u1",
+     "present": true
+    },
+    {
+     "source": "u2",
+     "target": "u2",
+     "present": true
+    },
+    {
+     "source": "u3",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "hypothesis_id": "H3",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "self_test.py",
+   "hypothesis_id": "H3",
+   "result": "maximum HAC p=2.46e-5; coefficients for u1,u2,u3 own state in respective \u0394 targets are -0.00743,-0.01911,-0.04458 per step. All three recording-specific self coefficients are negative.",
+   "value": 2.4586891887889445e-05,
+   "alternatives": "HAC lag-20 covariance addresses autocorrelation; run-specific intercepts and same-sign estimates across runs mitigate a run-mean artifact. Measurement error can induce regression-to-the-mean, especially for self coefficients, and latent state/feedback cannot be distinguished completely from damping by these observed series.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 1,
+   "text": "The first training check was stable and graph coverage was complete, but one-step change R\u00b2 was only 0.009, below the referenced 0.012 linear VAR(1) benchmark. The fitted common intercepts are tiny and may encode run-specific mean offsets rather than portable dynamics. I will remove the three constant terms, retaining the estimated cross/self slopes, then rerun the check as a targeted attempt to improve out-of-run behavior and reduce unsupported terms.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional on all current observed quantities and recording-specific offsets, u1 has a direct linear predictive effect on the next change in u3.",
+   "prediction": "The u1 coefficient in the pooled run-intercept regression for \u0394u3 is nonzero after HAC serial-correlation correction.",
+   "test_plan": "Fit \u0394u3 on run indicators and current u1,u2,u3; compute two-sided Newey-West HAC p-value with lag 20 for u1. Use threshold .0125 to account for four screened cross-links.",
+   "statistic": "two-sided HAC p-value for u1 coefficient in \u0394u3",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional on all current observed quantities and recording-specific offsets, u2 has a direct linear predictive effect on the next change in u1.",
+   "prediction": "The u2 coefficient in the pooled run-intercept regression for \u0394u1 is nonzero after HAC serial-correlation correction.",
+   "test_plan": "Fit \u0394u1 on run indicators and current u1,u2,u3; compute two-sided Newey-West HAC p-value with lag 20 for u2. Use threshold .0125 to account for four screened cross-links.",
+   "statistic": "two-sided HAC p-value for u2 coefficient in \u0394u1",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional on all current observed quantities and recording-specific offsets, u3 has a direct linear predictive effect on the next change in u1.",
+   "prediction": "The u3 coefficient in the pooled run-intercept regression for \u0394u1 is nonzero after HAC serial-correlation correction.",
+   "test_plan": "Fit \u0394u1 on run indicators and current u1,u2,u3; compute two-sided Newey-West HAC p-value with lag 20 for u3. Use threshold .0125 to account for four screened cross-links.",
+   "statistic": "two-sided HAC p-value for u3 coefficient in \u0394u1",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Conditional on all current observed quantities and recording-specific offsets, u3 has a direct linear predictive effect on the next change in u2.",
+   "prediction": "The u3 coefficient in the pooled run-intercept regression for \u0394u2 is nonzero after HAC serial-correlation correction.",
+   "test_plan": "Fit \u0394u2 on run indicators and current u1,u2,u3; compute two-sided Newey-West HAC p-value with lag 20 for u3. Use threshold .0125 to account for four screened cross-links.",
+   "statistic": "two-sided HAC p-value for u3 coefficient in \u0394u2",
+   "op": "<",
+   "threshold": 0.0125,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cross_screen.py",
+   "hypothesis_id": "H4",
+   "result": "u1\u2192u3 beta=-0.0007895, HAC SE=0.0018396, z=-0.4292, p=0.6677854; run slopes [0.000981, 0.000581, -0.002978].",
+   "value": 0.6677854066422206,
+   "alternatives": "The run indicators and conditioning on all measured current states reduce shared run offsets and measured-variable confounding; HAC addresses residual serial dependence. The large p-value is not evidence of absence: latent confounding, measurement error, and limited power remain, so this is inconclusive rather than refuting an edge.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cross_screen.py",
+   "hypothesis_id": "H5",
+   "result": "u2\u2192u1 beta=0.0033058, HAC SE=0.0019615, z=1.6854, p=0.0919153; run slopes [0.007106, 0.002605, -0.000379].",
+   "value": 0.09191527693627759,
+   "alternatives": "Run offsets and measured-state conditioning help with shared trends and observed-variable confounding; HAC corrects serial covariance. The effect is not significant at the pre-registered family-adjusted threshold; latent causes, measurement error and low power could obscure or mimic effects, so non-significance does not establish no edge.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cross_screen.py",
+   "hypothesis_id": "H6",
+   "result": "u3\u2192u1 beta=0.0008960, HAC SE=0.0034365, z=0.2607, p=0.7942918; run slopes [0.005652, -0.004327, 0.002769].",
+   "value": 0.7942918302784431,
+   "alternatives": "Run intercepts, conditioning on the other measured states and HAC adjustment reduce some run-level confounding and autocorrelation concerns. They do not rule out latent variables, measurement error, or low power; this weak estimate does not establish absence.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cross_screen.py",
+   "hypothesis_id": "H7",
+   "result": "u3\u2192u2 beta=-0.0035694, HAC SE=0.0035512, z=-1.0051, p=0.3148276; run slopes [0.006551, -0.004673, -0.010707].",
+   "value": 0.31482757394606886,
+   "alternatives": "Conditioning on other observed states and run-specific intercepts controls measured shared state and mean differences; lag-20 HAC addresses residual dependence. Remaining latent confounding, measurement error and finite effective sample size could hide a real effect; failure to reject is not evidence of no edge.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "D2",
+   "kind": "decision",
+   "episode": 2,
+   "text": "The current intercept-free linear model is retained: the truth-free check showed modest but positive training rollout R\u00b2 (0.008 at 1 step, 0.116 at 10), stable bounded pushes (largest moves 0.19 and 0.31 data ranges), and compact 9-term equations. No rollout or stability criterion failed, so altering dynamics without evidence risks overfit. All nine graph entries cover the possible pairs; after testing the four previously unaddressed cross-links, the graph will explicitly rank H1/H2 and the supported self-feedback above inconclusive links. I will make this confidence-ranking adjustment only, then re-check consistency.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A pooled constant drift term improves linear one-step change prediction across held-out training recordings compared with the intercept-free dynamics currently submitted.",
+   "prediction": "In leave-one-recording-out evaluation, degree-1 dynamics fitted with a shared intercept produce higher aggregate held-out \u0394 R\u00b2 than the same model constrained to zero intercept.",
+   "test_plan": "For each held-out recording, fit common linear coefficients on the other two recordings, once with and once without an intercept; predict held-out per-step changes. Aggregate squared errors across all held-out transitions and variables and compute \u0394R\u00b2 = R\u00b2(intercept) \u2212 R\u00b2(no intercept), using the held-out mean as denominator reference. The pre-registered statistic is this \u0394R\u00b2; require it to be positive.",
+   "statistic": "leave-one-recording-out aggregate \u0394R\u00b2 of intercept model minus no-intercept model",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "cv_intercept.py",
+   "hypothesis_id": "H8",
+   "result": "aggregate_R2_intercept=0.0119367; aggregate_R2_no_intercept=0.0120106; delta_R2=-0.0000739164; SSE_intercept=19996.7976; SSE_no_intercept=19995.3017; baseline_SSE=20238.3774.",
+   "value": -7.391640194820415e-05,
+   "alternatives": "Leave-one-recording-out evaluation controls within-record temporal dependence as an evaluation split and prevents fitting offsets to the held-out run. There are only three runs, and a shared drift could still vary across runs; the aggregate difference is tiny and does not establish a strong advantage, but it fails the pre-registered prediction of improvement.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D3",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Final candidate remains the compact pooled linear model without constants. H8's pre-registered leave-one-recording-out comparison did not support adding a shared constant (\u0394R\u00b2=-0.0000739), so no equation edit is warranted. The first submission scored validation one-step R\u00b2=0.0123, close to the stated VAR(1) reference (0.0125); without evidence for a materially better alternative, I will not spend the second submission on an unsupported change. The final graph keeps all pairs, with H1/H2 and supported negative self-feedback ranked above weak, inconclusive cross-links.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05594,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0123,
+   "error": "",
+   "hypothesis": "The dominant observed dynamics are a compact approximately linear system of changes: positive conditional u1\u2192u2 and u2\u2192u3 effects, with negative self-feedback in all three quantities. The four other cross-links were screened with run-offset conditional regressions and lag-20 HAC errors but remained inconclusive, so they are retained at lower graph confidence rather than asserted absent. Equations use pooled linear slopes with intercepts removed; this was compact, had stable pushes and reasonable 10-step training rollout in truth-free checks. Latent variables and measurement error remain possible.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012624483946243381,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Episode 1 notes\n\n- The data are in CSV with separate recordings; always make transitions within each recording. 3 train recordings \u00d7 2500 samples and 2 validation \u00d7 2500; timestep 0.1, variables dimensionless and no missing values.\n- The observed series are highly persistent (lag-1 autocorrelation roughly 0.96\u20130.997), but first differences have large noise. A linear VAR(1) reference scored only 0.012 on validation changes. Do not interpret unadjusted lag correlations as causation.\n- A run-intercept conditional regression of changes on current states with lag-20 Newey\u2013West errors found reproducible positive conditional links u1\u2192u2 (p=4.43e-21; slopes positive in all 3 train runs) and u2\u2192u3 (p=1.19e-6; positive all 3 runs). Own-state conditional slopes were negative for all three (maximum p=2.46e-5), though measurement-error regression-to-the-mean is a concern.\n- Other cross-links were weak/non-significant in the same screening regression; do not assert their absence without better-powered tests. Latent confounding remains possible.\n- Degree-1 change-on-level regression was preferred over polynomial models: nonlinear higher-degree fits were unstable across held-out recordings. The initial checked linear model had 1-step training change R\u00b2=0.009, 10-step rollout change R\u00b2=0.118 and stable push responses; the reference VAR benchmark is 0.012. A planned targeted adjustment removed tiny common intercepts to avoid run-offset overfit. That final intercept-free change was not checked or submitted, so verify consistency and rerun check in episode 2; compare to the version with intercepts before further changes.\n\n# Episode 2 addendum\n\n- Followed up the four previously unaddressed cross-links with the same run-indicator conditional \u0394-level regression and lag-20 Newey-West errors. None met the family-screened p<.0125 criterion: u1\u2192u3 p=.668 (\u03b2=-.00079), u2\u2192u1 p=.092 (\u03b2=.00331), u3\u2192u1 p=.794 (\u03b2=.00090), and u3\u2192u2 p=.315 (\u03b2=-.00357). These are inconclusive screens, not evidence of absence; leave these graph pairs in at low confidence.\n- Tested adding a common intercept by leave-one-recording-out prediction. Intercept model aggregate R\u00b2=.011937 versus zero-intercept .012011 (\u0394=-.0000739); retained the intercept-free candidate. Latent causes and measurement error still limit causal interpretation.\n- Final model is linear pooled dynamics, converted to derivatives per time unit; `equations.json` and `model.py` are synchronized. Truth-free checks: 1-step training change R\u00b2=.008, 10-step rollout=.116, max push .19/.31 data ranges at 1/3 SD. Final validation submission score=.0123, near the VAR reference .0125. No second submission made because no tested alternative showed improvement.\n- Final graph includes all nine pairs. Strong supported links u1\u2192u2 and u2\u2192u3; all self terms negative and statistically supported; weakly ranked cross-links remain inconclusive, not asserted absent.\n"
+}

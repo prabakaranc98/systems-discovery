@@ -1,0 +1,231 @@
+{
+ "run_id": "20261204-162113-study-ev-structured-0.4-71901-m002-root-test-r0",
+ "kind": "study",
+ "system": "ev",
+ "experiment": "meta:m002",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.4.0",
+ "protocol": "structured-0.4",
+ "tag": "m002-root-test-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "~/Desktop/Engineering/systems-discovery/prompts/study_structured_0.4.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.04335,
+  "seconds": 179,
+  "observations": 1,
+  "hypotheses": 4,
+  "tests": 4,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 151,414 rows across 242 drives (length 181\u20134,116; median 525); validation has 59,448 rows across 81 drives (186\u20132,452; median 529). All seven channels are complete. Train ranges: speed 0\u2013132.08 km/h, current \u2212250.5\u2013113.5 A, voltage 345.5\u2013395.5 V, SOC 9.634\u2013100%, ambient \u221215.5\u201336\u00b0C, heater 0\u20134,250 W, AC 0\u20133,100 W. Lag-1 correlations are very high for all except current (0.914); examples include speed .996, voltage .988, SOC 1.000, temperature 1.000, heater .9996, AC .9986. Within-drive lag cross-correlations show current-speed (-.387), current-voltage (+.247), voltage-SOC (+.819), temperature-heater (-.580). The strong serial dependence/common-drive context means cross-correlations are screening clues only, not causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Battery current at t improves prediction of the next-step voltage and SOC changes, beyond all other state variables at t.",
+   "prediction": "On held-out whole drives, adding current_a to a ridge regression for \u0394voltage_v and \u0394soc_pct will improve mean per-target R\u00b2 by >0.002 over the same model omitting current_a.",
+   "test_plan": "Compare two standardized ridge models (alpha=10) on a deterministic 20% recording holdout, using only within-recording one-step transitions; score mean R\u00b2 across voltage and SOC changes.",
+   "statistic": "held-out mean R\u00b2 improvement (with current minus without current)",
+   "op": ">",
+   "threshold": 0.002,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    },
+    {
+     "source": "current_a",
+     "target": "soc_pct",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_current.py",
+   "hypothesis_id": "H1",
+   "result": "Held-out whole-drive R\u00b2: voltage full 0.187727, without current 0.028650, gain 0.159077; SOC full 0.002259, without current 0.002213, gain 0.000046; mean gain 0.079561.",
+   "value": 0.079561,
+   "alternatives": "The large voltage gain may partly reflect battery load state or drive/regenerative regimes correlated with current, but the model conditions on the other six contemporaneous channels and holds out complete recordings, limiting same-drive leakage. It does not establish the SOC edge: SOC gain is nearly zero and the preregistered average is dominated by voltage. The ridge functional form may miss nonlinearities.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current at time t improves prediction of the next speed change beyond the other six state channels.",
+   "prediction": "Adding current_a to a ridge predictor of \u0394speed_kmh improves whole-drive held-out R\u00b2 by more than 0.05.",
+   "test_plan": "Use the fixed recording-id modulo-5 holdout, compare standardized linear ridge (alpha 100) using all variables versus omitting current; no transitions cross recording boundaries.",
+   "statistic": "held-out R\u00b2 gain for \u0394speed from including current_a",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "speed_kmh",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_speed.py",
+   "hypothesis_id": "H2",
+   "result": "Held-out \u0394speed R\u00b2 was 0.397536 with current_a and 0.065774 without; gain = 0.331762.",
+   "value": 0.331762,
+   "alternatives": "Current could be a contemporaneous proxy for acceleration, road grade, braking, or driver demand rather than the physical cause of speed change. The whole-drive holdout rules out within-drive leakage but does not resolve these confounders; strong predictive association alone is not causal identification.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "A quadratic state-to-change model predicts held-out one-step changes better than a linear VAR(1)-style model.",
+   "prediction": "On the fixed drive holdout, polynomial degree-2 ridge with alpha 1000 will exceed linear ridge alpha 0 by >0.015 in mean across-variable R\u00b2.",
+   "test_plan": "Compare two models on the same recording-id modulo-5 holdout; degree-2 features comprise standardized state values, squares, and pairwise products. Report difference of mean target R\u00b2.",
+   "statistic": "quadratic mean held-out R\u00b2 minus linear mean held-out R\u00b2",
+   "op": ">",
+   "threshold": 0.015,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_poly.py",
+   "hypothesis_id": "H3",
+   "result": "Linear mean held-out R\u00b2 = 0.092157; degree-2 model = 0.116810; improvement = 0.024654.",
+   "value": 0.024654,
+   "alternatives": "The polynomial model has 35 predictors per target versus 7, so its gain could be overfit. The holdout is entire drives, not random rows, and the gain occurs at alpha 1000; still, one fixed split does not eliminate route/weather distribution shift or guarantee validation improvement.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Current_a improves whole-drive held-out prediction of the next voltage_v change beyond the other six variables.",
+   "prediction": "The held-out \u0394voltage R\u00b2 gain from including current_a will exceed 0.05.",
+   "test_plan": "Use the fixed group holdout and standardized ridge alpha 100; compare the full predictor with the version omitting current, scoring voltage changes only.",
+   "parent": "H1",
+   "statistic": "held-out \u0394voltage R\u00b2 gain from current_a",
+   "op": ">",
+   "threshold": 0.05,
+   "about": [
+    {
+     "source": "current_a",
+     "target": "voltage_v",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "text": "Tested H4 using a training-fitted linear ridge predictor on all training transitions and independently held-out validation drives, comparing the voltage-change R\u00b2 with versus without current_a. Current gives a large positive validation gain; this remains predictive evidence, not causal identification.",
+   "op": ">",
+   "threshold": 0.05,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "voltage_full_R2 0.21243906032856086 voltage_without_current_R2 0.029327856464184343 gain 0.18311120386437651",
+   "value": 0.18311120386437651,
+   "alternatives": "Current may proxy for the unobserved driver torque or operating mode, and shared state dependence/autocorrelation can induce the association. Validation drives protect against overfitting to the training rows, but neither ablation nor this model controls unmeasured common causes; thus it supports predictive contribution, not a direct causal edge.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the previously fitted all-training degree-2 model (rather than refitting based on the validation score), because quadratic features improved drive-held-out prediction in H3 and the truth-free check shows acceptable short/medium rollout behavior. The new independent validation ablation supports current_a as a strong predictive input for voltage change (H4). Submit all 42 directed pairs ranked by existing training ablation scores; scores are predictive confidence, not definitive causal proof, and only measured omissions should be excluded (none are omitted).",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04335,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.117,
+   "error": "",
+   "hypothesis": "Vehicle telemetry has strong within-state predictive structure. Current at t improves prediction of speed change (H2) and voltage/SOC change jointly on a held-out drive split (H1, although the earlier per-target SOC contribution was near zero), and quadratic state features improve held-out one-step prediction over a linear model (H3). An independent train-to-validation current ablation gives +0.1831 voltage-change R\u00b2 (H4). These are observational predictive relationships; current may proxy unobserved driving demand/operating mode, so graph confidence ranks predictive evidence rather than proving interventions. The supplied equations and model are the prior all-training quadratic fit, with all directed pairs ranked rather than asserting untested absences.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.90625,
+    "heldout_r2": 0.11710052990814722,
+    "model_error": ""
+   }
+  }
+ ],
+ "chosen": 1,
+ "reference": {
+  "var1_validation_r2": 0.09705795920857681
+ },
+ "notes": "# Episode 2 closeout and next steps\n\n## What was learned\n\n- Continued from the existing Episode 1 report and hypotheses rather than repeating the data report.\n- Tested H4 using all training transitions for fitting and untouched validation drives for evaluation. Linear ridge voltage-change R\u00b2 was 0.212439 with current_a and 0.029328 without it, an incremental gain of 0.183111. This exceeds the preregistered >0.05 predictive criterion. It is not intervention-level causal evidence: current can proxy for acceleration/driver demand or operating mode.\n- The earlier whole-drive results remain useful: current improves speed-change prediction substantially (H2 gain 0.331762); quadratic ridge outperforms linear on the internal drive holdout (H3 mean R\u00b2 0.116810 vs 0.092157); H1's average gain 0.079561 is dominated by voltage (0.159077), while SOC gain is nearly zero (0.000046). Do not infer current\u2192SOC from H1.\n- Ran the required model check before submission. The quadratic fit had training rollout R\u00b2 0.127 at one step and 0.138 at ten steps; pushed-state maximum movement was 0.36 data ranges at 1 SD and 1.42 at 3 SD. Submitted model achieved validation one-step change R\u00b2 0.1170 vs stated linear VAR reference 0.0971. Model check found 252 equation terms and all 42 directed non-self pairs in the graph.\n- Updated playbook.md to separate reusable strategy from system-specific findings. The graph scores represent screening/predictive confidence, not definitive causal identification.\n\n## What to try next (if another episode is available)\n\n1. Keep the current results and submitted files as the baseline; do not rerun the initial report or re-test H4 on the same validation set.\n2. Improve causal-direction evidence with a preregistered, recording-level test that can distinguish current from shared driving demand (e.g. controls for lagged speed/change and operating mode, with a robust or conditional test). Use training drives for discovery and reserve untouched drives for confirmation.\n3. Screen and test individual source-target pairs per target, using uncertainty/error control across multiple comparisons. Investigate speed\u2194current and current\u2192voltage particularly; avoid calling SOC effects established without new evidence.\n4. For equation identification, compare simpler physically motivated models and regularization levels via grouped cross-validation within training recordings. Inspect target-wise errors and pushed-state behavior; do not tune on the final validation set.\n5. Re-run `check` after any model changes, then submit only if the training-only checks and internal held-out results justify the change. Preserve a clear distinction between predictive rankings and causal claims.\n"
+}

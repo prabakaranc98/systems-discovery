@@ -1,0 +1,128 @@
+{
+ "campaign": {
+  "name": "m002-root-test",
+  "systems": [
+   "lorenz3",
+   "ev",
+   "climate"
+  ],
+  "protocols": [
+   "structured-0.4"
+  ],
+  "replicates": 1,
+  "episodes": 2,
+  "submissions": 2,
+  "budget_per_study": 0.12,
+  "budget_total": 0.36,
+  "workers": 10,
+  "model": null,
+  "experiment": "meta:m002",
+  "playbook": "none",
+  "prompt": "prompts/study_structured_0.4.md",
+  "generation": null,
+  "max_steps": 20,
+  "refs": false
+ },
+ "rows": [
+  {
+   "system": "ev",
+   "protocol": "structured-0.4",
+   "rep": 0,
+   "tag": "m002-root-test-r0",
+   "run_id": "20261204-162113-study-ev-structured-0.4-71901-m002-root-test-r0",
+   "spent_usd": 0.04335,
+   "stop": "episodes done",
+   "seconds": 191,
+   "n_submissions": 1,
+   "val_r2": 0.117,
+   "heldout_r2": 0.11710052990814722,
+   "graph_auroc": 0.90625,
+   "term_precision": null,
+   "term_recall": null,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.043,
+   "tests": 5,
+   "reproduced": 5,
+   "hypotheses": 4,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "lorenz3",
+   "protocol": "structured-0.4",
+   "rep": 0,
+   "tag": "m002-root-test-r0",
+   "run_id": "20261204-162124-study-lorenz3-structured-0.4-71899-m002-root-test-r0",
+   "spent_usd": 0.04298,
+   "stop": "episodes done",
+   "seconds": 220,
+   "n_submissions": 2,
+   "val_r2": 0.9799,
+   "heldout_r2": 0.9804636740755512,
+   "graph_auroc": 1.0,
+   "term_precision": 0.7,
+   "term_recall": 1.0,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.0,
+   "tests": 6,
+   "reproduced": 6,
+   "hypotheses": 6,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "climate",
+   "protocol": "structured-0.4",
+   "rep": 0,
+   "tag": "m002-root-test-r0",
+   "run_id": "20261204-162111-study-climate-structured-0.4-71903-m002-root-test-r0",
+   "spent_usd": 0.07418,
+   "stop": "episodes done",
+   "seconds": 239,
+   "n_submissions": 2,
+   "val_r2": 0.0921,
+   "heldout_r2": 0.053660125754794646,
+   "graph_auroc": 1.0,
+   "term_precision": null,
+   "term_recall": null,
+   "nino34_lead6_corr": 0.5395879080544428,
+   "failure_rate": 0.103,
+   "tests": 6,
+   "reproduced": 6,
+   "hypotheses": 4,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  }
+ ],
+ "promoted": {
+  "climate": "20261204-162111-study-climate-structured-0.4-71903-m002-root-test-r0",
+  "ev": "20261204-162113-study-ev-structured-0.4-71901-m002-root-test-r0",
+  "lorenz3": "20261204-162124-study-lorenz3-structured-0.4-71899-m002-root-test-r0"
+ },
+ "seconds": 248.46764891705243,
+ "baselines": {
+  "lorenz3": {
+   "var1_heldout_r2": 0.48679052165966624,
+   "granger_auroc": 0.8,
+   "sindy_terms": {
+    "precision": 0.11666666666666667,
+    "recall": 1.0,
+    "terms_found": 60,
+    "terms_true": 7,
+    "median_rel_error": 0.06212801535965762
+   },
+   "sindy_heldout_r2": 0.9964906071418329
+  },
+  "ev": {
+   "var1_heldout_r2": 0.09333339645462282,
+   "granger_auroc": 0.7083333333333334
+  },
+  "climate": {
+   "var1_heldout_r2": 0.21212540144671807,
+   "persistence_lead6_corr": 0.2245902829275292,
+   "var1_lead6_corr": 0.5384033548190099,
+   "granger_auroc": 1.0
+  }
+ },
+ "pid": 99896
+}
