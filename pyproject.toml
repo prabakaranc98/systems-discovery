@@ -1,0 +1,27 @@
+[project]
+name = "csd"
+version = "0.1.0"
+description = "Causal systems discovery: LLM-guided search for causal discovery programs"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+csd = "csd.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/csd"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

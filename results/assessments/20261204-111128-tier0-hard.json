@@ -1,0 +1,214 @@
+{
+ "run_id": "20261204-111128-tier0-hard",
+ "experiment": "E002",
+ "harness": "program-edit",
+ "config": "tier0-hard",
+ "best_id": 2,
+ "n_heldout": 48,
+ "t_long": 2000,
+ "motifs": [
+  "chain",
+  "fork",
+  "collider",
+  "backdoor",
+  "mediation",
+  "frontdoor"
+ ],
+ "verdict": "INCONCLUSIVE",
+ "accuracy": {
+  "seed": [
+   0.8388310185185185,
+   0.7902126736111111,
+   0.888888888888889
+  ],
+  "best": [
+   0.8506944444444445,
+   0.8015046296296297,
+   0.8975766782407408
+  ],
+  "paired_diff": [
+   0.01186342592592593,
+   -0.017361111111111105,
+   0.040509259259259266
+  ],
+  "gap_closed": 0.058227848101265856,
+  "tuned": 0.8486689814814815,
+  "vs_tuned": [
+   0.0020254629629629663,
+   -0.032414641203703694,
+   0.034722222222222224
+  ],
+  "verdict_vs_tuned": "TIES",
+  "per_motif": {
+   "chain": {
+    "seed": 0.875,
+    "best": 0.84375,
+    "diff": [
+     -0.03125,
+     -0.109375,
+     0.03125
+    ],
+    "errors_seed": 1.0,
+    "errors_best": 0.75,
+    "trap_seed": 0.125,
+    "trap_best": 0.375
+   },
+   "fork": {
+    "seed": 0.84375,
+    "best": 0.84375,
+    "diff": [
+     0.0,
+     -0.109375,
+     0.125
+    ],
+    "errors_seed": 1.0,
+    "errors_best": 0.75,
+    "trap_seed": 0.25,
+    "trap_best": 0.375
+   },
+   "collider": {
+    "seed": 0.859375,
+    "best": 0.875,
+    "diff": [
+     0.015625,
+     -0.03125,
+     0.0625
+    ],
+    "errors_seed": 1.0,
+    "errors_best": 1.0,
+    "trap_seed": 0.5,
+    "trap_best": 0.5
+   },
+   "backdoor": {
+    "seed": 0.9027777777777778,
+    "best": 0.9305555555555556,
+    "diff": [
+     0.027777777777777783,
+     0.0,
+     0.05555555555555558
+    ],
+    "errors_seed": 0.75,
+    "errors_best": 0.5,
+    "trap_seed": null,
+    "trap_best": null
+   },
+   "mediation": {
+    "seed": 0.8333333333333333,
+    "best": 0.861111111111111,
+    "diff": [
+     0.027777777777777804,
+     -0.04166666666666663,
+     0.09722222222222225
+    ],
+    "errors_seed": 1.5,
+    "errors_best": 1.25,
+    "trap_seed": null,
+    "trap_best": null
+   },
+   "frontdoor": {
+    "seed": 0.71875,
+    "best": 0.75,
+    "diff": [
+     0.03125,
+     0.0,
+     0.0625
+    ],
+    "errors_seed": 2.0,
+    "errors_best": 1.75,
+    "trap_seed": 0.875,
+    "trap_best": 0.875
+   }
+  },
+  "errors_seed": 1.2083333333333333,
+  "errors_best": 1.0,
+  "checks": {
+   "seed": true,
+   "best": true,
+   "control_seed": 0.5248842592592592,
+   "control_best": 0.5248842592592592
+  }
+ },
+ "theory": {
+  "identifiable": {
+   "chain": true,
+   "fork": true,
+   "collider": true,
+   "backdoor": true,
+   "mediation": true,
+   "frontdoor": false
+  },
+  "why": {
+   "chain": "Identifiable: all causes are observed and effects are lagged, so conditioning on the observed pasts recovers the summary graph (conditional Granger is consistent as T grows, for linear stationary systems).",
+   "fork": "Identifiable: all causes are observed and effects are lagged, so conditioning on the observed pasts recovers the summary graph (conditional Granger is consistent as T grows, for linear stationary systems).",
+   "collider": "Identifiable: all causes are observed and effects are lagged, so conditioning on the observed pasts recovers the summary graph (conditional Granger is consistent as T grows, for linear stationary systems).",
+   "backdoor": "Identifiable: all causes are observed and effects are lagged, so conditioning on the observed pasts recovers the summary graph (conditional Granger is consistent as T grows, for linear stationary systems).",
+   "mediation": "Identifiable: all causes are observed and effects are lagged, so conditioning on the observed pasts recovers the summary graph (conditional Granger is consistent as T grows, for linear stationary systems).",
+   "frontdoor": "Not identifiable for methods that assume no hidden confounders: X\u2013Y share a hidden cause, so their lagged dependence survives conditioning on every observed past. More data does not remove it."
+  },
+  "seed_ceiling": {
+   "chain": 1.0,
+   "fork": 1.0,
+   "collider": 1.0,
+   "backdoor": 1.0,
+   "mediation": 1.0,
+   "frontdoor": 0.71875
+  }
+ },
+ "properties": {
+  "seed": {
+   "ok": true,
+   "seconds": 0.2,
+   "theory": {
+    "consistency": {
+     "150": 0.8628,
+     "450": 0.967,
+     "2000": 1.0
+    },
+    "sign_invariance": 1.0,
+    "null_intrusion": 0.5416666666666666,
+    "null_keeps_graph": 0.9166666666666666
+   },
+   "verifiability": {
+    "stability": 0.3673611111111111,
+    "predictive_excess_vs_full": -0.04040448562108037,
+    "predictive_regret_vs_truth": -0.005505924831921927,
+    "truth_free_check_tracks_errors": 0.025582702244595933
+   },
+   "explainability": {
+    "lag_accuracy": 0.927710843373494,
+    "sign_accuracy": 0.9879518072289156,
+    "edges_explained": 83
+   }
+  },
+  "best": {
+   "ok": true,
+   "seconds": 0.2,
+   "theory": {
+    "consistency": {
+     "150": 0.8708,
+     "450": 0.9733,
+     "2000": 1.0
+    },
+    "sign_invariance": 1.0,
+    "null_intrusion": 0.5833333333333334,
+    "null_keeps_graph": 0.9583333333333334
+   },
+   "verifiability": {
+    "stability": 0.39375,
+    "predictive_excess_vs_full": -0.04326293275787927,
+    "predictive_regret_vs_truth": -0.008370697330222587,
+    "truth_free_check_tracks_errors": -0.1418205464658016
+   },
+   "explainability": {
+    "lag_accuracy": 0.9090909090909091,
+    "sign_accuracy": 0.9772727272727273,
+    "edges_explained": 88
+   }
+  }
+ },
+ "predictions": {
+  "claims": 0,
+  "correct": 0,
+  "accuracy": NaN
+ }
+}

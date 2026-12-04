@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="585" height="404" viewBox="0 0 585 404" role="img" aria-label="tier0-hard: hypothesis tree of run 20261204-110620-tier0-hard-agent">
+<style>
+.viz text { font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; fill:#191919; }
+.viz text.t2 { font-size:11px; fill:#666666; }
+.viz text.title { font-size:14px; font-weight:600; }
+@media (prefers-color-scheme: dark) { .f-surface{fill:#191919} .k-surface{stroke:#191919} .f-text{fill:#efefef} .k-text{stroke:#efefef} .f-text2{fill:#9c9c9c} .k-text2{stroke:#9c9c9c} .f-grid{fill:#383838} .k-grid{stroke:#383838} .f-s1{fill:#338ced} .k-s1{stroke:#338ced} .f-s2{fill:#e76624} .k-s2{stroke:#e76624} .f-s3{fill:#00a888} .k-s3{stroke:#00a888} .f-s4{fill:#d28e05} .k-s4{stroke:#d28e05}
+  .viz text { fill:#efefef; } .viz text.t2 { fill:#9c9c9c; } }
+</style>
+<rect width="585" height="404" rx="8" fill="#ffffff" class="f-surface"/>
+<text x="20.0" y="26.0" class="title" text-anchor="start">tier0-hard: hypothesis tree of run 20261204-110620-tier0-hard-agent</text>
+<text x="20.0" y="44.0" class="t2" text-anchor="start">each node is one program; its edge to the parent is the edit the LLM proposed; score = mean AUROC on search tasks</text>
+<circle cx="26" cy="64" r="6" fill="#257de0" class="f-s1"/>
+<text x="38.0" y="68.0" class="t2" text-anchor="start">better than its parent</text>
+<circle cx="196" cy="64" r="6" fill="#666666" class="f-text2"/>
+<text x="208.0" y="68.0" class="t2" text-anchor="start">worse</text>
+<text x="270.0" y="68.0" text-anchor="middle">×</text>
+<text x="282.0" y="68.0" class="t2" text-anchor="start">invalid</text>
+<circle cx="356" cy="64" r="8" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="372.0" y="68.0" class="t2" text-anchor="start">ring: accepted by the gate (older runs: new best)</text>
+<path d="M40.0,222.0 C172.5,222.0 172.5,96.0 305.0,96.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M40.0,222.0 C172.5,222.0 172.5,132.0 305.0,132.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M40.0,222.0 C172.5,222.0 172.5,168.0 305.0,168.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M40.0,222.0 C172.5,222.0 172.5,204.0 305.0,204.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M40.0,222.0 C172.5,222.0 172.5,240.0 305.0,240.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M40.0,222.0 C172.5,222.0 172.5,276.0 305.0,276.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M40.0,222.0 C172.5,222.0 172.5,312.0 305.0,312.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M40.0,222.0 C172.5,222.0 172.5,348.0 305.0,348.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<circle cx="40.0" cy="222.0" r="6" fill="#191919" class="f-text"><title>#0 from #None: seed — seed</title></circle>
+<text x="54.0" y="221.0" text-anchor="start">#0 0.848</text>
+<circle cx="305.0" cy="96.0" r="6" fill="#257de0" class="f-s1"><title>#1 from #0: 0.849 (+0.000) — Conditional Granger is already strong, but indirect and frontdoor links are its main traps. Discount a candidate edge modestly when the other observed series provides a strong conditional directed two-step path, while preserving direct evidence.</title></circle>
+<text x="319.0" y="95.0" text-anchor="start">#1 0.849 (+0.000)</text>
+<text x="319.0" y="108.0" class="t2" text-anchor="start">Conditional Granger is already strong,…</text>
+<circle cx="305.0" cy="132.0" r="6" fill="#666666" class="f-text2"><title>#2 from #0: 0.848 (+0.000) — In the frontdoor systems, the hidden common driver should create contemporaneously correlated innovations in X and Y despite no direct lagged edge. Penalize candidate links sharing strong full-VAR innovation covariance, while retaining a small indirect-path discount.</title></circle>
+<text x="319.0" y="131.0" text-anchor="start">#2 0.848 (+0.000)</text>
+<text x="319.0" y="144.0" class="t2" text-anchor="start">In the frontdoor systems, the hidden c…</text>
+<circle cx="305.0" cy="168.0" r="6" fill="#666666" class="f-text2"><title>#3 from #0: 0.846 (-0.003) — Full-VAR residual correlation can mark hidden common forcing, but only penalizing when both directions also have Granger evidence should distinguish frontdoor confounding from unidirectional causal links and avoid the collider damage of an ungated innovation penalty.</title></circle>
+<text x="319.0" y="167.0" text-anchor="start">#3 0.846 (-0.003)</text>
+<text x="319.0" y="180.0" class="t2" text-anchor="start">Full-VAR residual correlation can mark…</text>
+<circle cx="305.0" cy="204.0" r="6" fill="#666666" class="f-text2"><title>#4 from #0: 0.848 (-0.000) — The indirect shortcut should be weaker than both links on a genuine observed two-step route, while a direct mediation edge is more likely to remain competitive with that route. Apply a targeted penalty only to edges below their path bottleneck, rather than a blanket path discount.</title></circle>
+<text x="319.0" y="203.0" text-anchor="start">#4 0.848 (-0.000)</text>
+<text x="319.0" y="216.0" class="t2" text-anchor="start">The indirect shortcut should be weaker…</text>
+<circle cx="305.0" cy="240.0" r="6" fill="#666666" class="f-text2"><title>#5 from #0: 0.848 (+0.000) — A stronger, ungated penalty for correlation between full-VAR innovation residuals may suppress the hidden-common-driver X–Y edge in frontdoor systems. Prior mild innovation penalties moved frontdoor AUROC slightly upward but were too weak to change the trap rate; lagged causal edges should otherwise</title></circle>
+<text x="319.0" y="239.0" text-anchor="start">#5 0.848 (+0.000)</text>
+<text x="319.0" y="252.0" class="t2" text-anchor="start">A stronger, ungated penalty for correl…</text>
+<circle cx="305.0" cy="276.0" r="6" fill="#666666" class="f-text2"><title>#6 from #0: 0.846 (-0.003) — All target graphs are acyclic, whereas hidden common forcing in frontdoor systems can create reciprocal conditional Granger predictability. Penalize each edge by the weaker reverse-direction Granger score; a genuine one-way link should retain most of its score, while a bidirectionally confounded pai</title></circle>
+<text x="319.0" y="275.0" text-anchor="start">#6 0.846 (-0.003)</text>
+<text x="319.0" y="288.0" class="t2" text-anchor="start">All target graphs are acyclic, whereas…</text>
+<circle cx="305.0" cy="312.0" r="6" fill="#666666" class="f-text2"><title>#7 from #0: 0.844 (-0.005) — Blend ordinary conditional Granger evidence with evidence that survives conditioning on the contemporaneous third observed variable. A contemporaneous proxy can absorb persistent hidden common-driver signal (especially frontdoor confounding) while the geometric blend conservatively preserves the sta</title></circle>
+<text x="319.0" y="311.0" text-anchor="start">#7 0.844 (-0.005)</text>
+<text x="319.0" y="324.0" class="t2" text-anchor="start">Blend ordinary conditional Granger evi…</text>
+<circle cx="305.0" cy="348.0" r="6" fill="#666666" class="f-text2"><title>#8 from #0: 0.848 (-0.000) — Apply a targeted shortcut penalty only when an edge is weaker than a supported two-step directed route and also has strong reverse predictive evidence. A genuine chain shortcut lacks a direct effect, while the reverse evidence acts as a gate for hidden shared-driver confounding (frontdoor); this avo</title></circle>
+<text x="319.0" y="347.0" text-anchor="start">#8 0.848 (-0.000)</text>
+<text x="319.0" y="360.0" class="t2" text-anchor="start">Apply a targeted shortcut penalty only…</text>
+</svg>

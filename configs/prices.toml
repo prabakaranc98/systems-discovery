@@ -1,0 +1,10 @@
+# USD per 1M tokens: [input, output], standard tier.
+# Source: developers.openai.com/api/docs/pricing, read 2026-12-03. Update when prices change.
+# For OpenRouter ids ("openai/gpt-6-luna") the part after the slash is looked up.
+[prices]
+"gpt-6-luna" = [0.10, 0.50]
+"gpt-5.6-luna" = [0.20, 1.20]
+"gpt-5-nano" = [0.05, 0.40]
+"gpt-5.4-nano" = [0.20, 1.25]
+"gpt-5-mini" = [0.25, 2.00]
+"gpt-4o-mini" = [0.15, 0.60]

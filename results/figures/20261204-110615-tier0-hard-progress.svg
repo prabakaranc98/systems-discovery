@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="720" height="360" viewBox="0 0 720 360" role="img" aria-label="tier0-hard: search score per episode (mean AUROC)">
+<style>
+.viz text { font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; fill:#191919; }
+.viz text.t2 { font-size:11px; fill:#666666; }
+.viz text.title { font-size:14px; font-weight:600; }
+@media (prefers-color-scheme: dark) { .f-surface{fill:#191919} .k-surface{stroke:#191919} .f-text{fill:#efefef} .k-text{stroke:#efefef} .f-text2{fill:#9c9c9c} .k-text2{stroke:#9c9c9c} .f-grid{fill:#383838} .k-grid{stroke:#383838} .f-s1{fill:#338ced} .k-s1{stroke:#338ced} .f-s2{fill:#e76624} .k-s2{stroke:#e76624} .f-s3{fill:#00a888} .k-s3{stroke:#00a888} .f-s4{fill:#d28e05} .k-s4{stroke:#d28e05}
+  .viz text { fill:#efefef; } .viz text.t2 { fill:#9c9c9c; } }
+</style>
+<rect width="720" height="360" rx="8" fill="#ffffff" class="f-surface"/>
+<text x="56.0" y="26.0" class="title" text-anchor="start">tier0-hard: search score per episode (mean AUROC)</text>
+<text x="56.0" y="44.0" class="t2" text-anchor="start">gpt-6-luna · 12 episodes · $0.0210 · 20261204-110615-tier0-hard</text>
+<line x1="56.0" y1="274.0" x2="550.0" y2="274.0" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
+<text x="48.0" y="278.0" class="t2" text-anchor="end">0.65</text>
+<line x1="56.0" y1="213.4" x2="550.0" y2="213.4" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
+<text x="48.0" y="217.4" class="t2" text-anchor="end">0.75</text>
+<line x1="56.0" y1="152.9" x2="550.0" y2="152.9" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
+<text x="48.0" y="156.9" class="t2" text-anchor="end">0.85</text>
+<line x1="56.0" y1="92.3" x2="550.0" y2="92.3" fill="none" stroke="#e6e6e6" stroke-width="1.0" class="k-grid" />
+<text x="48.0" y="96.3" class="t2" text-anchor="end">0.95</text>
+<text x="48.0" y="296.0" class="t2" text-anchor="end">invalid</text>
+<text x="56.0" y="314.0" class="t2" text-anchor="middle">0</text>
+<text x="97.2" y="314.0" class="t2" text-anchor="middle">1</text>
+<text x="138.3" y="314.0" class="t2" text-anchor="middle">2</text>
+<text x="179.5" y="314.0" class="t2" text-anchor="middle">3</text>
+<text x="220.7" y="314.0" class="t2" text-anchor="middle">4</text>
+<text x="261.8" y="314.0" class="t2" text-anchor="middle">5</text>
+<text x="303.0" y="314.0" class="t2" text-anchor="middle">6</text>
+<text x="344.2" y="314.0" class="t2" text-anchor="middle">7</text>
+<text x="385.3" y="314.0" class="t2" text-anchor="middle">8</text>
+<text x="426.5" y="314.0" class="t2" text-anchor="middle">9</text>
+<text x="467.7" y="314.0" class="t2" text-anchor="middle">10</text>
+<text x="508.8" y="314.0" class="t2" text-anchor="middle">11</text>
+<text x="550.0" y="314.0" class="t2" text-anchor="middle">12</text>
+<text x="303.0" y="342.0" class="t2" text-anchor="middle">episode (submission)</text>
+<line x1="56.0" y1="165.6" x2="550.0" y2="165.6" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4" class="k-text2" />
+<text x="558.0" y="169.6" class="t2" text-anchor="start">seed 0.829</text>
+<polyline points="56.0,165.6 97.2,165.6 97.2,152.3 261.8,152.3 261.8,147.2 550.0,147.2" fill="none" stroke="#257de0" stroke-width="2" class="k-s1"/>
+<text x="558.0" y="141.2" text-anchor="start">best accepted, validation 0.859</text>
+<text x="558.0" y="157.2" class="t2" text-anchor="start">held-out 0.848</text>
+<circle cx="56.0" cy="153.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2" class="f-s1 k-surface"><title>#0 from #None: search 0.848 · seed · validation 0.829</title></circle>
+<circle cx="97.2" cy="146.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2" class="f-s1 k-surface"><title>#1 from #0: search 0.861 · accepted · validation 0.851</title></circle>
+<circle cx="138.3" cy="162.7" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#2 from #1: search 0.834 · rejected: screen</title></circle>
+<circle cx="179.5" cy="201.6" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#3 from #1: search 0.770 · rejected: screen</title></circle>
+<circle cx="220.7" cy="171.3" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#4 from #1: search 0.820 · rejected: screen</title></circle>
+<circle cx="261.8" cy="142.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2" class="f-s1 k-surface"><title>#5 from #1: search 0.868 · accepted · validation 0.859</title></circle>
+<circle cx="303.0" cy="220.0" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#6 from #5: search 0.739 · rejected: screen</title></circle>
+<circle cx="344.2" cy="137.6" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#7 from #5: search 0.875 · rejected: validation · validation 0.835</title></circle>
+<circle cx="385.3" cy="147.0" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#8 from #5: search 0.860 · rejected: screen</title></circle>
+<circle cx="426.5" cy="149.5" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#9 from #1: search 0.856 · rejected: screen</title></circle>
+<circle cx="467.7" cy="143.7" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#10 from #5: search 0.865 · rejected: screen</title></circle>
+<circle cx="508.8" cy="192.9" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#11 from #5: search 0.784 · rejected: screen</title></circle>
+<circle cx="550.0" cy="143.5" r="4.5" fill="#666666" stroke="#ffffff" stroke-width="2" class="f-text2 k-surface"><title>#12 from #5: search 0.865 · rejected: screen</title></circle>
+<circle cx="564" cy="320" r="4.5" fill="#257de0" class="f-s1"/>
+<text x="574.0" y="324.0" class="t2" text-anchor="start">accepted (search score)</text>
+<circle cx="564" cy="336" r="4.5" fill="#666666" class="f-text2"/>
+<text x="574.0" y="340.0" class="t2" text-anchor="start">rejected (search score)</text>
+</svg>

@@ -1,0 +1,42 @@
+# Tier 0 (hard): the same motifs with short series, weak causal links and strong hidden
+# confounding, so traps compete with true edges and a search has room to improve.
+name = "tier0-hard"
+motifs = "motifs/textbook.toml"
+
+[data]
+T = 150
+max_lag = 3
+search_seeds = [0, 1, 2, 3, 4, 5, 6, 7]
+validation_seeds = [200, 201, 202, 203, 204, 205, 206, 207]       # accept or reject proposals (gate)
+heldout_seeds = [100, 101, 102, 103, 104, 105, 106, 107]
+edge_weight = [0.1, 0.3]
+hidden_edge_weight = [0.5, 0.8]
+ar = [0.3, 0.7]
+hidden_ar = 0.9
+burn_in = 200
+
+[eval]
+control_max = 0.65
+timeout_s = 120
+
+[loop]
+seed_program = "../programs/granger.py"
+prompts = "../prompts"
+episodes = 10
+budget_usd = 0.25
+greedy = 0.7
+top_k = 4
+history = 6
+max_output_tokens = 8000
+
+[accept]                             # the acceptance gate (src/csd/accept.py)
+alpha = 0.2                          # accept if the one-sided lower bound of the paired validation gain is above 0
+screen_margin = 0.0                  # search gain over the parent needed before validation is spent
+n_boot = 2000
+
+[agent]                              # the bash-tool harness (csd agent)
+max_steps = 16                       # LLM turns per episode
+submissions = 2                      # submit calls per episode
+cmd_timeout_max = 60                 # seconds per bash command, chosen by the agent up to this
+output_chars = 4000                  # tool output kept, head and tail
+max_output_tokens = 6000

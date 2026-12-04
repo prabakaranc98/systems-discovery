@@ -1,0 +1,42 @@
+# Textbook causal motifs as lagged systems. Edit here to add or change a system; no code changes needed.
+#
+# edges:  [source, target, lag]      hidden: nodes simulated but never shown to programs
+# traps:  [source, target] non-edges a naive method tends to report (indirect path, common cause, hidden confounder)
+# nodes:  optional display/column order; default is order of first appearance in `edges`.
+# Contrast pairs: fork vs backdoor (X->Y absent vs present), frontdoor vs mediation, chain vs collider.
+
+[[motif]]
+name = "chain"
+edges = [["X", "Y", 1], ["Y", "Z", 1]]
+traps = [["X", "Z"]]
+note = "X→Y→Z. X→Z is only indirect."
+
+[[motif]]
+name = "fork"
+edges = [["Z", "X", 1], ["Z", "Y", 2]]
+traps = [["X", "Y"]]
+note = "Common cause Z. X's past predicts Y, but X does not cause Y."
+
+[[motif]]
+name = "collider"
+edges = [["X", "Z", 1], ["Y", "Z", 1]]
+traps = [["X", "Y"], ["Y", "X"]]
+note = "X→Z←Y. X and Y are independent."
+
+[[motif]]
+name = "backdoor"
+edges = [["Z", "X", 1], ["Z", "Y", 2], ["X", "Y", 1]]
+note = "X→Y, confounded by the observed Z."
+
+[[motif]]
+name = "mediation"
+edges = [["X", "M", 1], ["M", "Y", 1], ["X", "Y", 1]]
+note = "X→M→Y plus a direct X→Y."
+
+[[motif]]
+name = "frontdoor"
+nodes = ["U", "X", "M", "Y"]
+edges = [["U", "X", 1], ["U", "Y", 2], ["X", "M", 1], ["M", "Y", 1]]
+hidden = ["U"]
+traps = [["X", "Y"]]
+note = "Hidden U confounds X and Y. X affects Y only through M."

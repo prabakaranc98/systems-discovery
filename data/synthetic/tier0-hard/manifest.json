@@ -1,0 +1,968 @@
+{
+  "config": "tier0-hard",
+  "config_sha256": "1bd9181f67ac919a309bfb238bf96091af473aea73050c53b120be9e1df9d887",
+  "generated": "2026-12-03 17:56",
+  "arrays": "X: (T, n) standardized series \u00b7 truth: (n, n) bool, truth[i, j] = i causes j \u00b7 names: observed node names \u00b7 traps: (k, 2) tempting non-edges",
+  "tasks": [
+    {
+      "file": "search/chain-s0.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 0,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "c51a88e0b642371c98ae878e61866999ec4a799ea84501da3be8a3706f04a8d4"
+    },
+    {
+      "file": "search/chain-s1.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 1,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "a6df6d3167fbeedf00b568795638eb51817225b45d031bb8e4e848be653bad1c"
+    },
+    {
+      "file": "search/chain-s2.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 2,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "01c7788cbe513cc1c266e7486c12c7d6f34e6377e2b30a5f94de8082b1812671"
+    },
+    {
+      "file": "search/chain-s3.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 3,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "d45dfad2eea12a1e6088e0d85bd8e18fffca70fe3af9813d7d65950837bcecac"
+    },
+    {
+      "file": "search/chain-s4.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 4,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "50ef444e495b5eaf51c0973fe8f0216b21e9e102cda01006bc286ee5ace16136"
+    },
+    {
+      "file": "search/chain-s5.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 5,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "c7cc6381ea6a99ffd6c6d2be3477a4ec52cccdb310177a8a2e028c721f760d79"
+    },
+    {
+      "file": "search/chain-s6.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 6,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "c0cb4acbafe668f3ade30da6d874b301803b1f796bab0e6aaf03c3ad65de877b"
+    },
+    {
+      "file": "search/chain-s7.npz",
+      "split": "search",
+      "motif": "chain",
+      "seed": 7,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "362d617c218a5b89f7f64ec833d34edbbfe08a9c0216efc8643b3a8d227c25c1"
+    },
+    {
+      "file": "search/fork-s0.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 0,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "edf981b406167e4c267fe3165ee0edeb6c4aefc6ebf83958e5a14f1279fdabfa"
+    },
+    {
+      "file": "search/fork-s1.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 1,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "5ee2264615646fcc13edc24a66d23b8c43329ffac44c4a63783cec88b1c6b2df"
+    },
+    {
+      "file": "search/fork-s2.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 2,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "d34401cf2636f8ace89ea0de1cc1e6695c2a4adabbd53e63ff3f0232f38535b6"
+    },
+    {
+      "file": "search/fork-s3.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 3,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "d9aaebee7692b0c6a4ce997b3d35783ec68a838131f3d65196b3b3b9b7748ef0"
+    },
+    {
+      "file": "search/fork-s4.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 4,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "cef61e5743fe220063a6712d8556142aecc14b4696a33a99230b0705c8094edd"
+    },
+    {
+      "file": "search/fork-s5.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 5,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "73a151427d291d94a3443bf4f84d72b2ce0dded3266c42eb96a236e8caed2b56"
+    },
+    {
+      "file": "search/fork-s6.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 6,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "18682ca6b6f09ef378ff2ccc6690cad75004128d2643247cf3a0cbd147bf7198"
+    },
+    {
+      "file": "search/fork-s7.npz",
+      "split": "search",
+      "motif": "fork",
+      "seed": 7,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "b65e95b16422bf63486692b6e3aa85e9d38c562248562868511531fe4195f306"
+    },
+    {
+      "file": "search/collider-s0.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 0,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "cdddb625f3629146efb69e4cf71f401725e0884cf33b152e61a228e15a21c89d"
+    },
+    {
+      "file": "search/collider-s1.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 1,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "00a4fa394bf6b4005c91eec8dc866adb12e497ab67887e6c304b3b497f84ca0a"
+    },
+    {
+      "file": "search/collider-s2.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 2,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "9717e07348c35dbec1356cd011fd77eb24664f2e68a91bbc449b0e46073ed9e5"
+    },
+    {
+      "file": "search/collider-s3.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 3,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "8cfff4e0ec987115eca41c335484f20e1e098e19b558e325a0eb4dc4c1c6ec5f"
+    },
+    {
+      "file": "search/collider-s4.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 4,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "7c5e6789f56581c8c96fc93a52e561d42ba4d05dfe922120c63cd082f3d196af"
+    },
+    {
+      "file": "search/collider-s5.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 5,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "d4949f6dff6e143dda7096c0fb50bac1b262fe522c05923bb3cfada325f014d9"
+    },
+    {
+      "file": "search/collider-s6.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 6,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "67868a7360ef3eb2415ca01aa55e29fd935af423034f37409386c06ca910a5a0"
+    },
+    {
+      "file": "search/collider-s7.npz",
+      "split": "search",
+      "motif": "collider",
+      "seed": 7,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "c8fe129408267933c167f7b3989b26380eeef3aeaeda509ce85ab08e8af4d01f"
+    },
+    {
+      "file": "search/backdoor-s0.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 0,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "79e6c7726dd8b352f5b32e462653bd1a640c9481ec0a90903282b7677b7548eb"
+    },
+    {
+      "file": "search/backdoor-s1.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 1,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "ab79fd7b8fc69052ff868e0b80da3ce13c6d520423eafff10d1e61a091492c05"
+    },
+    {
+      "file": "search/backdoor-s2.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 2,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "2b626d7a88e3d5e863275862862d780675ec0b421c45e97f8accc1b9589ff3e2"
+    },
+    {
+      "file": "search/backdoor-s3.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 3,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "4e0063a8038a294757e0c27a6aae5911a65d8ec7f6ad19129d53e37e0791cfbf"
+    },
+    {
+      "file": "search/backdoor-s4.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 4,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "d5a6cc49e17522376c5f8300bbc7293d03ec5eda6df71ce5bf4bc4807ec793c5"
+    },
+    {
+      "file": "search/backdoor-s5.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 5,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "09e3b271953f955d072abeb96c06a449b6939f7efe45cc85cbf32200962269e9"
+    },
+    {
+      "file": "search/backdoor-s6.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 6,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "8c556eb74baf8cfa7022ef855086112c02fab82d09c2ba76d6c963e9a756f7fa"
+    },
+    {
+      "file": "search/backdoor-s7.npz",
+      "split": "search",
+      "motif": "backdoor",
+      "seed": 7,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "1ef2e68771a659ce66a743132feebf2c637373cca80522f890e1d810e877403a"
+    },
+    {
+      "file": "search/mediation-s0.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 0,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "897fe402d0dd5e28b59743400b0f5437476af42dae51a00e742c4c88e578999d"
+    },
+    {
+      "file": "search/mediation-s1.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 1,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "5c26ba65026575c86af3b7942ed40e53be05c3f66041c50c68a6b243baec69b2"
+    },
+    {
+      "file": "search/mediation-s2.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 2,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "51d1e22c5fc9788df42912b0c7a6034e815a0c7b9eec5ab3c7412d78a8fbaf1e"
+    },
+    {
+      "file": "search/mediation-s3.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 3,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "5fe912c32eb47c28e9b9cffbc9c98b9fcad7ce6a14b67a86f85b63b761b2591b"
+    },
+    {
+      "file": "search/mediation-s4.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 4,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "2c488509d66b9b65ae3e1c1b543aa2f43bf918213db8a3a00f6cf559a0d2d489"
+    },
+    {
+      "file": "search/mediation-s5.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 5,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "98b3f1252a72dd119272d0f5de5cc6eb7e54b97899974e92ada130fee1790d6a"
+    },
+    {
+      "file": "search/mediation-s6.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 6,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "34ddc1633b758f7aa4e67cdd686043e64993641fb52af5ed0fa1d1cf36eace8d"
+    },
+    {
+      "file": "search/mediation-s7.npz",
+      "split": "search",
+      "motif": "mediation",
+      "seed": 7,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "d067cfa40af5437593879ef6f46cc3815927517bdd8f909e9f3599649074d974"
+    },
+    {
+      "file": "search/frontdoor-s0.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 0,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "1664c3a3091f22184a6f796fd1c3c3abd782072cecd45abf6ce18243d6b9ea9a"
+    },
+    {
+      "file": "search/frontdoor-s1.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 1,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "15095c0c12cd4cb6298a0fd2959d8af01dc908cf7c680298481865999d688082"
+    },
+    {
+      "file": "search/frontdoor-s2.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 2,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "9e4b2e60ade0ebe3a1d550448a2279524a56aeac8e4387cbdeed08ce2ee05644"
+    },
+    {
+      "file": "search/frontdoor-s3.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 3,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "53adfb596cba5a2dd2d976f4a6351c6027031dc7d3dd3151f4fa200064bbc669"
+    },
+    {
+      "file": "search/frontdoor-s4.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 4,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "a07056285315921f7f9493b8dfdeb086756a879321e7e10cafcbde36e0671be9"
+    },
+    {
+      "file": "search/frontdoor-s5.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 5,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "16a3a0cb07d911bead8985f9dc72c32894787efcae8055e597167c0a566af06e"
+    },
+    {
+      "file": "search/frontdoor-s6.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 6,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "94519654e73a882af4e01c6fbb43adbbfee6882217f824b6ab4beab20f9f5ad0"
+    },
+    {
+      "file": "search/frontdoor-s7.npz",
+      "split": "search",
+      "motif": "frontdoor",
+      "seed": 7,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "eb751a960f69b69666a0fdf35c55e9c56b1d6dd1744b74a8e9d69178ae0a7f07"
+    },
+    {
+      "file": "heldout/chain-s100.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 100,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "e86d25c374fb3fdc6464c218e9d50cac630cb20850df793d44e71b97a8952557"
+    },
+    {
+      "file": "heldout/chain-s101.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 101,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "3b45e33860de9c89d79e8e27a77186236e7c557f4aee6c9e1d8d7fa17ecc4a75"
+    },
+    {
+      "file": "heldout/chain-s102.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 102,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "ea2bdcffeb9a0ee1d1892f10ad161c8c5fe086c5b174614d54b82f7bcd19b97c"
+    },
+    {
+      "file": "heldout/chain-s103.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 103,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "bec8034cda7d48f2ba2bcaa2ab99b4ef24d8fa74e9e12540c45eed2a6d8e3caf"
+    },
+    {
+      "file": "heldout/chain-s104.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 104,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "ce317136b2fe38897b7cd324bfa338d8561a12634c2a690790020525d70967fd"
+    },
+    {
+      "file": "heldout/chain-s105.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 105,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "43a1cb6f6c2ca042e63f1d90e043a629eb57e99150ee51c22a05c23429bcaba2"
+    },
+    {
+      "file": "heldout/chain-s106.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 106,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "495dfa19d4da5a1a6fd4550b3df2683565c09bb57b8675e92beea086adc3187b"
+    },
+    {
+      "file": "heldout/chain-s107.npz",
+      "split": "heldout",
+      "motif": "chain",
+      "seed": 107,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "1758574d9c8667a15fe56eee5f488f270b22665e02418989b28fefec02ffdf78"
+    },
+    {
+      "file": "heldout/fork-s100.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 100,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "1c9398084f0223c0b507d462a13e275a5c97f09b63fb12520aebbaa11d677b9b"
+    },
+    {
+      "file": "heldout/fork-s101.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 101,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "013ca373f43e32bfd751adabbc16cd8cd34ea10423c73062a89502a0cd0d03ee"
+    },
+    {
+      "file": "heldout/fork-s102.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 102,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "33d19a5ff43006721f9e555de6fdb32d29f29965e070043213ecae4661a50fae"
+    },
+    {
+      "file": "heldout/fork-s103.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 103,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "c2300c83c9cb6e5ca3dd17ca2b620f27fed26704e2dd3eb6ee8dab2322f7bd16"
+    },
+    {
+      "file": "heldout/fork-s104.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 104,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "b4bbb973c7470f2dee2fc2efce7ce8ce748d89dca271d4bc4f53292613799f42"
+    },
+    {
+      "file": "heldout/fork-s105.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 105,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "f306bfc5a887181d225476e675afb0ceea58e4ef00169218d9899edfc06d21d0"
+    },
+    {
+      "file": "heldout/fork-s106.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 106,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "1bd3d95b14a67a14fa3b1afbbea4d18eca654ed4a74693a6b17d235247b10353"
+    },
+    {
+      "file": "heldout/fork-s107.npz",
+      "split": "heldout",
+      "motif": "fork",
+      "seed": 107,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "22f194bce887dc961edd0503b89784cacef3ed9661c9d3d4a9c4c3c56132710b"
+    },
+    {
+      "file": "heldout/collider-s100.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 100,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "f89a4c0eb7206d84ebf3defb1ba705427c2ed16d454f4c9c493bc2eefae658ba"
+    },
+    {
+      "file": "heldout/collider-s101.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 101,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "59564d6106bd11f60e9c5d4cc29b093dbcfdbb2cee4d436b97164dfaae85b5aa"
+    },
+    {
+      "file": "heldout/collider-s102.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 102,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "78976ca5a4d4c36b3ec1aca88470ac1709f9606c9238ac55bcf187519b3eabda"
+    },
+    {
+      "file": "heldout/collider-s103.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 103,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "06f8afa3889364c79283c813e55eaf14ca55c1d4480b3f612a40f37865bfd3fa"
+    },
+    {
+      "file": "heldout/collider-s104.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 104,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "ba216c7e309aca65c50f4bac0413f6fe164904c4edb024e5dd973b79747ae484"
+    },
+    {
+      "file": "heldout/collider-s105.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 105,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "7b4250eecb27c0fbdcd4df5baa070a6ca18a7ab6ab6ab8c80c54454e9ebae315"
+    },
+    {
+      "file": "heldout/collider-s106.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 106,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "2409afb74e605a5a75c9090ba59e2ee7369f09e6b9e0225038f59d73f58d2105"
+    },
+    {
+      "file": "heldout/collider-s107.npz",
+      "split": "heldout",
+      "motif": "collider",
+      "seed": 107,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "0d5ace5b74d960bebce3967a70fa681e0e9400cf0212ee4a75cb536c2cd18f61"
+    },
+    {
+      "file": "heldout/backdoor-s100.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 100,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "aa82df08fef8fee2702b45cf6427ba9df7c4798792a310941913bcbb852c676d"
+    },
+    {
+      "file": "heldout/backdoor-s101.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 101,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "2057db0fb3d3980afae99f9ce4aad48a52ae3bf639c9b74efb326cda1beea6e2"
+    },
+    {
+      "file": "heldout/backdoor-s102.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 102,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "c26d89943cbb3b2b59e16a2604dda557c75c197be0181b7692cfe35f4172a34b"
+    },
+    {
+      "file": "heldout/backdoor-s103.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 103,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "fa7ff19e62286d86290d1b266990a5913c523432fc5788faba3abd8b5fb8d651"
+    },
+    {
+      "file": "heldout/backdoor-s104.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 104,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "4ab9b5428a3378c123e19bf24332dcd3375f287363a0def735ecb415ce7838b7"
+    },
+    {
+      "file": "heldout/backdoor-s105.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 105,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "1ed075a9866cbac90ee93b6d578a1da4aee0b1f35bb815173bc69136e3601d07"
+    },
+    {
+      "file": "heldout/backdoor-s106.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 106,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "b55425075dcc5c44f808b48e4da9283851d7e4b1c4ed7b319668c626268ed1b3"
+    },
+    {
+      "file": "heldout/backdoor-s107.npz",
+      "split": "heldout",
+      "motif": "backdoor",
+      "seed": 107,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "a93d3b97d383549a6944d4cb313aa5c9942d776878e0a13c92321199979d911d"
+    },
+    {
+      "file": "heldout/mediation-s100.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 100,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "e320292ad4e5fa885dd902c5797e48a366c80296b9b2a543b3f006b09bd8bcb7"
+    },
+    {
+      "file": "heldout/mediation-s101.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 101,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "76993d1d1aef100e0ad5c8148b19f3852264183ca25790bb6893b01710014fc0"
+    },
+    {
+      "file": "heldout/mediation-s102.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 102,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "4a559989051fa2a85c4e319006f2c48a7eec89bc2c9e29aef1d4cc154c2ebd13"
+    },
+    {
+      "file": "heldout/mediation-s103.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 103,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "3540e69d39fdd308678da98cbeff2d14b64173c923dab90bf9441719c0a8a753"
+    },
+    {
+      "file": "heldout/mediation-s104.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 104,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "6259073efa6a9b857cd8c97dc6ad389d37b3cd6d265c4d04111199ca5268fa44"
+    },
+    {
+      "file": "heldout/mediation-s105.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 105,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "7ae97283373d647782ee7755724220e6e8cb7ea145f4b4ca677da2a9dab1dba7"
+    },
+    {
+      "file": "heldout/mediation-s106.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 106,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "8c33b9749176b155c4c7279c5b662a7b5baf42210ec825b6ac5947503c38cf80"
+    },
+    {
+      "file": "heldout/mediation-s107.npz",
+      "split": "heldout",
+      "motif": "mediation",
+      "seed": 107,
+      "T": 150,
+      "n": 3,
+      "edges": 3,
+      "sha256": "dcf0ae1e9739f161047a424f21b4ad65fb0ab47157bf228e350a56c955daeaed"
+    },
+    {
+      "file": "heldout/frontdoor-s100.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 100,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "6910197f634ba74cba2beab3b211784480085976ca51cc65503b497392cd6484"
+    },
+    {
+      "file": "heldout/frontdoor-s101.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 101,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "f6f3975a89c704d68dd4a8acd1f6dfdfe3ef142d9ac5223ec01099ed8b1b67d1"
+    },
+    {
+      "file": "heldout/frontdoor-s102.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 102,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "b49ee667a081219d161dfac59d1ec03fc7547b256ad13d5a503b1e88232ce6fc"
+    },
+    {
+      "file": "heldout/frontdoor-s103.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 103,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "272a5fed598d25b77d1ee6c834f0b98512a96d1ca73e7df056dab1764d761a0c"
+    },
+    {
+      "file": "heldout/frontdoor-s104.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 104,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "837a5040a33fdb8999e0c3a113454522fedf51fe136046b76f2e8692d931e408"
+    },
+    {
+      "file": "heldout/frontdoor-s105.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 105,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "c96bed191c285b7225db206608d5a08e9265fdbab19d3cfe34387b7b06dd7319"
+    },
+    {
+      "file": "heldout/frontdoor-s106.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 106,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "e66950f13e49e75be4ee31e3e8d89d604ea039bd116b8df83d1911afeb465ebc"
+    },
+    {
+      "file": "heldout/frontdoor-s107.npz",
+      "split": "heldout",
+      "motif": "frontdoor",
+      "seed": 107,
+      "T": 150,
+      "n": 3,
+      "edges": 2,
+      "sha256": "14f024ca6f966b35f420ea516224cc721d3ca62dc4d56420f72ad1e0f0520d87"
+    }
+  ]
+}

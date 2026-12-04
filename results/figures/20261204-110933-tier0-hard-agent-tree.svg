@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="850" height="332" viewBox="0 0 850 332" role="img" aria-label="tier0-hard: hypothesis tree of run 20261204-110933-tier0-hard-agent">
+<style>
+.viz text { font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; fill:#191919; }
+.viz text.t2 { font-size:11px; fill:#666666; }
+.viz text.title { font-size:14px; font-weight:600; }
+@media (prefers-color-scheme: dark) { .f-surface{fill:#191919} .k-surface{stroke:#191919} .f-text{fill:#efefef} .k-text{stroke:#efefef} .f-text2{fill:#9c9c9c} .k-text2{stroke:#9c9c9c} .f-grid{fill:#383838} .k-grid{stroke:#383838} .f-s1{fill:#338ced} .k-s1{stroke:#338ced} .f-s2{fill:#e76624} .k-s2{stroke:#e76624} .f-s3{fill:#00a888} .k-s3{stroke:#00a888} .f-s4{fill:#d28e05} .k-s4{stroke:#d28e05}
+  .viz text { fill:#efefef; } .viz text.t2 { fill:#9c9c9c; } }
+</style>
+<rect width="850" height="332" rx="8" fill="#ffffff" class="f-surface"/>
+<text x="20.0" y="26.0" class="title" text-anchor="start">tier0-hard: hypothesis tree of run 20261204-110933-tier0-hard-agent</text>
+<text x="20.0" y="44.0" class="t2" text-anchor="start">each node is one program; its edge to the parent is the edit the LLM proposed; score = mean AUROC on search tasks</text>
+<circle cx="26" cy="64" r="6" fill="#257de0" class="f-s1"/>
+<text x="38.0" y="68.0" class="t2" text-anchor="start">better than its parent</text>
+<circle cx="196" cy="64" r="6" fill="#666666" class="f-text2"/>
+<text x="208.0" y="68.0" class="t2" text-anchor="start">worse</text>
+<text x="270.0" y="68.0" text-anchor="middle">×</text>
+<text x="282.0" y="68.0" class="t2" text-anchor="start">invalid</text>
+<circle cx="356" cy="64" r="8" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="372.0" y="68.0" class="t2" text-anchor="start">ring: accepted by the gate (older runs: new best)</text>
+<path d="M40.0,186.0 C172.5,186.0 172.5,186.0 305.0,186.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,96.0 570.0,96.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,132.0 570.0,132.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,168.0 570.0,168.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,204.0 570.0,204.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,240.0 570.0,240.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,276.0 570.0,276.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<circle cx="40.0" cy="186.0" r="6" fill="#191919" class="f-text"><title>#0 from #None: seed — seed</title></circle>
+<text x="54.0" y="185.0" text-anchor="start">#0 0.848</text>
+<circle cx="305.0" cy="186.0" r="6" fill="#257de0" class="f-s1"><title>#1 from #0: 0.880 (+0.032) — Conditional Granger is strong, but latent/shared dynamics can create reciprocal apparent edges. Penalizing reverse-direction conditional GC should suppress symmetric confounding while retaining the dominant orientation of true DAG edges.</title></circle>
+<circle cx="305.0" cy="186.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="319.0" y="185.0" text-anchor="start">#1 0.880 (+0.032)</text>
+<text x="319.0" y="198.0" class="t2" text-anchor="start">Conditional Granger is strong, but lat…</text>
+<circle cx="570.0" cy="96.0" r="6" fill="#666666" class="f-text2"><title>#2 from #1: 0.864 (-0.016) — A strong two-edge directed path can make a direct source-to-destination score reflect an indirect chain or frontdoor confounding. Penalize i-&gt;j by the strongest bottleneck i-&gt;k-&gt;j, while preserving direct evidence beyond that path; this should reduce chain/frontdoor traps.</title></circle>
+<text x="584.0" y="95.0" text-anchor="start">#2 0.864 (-0.016)</text>
+<text x="584.0" y="108.0" class="t2" text-anchor="start">A strong two-edge directed path can ma…</text>
+<circle cx="570.0" cy="132.0" r="6" fill="#666666" class="f-text2"><title>#3 from #1: 0.880 (+0.000) — Unmeasured common shocks leave contemporaneously correlated innovations after fitting the full lagged VAR, whereas genuine lagged causal edges should mostly be absorbed by past predictors. Attenuating pairwise GC in proportion to squared innovation correlation should especially reduce latent-confoun</title></circle>
+<text x="584.0" y="131.0" text-anchor="start">#3 0.880 (+0.000)</text>
+<text x="584.0" y="144.0" class="t2" text-anchor="start">Unmeasured common shocks leave contemp…</text>
+<circle cx="570.0" cy="168.0" r="6" fill="#666666" class="f-text2"><title>#4 from #1: 0.880 (+0.000) — Use residual dependence as a confounding marker only for an apparent direct link that has a strong two-edge alternative path. This targets hidden-confounded frontdoor shortcuts and indirect chain edges while preserving mediation&#x27;s direct X→Y edge when it dominates the mediated path.</title></circle>
+<text x="584.0" y="167.0" text-anchor="start">#4 0.880 (+0.000)</text>
+<text x="584.0" y="180.0" class="t2" text-anchor="start">Use residual dependence as a confoundi…</text>
+<circle cx="570.0" cy="204.0" r="6" fill="#666666" class="f-text2"><title>#5 from #1: 0.870 (-0.010) — Reduce the reverse-Granger subtraction from 0.5 to 0.25, retaining useful directionality correction while less strongly suppressing genuine directed edges whose target autocorrelation makes reverse prediction appear substantial. This may recover mediation/frontdoor edges and preserve other system ra</title></circle>
+<text x="584.0" y="203.0" text-anchor="start">#5 0.870 (-0.010)</text>
+<text x="584.0" y="216.0" class="t2" text-anchor="start">Reduce the reverse-Granger subtraction…</text>
+<circle cx="570.0" cy="240.0" r="6" fill="#666666" class="f-text2"><title>#6 from #1: 0.835 (-0.045) — The full three-lag Granger score can label delayed indirect propagation as a direct edge. Score only the unique lag-1 predictive contribution while controlling all other variables and lags; structural direct edges are expected to act at the first lag, whereas chain shortcuts are more likely to emerg</title></circle>
+<text x="584.0" y="239.0" text-anchor="start">#6 0.835 (-0.045)</text>
+<text x="584.0" y="252.0" class="t2" text-anchor="start">The full three-lag Granger score can l…</text>
+<circle cx="570.0" cy="276.0" r="6" fill="#666666" class="f-text2"><title>#7 from #1: 0.875 (-0.005) — The prior path-conditioned innovation-correlation attenuation showed a small frontdoor gain but was too mild. Increase its strength while retaining the same selectivity: only penalize a directed edge when a strong two-edge alternate path exists and its VAR innovations remain correlated. This should </title></circle>
+<text x="584.0" y="275.0" text-anchor="start">#7 0.875 (-0.005)</text>
+<text x="584.0" y="288.0" class="t2" text-anchor="start">The prior path-conditioned innovation-…</text>
+</svg>

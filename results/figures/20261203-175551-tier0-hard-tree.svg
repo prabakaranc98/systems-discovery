@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="1380" height="332" viewBox="0 0 1380 332" role="img" aria-label="tier0-hard: hypothesis tree of run 20261203-175551-tier0-hard">
+<style>
+.viz text { font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; fill:#191919; }
+.viz text.t2 { font-size:11px; fill:#666666; }
+.viz text.title { font-size:14px; font-weight:600; }
+@media (prefers-color-scheme: dark) { .f-surface{fill:#191919} .k-surface{stroke:#191919} .f-text{fill:#efefef} .k-text{stroke:#efefef} .f-text2{fill:#9c9c9c} .k-text2{stroke:#9c9c9c} .f-grid{fill:#383838} .k-grid{stroke:#383838} .f-s1{fill:#338ced} .k-s1{stroke:#338ced} .f-s2{fill:#e76624} .k-s2{stroke:#e76624} .f-s3{fill:#00a888} .k-s3{stroke:#00a888} .f-s4{fill:#d28e05} .k-s4{stroke:#d28e05}
+  .viz text { fill:#efefef; } .viz text.t2 { fill:#9c9c9c; } }
+</style>
+<rect width="1380" height="332" rx="8" fill="#ffffff" class="f-surface"/>
+<text x="20.0" y="26.0" class="title" text-anchor="start">tier0-hard: hypothesis tree of run 20261203-175551-tier0-hard</text>
+<text x="20.0" y="44.0" class="t2" text-anchor="start">each node is one program; its edge to the parent is the edit the LLM proposed; score = mean AUROC on search tasks</text>
+<circle cx="26" cy="64" r="6" fill="#257de0" class="f-s1"/>
+<text x="38.0" y="68.0" class="t2" text-anchor="start">better than its parent</text>
+<circle cx="196" cy="64" r="6" fill="#666666" class="f-text2"/>
+<text x="208.0" y="68.0" class="t2" text-anchor="start">worse</text>
+<text x="270.0" y="68.0" text-anchor="middle">×</text>
+<text x="282.0" y="68.0" class="t2" text-anchor="start">invalid</text>
+<circle cx="356" cy="64" r="8" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="372.0" y="68.0" class="t2" text-anchor="start">new best (ring)</text>
+<path d="M40.0,186.0 C172.5,186.0 172.5,186.0 305.0,186.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,96.0 570.0,96.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,132.0 570.0,132.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,186.0 570.0,186.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M570.0,186.0 C702.5,186.0 702.5,186.0 835.0,186.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M835.0,186.0 C967.5,186.0 967.5,168.0 1100.0,168.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M570.0,132.0 C702.5,132.0 702.5,132.0 835.0,132.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M835.0,186.0 C967.5,186.0 967.5,204.0 1100.0,204.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,240.0 570.0,240.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M570.0,240.0 C702.5,240.0 702.5,240.0 835.0,240.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M305.0,186.0 C437.5,186.0 437.5,276.0 570.0,276.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<path d="M835.0,240.0 C967.5,240.0 967.5,240.0 1100.0,240.0" fill="none" stroke="#e6e6e6" stroke-width="1.5" class="k-grid"/>
+<circle cx="40.0" cy="186.0" r="6" fill="#191919" class="f-text"><title>#0 from #None: seed — seed</title></circle>
+<circle cx="40.0" cy="186.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="54.0" y="185.0" text-anchor="start">#0 0.848</text>
+<circle cx="305.0" cy="186.0" r="6" fill="#257de0" class="f-s1"><title>#1 from #0: 0.861 (+0.012) — I added a reverse-direction penalty to the conditional Granger score: an edge receives less confidence when the reverse direction is similarly predictive, which helps suppress symmetric associations from latent confounding. The score still uses only lagged values, so it does not rely on contemporane</title></circle>
+<circle cx="305.0" cy="186.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="319.0" y="185.0" text-anchor="start">#1 0.861 (+0.012)</text>
+<text x="319.0" y="198.0" class="t2" text-anchor="start">added a reverse-direction penalty to t…</text>
+<circle cx="570.0" cy="96.0" r="6" fill="#666666" class="f-text2"><title>#2 from #1: 0.770 (-0.091) — I replaced the in-sample Granger statistic with deterministic blocked cross-validation, scoring edges by held-out predictive improvement while still conditioning on the other series’ histories. This reduces rewards for spurious in-sample fits without using any information beyond temporal dependence.</title></circle>
+<text x="584.0" y="95.0" text-anchor="start">#2 0.770 (-0.091)</text>
+<text x="584.0" y="108.0" class="t2" text-anchor="start">replaced the in-sample Granger statist…</text>
+<circle cx="570.0" cy="132.0" r="6" fill="#666666" class="f-text2"><title>#3 from #1: 0.858 (-0.003) — I replaced the unbounded F-statistic with bounded partial-R² gains and normalized the reverse-direction penalty, so unusually small residual variances are less likely to inflate an edge’s rank. The score still uses only lagged prediction and is deterministic and column-order equivariant.</title></circle>
+<text x="584.0" y="131.0" text-anchor="start">#3 0.858 (-0.003)</text>
+<text x="584.0" y="144.0" class="t2" text-anchor="start">replaced the unbounded F-statistic wit…</text>
+<circle cx="570.0" cy="186.0" r="6" fill="#666666" class="f-text2"><title>#4 from #1: 0.853 (-0.008) — I added a two-hop mediation discount: a strong supported path from `i` through another series to `j` reduces the score for a potentially indirect `i → j` edge. This targets chain and frontdoor traps while retaining edges whose direct evidence exceeds the indirect-path evidence.</title></circle>
+<text x="584.0" y="185.0" text-anchor="start">#4 0.853 (-0.008)</text>
+<text x="584.0" y="198.0" class="t2" text-anchor="start">added a two-hop mediation discount: a …</text>
+<circle cx="835.0" cy="186.0" r="6" fill="#257de0" class="f-s1"><title>#5 from #4: 0.866 (+0.013) — I changed the two-hop discount so it depends on how strong the indirect path is relative to the candidate edge, rather than subtracting a fixed amount. This keeps a strong direct edge—especially in mediation systems—from being suppressed as though it were entirely indirect, while still discounting w</title></circle>
+<circle cx="835.0" cy="186.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="849.0" y="185.0" text-anchor="start">#5 0.866 (+0.013)</text>
+<text x="849.0" y="198.0" class="t2" text-anchor="start">changed the two-hop discount so it dep…</text>
+<circle cx="1100.0" cy="168.0" r="6" fill="#666666" class="f-text2"><title>#6 from #5: 0.861 (-0.005) — I’d replace the relative two-hop discount with a path-explained subtraction: a supported indirect path removes more of a candidate edge’s score, while a floor preserves some evidence for a genuine direct effect. This targets chain and frontdoor traps without changing the conditional Granger calculat</title></circle>
+<text x="1114.0" y="167.0" text-anchor="start">#6 0.861 (-0.005)</text>
+<text x="1114.0" y="180.0" class="t2" text-anchor="start">replace the relative two-hop discount …</text>
+<circle cx="835.0" cy="132.0" r="6" fill="#666666" class="f-text2"><title>#7 from #3: 0.840 (-0.018) — I added a finite-sample correction that subtracts the expected in-sample fit gain from adding a block of source lags, reducing scores inflated by fitting noise. The existing directional asymmetry penalty is retained, so only the scoring changes.</title></circle>
+<text x="849.0" y="131.0" text-anchor="start">#7 0.840 (-0.018)</text>
+<text x="849.0" y="144.0" class="t2" text-anchor="start">added a finite-sample correction that …</text>
+<circle cx="1100.0" cy="204.0" r="6" fill="#666666" class="f-text2"><title>#8 from #5: 0.830 (-0.036) — I extended the conditioning history to twice `max_lag` while testing candidate edges only at lags `1..max_lag`. This can reduce spurious scores from longer-memory autocorrelation and indirect paths without redefining the candidate lag window.</title></circle>
+<text x="1114.0" y="203.0" text-anchor="start">#8 0.830 (-0.036)</text>
+<text x="1114.0" y="216.0" class="t2" text-anchor="start">extended the conditioning history to t…</text>
+<circle cx="570.0" cy="240.0" r="6" fill="#257de0" class="f-s1"><title>#9 from #1: 0.870 (+0.010) — I added a time-reversal placebo correction: an edge scores higher when its forward directional predictability exceeds the directional predictability in reversed time. This keeps the method deterministic and column-order equivariant while discounting directionality that is also present backward in ti</title></circle>
+<circle cx="570.0" cy="240.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="584.0" y="239.0" text-anchor="start">#9 0.870 (+0.010)</text>
+<text x="584.0" y="252.0" class="t2" text-anchor="start">added a time-reversal placebo correcti…</text>
+<circle cx="835.0" cy="240.0" r="6" fill="#257de0" class="f-s1"><title>#10 from #9: 0.873 (+0.003) — I add deterministic circular-shift placebos: shifting one source preserves its autocorrelation while breaking its alignment with the other series, providing a baseline for directional scores that could arise from autocorrelation or shared slow structure. Subtracting that baseline from the existing t</title></circle>
+<circle cx="835.0" cy="240.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="849.0" y="239.0" text-anchor="start">#10 0.873 (+0.003)</text>
+<text x="849.0" y="252.0" class="t2" text-anchor="start">add deterministic circular-shift place…</text>
+<circle cx="570.0" cy="276.0" r="6" fill="#666666" class="f-text2"><title>#11 from #1: 0.861 (-0.000) — I’d replace the comparison with the opposite edge in forward time with a time-reversal placebo: an edge scores well only when its predictive evidence is stronger in the observed temporal order than in reversed time. This uses temporal directionality to reduce scores driven by autocorrelation or nond</title></circle>
+<text x="584.0" y="275.0" text-anchor="start">#11 0.861 (-0.000)</text>
+<text x="584.0" y="288.0" class="t2" text-anchor="start">replace the comparison with the opposi…</text>
+<circle cx="1100.0" cy="240.0" r="6" fill="#257de0" class="f-s1"><title>#12 from #10: 0.881 (+0.008) — I added contemporaneous third-party series as nuisance variables in each edge test, so a mediator that carries an effect within the target time step can help explain it without being mistaken for a direct edge. The tested source evidence still comes only from lagged values, and the reversal and circ</title></circle>
+<circle cx="1100.0" cy="240.0" r="10" fill="none" stroke="#191919" stroke-width="2" class="k-text"/>
+<text x="1114.0" y="239.0" text-anchor="start">#12 0.881 (+0.008)</text>
+<text x="1114.0" y="252.0" class="t2" text-anchor="start">added contemporaneous third-party seri…</text>
+</svg>
