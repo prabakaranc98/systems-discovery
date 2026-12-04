@@ -1,0 +1,26 @@
+# M001: the meta-loop v2 (docs/META-LOOP-SPEC.md). Discovery: gpt-6-luna, protocol 0.4, fresh playbooks.
+# Archive seeds: the hand-written 0.4 prompt (root), the minimal prompt (recipes removed), and the v1 meta-loop's gen-1 and gen-3.
+[metasearch]
+name = "m001"
+training = ["particles", "grid", "biology"]
+selection = ["chain3", "fhn2"]
+test = ["lorenz3", "ev", "climate"]
+root_prompt = "prompts/study_structured_0.4.md"
+root_training_campaign = "c005-v04-luna"
+replicates = 2
+children = 2
+generations = 2
+budget_usd = 8.0
+analyst = "gpt-6-sol"
+workers = 10
+
+[metasearch.seeds.minimal]
+prompt = "prompts/study_minimal_0.4.md"
+
+[metasearch.seeds.gen-1]
+prompt = "results/generations/gen-1/prompt.md"
+training_campaign = "c007-gen1"
+
+[metasearch.seeds.gen-3]
+prompt = "results/generations/gen-3/prompt.md"
+training_campaign = "c009-gen3"
