@@ -1,0 +1,158 @@
+{
+ "run_id": "20261204-152707-study-biology-structured-0.4-5047-m001-g2c2-r1",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 15,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.067
+ },
+ "scripts": 5,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "cv_ridge.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "cv_ridge.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "make_submission.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "cv_mean.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "cv_univariate.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 2,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 1,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 1,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 1,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {
+   "numbers did not reproduce": 1,
+   "script missing or not in the workspace": 1
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A regularized state-only linear transition model can predict one-step expression changes b",
+    "criterion": "LO-recording-out ridge change MSE skill  > 0.05",
+    "tests": [
+     "-0.6089592550467757 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "For the available recordings, a state-only ridge change predictor is not transportable acr",
+    "criterion": "LO-recording-out ridge change MSE skill  < -0.05",
+    "tests": [
+     "-0.6089592550467757 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": "H2",
+    "claim": "A pooled constant per-gene change (estimated from the other recordings) predicts one-step ",
+    "criterion": "LO-recording-out pooled constant-change  > 0",
+    "tests": [
+     "-0.00032658166223265006 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "A pooled gene-wise state-to-change relationship (each gene's change depends only on its ow",
+    "criterion": "LO-recording-out gene-wise linear MSE sk > 0.02",
+    "tests": [
+     "-0.4125917752418864 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

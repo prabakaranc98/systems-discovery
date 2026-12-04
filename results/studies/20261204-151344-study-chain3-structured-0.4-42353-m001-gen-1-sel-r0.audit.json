@@ -1,0 +1,260 @@
+{
+ "run_id": "20261204-151344-study-chain3-structured-0.4-42353-m001-gen-1-sel-r0",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.056
+ },
+ "scripts": 7,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 10,
+  "tested": 9,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 10,
+  "reproduced": 10,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "data_report.py",
+    "exit": 0,
+    "recorded_numbers": 24,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "quadratic_edges.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "quadratic_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "quadratic_edges.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "quadratic_edges.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "quadratic_edges.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "lagged_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "nonlinear_history_test.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "confirm_unresolved.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "confirm_supported.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 10,
+  "preregistered": 10,
+  "with_parent": 7,
+  "refined_after_failure": 0,
+  "with_rival": 4,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 2
+  },
+  "supported_with_alternatives": 6,
+  "supported_naming_a_specific_threat": 6,
+  "supported_tests": 6,
+  "test_records_refused": 1,
+  "test_records_accepted": 9,
+  "refusals": {
+   "existence test without error control": 1,
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 8,
+  "supported_claims_correct": 8,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one ordered cross-variable pair has a nonzero direct conditional association with",
+    "criterion": "minimum of six HAC joint Wald p-values < 0.00833",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "At least one ordered cross-variable pair has a nonzero direct conditional association with",
+    "criterion": "minimum raw p among six 4-df HAC Wald te < 0.00833",
+    "tests": [
+     "0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "s2 has a nonzero conditional polynomial association with \u0394s1 given current s1,s2,s3.",
+    "criterion": "raw HAC Wald p-value for s2\u2192s1 < 0.00833",
+    "tests": [
+     "0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "s1 has a nonzero conditional polynomial association with \u0394s2 given current s1,s2,s3.",
+    "criterion": "raw HAC Wald p-value for s1\u2192s2 < 0.00833",
+    "tests": [
+     "2.25613754848e-256 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": "H2",
+    "rival": null,
+    "claim": "s3 has a nonzero conditional polynomial association with \u0394s2 given current s1,s2,s3.",
+    "criterion": "raw HAC Wald p-value for s3\u2192s2 < 0.00833",
+    "tests": [
+     "1.14425708329e-123 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": "H2",
+    "rival": null,
+    "claim": "s2 has a nonzero conditional polynomial association with \u0394s3 given current s1,s2,s3.",
+    "criterion": "raw HAC Wald p-value for s2\u2192s3 < 0.00833",
+    "tests": [
+     "2.73528162185e-120 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": "H2",
+    "claim": "At least one cross-variable lagged state contributes a conditional linear predictive effec",
+    "criterion": "omnibus 6-df HAC Wald p-value for cross- < 0.05",
+    "tests": [
+     "0.588938765175 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": "H7",
+    "claim": "At least one ordered cross-variable driver has a nonlinear one-sample historical associati",
+    "criterion": "minimum raw p-value among six 3-df HAC W < 0.00833",
+    "tests": [
+     "0.209106566524 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H9",
+    "parent": "H2",
+    "rival": "H8",
+    "claim": "At least one of the two previously unresolved contemporaneous cross-variable pairs (s1\u2192s3,",
+    "criterion": "minimum raw p-value of s1\u2192s3 and s3\u2192s1 f < 0.025",
+    "tests": [
+     "0.249432513343 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H10",
+    "parent": "H2",
+    "rival": "H9",
+    "claim": "Each of the four training-supported current-state quadratic conditional associations (s2\u2192s",
+    "criterion": "maximum raw p-value among the four 4-df  < 0.0125",
+    "tests": [
+     "7.2403161202e-147 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   }
+  ]
+ }
+}

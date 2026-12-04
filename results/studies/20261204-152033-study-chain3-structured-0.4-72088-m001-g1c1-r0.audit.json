@@ -1,0 +1,245 @@
+{
+ "run_id": "20261204-152033-study-chain3-structured-0.4-72088-m001-g1c1-r0",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 15,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 5,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "validation_unresolved.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 2,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 12,
+  "reproduced": 11,
+  "rate": 0.92,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.6,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 0,
+    "reproduced_share": null,
+    "reproduced": false
+   },
+   {
+    "test": "T1",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O3",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "validation_unresolved.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 4,
+  "verdicts": {
+   "supported": 8,
+   "refuted": 0,
+   "inconclusive": 3
+  },
+  "supported_with_alternatives": 8,
+  "supported_naming_a_specific_threat": 8,
+  "supported_tests": 8,
+  "test_records_refused": 0,
+  "test_records_accepted": 11,
+  "refusals": {},
+  "supported_claims": 4,
+  "supported_claims_correct": 4,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "On training trajectories, s2 has a nonzero conditional effect on the one-step change in s1",
+    "criterion": "Bonferroni-adjusted HAC Wald p-value for < 0.0125",
+    "tests": [
+     "0 \u2192 supported",
+     "0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "On training trajectories, s1 has a nonzero conditional effect on \u0394s2 controlling the other",
+    "criterion": "Bonferroni-adjusted HAC Wald p-value for < 0.0125",
+    "tests": [
+     "6.4974607e-248 \u2192 supported",
+     "6.4974607e-248 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "s3 has a nonzero conditional effect on \u0394s2 after controlling s1,s2 via degree-2 polynomial",
+    "criterion": "Bonferroni-adjusted HAC Wald p-value for < 0.0125",
+    "tests": [
+     "3.7352672e-131 \u2192 supported",
+     "3.7352672e-131 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "s2 has a nonzero conditional effect on \u0394s3 after controlling s1,s3 via degree-2 polynomial",
+    "criterion": "Bonferroni-adjusted HAC Wald p-value for < 0.0125",
+    "tests": [
+     "6.0962081e-118 \u2192 supported",
+     "6.0962081e-118 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "On validation trajectories, s1 has a nonzero measured-state conditional effect on the one-",
+    "criterion": "HAC block Wald p-value for s1-associated < 0.0125",
+    "tests": [
+     "0.509699716534 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "On validation trajectories, s3 has a nonzero measured-state conditional effect on the one-",
+    "criterion": "HAC block Wald p-value for s3-associated < 0.0125",
+    "tests": [
+     "0.264344570807 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "Lagged state history provides at least one nonzero conditional predictive contribution to ",
+    "criterion": "Joint HAC Wald p-value for nine lagged-s < 0.0125",
+    "tests": [
+     "0.19460102373 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

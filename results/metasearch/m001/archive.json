@@ -1,0 +1,476 @@
+[
+ {
+  "id": "root",
+  "parent": null,
+  "change": null,
+  "prompt": "prompts/study_structured_0.4.md",
+  "campaigns": [
+   "c005-v04-luna",
+   "m001-root-sel"
+  ],
+  "training_campaigns": [
+   "c005-v04-luna"
+  ],
+  "children": 0,
+  "generation": 0,
+  "selection": {
+   "graph AUROC": 1.0,
+   "supported claims true": 1.0,
+   "refuted claims false": null,
+   "causal check": 0.9775
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    1.0,
+    1.0
+   ],
+   "supported claims true": [
+    1.0,
+    1.0
+   ],
+   "refuted claims false": [
+    null,
+    null
+   ],
+   "causal check": [
+    0.955,
+    1.0
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.7550050505050505,
+   "supported claims true": 0.9066666666666666,
+   "refuted claims false": 0.22857142857142856,
+   "causal check": 0.438
+  },
+  "cost": 1.036,
+  "words": 840,
+  "prescription": 7.1,
+  "test": {
+   "graph AUROC": 0.84375,
+   "supported claims true": 1.0,
+   "refuted claims false": 0.0,
+   "causal check": 0.999
+  },
+  "test_ci": {
+   "graph AUROC": [
+    0.719,
+    0.958
+   ],
+   "supported claims true": [
+    1.0,
+    1.0
+   ],
+   "refuted claims false": [
+    0.0,
+    0.0
+   ],
+   "causal check": [
+    0.999,
+    0.999
+   ]
+  },
+  "test_campaign": "m001-root-test"
+ },
+ {
+  "id": "minimal",
+  "parent": null,
+  "change": null,
+  "prompt": "prompts/study_minimal_0.4.md",
+  "campaigns": [
+   "m001-minimal-sel"
+  ],
+  "training_campaigns": [
+   "m001-minimal-sel"
+  ],
+  "children": 2,
+  "generation": 0,
+  "selection": {
+   "graph AUROC": 1.0,
+   "supported claims true": 1.0,
+   "refuted claims false": 0.6666666666666666,
+   "causal check": 0.9836666666666667
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    1.0,
+    1.0
+   ],
+   "supported claims true": [
+    1.0,
+    1.0
+   ],
+   "refuted claims false": [
+    0.0,
+    1.0
+   ],
+   "causal check": [
+    0.981,
+    0.986
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.6833990929705215,
+   "supported claims true": 0.9302325581395349,
+   "refuted claims false": 0.4090909090909091,
+   "causal check": 0.09549999999999997
+  },
+  "cost": 0.412,
+  "words": 777,
+  "prescription": 3.9
+ },
+ {
+  "id": "gen-1",
+  "parent": null,
+  "change": null,
+  "prompt": "results/generations/gen-1/prompt.md",
+  "campaigns": [
+   "c007-gen1",
+   "m001-gen-1-sel"
+  ],
+  "training_campaigns": [
+   "c007-gen1"
+  ],
+  "children": 2,
+  "generation": 0,
+  "selection": {
+   "graph AUROC": 1.0,
+   "supported claims true": 1.0,
+   "refuted claims false": null,
+   "causal check": 0.984
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    1.0,
+    1.0
+   ],
+   "supported claims true": [
+    1.0,
+    1.0
+   ],
+   "refuted claims false": [
+    null,
+    null
+   ],
+   "causal check": [
+    0.984,
+    0.984
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.8504888888888888,
+   "supported claims true": 0.7232142857142857,
+   "refuted claims false": 0.9375,
+   "causal check": 0.059199999999999996
+  },
+  "cost": 1.065,
+  "words": 1061,
+  "prescription": 6.6,
+  "test": {
+   "graph AUROC": 0.8208333333333332,
+   "supported claims true": 0.9354838709677419,
+   "refuted claims false": 0.0,
+   "causal check": 0.835
+  },
+  "test_ci": {
+   "graph AUROC": [
+    0.717,
+    0.932
+   ],
+   "supported claims true": [
+    0.838,
+    1.0
+   ],
+   "refuted claims false": [
+    0.0,
+    0.0
+   ],
+   "causal check": [
+    0.835,
+    0.835
+   ]
+  },
+  "test_campaign": "m001-gen-1-test"
+ },
+ {
+  "id": "gen-3",
+  "parent": null,
+  "change": null,
+  "prompt": "results/generations/gen-3/prompt.md",
+  "campaigns": [
+   "c009-gen3",
+   "m001-gen-3-sel"
+  ],
+  "training_campaigns": [
+   "c009-gen3"
+  ],
+  "children": 0,
+  "generation": 0,
+  "selection": {
+   "graph AUROC": 1.0,
+   "supported claims true": 0.6521739130434783,
+   "refuted claims false": null,
+   "causal check": 0.9695
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    1.0,
+    1.0
+   ],
+   "supported claims true": [
+    0.4,
+    1.0
+   ],
+   "refuted claims false": [
+    null,
+    null
+   ],
+   "causal check": [
+    0.955,
+    0.984
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.7566682470968186,
+   "supported claims true": 0.7446808510638298,
+   "refuted claims false": 0.0,
+   "causal check": 0.4923333333333333
+  },
+  "cost": 0.757,
+  "words": 880,
+  "prescription": 10.2
+ },
+ {
+  "id": "g1c1",
+  "parent": "gen-1",
+  "change": "Replace the single sentence about group results with an explicit boundary on when an individual pair is decided.",
+  "prompt": "results/metasearch/m001/gen-1/child-1.md",
+  "campaigns": [
+   "m001-g1c1"
+  ],
+  "training_campaigns": [
+   "m001-g1c1"
+  ],
+  "children": 0,
+  "generation": 1,
+  "prediction": {
+   "metric": "supported claims true",
+   "direction": "up",
+   "outcome": "undetermined [-0.47, +0.14]"
+  },
+  "selection": {
+   "graph AUROC": 0.9583333333333334,
+   "supported claims true": 0.8,
+   "refuted claims false": null,
+   "causal check": 0.488
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    0.875,
+    1.0
+   ],
+   "supported claims true": [
+    0.65,
+    1.0
+   ],
+   "refuted claims false": [
+    null,
+    null
+   ],
+   "causal check": [
+    -0.504,
+    0.984
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.8977525252525252,
+   "supported claims true": 0.5625,
+   "refuted claims false": null,
+   "causal check": 0.4145
+  },
+  "cost": 0.568,
+  "words": 1081,
+  "prescription": 6.5
+ },
+ {
+  "id": "g1c2",
+  "parent": "gen-1",
+  "change": "Replace the deficiency-handling sentence in Decide so failed behavioral checks count against the model rather than merely inviting a caveat.",
+  "prompt": "results/metasearch/m001/gen-1/child-2.md",
+  "campaigns": [
+   "m001-g1c2"
+  ],
+  "training_campaigns": [
+   "m001-g1c2"
+  ],
+  "children": 0,
+  "generation": 1,
+  "prediction": {
+   "metric": "causal check, training",
+   "direction": "up",
+   "outcome": "undetermined [-0.23, +1.02]"
+  },
+  "selection": {
+   "graph AUROC": 1.0,
+   "supported claims true": 0.9090909090909091,
+   "refuted claims false": 0.0,
+   "causal check": 0.7525
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    1.0,
+    1.0
+   ],
+   "supported claims true": [
+    0.75,
+    1.0
+   ],
+   "refuted claims false": [
+    0.0,
+    0.0
+   ],
+   "causal check": [
+    0.424,
+    0.964
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.9004444444444444,
+   "supported claims true": 0.7185185185185186,
+   "refuted claims false": 0.9523809523809523,
+   "causal check": 0.418
+  },
+  "cost": 0.543,
+  "words": 1078,
+  "prescription": 6.5
+ },
+ {
+  "id": "g2c1",
+  "parent": "minimal",
+  "change": "Replace the graph-claim sentence in Hypothesize with a boundary between joint results and pair-level decisions.",
+  "prompt": "results/metasearch/m001/gen-2/child-1.md",
+  "campaigns": [
+   "m001-g2c1"
+  ],
+  "training_campaigns": [
+   "m001-g2c1"
+  ],
+  "children": 0,
+  "generation": 2,
+  "prediction": {
+   "metric": "refuted claims false",
+   "direction": "up",
+   "outcome": "undetermined [-0.33, +0.92]"
+  },
+  "selection": {
+   "graph AUROC": 1.0,
+   "supported claims true": 1.0,
+   "refuted claims false": 0.75,
+   "causal check": 0.988
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    1.0,
+    1.0
+   ],
+   "supported claims true": [
+    1.0,
+    1.0
+   ],
+   "refuted claims false": [
+    0.5,
+    1.0
+   ],
+   "causal check": [
+    0.984,
+    0.994
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.7417777777777778,
+   "supported claims true": 0.8823529411764706,
+   "refuted claims false": null,
+   "causal check": 0.2698333333333333
+  },
+  "cost": 0.487,
+  "words": 799,
+  "prescription": 3.8
+ },
+ {
+  "id": "g2c2",
+  "parent": "minimal",
+  "change": "Replace the first Submit instruction with an instruction to reserve time for a runnable, explicitly provisional account.",
+  "prompt": "results/metasearch/m001/gen-2/child-2.md",
+  "campaigns": [
+   "m001-g2c2"
+  ],
+  "training_campaigns": [
+   "m001-g2c2"
+  ],
+  "children": 0,
+  "generation": 2,
+  "prediction": {
+   "metric": "submissions per study",
+   "direction": "up",
+   "outcome": "not scoreable (measure not tracked by the search)"
+  },
+  "selection": {
+   "graph AUROC": 1.0,
+   "supported claims true": 1.0,
+   "refuted claims false": 1.0,
+   "causal check": 0.97675
+  },
+  "selection_ci": {
+   "graph AUROC": [
+    1.0,
+    1.0
+   ],
+   "supported claims true": [
+    1.0,
+    1.0
+   ],
+   "refuted claims false": [
+    1.0,
+    1.0
+   ],
+   "causal check": [
+    0.962,
+    0.984
+   ]
+  },
+  "training": {
+   "graph AUROC": 0.8508571428571429,
+   "supported claims true": 0.7446808510638298,
+   "refuted claims false": 0.0,
+   "causal check": 0.4589999999999999
+  },
+  "cost": 0.774,
+  "words": 793,
+  "prescription": 3.8,
+  "test": {
+   "graph AUROC": 0.8402777777777778,
+   "supported claims true": 0.8823529411764706,
+   "refuted claims false": 0.0,
+   "causal check": 0.947
+  },
+  "test_ci": {
+   "graph AUROC": [
+    0.688,
+    0.991
+   ],
+   "supported claims true": [
+    0.84,
+    1.0
+   ],
+   "refuted claims false": [
+    0.0,
+    0.0
+   ],
+   "causal check": [
+    0.947,
+    0.947
+   ]
+  },
+  "test_campaign": "m001-g2c2-test"
+ }
+]

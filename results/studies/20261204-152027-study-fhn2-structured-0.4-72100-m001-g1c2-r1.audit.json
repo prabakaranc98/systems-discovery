@@ -1,0 +1,195 @@
+{
+ "run_id": "20261204-152027-study-fhn2-structured-0.4-72100-m001-g1c2-r1",
+ "system": "fhn2",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.053
+ },
+ "scripts": 8,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "confirm_a_edges.py",
+   "test_a_to_b.py",
+   "test_b_cross.py",
+   "test_b_to_own_a.py",
+   "test_cross_b_to_a.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 42,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "confirm_a_edges.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "confirm_a_edges.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_b_cross.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.92,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_a_to_b.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_b_to_own_a.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_cross_b_to_a.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 1,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {
+   "numbers did not reproduce": 2
+  },
+  "supported_claims": 6,
+  "supported_claims_correct": 6,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.5,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "On validation recordings, a2 has a positive direct conditional linear effect on the one-st",
+    "criterion": "97.5% one-sided moving-block-bootstrap l > 0",
+    "tests": [
+     "0.0276696 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "On validation recordings, a1 has a positive direct conditional linear effect on the one-st",
+    "criterion": "97.5% one-sided moving-block-bootstrap l > 0",
+    "tests": [
+     "0.0288902 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "For both recovery-variable equations, the four cross-oscillator conditional linear effects",
+    "criterion": "maximum absolute endpoint among 4 simult < 0.005",
+    "tests": [
+     "0.0072415 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "For each recovery equation, own oscillator's a state has a positive direct conditional lin",
+    "criterion": "minimum over a1\u2192b1 and a2\u2192b2 of their 1. > 0",
+    "tests": [
+     "0.00630073 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Both recovery states have negative direct conditional linear effects on the next increment",
+    "criterion": "maximum over b1\u2192a1 and b2\u2192a2 of the 98.7 < 0",
+    "tests": [
+     "-0.09350312 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "The two cross-oscillator recovery-state conditional linear effects on a increments, b1\u2192\u0394a2",
+    "criterion": "maximum absolute endpoint across 95% fam < 0.005",
+    "tests": [
+     "0.09870771 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/2"
+   }
+  ]
+ }
+}

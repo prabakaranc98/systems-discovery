@@ -1,0 +1,100 @@
+{
+ "parent": "minimal",
+ "model": "gpt-6-sol",
+ "spent_usd": 0.06832,
+ "tokens_in": 9075,
+ "tokens_out": 5017,
+ "fact_check": {
+  "cited": 8,
+  "found_in_evidence": 8,
+  "not_found": []
+ },
+ "children": [
+  {
+   "change": "Replace the graph-claim sentence in Hypothesize with a boundary between joint results and pair-level decisions.",
+   "why": "It targets the particles claims where an aggregate predictive gain or failure was used to support or refute every listed edge, without prescribing a method.",
+   "metric": "refuted claims false",
+   "direction": "up",
+   "predicted_effect": "Fewer refuted graph claims will include true pairs; inconclusive pair statuses may increase rather than being forced into a verdict.",
+   "problems": [],
+   "prompt": "results/metasearch/m001/gen-2/child-1.md"
+  },
+  {
+   "change": "Replace the first Submit instruction with an instruction to reserve time for a runnable, explicitly provisional account.",
+   "why": "Both grid replicates established supported claims but submitted nothing. This change addresses completion without treating unresolved structure as settled.",
+   "metric": "submissions per study",
+   "direction": "up",
+   "predicted_effect": "More studies with tested hypotheses will submit at least once before the turn limit, especially studies that have supported components but unresolved structure.",
+   "problems": [],
+   "prompt": "results/metasearch/m001/gen-2/child-2.md"
+  }
+ ],
+ "component_assessment": [
+  {
+   "component": "Task definitions",
+   "limiting": true,
+   "evidence": "The audit has not checked whether scored items are identifiable from the available data or whether units are supplied per variable. Some tasks have only partial truth labels.",
+   "fix": "code"
+  },
+  {
+   "component": "Tools",
+   "limiting": true,
+   "evidence": "Across 51 traced studies, 35% of observation records and 16% of test records failed or were refused. Reproduction refusals occur about once per structured-0.4 study.",
+   "fix": "code"
+  },
+  {
+   "component": "Protocol rules",
+   "limiting": true,
+   "evidence": "Rules enforce a recorded criterion but do not establish that a joint predictive result decides each edge in `about`. In particles replicate 1, H1 and H2 refuted claims containing true edges.",
+   "fix": "prompt"
+  },
+  {
+   "component": "Prompts",
+   "limiting": true,
+   "evidence": "The parent says to list graph edges but does not distinguish pair-level decisions from joint results. Its submission instruction does not address unresolved structure; both grid replicates made supported claims but submitted nothing.",
+   "fix": "prompt"
+  },
+  {
+   "component": "Runtime budget",
+   "limiting": true,
+   "evidence": "Most audited episodes used all 20 turns and ended at the step limit. Grid replicate 1 used 19 calls and grid replicate 0 used 24 across two episodes, with no submission in either.",
+   "fix": "code"
+  },
+  {
+   "component": "Evaluation",
+   "limiting": true,
+   "evidence": "Graph truth is partial for two tasks, one task has no causal check, and reported graph intervals are about \u00b10.15. Small score differences cannot establish improvement.",
+   "fix": "code"
+  },
+  {
+   "component": "Meta-loop",
+   "limiting": true,
+   "evidence": "Earlier evidence truncation misled the analyst twice, and only 3 of 7 predicted effects held fully. Parent selection is now made from the archive, but prompt growth remains a risk.",
+   "fix": "code"
+  }
+ ],
+ "track_record": "The prediction that making `check` a submission gate would improve causal behavior failed: causal check fell from 0.44 to 0.06. Recasting it as a design loop only partly recovered performance, to 0.32, still below 0.44; requiring a check did not ensure the agent repaired a failed model. The typed pair-status ledger prediction failed (supported claims true 0.72\u21920.67), as did the staged two-branch plan (roots 4.3\u21923.6). Instructions alone did not reliably turn group evidence into pair decisions or preserve exploration under the turn limit. Separating existence from prediction, the earlier coverage ledger, and the reproducible-recording workflow did meet their respective predictions. The children therefore make narrower, independently measurable prompt replacements rather than adding another workflow.",
+ "diagnosis": [
+  {
+   "failure": "Joint predictive results were treated as decisions about individual causal pairs.",
+   "evidence": "In particles replicate 1, H1 and H2 were refuted on predictive-improvement thresholds, yet each asserted set had 6 true edges out of 16. H5 was likewise refuted with 6 true edges out of 12. In replicate 0, H3 was supported although only 6 of its 12 asserted edges were true.",
+   "cause": "The agent chose aggregate predictive criteria for claims carrying multiple edges. The parent requires an `about` list but does not say when the result can settle each member; a failed joint gain was converted into pair-level absence, and a successful one into pair-level presence."
+  },
+  {
+   "failure": "Substantial discoveries did not become a submitted, behaviorally checked account.",
+   "evidence": "Grid replicate 1 supported H1\u2013H3, including an 18/18-right graph claim, but made zero `check` and zero `submit` calls. Grid replicate 0 supported H1\u2013H3, including a 12/12-right edge claim, but also submitted nothing.",
+   "cause": "The agent continued testing and constructing an account without reserving a route to submission. The prompt says what a submission must cite, but not how to submit when parts of the structure remain unresolved; the turn limit then ended the work."
+  },
+  {
+   "failure": "Prediction and one-step fit did not reliably establish dynamical consequences.",
+   "evidence": "Particles replicate 0 submitted graph AUROC 1 and term precision/recall 1.00/1.00, but causal check was -1.428. In replicate 1, a revision moved causal check from -1.417 to 0.941 with nearly unchanged validation R\u00b2 (0.6188 to 0.6202). Biology replicate 1 supported four claims yet submitted a model with validation R\u00b2 -2.7175 and causal check 0.117.",
+   "cause": "The recorded hypotheses mainly judged local prediction or components. A `check` was available, but passing from those tests to a model that rolls out and responds appropriately was a separate design step; checking alone did not guarantee repair. This is an observed gap, not evidence that any particular additional prompt gate would solve it."
+  },
+  {
+   "failure": "Breadth remained shallow, especially where prediction dominated.",
+   "evidence": "Biology replicate 0 had three hypotheses under one root; replicate 1 had four under three roots, all without asserted graph edges. Across the six shown studies, trees had only three to six hypotheses.",
+   "cause": "The agents spent scarce turns refining predictive accounts or resolving recording refusals rather than testing distinct structural alternatives. The 20-turn episode limit also constrains breadth, so a prompt-only remedy is uncertain."
+  }
+ ],
+ "code_changes": []
+}

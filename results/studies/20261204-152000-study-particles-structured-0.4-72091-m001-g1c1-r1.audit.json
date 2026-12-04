@@ -1,0 +1,211 @@
+{
+ "run_id": "20261204-152000-study-particles-structured-0.4-72091-m001-g1c1-r1",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 23,
+  "failed": 4,
+  "timed_out": 0,
+  "failure_rate": 0.174
+ },
+ "scripts": 10,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "test_h3.py",
+   "test_h7.py",
+   "test_h6.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "data_report.py",
+    "exit": 0,
+    "recorded_numbers": 22,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_h6.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_h7.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 2,
+  "refined_after_failure": 1,
+  "with_rival": 2,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 4
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 9,
+  "supported_claims_correct": 9,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "For each particle i=1..4, current v_i has a positive direct conditional effect on its own ",
+    "criterion": "minimum simultaneous 99% block-bootstrap > 0.5",
+    "tests": [
+     "0.9990693313898563 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Each nearest-neighbor position has a positive direct conditional linear effect on the adja",
+    "criterion": "minimum of six familywise 99% lower conf > 0.1",
+    "tests": [
+     "0.0923167181938645 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The same six nearest-neighbor position -> adjacent acceleration conditional effects specif",
+    "criterion": "minimum familywise 99% lower bound for s > 0",
+    "tests": [
+     "-0.06840342552703094 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditioning on all positions and velocities, every current velocity has no practically la",
+    "criterion": "maximum absolute endpoint among 16 famil < 0.2",
+    "tests": [
+     "0.2580875815064244 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H2",
+    "claim": "Adding cubic nearest-neighbor position-gap terms to a linear all-position acceleration pre",
+    "criterion": "one-sided 95% within-recording block-boo > 0.005",
+    "tests": [
+     "-0.0007075268044126384 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": "H3",
+    "claim": "In the independent validation runs, x2 has a positive direct conditional linear associatio",
+    "criterion": "99% simultaneous lower confidence bound  > 0.0",
+    "tests": [
+     "0.08029441686260996 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The four same-particle velocity-to-position-change effects found in training replicate as ",
+    "criterion": "minimum one-sided familywise 99% block-b > 0.5",
+    "tests": [
+     "0.9987245202299712 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   }
+  ]
+ }
+}

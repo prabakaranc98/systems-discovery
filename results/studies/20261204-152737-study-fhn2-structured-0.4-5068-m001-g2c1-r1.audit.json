@@ -1,0 +1,171 @@
+{
+ "run_id": "20261204-152737-study-fhn2-structured-0.4-5068-m001-g2c1-r1",
+ "system": "fhn2",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 15,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 8,
+ "exploratory_scripts": 4,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 27,
+    "reproduced_share": 0.63,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_model.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "hac.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "hac_reverse.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "recovery_cv.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "edge_b1_a2.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 5,
+  "test_records_refused": 1,
+  "test_records_accepted": 5,
+  "refusals": {
+   "numbers did not reproduce": 2,
+   "existence test without error control": 1,
+   "script missing or not in the workspace": 1
+  },
+  "supported_claims": 5,
+  "supported_claims_correct": 5,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.5,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A nonlinear oscillator model with a cubic self-term for a1/a2, inhibitory b-to-a terms, re",
+    "criterion": "nonlinear-minus-linear pooled held-out R > 0.02",
+    "tests": [
+     "0.3947653798474621 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "a1 has a positive direct effect on the a2 derivative after controlling for a2 and b2 local",
+    "criterion": "one-sided HAC p-value for a1 coefficient < 0.01",
+    "tests": [
+     "0.0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "a2 has a positive direct effect on the a1 derivative after controlling for a1 and b1 local",
+    "criterion": "one-sided HAC p-value for a2 coefficient < 0.01",
+    "tests": [
+     "0.0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Recovery-variable changes are predictively explained by their paired activator and recover",
+    "criterion": "LO-recording pooled held-out R\u00b2 for b1,b > 0.05",
+    "tests": [
+     "0.30430337197685786 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "There is no practically meaningful direct b1\u2192a2 derivative contribution once the paired os",
+    "criterion": "|b1 coefficient| + 2.576 HAC SE in a2 de < 0.05",
+    "tests": [
+     "0.03935641031817567 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

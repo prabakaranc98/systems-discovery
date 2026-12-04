@@ -1,0 +1,169 @@
+{
+ "run_id": "20261204-151317-study-particles-structured-0.4-42349-m001-minimal-sel-r0",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 21,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.048
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.64,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_kin.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_cubic.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.71,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_cross.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.92,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_local.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_far.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 5,
+  "test_records_refused": 1,
+  "test_records_accepted": 5,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 32,
+  "supported_claims_correct": 26,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle's velocity directly drives its own position increment, with coefficient near",
+    "criterion": "minimum absolute t statistic among four  > 5",
+    "tests": [
+     "993.2261500144012 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "The acceleration dynamics have a substantial nonlinear self-position restoring component: ",
+    "criterion": "mean leave-one-recording-out R\u00b2 improvem > 0.1",
+    "tests": [
+     "0.20603160665131534 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Other particles' positions directly affect particle acceleration, beyond each particle's o",
+    "criterion": "mean leave-one-recording-out R\u00b2 improvem > 0.005",
+    "tests": [
+     "0.005577494518434534 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/12"
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Nearest-neighbor position coupling contributes reproducibly to acceleration beyond each pa",
+    "criterion": "mean LOO R\u00b2 improvement from local neigh > 0.003",
+    "tests": [
+     "0.005839642569204227 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H5",
+    "parent": "H3",
+    "rival": "H4",
+    "claim": "Distant (non-neighbor) positions add negligible out-of-recording predictive value to accel",
+    "criterion": "mean LOO R\u00b2 improvement from adding dist < 0.001",
+    "tests": [
+     "-0.00026214805076968275 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   }
+  ]
+ }
+}

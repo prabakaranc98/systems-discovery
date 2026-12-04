@@ -1,0 +1,229 @@
+{
+ "run_id": "20261204-152716-study-particles-structured-0.4-5052-m001-g2c2-r1",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 16,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.125
+ },
+ "scripts": 10,
+ "exploratory_scripts": 10,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 8,
+  "tested": 8,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.91,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_kin.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_neighbors.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_damp.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_signs.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_nonlinear.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_cubic_springs.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_velocity_cubes.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "test_position_poly.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 8,
+  "preregistered": 8,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 2,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 5,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 8,
+  "refusals": {
+   "existence test without error control": 1
+  },
+  "supported_claims": 10,
+  "supported_claims_correct": 10,
+  "refuted_claims": 20,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Positions evolve kinematically: each x_i's one-step change is primarily 0.05*v_i, and ther",
+    "criterion": "minimum position-increment R\u00b2 > 0.99",
+    "tests": [
+     "0.9874481778195616 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/4"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Acceleration is coupled mainly through nearest-neighbor position differences: adding the a",
+    "criterion": "mean relative held-out acceleration MSE  > 0.02",
+    "tests": [
+     "0.004848612559415833 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/6"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle's own velocity contributes a dissipative term to its acceleration, beyond th",
+    "criterion": "mean relative held-out acceleration MSE  > 0.02",
+    "tests": [
+     "0.01401955198146588 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "The mean mechanical force has a local spring-like structure: acceleration of particle i ha",
+    "criterion": "fraction of leave-one-recording-out own/ > 0.9",
+    "tests": [
+     "1.0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "10/10"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "A nonlinear polynomial feature library for accelerations predicts held-out recordings bett",
+    "criterion": "mean relative held-out acceleration MSE  > 0.01",
+    "tests": [
+     "0.19228156598521964 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H5",
+    "rival": null,
+    "claim": "Acceleration contains nonlinear cubic spring terms based on adjacent displacement differen",
+    "criterion": "mean relative held-out acceleration MSE  > 0.01",
+    "tests": [
+     "-0.0013850827187992833 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/10"
+   },
+   {
+    "id": "H7",
+    "parent": "H5",
+    "rival": "H6",
+    "claim": "The acceleration of each particle contains a nonlinear own-velocity contribution beyond li",
+    "criterion": "mean relative held-out acceleration MSE  > 0.01",
+    "tests": [
+     "9.340243242375849e-05 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": "H5",
+    "rival": "H7",
+    "claim": "Adding nonlinear position polynomial terms to the linear acceleration equations improves h",
+    "criterion": "mean relative held-out acceleration MSE  > 0.01",
+    "tests": [
+     "0.2164445597653799 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "run_id": "20261204-153338-study-lorenz3-structured-0.4-32488-m001-g2c2-test-r0",
+ "system": "lorenz3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.056
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "fit.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edges.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "sparse.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.88,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "replicate.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "edge_z3_z1.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 6,
+  "supported_claims_correct": 5,
+  "refuted_claims": 10,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.833,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The dynamics are consistent with a three-variable Lorenz-type flow: dz1/dt=a(z2-z1), dz2/d",
+    "criterion": "mean recording-held-out R\u00b2 of polynomial > 0.8",
+    "tests": [
+     "0.9946983112552018 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "5/5"
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The active directed dependencies are z2\u2192z1, z1\u2192z2, z3\u2192z2, z1\u2192z3, and z2\u2192z3, with z1 and z2",
+    "criterion": "minimum mean held-out R\u00b2 decrease across > 0.005",
+    "tests": [
+     "0.002809204682796329 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/5"
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "A sparse Lorenz-shaped vector field is sufficient: dz1/dt uses z1,z2; dz2/dt uses z1,z2,z1",
+    "criterion": "mean recording-held-out R\u00b2 for the targe > 0.99",
+    "tests": [
+     "0.9882657409620946 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/5"
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "A broad quadratic one-step-change model generalizes across independent recordings: when ea",
+    "criterion": "mean recording-held-out R\u00b2 of quadratic  > 0.99",
+    "tests": [
+     "0.994698311255 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H4",
+    "claim": "z3 contributes practically useful out-of-recording predictive information for the next cha",
+    "criterion": "mean held-out z1 R\u00b2 increment from addin > 0.001",
+    "tests": [
+     "0.008410565789 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   }
+  ]
+ }
+}

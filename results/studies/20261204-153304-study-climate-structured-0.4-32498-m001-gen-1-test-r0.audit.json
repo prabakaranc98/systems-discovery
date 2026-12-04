@@ -1,0 +1,222 @@
+{
+ "run_id": "20261204-153304-study-climate-structured-0.4-32498-m001-gen-1-test-r0",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.111
+ },
+ "scripts": 5,
+ "exploratory_scripts": 2,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "test_replicate.py"
+  ],
+  "handles_missing_values": [
+   "test_edges.py",
+   "report.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 44,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_soi.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.9,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_replicate.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_replicate.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "build_model.py",
+    "exit": 0,
+    "recorded_numbers": 19,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 3
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 2
+  },
+  "supported_claims": 4,
+  "supported_claims_correct": 4,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV has a nonzero direct conditional lagged effect on Ni\u00f1o 3.4 dynamics, beyond its own hi",
+    "criterion": "HAC Wald chi-square(3) p-value for wwv l < 0.0041667",
+    "tests": [
+     "0.063526994 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Wind850 has a nonzero direct conditional lagged effect on WWV, beyond the histories of all",
+    "criterion": "HAC Wald chi-square(3) p-value for wind8 < 0.0041667",
+    "tests": [
+     "0.000997445684 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 has a nonzero direct conditional lagged effect on wind850, beyond the histories o",
+    "criterion": "HAC Wald chi-square(3) p-value for nino3 < 0.0041667",
+    "tests": [
+     "8.26037341e-30 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV has a nonzero direct conditional lagged effect on wind850, beyond other measured index",
+    "criterion": "HAC Wald chi-square(3) p-value for wwv l < 0.0041667",
+    "tests": [
+     "0.519237465 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of the unexamined SOI\u2192{nino34, wwv, wind850} directions has a nonzero direct ",
+    "criterion": "minimum HAC Wald(3) p-value among SOI\u2192ni < 0.0167",
+    "tests": [
+     "0.265140797 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The previously supported wind850\u2192wwv relationship is robust as a nonzero direct conditiona",
+    "criterion": "HAC Wald(1) p-value for wind850(t\u22121) ->  < 0.025",
+    "tests": [
+     "3.19959607e-08 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H3",
+    "rival": null,
+    "claim": "The previously supported nino34\u2192wind850 relationship is robust as a nonzero direct conditi",
+    "criterion": "HAC Wald(1) p-value for nino34(t\u22121) -> w < 0.025",
+    "tests": [
+     "8.10841426e-07 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

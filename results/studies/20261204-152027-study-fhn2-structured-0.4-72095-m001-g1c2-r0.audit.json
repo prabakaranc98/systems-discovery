@@ -1,0 +1,215 @@
+{
+ "run_id": "20261204-152027-study-fhn2-structured-0.4-72095-m001-g1c2-r0",
+ "system": "fhn2",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 17,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.059
+ },
+ "scripts": 10,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "test_h3.py",
+   "test_h7.py",
+   "test_h6.py",
+   "test_h2.py",
+   "test_h5.py",
+   "test_h1.py",
+   "test_h4.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_h6.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_h7.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 4,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 4,
+  "supported_claims_correct": 4,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.5,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The current value of a2 has a positive direct conditional effect on the next-step change o",
+    "criterion": "validation HAC t statistic for coefficie > 3.5",
+    "tests": [
+     "18.33158206286328 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "a1 has a positive direct conditional effect on \u0394b1/0.1, after controlling for the current ",
+    "criterion": "validation HAC t statistic for a1 coeffi > 3.5",
+    "tests": [
+     "7.507822835004828 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "a1 has a positive direct conditional effect on \u0394a2/0.1, beyond the observed state of a2,b2",
+    "criterion": "validation HAC t statistic for a1 coeffi > 3.5",
+    "tests": [
+     "23.293071352434897 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": "H1",
+    "claim": "The current value of b1 has a positive direct conditional effect on the next-step change o",
+    "criterion": "pooled validation HAC t statistic for b1 > 3.5",
+    "tests": [
+     "-46.4298199002838 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H3",
+    "claim": "The current value of b2 has a positive direct conditional effect on the next-step change o",
+    "criterion": "pooled validation HAC t statistic for b2 > 3.5",
+    "tests": [
+     "-46.62709012916021 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": "H2",
+    "claim": "The current b2 value has a nonzero direct conditional effect on the next-step change of b1",
+    "criterion": "absolute pooled validation HAC t statist > 3.5",
+    "tests": [
+     "0.5049001596253394 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": "H2",
+    "claim": "The current a2 value has a nonzero direct conditional effect on the next-step change of b2",
+    "criterion": "absolute pooled validation HAC t statist > 3.5",
+    "tests": [
+     "9.316467118484361 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

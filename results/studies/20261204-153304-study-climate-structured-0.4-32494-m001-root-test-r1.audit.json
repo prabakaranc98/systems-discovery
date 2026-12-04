@@ -1,0 +1,216 @@
+{
+ "run_id": "20261204-153304-study-climate-structured-0.4-32494-m001-root-test-r1",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 7,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "ridge_linear_test.py",
+   "build.py",
+   "cubic_model_test.py",
+   "nonlinear_test.py"
+  ],
+  "handles_missing_values": [
+   "report.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 17,
+    "reproduced_share": 0.65,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "granger_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "granger_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "granger_test.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "nonlinear_test.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.9,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "replicate_wind.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "cubic_model_test.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "ridge_linear_test.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 2,
+  "refined_after_failure": 1,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 3,
+   "inconclusive": 2
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 2,
+  "test_records_refused": 1,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Past WWV anomalies add predictive information for Ni\u00f1o 3.4 beyond Ni\u00f1o, wind and SOI histo",
+    "criterion": "conditional-Granger partial-F p-value fo < 0.01",
+    "tests": [
+     "0.41599707 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 anomalies drive subsequent west-Pacific wind and SOI changes, even conditioning o",
+    "criterion": "maximum of the two conditional-Granger p < 0.01",
+    "tests": [
+     "0.3081593 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "West-Pacific wind anomalies drive later Ni\u00f1o 3.4 anomalies after conditioning on the recen",
+    "criterion": "conditional-Granger partial-F p-value fo < 0.01",
+    "tests": [
+     "0.00010081902 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic instantaneous state-response model predicts monthly changes better than a line",
+    "criterion": "mean held-out change-R\u00b2 gain (quadratic  > 0.01",
+    "tests": [
+     "-0.04041505578840218 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Wind850 history improves forward prediction of Ni\u00f1o 3.4 beyond histories of Ni\u00f1o, WWV and ",
+    "criterion": "held-out Ni\u00f1o change-R\u00b2 gain from adding > 0.01",
+    "tests": [
+     "0.023479074632283936 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": "H4",
+    "rival": null,
+    "claim": "A regularized cubic instantaneous state-response model predicts ENSO monthly changes bette",
+    "criterion": "mean 2000\u20132009 change-R\u00b2 gain (ridge cub > 0.01",
+    "tests": [
+     "-0.05091475441817711 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": "H6",
+    "claim": "A shrinkage-regularized linear state-response model generalizes better than unregularized ",
+    "criterion": "mean 2000\u20132009 change-R\u00b2 gain (ridge lin > 0.01",
+    "tests": [
+     "0.008641133551102909 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

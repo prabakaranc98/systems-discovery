@@ -1,0 +1,211 @@
+{
+ "run_id": "20261204-153313-study-ev-structured-0.4-32493-m001-root-test-r1",
+ "system": "ev",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 20,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.05
+ },
+ "scripts": 9,
+ "exploratory_scripts": 9,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": [
+   "report.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 35,
+    "reproduced_share": 0.69,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "pair_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "pair_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "model_eval.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "ridge_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "heater_screen.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "cubic_test.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "hybrid_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 4,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 1,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 1,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Speed contributes predictive information about next-second battery-current change beyond c",
+    "criterion": "Grouped OOF R\u00b2(full)-R\u00b2(baseline) for ne > 0.01",
+    "tests": [
+     "0.01131961997 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Battery current carries predictive information about next-second voltage change beyond vol",
+    "criterion": "Grouped OOF R\u00b2 gain predicting \u0394voltage > 0.01",
+    "tests": [
+     "0.07379501278 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic state-only one-step change model generalizes better across drives than a linea",
+    "criterion": "Mean grouped OOF R\u00b2(quadratic)-mean grou > 0.015",
+    "tests": [
+     "0.02566638219 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Ridge shrinkage of standardized degree-2 state features improves grouped out-of-fold mean ",
+    "criterion": "Nested grouped OOF mean R\u00b2(ridge quadrat > 0.003",
+    "tests": [
+     "-0.011368056395 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Adding heater_w level and recent change to a grouped held-out-drive model for \u0394current imp",
+    "criterion": "Grouped OOF R\u00b2 gain in \u0394current from hea > 0.002",
+    "tests": [
+     "0.0015676009929666002 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H6",
+    "parent": "H3",
+    "rival": null,
+    "claim": "A cubic polynomial state-only change model has grouped OOF mean per-variable R\u00b2 at least 0",
+    "criterion": "Grouped OOF mean per-variable R\u00b2(cubic)- > 0.003",
+    "tests": [
+     "-0.0018475212312554917 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": "H3",
+    "rival": "H6",
+    "claim": "A hybrid OOF predictor using cubic features for speed/current/voltage outputs and quadrati",
+    "criterion": "Grouped OOF mean R\u00b2(hybrid)-mean R\u00b2(quad > 0.003",
+    "tests": [
+     "0.008752207431778389 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

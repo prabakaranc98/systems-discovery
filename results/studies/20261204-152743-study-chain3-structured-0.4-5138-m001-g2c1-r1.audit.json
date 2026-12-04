@@ -1,0 +1,269 @@
+{
+ "run_id": "20261204-152743-study-chain3-structured-0.4-5138-m001-g2c1-r1",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 15,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.067
+ },
+ "scripts": 9,
+ "exploratory_scripts": 4,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 10,
+  "tested": 10,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 11,
+  "reproduced": 11,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "edgecv.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "all_edges.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "all_edges.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "all_edges.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "all_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "all_edges.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "degree_compare.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "cubic_cv.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "ridge_nested.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T10",
+    "program": "centered_cv.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 10,
+  "preregistered": 10,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 5,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 5,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 10,
+  "refusals": {
+   "existence test without error control": 1
+  },
+  "supported_claims": 4,
+  "supported_claims_correct": 4,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 2,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A model of s1's next change that uses current s2 in addition to s1 and s3 predicts better ",
+    "criterion": "pooled held-out fractional SSE reduction > 0.03",
+    "tests": [
+     "0.2714265 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Current s1 improves prediction of s2's derivative conditional on current s2 and s3.",
+    "criterion": "fractional pooled leave-one-recording-ou > 0.03",
+    "tests": [
+     "0.13051298 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Current s3 improves prediction of s2's derivative conditional on current s2 and s1.",
+    "criterion": "fractional pooled leave-one-recording-ou > 0.03",
+    "tests": [
+     "0.06664224 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Current s2 improves prediction of s3's derivative conditional on current s3 and s1.",
+    "criterion": "fractional pooled leave-one-recording-ou > 0.03",
+    "tests": [
+     "0.05715065 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Current s3 improves prediction of s1's derivative conditional on current s1 and s2.",
+    "criterion": "fractional pooled leave-one-recording-ou > 0.03",
+    "tests": [
+     "-0.00353784 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Current s1 improves prediction of s3's derivative conditional on current s3 and s2.",
+    "criterion": "fractional pooled leave-one-recording-ou > 0.03",
+    "tests": [
+     "-0.00082577 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic autonomous derivative model predicts held-out recordings better than a linear ",
+    "criterion": "fractional pooled CV derivative SSE redu > 0.005",
+    "tests": [
+     "0.01111262 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": "H7",
+    "rival": null,
+    "claim": "Adding degree-3 polynomial terms among the previously screened parent variables improves h",
+    "criterion": "pooled CV derivative SSE reduction degre > 0.005",
+    "tests": [
+     "-0.0007725191649891225 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H9",
+    "parent": "H7",
+    "rival": null,
+    "claim": "Training-fold-standardized ridge regularization with its penalty selected by inner recordi",
+    "criterion": "outer pooled derivative SSE reduction re > 0.005",
+    "tests": [
+     "-0.0005826149230957242 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H10",
+    "parent": "H7",
+    "rival": null,
+    "claim": "Training the parent-restricted quadratic derivative model on centered, temporally smoothed",
+    "criterion": "pooled CV forward-change SSE reduction f > 0.005",
+    "tests": [
+     "-0.009403899528286377 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

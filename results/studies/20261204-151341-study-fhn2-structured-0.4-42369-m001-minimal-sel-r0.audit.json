@@ -1,0 +1,170 @@
+{
+ "run_id": "20261204-151341-study-fhn2-structured-0.4-42369-m001-minimal-sel-r0",
+ "system": "fhn2",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.158
+ },
+ "scripts": 8,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.73,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_cubic.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_cross.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_bpair.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_offdiag.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_local_b.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 5,
+  "test_records_refused": 1,
+  "test_records_accepted": 5,
+  "refusals": {
+   "numbers did not reproduce": 1,
+   "existence test without error control": 1
+  },
+  "supported_claims": 12,
+  "supported_claims_correct": 12,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.5,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The a variables have a saturating self-dynamics term (a_i^3) in their instantaneous deriva",
+    "criterion": "mean fractional held-out SSE reduction f > 0.03",
+    "tests": [
+     "0.712842240042092 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The two a-dynamics are directly coupled: a2 contributes to da1 and a1 contributes to da2 a",
+    "criterion": "mean held-out SSE fractional reduction f > 0.02",
+    "tests": [
+     "0.1952873775466235 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Each recovery-like variable b_i is directly driven by its paired a_i, beyond its own linea",
+    "criterion": "mean held-out SSE fractional reduction f > 0.01",
+    "tests": [
+     "0.3041225476571494 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The remaining off-diagonal links (b2\u2192a1, b1\u2192a2, a2/b2\u2192b1, and a1/b1\u2192b2) add no practically",
+    "criterion": "maximum held-out fractional SSE reductio < 0.01",
+    "tests": [
+     "8.703067448156965e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H5",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Each a_i derivative has a practically useful paired b_i contribution after conditioning on",
+    "criterion": "minimum held-out fractional SSE reductio > 0.05",
+    "tests": [
+     "0.8514037905450144 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   }
+  ]
+ }
+}

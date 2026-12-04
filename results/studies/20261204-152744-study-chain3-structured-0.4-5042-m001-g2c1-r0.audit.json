@@ -1,0 +1,230 @@
+{
+ "run_id": "20261204-152744-study-chain3-structured-0.4-5042-m001-g2c1-r0",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 14,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.071
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 9,
+  "tested": 7,
+  "never_tested": 2,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 40,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_s2_s1.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_glv_screen.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_glv_screen.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_s3_s2.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_unresolved_edges.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_unresolved_edges.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "compare_poly_cv.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 9,
+  "preregistered": 9,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 5,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 1,
+  "supported_tests": 2,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 2,
+   "existence test without error control": 1
+  },
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 4,
+  "refuted_claims_correct": 2,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "s2 directly influences s1 in a generalized Lotka\u2013Volterra rate law: after conditioning on ",
+    "criterion": "two-sided Student t-test p-value for mea < 0.0016667",
+    "tests": [
+     "0.00143748878 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "s1 directly influences s2 in a GLV rate law, conditional on other states.",
+    "criterion": "two-sided t-test p-value for recording-l < 0.0016667",
+    "tests": [
+     "0.00228764484 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "s2 directly influences s3 in a GLV rate law, conditional on other states.",
+    "criterion": "two-sided t-test p-value for recording-l > 0.0016667",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "s2 directly influences s3 in a GLV rate law, conditional on other states.",
+    "criterion": "two-sided t-test p-value for recording-l < 0.0016667",
+    "tests": [
+     "0.000222924977 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "s3 directly influences s2 in a GLV rate law, conditional on other states.",
+    "criterion": "two-sided t-test p-value for recording-l < 0.0016667",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "s3 directly influences s2 in the GLV rate law conditional on s1 and s2's own state.",
+    "criterion": "two-sided run-level t-test p-value for s < 0.0016667",
+    "tests": [
+     "0.00193047949 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "s1 directly influences s3 in the GLV rate law conditional on the other current states.",
+    "criterion": "two-sided run-level t-test p-value for s < 0.0016667",
+    "tests": [
+     "0.372053569 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "s3 directly influences s1 in the GLV rate law conditional on the other current states.",
+    "criterion": "two-sided run-level t-test p-value for s < 0.0016667",
+    "tests": [
+     "0.0225495904 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H9",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic extension of the pooled GLV rate model predicts held-out recording changes bet",
+    "criterion": "leave-one-recording-out mean change R\u00b2 d > 0.01",
+    "tests": [
+     "-0.000782651532 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

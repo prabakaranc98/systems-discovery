@@ -1,0 +1,270 @@
+{
+ "run_id": "20261204-152028-study-fhn2-structured-0.4-72099-m001-g1c1-r1",
+ "system": "fhn2",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 14,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 6,
+ "exploratory_scripts": 2,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "val_quad.py",
+   "lag_screen.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 10,
+  "tested": 10,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 11,
+  "reproduced": 11,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "quad_hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "quad_hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "quad_hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "quad_hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "quad_hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "quad_hac.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "lag_screen.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "val_quad.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "val_quad.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T10",
+    "program": "val_quad.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 10,
+  "preregistered": 10,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 4,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 0,
+   "inconclusive": 4
+  },
+  "supported_with_alternatives": 6,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 6,
+  "test_records_refused": 0,
+  "test_records_accepted": 10,
+  "refusals": {},
+  "supported_claims": 10,
+  "supported_claims_correct": 6,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.5,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "a1 has a nonzero direct conditional effect on the instantaneous change in a2, after contro",
+    "criterion": "-log10(HAC Wald p-value), threshold -log > 2.38",
+    "tests": [
+     "0.042615 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "a2 has a nonzero direct conditional effect on the instantaneous change in a1, controlling ",
+    "criterion": "-log10(HAC Wald p-value) > 2.38",
+    "tests": [
+     "0.947742 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": "H1",
+    "claim": "b1 has a nonzero direct conditional effect on the instantaneous change in b2, controlling ",
+    "criterion": "-log10(HAC Wald p-value) > 2.38",
+    "tests": [
+     "0.262371 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": "H3",
+    "claim": "b2 has a nonzero direct conditional effect on the instantaneous change in b1, controlling ",
+    "criterion": "-log10(HAC Wald p-value) > 2.38",
+    "tests": [
+     "0.832299 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Current a1 has a nonzero direct conditional effect on b1's instantaneous change given curr",
+    "criterion": "-log10(HAC Wald p-value) > 2.38",
+    "tests": [
+     "33.6606 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": "H5",
+    "claim": "Current a2 has a nonzero direct conditional effect on b2's instantaneous change given b2,a",
+    "criterion": "-log10(HAC Wald p-value) > 2.38",
+    "tests": [
+     "35.1267 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of the 12 ordered cross-variable previous-sample values has an incremental pr",
+    "criterion": "maximum across 12 delayed-source joint W > 2.38",
+    "tests": [
+     "54.0002 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of the six previously untested ordered pairs a1\u2192b2, b1\u2192a1, b1\u2192a2, a2\u2192b1, b2\u2192a",
+    "criterion": "maximum across the six specified pairs o > 2.38",
+    "tests": [
+     "7.24168 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/6"
+   },
+   {
+    "id": "H9",
+    "parent": "H5",
+    "rival": null,
+    "claim": "The previously supported conditional effect a1\u2192b1 replicates on independent validation rec",
+    "criterion": "-log10(validation HAC Wald p-value for a > 2.38",
+    "tests": [
+     "24.7305 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H10",
+    "parent": "H6",
+    "rival": null,
+    "claim": "The previously supported conditional effect a2\u2192b2 replicates on independent validation rec",
+    "criterion": "-log10(validation HAC Wald p-value for a > 2.38",
+    "tests": [
+     "31.2281 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

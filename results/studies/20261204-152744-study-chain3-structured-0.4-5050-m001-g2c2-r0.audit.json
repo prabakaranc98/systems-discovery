@@ -1,0 +1,149 @@
+{
+ "run_id": "20261204-152744-study-chain3-structured-0.4-5050-m001-g2c2-r0",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 22,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.136
+ },
+ "scripts": 8,
+ "exploratory_scripts": 8,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 26,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_poly.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "edge_test2.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "edge_test2.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 6,
+  "supported_claims_correct": 6,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A quadratic state-dependent differential model predicts held-out recording changes better ",
+    "criterion": "leave-one-recording-out pooled R\u00b2 of deg > 0.19",
+    "tests": [
+     "0.19663755 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "s2 contributes predictive information to s1 dynamics beyond s1 and other contemporaneous s",
+    "criterion": "full-model minus s2-ablated leave-one-re > 0.005",
+    "tests": [
+     "0.2649738537697144 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The remaining screened interactions s1\u2192s2, s3\u2192s2 and s2\u2192s3 each improve held-recording pre",
+    "criterion": "minimum cross-edge held-out pooled R\u00b2 ga > 0.005",
+    "tests": [
+     "0.05751696 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "3/3"
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": "H3",
+    "claim": "The weak screened cross-edges s1\u2192s3 and s3\u2192s1 provide negligible out-of-recording predicti",
+    "criterion": "maximum held-out pooled R\u00b2 gain across s < 0.005",
+    "tests": [
+     "0.0003085161272039505 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   }
+  ]
+ }
+}

@@ -1,0 +1,249 @@
+{
+ "run_id": "20261204-152033-study-chain3-structured-0.4-72093-m001-g1c1-r1",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.111
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 9,
+  "tested": 9,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 10,
+  "reproduced": 10,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 17,
+    "reproduced_share": 0.82,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "conditional_tests.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "conditional_validation.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "history_test.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "cubic_unresolved.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 9,
+  "preregistered": 9,
+  "with_parent": 1,
+  "refined_after_failure": 1,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 7,
+   "refuted": 0,
+   "inconclusive": 2
+  },
+  "supported_with_alternatives": 7,
+  "supported_naming_a_specific_threat": 7,
+  "supported_tests": 7,
+  "test_records_refused": 0,
+  "test_records_accepted": 9,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 10,
+  "supported_claims_correct": 8,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "In the observed training regime, s2 has a nonzero direct conditional effect on the one-ste",
+    "criterion": "HAC joint Wald p-value for s2-containing < 0.0083333333",
+    "tests": [
+     "0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "In the observed training regime, s1 has a nonzero direct conditional effect on the derivat",
+    "criterion": "HAC joint Wald p-value for s1-containing < 0.0083333333",
+    "tests": [
+     "1.1917793907e-276 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "In the observed training regime, s3 has a nonzero direct conditional effect on the derivat",
+    "criterion": "HAC joint Wald p-value for s3-containing < 0.0083333333",
+    "tests": [
+     "3.7123118555e-145 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "In the observed training regime, s2 has a nonzero direct conditional effect on the derivat",
+    "criterion": "HAC joint Wald p-value for s2-containing < 0.0083333333",
+    "tests": [
+     "6.96564600473e-121 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "In the observed training regime, s1 has a nonzero direct conditional effect on the derivat",
+    "criterion": "HAC joint Wald p-value for s1-containing < 0.0083333333",
+    "tests": [
+     "0.00924034839772 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "In the observed training regime, s3 has a nonzero direct conditional effect on the derivat",
+    "criterion": "HAC joint Wald p-value for s3-containing < 0.0083333333",
+    "tests": [
+     "0.0775477253405 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "All four training-supported conditional driver effects (s2\u2192s1, s1\u2192s2, s3\u2192s2, s2\u2192s3) replic",
+    "criterion": "Maximum HAC joint Wald p-value among fou < 0.0125",
+    "tests": [
+     "7.65985675471e-111 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "In the two held-out validation recordings, at least one target derivative has a nonzero co",
+    "criterion": "Minimum HAC joint Wald p-value across th < 0.0166666667",
+    "tests": [
+     "0.010905475364 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H9",
+    "parent": "H5",
+    "rival": null,
+    "claim": "At least one of the two previously unresolved contemporaneous conditional effects (s1\u2192s3 o",
+    "criterion": "Minimum HAC joint Wald p among s1\u2192s3 and < 0.0083333333",
+    "tests": [
+     "6.27721316626e-09 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/2"
+   }
+  ]
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "run_id": "20261204-151345-study-chain3-structured-0.4-42356-m001-gen-3-sel-r0",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 15,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.133
+ },
+ "scripts": 4,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 3,
+  "tested": 3,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 4,
+  "reproduced": 4,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 23,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 3,
+  "preregistered": 3,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 3,
+  "refusals": {
+   "script missing or not in the workspace": 1
+  },
+  "supported_claims": 8,
+  "supported_claims_correct": 6,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of the six cross-variable pair additions improves one-step change prediction ",
+    "criterion": "max over six pairs of simultaneous one-s > 0",
+    "tests": [
+     "0.0006182573915820308 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/6"
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Current s2 provides positive incremental one-step prediction of \u0394s1 beyond quadratic contr",
+    "criterion": "simultaneous one-sided 95% block-bootstr > 0",
+    "tests": [
+     "0.000618257391582 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": "H2",
+    "claim": "On the final third of training recording 2, adding current s1 to a degree-2 polynomial mod",
+    "criterion": "max-adjusted block-bootstrap lower bound > 0",
+    "tests": [
+     "0.000117248918766 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

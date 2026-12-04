@@ -1,0 +1,210 @@
+{
+ "run_id": "20261204-151345-study-chain3-structured-0.4-42362-m001-minimal-sel-r1",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 16,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.062
+ },
+ "scripts": 8,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "ridge_test.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "replicate_h2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "graph_restriction_test.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 6,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 6,
+  "test_records_refused": 1,
+  "test_records_accepted": 7,
+  "refusals": {
+   "other": 1,
+   "script missing or not in the workspace": 1
+  },
+  "supported_claims": 9,
+  "supported_claims_correct": 9,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "s1 and s2 have direct effects on each other's dynamics, beyond self-dependence and s3.",
+    "criterion": "LO-recording-out relative held-out SSE r > 0.01",
+    "tests": [
+     "0.1321079400962564 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "s2 directly affects s3 dynamics, beyond s1 and s3 self-dependence.",
+    "criterion": "LO-recording-out relative held-out SSE r > 0.01",
+    "tests": [
+     "0.05994354166137923 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "s1 has negligible direct predictive contribution to s3, and s3 has negligible direct predi",
+    "criterion": "maximum LO-recording-out relative held-o < 0.01",
+    "tests": [
+     "0.0003344365013533364 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "s3 directly contributes to s2 dynamics, beyond s1 and s2.",
+    "criterion": "LO-recording-out relative held-out SSE r > 0.01",
+    "tests": [
+     "0.06687990309536171 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Ridge regression with standardized features and penalty alpha=0.01 yields at least a 2% re",
+    "criterion": "LO-recording-out relative SSE reduction, > 0.02",
+    "tests": [
+     "1.0544631696214276e-07 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H2",
+    "rival": null,
+    "claim": "For s2\u2192s3, each of the three held-recording-out folds has relative SSE reduction greater t",
+    "criterion": "minimum held-recording-out relative SSE  > 0.01",
+    "tests": [
+     "0.055507839894361394 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H3",
+    "rival": null,
+    "claim": "The graph-consistent quadratic model omitting all s3-dependent terms from s1 dynamics and ",
+    "criterion": "relative LO-recording-out SSE increase f < 0.01",
+    "tests": [
+     "0.0001593499473556391 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   }
+  ]
+ }
+}

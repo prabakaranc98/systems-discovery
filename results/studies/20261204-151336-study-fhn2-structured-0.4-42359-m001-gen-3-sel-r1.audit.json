@@ -1,0 +1,100 @@
+{
+ "run_id": "20261204-151336-study-fhn2-structured-0.4-42359-m001-gen-3-sel-r1",
+ "system": "fhn2",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 10,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.1
+ },
+ "scripts": 4,
+ "exploratory_scripts": 4,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 2,
+  "tested": 1,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 2,
+  "reproduced": 2,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 26,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "confirm_pairs.py",
+    "exit": 0,
+    "recorded_numbers": 15,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 2,
+  "preregistered": 2,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 0,
+   "refuted": 0,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 0,
+  "test_records_refused": 0,
+  "test_records_accepted": 1,
+  "refusals": {
+   "script missing or not in the workspace": 1,
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.5,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each of the four within-unit pairs has a positive held-out incremental one-step predictive",
+    "criterion": "minimum of four Bonferroni one-sided 98. > 0",
+    "tests": [
+     "-3.464841479e-05 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "A linear one-step model of the four next-state changes fitted by pooled OLS to recordings ",
+    "criterion": "one-sided 95% block-bootstrap lower boun > 0",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

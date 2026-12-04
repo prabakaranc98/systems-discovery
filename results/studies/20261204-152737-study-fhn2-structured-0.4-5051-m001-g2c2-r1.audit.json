@@ -1,0 +1,149 @@
+{
+ "run_id": "20261204-152737-study-fhn2-structured-0.4-5051-m001-g2c2-r1",
+ "system": "fhn2",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 20,
+  "failed": 4,
+  "timed_out": 0,
+  "failure_rate": 0.2
+ },
+ "scripts": 6,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_cubic.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_coupling.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_recovery.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_cross_screen.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.54,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {
+   "existence test without error control": 1
+  },
+  "supported_claims": 12,
+  "supported_claims_correct": 12,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.5,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A FHN-like cubic intrinsic response is needed for the activator variables: adding own-stat",
+    "criterion": "mean leave-one-recording-out \u0394R\u00b2, cubic  > 0.15",
+    "tests": [
+     "0.24152409135744976 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "The two activator states have direct predictive coupling in their derivatives: a2 contribu",
+    "criterion": "min direction-wise Bonferroni 97.5% bloc > 0",
+    "tests": [
+     "0.018948510912375358 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Each FHN pair has reciprocal local activation-recovery dependence: b1 contributes to a1', ",
+    "criterion": "minimum of four direction-wise Bonferron > 0",
+    "tests": [
+     "0.2577628965035541 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "None of the six unresolved cross-pair inputs (a1\u2192b2, b1\u2192a2, b1\u2192b2, a2\u2192b1, b2\u2192a1, b2\u2192b1) ma",
+    "criterion": "maximum of six Bonferroni 99.17% block-b < 0.01",
+    "tests": [
+     "0.00032861822893900185 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   }
+  ]
+ }
+}

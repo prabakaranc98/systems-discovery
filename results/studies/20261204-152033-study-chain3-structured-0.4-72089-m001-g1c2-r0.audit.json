@@ -1,0 +1,133 @@
+{
+ "run_id": "20261204-152033-study-chain3-structured-0.4-72089-m001-g1c2-r0",
+ "system": "chain3",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 20,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.05
+ },
+ "scripts": 6,
+ "exploratory_scripts": 1,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "test_h3.py",
+   "test_h2.py",
+   "test_h1.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 3,
+  "tested": 3,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 4,
+  "reproduced": 4,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "data_report.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.6,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 3,
+  "preregistered": 3,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 0,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 2,
+  "test_records_refused": 3,
+  "test_records_accepted": 3,
+  "refusals": {
+   "numbers did not reproduce": 3
+  },
+  "supported_claims": 6,
+  "supported_claims_correct": 6,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each of s2\u2192s1, s1\u2192s2, s3\u2192s2, and s2\u2192s3 has a nonzero direct conditional effect on the targ",
+    "criterion": "maximum HAC joint Wald chi-square p-valu < 0.0125",
+    "tests": [
+     "1.28933e-108 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "The conditional predictive magnitude of the two screened weak directions s3\u2192s1 and s1\u2192s3, ",
+    "criterion": "maximum per-recording nested partial R\u00b2  < 0.01",
+    "tests": [
+     "0.003381294362968079 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of the six lagged cross-variable directions adds a nonzero linear conditional",
+    "criterion": "minimum HAC Wald p-value over six ordere < 0.008333333333333333",
+    "tests": [
+     "0.1426839103794855 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

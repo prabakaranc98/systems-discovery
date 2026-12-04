@@ -1,0 +1,197 @@
+{
+ "run_id": "20261204-151952-study-biology-structured-0.4-72087-m001-g1c2-r0",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 8,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 6,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 24,
+    "reproduced_share": 0.92,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h6.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 2,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 5,
+  "supported_claims_correct": 3,
+  "refuted_claims": 1,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of G7, G8, or G9 has a nonzero direct linear conditional effect on the next-s",
+    "criterion": "HAC joint Wald chi-square p-value for G7 < 0.05",
+    "tests": [
+     "3.471250491784876e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/3"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "The intervention-withdrawal interval (t=500 to 550) has the largest mean absolute expressi",
+    "criterion": "rank (1=smallest, 20=largest) of mean ab > 19",
+    "tests": [
+     "20 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "G7 has a positive direct linear conditional effect on the next-step change in G3, controll",
+    "criterion": "Bonferroni-adjusted two-sided HAC p-valu < 0.05",
+    "tests": [
+     "0.000223979691858799 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "G1 has a positive direct linear conditional effect on the next-step change in G4, controll",
+    "criterion": "Bonferroni-adjusted two-sided HAC p-valu < 0.05",
+    "tests": [
+     "1.0 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "A ridge-linear state-to-change model using all ten current gene levels predicts held-out-r",
+    "criterion": "mean leave-one-recording-out change R\u00b2 a > 0",
+    "tests": [
+     "-0.5410997181902951 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": "H4",
+    "claim": "G1 has a negative direct linear conditional effect on next-step \u0394G5, controlling all ten c",
+    "criterion": "Bonferroni-adjusted HAC p-value for G1 - < 0.05",
+    "tests": [
+     "9.69368919898316e-10 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H6",
+    "rival": "H6",
+    "claim": "A nonlinear G1^2 term has a nonzero direct conditional association with next-step \u0394G5 afte",
+    "criterion": "Bonferroni-adjusted HAC p-value for G1^2 < 0.05",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "parent": "gen-1",
+ "model": "gpt-6-sol",
+ "spent_usd": 0.07655,
+ "tokens_in": 10111,
+ "tokens_out": 5633,
+ "fact_check": {
+  "cited": 6,
+  "found_in_evidence": 6,
+  "not_found": []
+ },
+ "children": [
+  {
+   "change": "Replace the single sentence about group results with an explicit boundary on when an individual pair is decided.",
+   "why": "It targets the observed conversion of valid omnibus or predictive results into unsupported individual-edge conclusions without prescribing an analysis method.",
+   "metric": "supported claims true",
+   "direction": "up",
+   "predicted_effect": "A modest increase: fewer supported pair claims should rest solely on at-least-one group or prediction results. Breadth may not improve.",
+   "problems": [],
+   "prompt": "results/metasearch/m001/gen-1/child-1.md"
+  },
+  {
+   "change": "Replace the deficiency-handling sentence in Decide so failed behavioral checks count against the model rather than merely inviting a caveat.",
+   "why": "The earlier check gate failed, and the later design-loop edit helped only partly. This edit changes the decision made after a failed check, not how often the tool is called.",
+   "metric": "causal check, training",
+   "direction": "up",
+   "predicted_effect": "A modest increase if agents use remaining turns to change models that fail rollout or pushed-stability checks; no gain is predicted where those checks cannot discriminate models.",
+   "problems": [],
+   "prompt": "results/metasearch/m001/gen-1/child-2.md"
+  }
+ ],
+ "component_assessment": [
+  {
+   "component": "Task definitions",
+   "limiting": true,
+   "evidence": "The audit has not established whether every scored edge is identifiable from the available data; biology has only three short training recordings in the cited runs. An unidentifiable edge cannot be settled by stronger wording.",
+   "fix": "code"
+  },
+  {
+   "component": "Tools and protocol",
+   "limiting": true,
+   "evidence": "Reproduction checks caused 14 refusals and no submission in grid replicate 0. Across structured-0.4 studies, script-reproduction refusals average 1.11 per study. The check tool reports truth-free behavior, not whether a pushed response matches an intervention.",
+   "fix": "code"
+  },
+  {
+   "component": "Prompt",
+   "limiting": true,
+   "evidence": "The 1,061-word parent distinguishes group and pair claims, yet supported omnibus claims covered mixed true and false pairs: particles replicate 0 H3 had 6/12 true listed edges; grid replicate 1 H3 had 14/20. The prompt also permits a failed dynamics check to end in a qualification rather than repair.",
+   "fix": "prompt"
+  },
+  {
+   "component": "Runtime budget",
+   "limiting": true,
+   "evidence": "About 95% of gen-1 episodes used all 20 turns. Grid replicate 0 spent turns on refusals and finished with two open hypotheses and no submission. More turns require code and approval; prompt edits cannot recover every lost turn.",
+   "fix": "code"
+  },
+  {
+   "component": "Evaluation and feedback",
+   "limiting": true,
+   "evidence": "Submit reveals only one-step validation R\u00b2; grid replicate 1 scored 0.588 on that measure while equation-term precision was 0.20. The audit estimates held-out graph AUROC uncertainty at roughly \u00b10.15, so small apparent gains are unreliable.",
+   "fix": "code"
+  }
+ ],
+ "track_record": "Three earlier predictions held: separating existence from prediction raised refuted-claim correctness from 0.23 to 0.94; the coverage ledger raised roots from 3.5 to 4.3; and the reproducible-recording workflow reduced refusals from 27 to 3. Three failed: making check a submission gate coincided with causal check falling from 0.44 to 0.06, plausibly because running a diagnostic did not make agents repair failed dynamics; the typed pair ledger did not prevent omnibus results from being treated as pair evidence, and supported-claim correctness fell from 0.72 to 0.67; a staged two-branch plan did not overcome turn limits, and roots fell from 4.3 to 3.6. The later check-as-design-loop prediction partly held, improving causal check from 0.06 to 0.32 but not recovering the earlier 0.44. These comparisons are small-sample evidence, not established causal effects of the edits.",
+ "diagnosis": [
+  {
+   "failure": "A supported group result can overstate what is known about individual edges.",
+   "evidence": "Particles replicate 0 H3 and its unseen-data replication H5 established at least one effect, while only 6/12 listed pair claims were true. Grid replicate 1 H3 and H5 likewise addressed at least one effect among 20; 14/20 listed pairs were true.",
+   "cause": "The agent chose a severe criterion for a group existence claim but did not refine enough individual pairs before translating that evidence into graph-level confidence. Replication of the same group proposition did not resolve its members."
+  },
+  {
+   "failure": "Predictive decisions were liable to be read as causal pair decisions.",
+   "evidence": "Biology replicate 1 H3 was a supported prediction claim with value 0.0684 against a 0.05 threshold, but its listed edge was false. Its H4 was refuted for useful prediction at 0.0216, although the listed edge was true. Biology replicate 0 H5\u2013H6 replicated predictive associations on an unused recording, not direct effects.",
+   "cause": "The criteria decided useful incremental prediction. Neither a positive nor a negative result at that threshold decided edge existence; the resulting graph still required a separate account of which pairs remained unresolved."
+  },
+  {
+   "failure": "Checking a model did not reliably improve its dynamical consequences.",
+   "evidence": "Particles replicate 0 made two check calls yet submitted a model with causal check -1.437; its existence claims included unseen-data confirmation. Biology replicate 1 made two check calls and scored 0.0 on causal check. In particles replicate 1, one check preceded a causal check of 0.302.",
+   "cause": "The workflow allowed detected deficiencies to be qualified rather than repaired. Evidence supporting selected coefficients or edges was not itself a test of rollout or pushed response. Whether sufficient repair was feasible within the remaining turns is unknown."
+  },
+  {
+   "failure": "Reproducibility friction prevented decisions altogether.",
+   "evidence": "Grid replicate 0 had seven test-script reproduction refusals for H1 and six for H2; both remained open and it made no submission.",
+   "cause": "Recorded numbers and rerun output disagreed. The evidence does not identify the precise mismatch, so a prompt-only remedy would be speculative; repeated refusals consumed a fixed turn budget."
+  }
+ ],
+ "code_changes": []
+}

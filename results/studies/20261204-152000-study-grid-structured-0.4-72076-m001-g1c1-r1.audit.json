@@ -1,0 +1,180 @@
+{
+ "run_id": "20261204-152000-study-grid-structured-0.4-72076-m001-g1c1-r1",
+ "system": "grid",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 17,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.176
+ },
+ "scripts": 8,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 5,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 21,
+    "reproduced_share": 0.52,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_phase.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_phase_edges.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_swing_group.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_swing_confirm.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_cross_w.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 0,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {
+   "existence test without error control": 1,
+   "other": 1
+  },
+  "supported_claims": 56,
+  "supported_claims_correct": 50,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The first-order phase update law predicts phase changes on an unused recording with R\u00b2 > 0",
+    "criterion": "held-out pooled R\u00b2 for phase changes fro > 0.95",
+    "tests": [
+     "0.9883435784908405 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "All eight stated frequency-to-phase conditional effects are nonzero with the predicted sig",
+    "criterion": "minimum of the eight signed Newey-West t > 4.5",
+    "tests": [
+     "396.78625998163324 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one direct pairwise phase-difference coupling drives a frequency derivative in th",
+    "criterion": "minimum Bonferroni-adjusted p-value amon < 0.01",
+    "tests": [
+     "1.606351266565619e-112 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "14/20"
+   },
+   {
+    "id": "H4",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Each of the six screened bus-pair couplings has a nonzero conditional symmetric sine effec",
+    "criterion": "maximum Bonferroni-adjusted two-sided HA < 0.01",
+    "tests": [
+     "1.8425872111243813e-240 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "20/20"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of the 20 cross-bus frequency-to-frequency conditional effects is nonzero in ",
+    "criterion": "minimum Bonferroni-adjusted two-sided HA < 0.01",
+    "tests": [
+     "0.14278470250647543 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H4",
+    "rival": null,
+    "claim": "Each of the four bus pairs not confirmed in H4 (1\u20133, 1\u20134, 2\u20135, 3\u20135) has a conditional symm",
+    "criterion": "maximum over four unresolved pairs of (a < 0.2",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

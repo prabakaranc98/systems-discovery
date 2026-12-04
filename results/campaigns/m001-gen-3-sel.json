@@ -1,0 +1,149 @@
+{
+ "campaign": {
+  "name": "m001-gen-3-sel",
+  "systems": [
+   "chain3",
+   "fhn2"
+  ],
+  "protocols": [
+   "structured-0.4"
+  ],
+  "replicates": 2,
+  "episodes": 2,
+  "submissions": 2,
+  "budget_per_study": 0.3,
+  "budget_total": 1.2,
+  "workers": 10,
+  "model": null,
+  "experiment": "meta:m001",
+  "playbook": "none",
+  "prompt": "results/generations/gen-3/prompt.md",
+  "generation": null,
+  "max_steps": 20
+ },
+ "rows": [
+  {
+   "system": "fhn2",
+   "protocol": "structured-0.4",
+   "rep": 0,
+   "tag": "m001-gen-3-sel-r0",
+   "run_id": "20261204-151333-study-fhn2-structured-0.4-42348-m001-gen-3-sel-r0",
+   "spent_usd": 0.02835,
+   "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1997185, Requested 23611. Please try again in 624ms. Visit",
+   "seconds": 141,
+   "n_submissions": 0,
+   "val_r2": null,
+   "heldout_r2": null,
+   "graph_auroc": null,
+   "term_precision": null,
+   "term_recall": null,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.091,
+   "tests": 3,
+   "reproduced": 3,
+   "hypotheses": 2,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "fhn2",
+   "protocol": "structured-0.4",
+   "rep": 1,
+   "tag": "m001-gen-3-sel-r1",
+   "run_id": "20261204-151336-study-fhn2-structured-0.4-42359-m001-gen-3-sel-r1",
+   "spent_usd": 0.02464,
+   "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1987879, Requested 20547. Please try again in 253ms. Visit",
+   "seconds": 142,
+   "n_submissions": 0,
+   "val_r2": null,
+   "heldout_r2": null,
+   "graph_auroc": null,
+   "term_precision": null,
+   "term_recall": null,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.1,
+   "tests": 2,
+   "reproduced": 2,
+   "hypotheses": 2,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "chain3",
+   "protocol": "structured-0.4",
+   "rep": 0,
+   "tag": "m001-gen-3-sel-r0",
+   "run_id": "20261204-151345-study-chain3-structured-0.4-42356-m001-gen-3-sel-r0",
+   "spent_usd": 0.0487,
+   "stop": "episodes done",
+   "seconds": 188,
+   "n_submissions": 2,
+   "val_r2": 0.2457,
+   "heldout_r2": 0.16878329242775403,
+   "graph_auroc": 1.0,
+   "term_precision": 0.26666666666666666,
+   "term_recall": 1.0,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.133,
+   "tests": 4,
+   "reproduced": 4,
+   "hypotheses": 3,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "chain3",
+   "protocol": "structured-0.4",
+   "rep": 1,
+   "tag": "m001-gen-3-sel-r1",
+   "run_id": "20261204-151345-study-chain3-structured-0.4-42358-m001-gen-3-sel-r1",
+   "spent_usd": 0.04387,
+   "stop": "api error: RateLimitError: Error code: 429 - Rate limit reached for gpt-6-luna in organization org-REDACTED on tokens per min (TPM): Limit 2000000, Used 1985987, Requested 14074. Please try again in 2ms. Visit h",
+   "seconds": 191,
+   "n_submissions": 1,
+   "val_r2": 0.1639,
+   "heldout_r2": 0.16476925304750958,
+   "graph_auroc": 1.0,
+   "term_precision": 0.25,
+   "term_recall": 0.375,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.0,
+   "tests": 7,
+   "reproduced": 7,
+   "hypotheses": 6,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  }
+ ],
+ "promoted": {
+  "chain3": "20261204-151345-study-chain3-structured-0.4-42356-m001-gen-3-sel-r0"
+ },
+ "seconds": 210.4030327500077,
+ "baselines": {
+  "chain3": {
+   "var1_heldout_r2": 0.1647692477105119,
+   "granger_auroc": 1.0,
+   "sindy_terms": {
+    "precision": 0.14035087719298245,
+    "recall": 1.0,
+    "terms_found": 57,
+    "terms_true": 8,
+    "median_rel_error": 2.5999283977908236
+   },
+   "sindy_heldout_r2": 0.1683427407137528
+  },
+  "fhn2": {
+   "var1_heldout_r2": 0.3122186538130697,
+   "granger_auroc": 1.0,
+   "sindy_terms": {
+    "precision": 0.16666666666666666,
+    "recall": 0.6875,
+    "terms_found": 66,
+    "terms_true": 16,
+    "median_rel_error": 0.03132226724864111
+   },
+   "sindy_heldout_r2": 0.5456975125091943
+  }
+ },
+ "pid": 42237
+}

@@ -1,0 +1,167 @@
+{
+ "run_id": "20261204-152716-study-grid-structured-0.4-5048-m001-g2c2-r1",
+ "system": "grid",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 26,
+  "failed": 6,
+  "timed_out": 0,
+  "failure_rate": 0.231
+ },
+ "scripts": 10,
+ "exploratory_scripts": 9,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_phase.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_cv.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_kinematic.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "fit_swing.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_linear_cv.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 20,
+  "supported_claims_correct": 8,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Network phase contrasts drive bus frequency accelerations, beyond each bus's own frequency",
+    "criterion": "leave-one-recording-out mean R\u00b2 gain for > 0.1",
+    "tests": [
+     "0.24455964473407496 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The phase-coupling topology contains reciprocal links 1\u20132, 1\u20135, 2\u20133, 2\u20134, 3\u20134, and 4\u20135; ea",
+    "criterion": "minimum mean LO-recording R\u00b2 gain across > 0.02",
+    "tests": [
+     "0.032982443503604984 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/12"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The phase angles are kinematic integrals of bus-frequency differences: d(phi_i)/dt = w_i -",
+    "criterion": "mean LO-recording R\u00b2 of phase increments > 0.95",
+    "tests": [
+     "0.9890790264611229 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Frequency accelerations follow sparse damped swing equations: a constant load offset, line",
+    "criterion": "mean LO-recording R\u00b2 for selected sparse > 0.35",
+    "tests": [
+     "0.2556868998519292 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H4",
+    "claim": "A pooled linear state-transition model is a strong and recording-generalizable predictor o",
+    "criterion": "mean LO-recording macro R\u00b2 for linear ne > 0.55",
+    "tests": [
+     "0.582049367560625 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,159 @@
+{
+ "run_id": "20261204-152709-study-biology-structured-0.4-5058-m001-g2c1-r1",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 23,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.13
+ },
+ "scripts": 5,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 4,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "cv_dynamics.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_g3.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "cv_univariate.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "replicate_g3.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 3,
+  "refined_after_failure": 1,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 1,
+  "supported_tests": 2,
+  "test_records_refused": 3,
+  "test_records_accepted": 4,
+  "refusals": {
+   "numbers did not reproduce": 3
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "A pooled, regularized linear state-to-change model captures reproducible state-dependent d",
+    "criterion": "LOO-by-recording pooled R\u00b2 for one-step  > 0.05",
+    "tests": [
+     "-0.6089592550467757 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Each gene's own current level provides a robust univariate mean-reversion signal for its n",
+    "criterion": "LOO-by-recording pooled R\u00b2 for univariat > 0.05",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "G3 exhibits a modest, transportable self-level dependence: its current expression predicts",
+    "criterion": "LOO-by-recording R\u00b2 for G3 change > 0.05",
+    "tests": [
+     "0.09646536571442388 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": "H1",
+    "claim": "Across genes as a pooled prediction task, each gene's own current expression provides a ro",
+    "criterion": "pooled LOO change R\u00b2 from cv_univariate. > 0.05",
+    "tests": [
+     "-0.18951377561850435 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Within each training recording, G3's current level has a negative linear association with ",
+    "criterion": "number of negative recording-specific G3 > 2.5",
+    "tests": [
+     "3 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}
