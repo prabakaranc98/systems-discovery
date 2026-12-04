@@ -1,0 +1,25 @@
+{
+ "run_id": "20261204-124115-study-grid",
+ "system": "grid",
+ "protocol": "free",
+ "execution": {
+  "commands": 51,
+  "failed": 7,
+  "timed_out": 0,
+  "failure_rate": 0.137
+ },
+ "scripts": 19,
+ "exploratory_scripts": 13,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": false
+ },
+ "reproducibility": {
+  "tests": 0
+ },
+ "reasoning": null
+}

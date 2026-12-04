@@ -1,0 +1,25 @@
+{
+ "run_id": "20261204-124113-study-ev",
+ "system": "ev",
+ "protocol": "free",
+ "execution": {
+  "commands": 40,
+  "failed": 4,
+  "timed_out": 2,
+  "failure_rate": 0.1
+ },
+ "scripts": 12,
+ "exploratory_scripts": 11,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": false
+ },
+ "reproducibility": {
+  "tests": 0
+ },
+ "reasoning": null
+}
