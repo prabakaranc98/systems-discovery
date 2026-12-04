@@ -1,0 +1,187 @@
+{
+ "run_id": "20261204-125536-study-particles",
+ "system": "particles",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 34,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.059
+ },
+ "scripts": 15,
+ "exploratory_scripts": 15,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 3,
+  "never_tested": 3,
+  "cited_but_not_supported": [
+   "H3"
+  ]
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 6,
+  "rate": 0.86,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "identify.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "chain.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.36,
+    "reproduced": false
+   },
+   {
+    "test": "T3",
+    "program": "pooled.py",
+    "exit": 0,
+    "recorded_numbers": 18,
+    "reproduced_share": 0.89,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "eval_model.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "episode3_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "nonlinear_cv.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "shrink_cv.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 0,
+  "with_parent": 3,
+  "refined_after_failure": 2,
+  "with_rival": 0,
+  "tested_twice_or_more": 3,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The dynamics are second-order: positions advance approximately by the midpoint velocity, w",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Each velocity acceleration follows a damped bistable Duffing equation, with a shared local",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The particles obey second-order dynamics with dx_i/dt=v_i and acceleration dominated by a ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported",
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A less constrained target-specific one-step regression may improve held-out one-step perfo",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "A low-complexity nonlinear extension of the shared cubic chain may capture residual force ",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Mild shrinkage of the amplitude-dependent damping coefficient may improve mean held-out on",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

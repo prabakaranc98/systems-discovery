@@ -1,0 +1,200 @@
+{
+ "run_id": "20261204-125533-study-biology",
+ "system": "biology",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 36,
+  "failed": 5,
+  "timed_out": 0,
+  "failure_rate": 0.139
+ },
+ "scripts": 13,
+ "exploratory_scripts": 9,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 4,
+  "never_tested": 3,
+  "cited_but_not_supported": [
+   "H4",
+   "H5",
+   "H6"
+  ]
+ },
+ "reproducibility": {
+  "tests": 7,
+  "reproduced": 7,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "analyze.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "self_test.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "analyze.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "selected_test.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "check_artifacts.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "compare_models.py",
+    "exit": 0,
+    "recorded_numbers": 15,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "subset_test.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 0,
+  "with_parent": 4,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 2,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 6,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "One-step expression changes are primarily a shared, approximately linear mean-reverting/co",
+    "criterion": null,
+    "tests": [
+     "? \u2192 refuted",
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Perturbation-specific transients and realistic measurement noise dominate the increments, ",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The most transferable state-dependent signal is weak gene-wise negative autoregulation/mea",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "A low-dimensional nonlinear self-response (each gene's increment depends primarily on its ",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H1",
+    "rival": null,
+    "claim": "A small subset of cross-gene inputs adds reproducible predictive information beyond each t",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "The most reproducible one-step signal is weak gene-wise mean reversion: each gene's own cu",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": "H5",
+    "rival": null,
+    "claim": "The five cross-gene terms used by the existing sparse cubic predictor contain redundant or",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

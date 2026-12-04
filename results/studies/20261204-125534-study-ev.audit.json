@@ -1,0 +1,237 @@
+{
+ "run_id": "20261204-125534-study-ev",
+ "system": "ev",
+ "protocol": "structured-0.2",
+ "execution": {
+  "commands": 33,
+  "failed": 5,
+  "timed_out": 0,
+  "failure_rate": 0.152
+ },
+ "scripts": 13,
+ "exploratory_scripts": 12,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": []
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 9,
+  "tested": 5,
+  "never_tested": 4,
+  "cited_but_not_supported": [
+   "H1"
+  ]
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 6,
+  "rate": 0.67,
+  "detail": [
+   {
+    "test": "T1",
+    "program": "analyze.py",
+    "exit": 0,
+    "recorded_numbers": 21,
+    "reproduced_share": 0.76,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "higher.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "ablate.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "tune.py",
+    "exit": 0,
+    "recorded_numbers": 19,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "subset.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "finalfit.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "grouped_test.py",
+    "exit": 1,
+    "recorded_numbers": 2,
+    "reproduced_share": 0.0,
+    "reproduced": false
+   },
+   {
+    "test": "T8",
+    "program": "group_poly.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.18,
+    "reproduced": false
+   },
+   {
+    "test": "T9",
+    "program": "candidatefit.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.17,
+    "reproduced": false
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 9,
+  "preregistered": 0,
+  "with_parent": 4,
+  "refined_after_failure": 3,
+  "with_rival": 0,
+  "tested_twice_or_more": 3,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 2,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 6,
+  "test_records_refused": 0,
+  "test_records_accepted": 9,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.571,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Most useful one-step change signal is encoded in the current state and low-order nonlinear",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 inconclusive"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Nonlinear operating-point effects matter for vehicle dynamics: speed and battery current c",
+    "criterion": null,
+    "tests": [
+     "? \u2192 refuted",
+     "? \u2192 supported",
+     "? \u2192 refuted"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Battery current is a key one-step predictor of speed and voltage changes, whereas temperat",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The final centered/scaled cubic state model can be packaged as a valid next-state predicto",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "The dense cubic model is not optimally regularized: useful one-step change prediction is t",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Most predictable changes have a small direct predictor set: vehicle speed dynamics are pri",
+    "criterion": null,
+    "tests": [
+     "? \u2192 supported",
+     "? \u2192 supported"
+    ],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "A shallow nonlinear piecewise model for the strongly state-dependent speed/current/voltage",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "The prior target-specific polynomial degree and regularization choices are not merely arti",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H9",
+    "parent": null,
+    "rival": null,
+    "claim": "The raw polynomial export discrepancy is caused by dropping individually small raw-monomia",
+    "criterion": null,
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}
