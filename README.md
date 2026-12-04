@@ -1,24 +1,96 @@
 # CD²: a workbench for causal and dynamics discovery
 
-**CD²** (causal discovery × dynamics discovery) is a **workbench, not a benchmark**, for LLM-guided discovery in causal inference and system dynamics, built for science (D-012, D-013). It is where we run experiments, learn from papers, and work toward a discovery method of our own.
+**CD²** (causal discovery × dynamics discovery) is a **workbench, not a benchmark**. LLM agents work out how a system works from its time series: **which variables drive which** (a causal graph) and **the equations that drive them**. They are scored against a truth they never see. A **meta-loop** reads the agents' traces and improves their setup, generation by generation. Every step is an experiment with its prediction written first.
 
-| | |
+![How CD² got here](docs/figures/journey.svg)
+
+## What we are trying to do
+
+| Term | Meaning here |
 |---|---|
-| **Systems** | Particles in double wells · a swing-equation power grid · real EV drives · a gene regulatory network (DREAM4) · El Niño from NOAA's original files |
-| **Tasks per system** | Graph · equations · forecast. Next: physical constants, partial observation, intervention prediction ([configs/tasks.toml](configs/tasks.toml)) |
-| **Harness** | An LLM with a sandboxed shell, offline method cards and a playbook, working by a **structured protocol** (agent-study 0.3): a data report first, hypotheses with pre-registered criteria, tests re-run when recorded, verdicts that must follow from the criteria, alternatives named before "supported" |
-| **Evaluation** | Against truth the agent never sees: graph AUROC, equation terms, held-out prediction, next to the baselines. **Testable implications:** responses to interventions, DREAM4 knockouts. **Process:** an audit of how the agent reasoned, including whether its own "supported" verdicts are true |
-| **Scale** | `csd campaign`: systems × protocols × replicates in parallel, budget checked before start, every study reported and audited |
-| **Self-improvement** | Playbooks (strategy, not answers) across runs, versioned harnesses, experiments that measure each change |
+| **Discovery loop** | One agent studies one system in a sandbox: bash, Python, the data, and four actions (record a lab-notebook entry, check its own model, submit). Two episodes of 20 turns |
+| **Causal graph** | Which variable's past changes which variable's future. Scored by AUROC against the true graph |
+| **Equations** | Each variable's rate of change as a sum of terms (`x1^3`, `x1*x2`, `sin(a - b)`). Scored by which true terms were found and which spurious ones added |
+| **Truth-free feedback** | The agent sees only validation R² (one-step prediction). The truth stays with the evaluator |
+| **Self-verification** | The agent records hypotheses with pre-registered criteria and verdicts. We check whether its "supported" and "refuted" are actually true |
+| **Causal checks** | Tests a model can fail even when it predicts well: push a variable and compare the response with the true system (interventions); predict gene knockouts (DREAM4); forecast six months ahead (ENSO) |
+| **Identifiability** | Whether the data can decide the question at all. Some links are undecidable from the data given ([IDENTIFIABILITY.md](docs/IDENTIFIABILITY.md)) |
+| **Meta-loop** | An analyst agent reads a generation's records and proposes changes to the agent's setup. Its own predictions are scored |
+| **Training, selection and test systems** | The analyst learns from training systems; the search selects on selection systems; test systems are used once, at the end |
+| **Discovery** | A new method or claim that beats the best *known* one on a criterion set in advance ([DISCOVERY.md](docs/DISCOVERY.md)). None yet |
 
-An LLM discovers how a system works from its time series. There are two targets (D-010):
-- **causal:** which variables drive which;
-- **dynamical:** the equations that drive them.
+## The systems
 
-Both targets apply on every tier (D-011): tier 0's lagged linear systems are already dynamical systems, and tier 1 adds nonlinear ones.
-The same systems are a way to learn causal inference, system dynamics and the statistics that join them ([DESIGN §14](docs/DESIGN.md#14-concepts-covered)).
-For each, the LLM writes discovery programs. A sandboxed evaluator with no LLM scores each program against systems whose causal graph is known. A validation gate keeps only real improvements, and every result is checked on held-out systems against strong baselines.
-The pattern follows Sakana's AutoDiscoLS: specialize to one kind of system, check hard, report on held-out data.
+![The systems and their true graphs](results/systems/systems_graphs.svg)
+
+| System | What | Truth | What makes it hard |
+|---|---|---|---|
+| particles | 4 particles in double wells, springs, noise (simulated) | full | the cubic restoring force |
+| grid | 5-bus power network, swing equation (simulated) | full | sin(φ) ≈ φ for small swings: the nonlinearity is hard to identify |
+| EV | real drives of 3 electric vehicles (VED) | physics labels | hidden drivers: road grade, wind, the driver |
+| biology | DREAM4 10-gene network, 21 points per series | gold standard + knockouts | very little data |
+| climate | El Niño from NOAA's original files | theory labels | monthly means; few events; the model may recall the theory |
+| chain3, fhn2, lorenz3 | defined only by their equations, neutral names | full | recall-free by construction |
+| chain4-hidden, fhn3-weak | **task files**, no code ([TASKS.md](docs/TASKS.md)) | full | a hidden mediator (Granger 0.62); weak couplings, short recordings |
+
+## What the agents discovered
+
+The graphs gpt-6-sol identified (C004), against the truth:
+
+![Identified graphs](results/figures/graphs_c004-sol.svg)
+
+The equations it wrote, against the true ones (selected rows; full tables in [results/solutions/](results/solutions/c004-sol.md)):
+
+| System | Equation | Term | True | Found |
+|---|---|---|---|---|
+| particles | d v1/dt | x1³ | −4.0 | −3.93 |
+| | | x1 | 3.7 | 3.61 |
+| | | v1 (damping) | −0.5 | −0.55 |
+| | | x2 (spring to the neighbour) | 0.3 | 0.32 |
+| | | constant, x1² | – | 0.007, −0.017 (spurious, small) |
+| grid | d w2/dt | constant (power) | −0.5 | −0.47 |
+| | | w2 (damping) | −0.4 | −0.56 |
+| | | sin(φ2), sin(φ2 − φ3), sin(φ2 − φ4) | −2.0 each | −1.97, −2.07, −1.87 |
+| | d φ2/dt | w2, w1 | 1, −1 | 1, −1 |
+
+The identified systems, simulated and scored against baselines:
+
+![Identified systems simulated](results/figures/sims_c004-sol.svg)
+
+- **particles:** the discovered model tracks the true dynamics (error 0.02 SD at 10 steps; VAR(1) 0.57);
+- **grid:** right, but linear does almost as well: the identifiability limit;
+- **climate:** equal to VAR(1) at every lead;
+- **biology:** no knockout effect predicted at all (a curve fit, not a mechanism);
+- **EV:** the one-step fit is mostly persistence.
+
+## How far to trust it
+
+| Check | What it tests | Result so far |
+|---|---|---|
+| Supported claims true | when the agent says "supported", is the edge real? | 91–100% (0.3, 0.4; guessing 29%) |
+| Refuted claims false | when it says "refuted", is the edge absent? | 18–23% (0.3, 0.4); the meta-loop raised it to 94% in one generation, then lost it |
+| Scripts reproduce | the harness re-runs every recorded script | 100% under 0.3 and 0.4; 80% under 0.2 |
+| Interventions | push a variable; compare the response with the true system | particles: 0.84–0.99 (VAR(1) 0.30); grid: linear is as good |
+| Knockouts | predict DREAM4's measured knockout effects | 0.00–0.39: weak |
+| Prediction against intervention | does validation R² pick the causally right model? | often not: 0.0001 R² apart, 0.10 apart under intervention |
+| Leakage and recall | held-out data and answers kept out; recall-free systems | no leaks found ([HARNESS_AUDIT.md](results/HARNESS_AUDIT.md)) |
+| Replicate noise | two runs of the same setup | differ by 0.12 graph AUROC on average: smaller differences are not claimed |
+
+Every fresh-start setup on the same measures, with 95% intervals ([EVALUATION.md](results/EVALUATION.md)):
+
+![Evaluation with intervals](results/figures/evaluation.svg)
+
+## How it improves
+
+Improvement happens at three levels, each measured:
+1. **Within a study, episode by episode.** The agent's own notebook is rendered back as the state brief and agenda (0.4). Episodes now build on each other (0.2 → 1.5 refinements per study), but the best answer rarely changes after episode 1.
+2. **Across generations (meta-loop v1).** An analyst rewrites the setup from the traces. It fixed real failures (refutations 23% → 94% correct), but without selection the gains were not kept: a frontier of trade-offs, not a ladder.
+3. **Across a search (meta-search v2, E012).**
+   - An archive with noise-aware Pareto selection; single-change children; training, selection and test systems kept apart; goals, not method recipes.
+   - It now behaves as specified: nothing is lost, no child is longer or more prescriptive than its parent, and every cited fact checks out.
+   - But it cannot improve yet, because its selection systems were too easy (every setup at the ceiling). The task files with headroom (chain4-hidden) are the next selection set.
+
+![Generations](results/figures/generations.svg)
 
 ## Where to look
 
@@ -29,7 +101,9 @@ The pattern follows Sakana's AutoDiscoLS: specialize to one kind of system, chec
 | [results/GENERATIONS.md](results/GENERATIONS.md) | **The meta-loop:** generation by generation, what the analyst (gpt-6-sol) changed and how the discovery agent (gpt-6-luna) did on training and held-out systems | `csd generations` |
 | [results/DASHBOARD.md](results/DASHBOARD.md) | All studies: progress across conditions, outcomes against baselines, prediction against intervention, reasoning quality, episode over episode, one study turn by turn | `csd dashboard` |
 | [results/solutions/](results/solutions/) | What a campaign found: the identified graphs against the truth, the identified systems simulated against baselines, each study's path through its hypothesis tree, every equation term | `csd solutions --campaign …` |
-| [results/SYSTEMS.md](results/SYSTEMS.md) | The five systems: definitions, true graphs, a first look at the data | `csd systems` |
+| [results/SYSTEMS.md](results/SYSTEMS.md) | The systems: definitions, true graphs, a first look at the data | `csd systems` |
+| [docs/PROCESS.md](docs/PROCESS.md) | **How an experiment is run:** free checks first (power, headroom, mechanics, pilot), then a budgeted run within the project cap; where the first $19 went; what the next dollar is for | by hand |
+| [docs/TASKS.md](docs/TASKS.md) | **Any task is a file:** a CSV of recordings or equations to simulate, with optional truth; `csd task new`, `csd task lint` | by hand |
 | [results/studies/TRACES.md](results/studies/TRACES.md) | How the loop behaves: continuity between episodes, where calls go, refusals, checks | `csd traces` |
 | [experiments/](experiments/README.md) | One card per experiment, prediction written before the run | by hand |
 | [docs/META-LOOP-SPEC.md](docs/META-LOOP-SPEC.md) | **How the meta-loop should behave:** 12 properties with checks; the 14 gaps v1 had, with evidence (noise, no selection, bias drift, no innovation); what v2 fixes; what needs your decision | by hand |
@@ -44,13 +118,19 @@ The pattern follows Sakana's AutoDiscoLS: specialize to one kind of system, chec
 - **Meta-loop:** after each generation of studies, an analyst (gpt-6-sol) reads the training systems' records and rewrites the agent's setup. Held-out systems judge.
 - **The table:** who can see which data. Details: [docs/META-LOOP.md](docs/META-LOOP.md).
 
+## Status
+
 **Status, 2026-12-04**, by the four levels of [docs/DISCOVERY.md](docs/DISCOVERY.md):
-- **Implementation works.** 107 agent studies in 9 campaigns, in parallel, each audited; $15.03 in total (gpt-6-luna $5.80, gpt-6-sol $9.24 including the analyst).
+- **Implementation works.** 187 agent studies in 20 campaigns, in parallel, each audited; $19.03 in total (gpt-6-luna $9.65, gpt-6-sol $9.38 including the analyst). **Spending is now capped** ($20; [PROCESS.md](docs/PROCESS.md)), every paid run is gated by free checks, and Luna runs both loops (D-018).
 - **Verifiability improved; discovery did not, yet.** Since 0.3 the agent's supported claims are measurably true (about 0.9) and its scripts reproduce. But the simplest setup, the 0.2 lab notebook, still has the best held-out graph AUROC (0.95; [EVALUATION.md](results/EVALUATION.md)), and that score may partly reflect recall of textbook ENSO.
 - **The meta-loop now evaluates the whole setup.** From generation 3 it reads the setup audit, the archive and its own track record. It judges every component and names six of seven limits as needing code, not prompt text: turn budget, tools, refusal friction, evaluation noise, its own selection. It chose generation 1 as parent and cut the prompt by 29%.
 - **The meta-loop helps locally but keeps nothing.** An analyst (gpt-6-sol) reads each generation's traces and rewrites the agent's (gpt-6-luna) setup. Generation 1: refutations 23% → 94% correct, held-out AUROC 0.73 → 0.89. Generation 2 lost part of that: there is no selection, so every generation becomes the parent. Next: an archive with selection ([docs/SEARCH.md](docs/SEARCH.md), E011).
 - **Discovery quality is measured** against the truth, interventions and knockouts. Particles is a clear win over linear models; climate equals VAR(1); biology is not identified by anyone.
+- **Meta-search v2 behaves as specified but cannot improve yet** (E012): its selection systems sat at the ceiling, so it had almost nothing to select on. One child beat its parent beyond noise, and it did not transfer to the test systems.
+- **Any task is now a file** ([docs/TASKS.md](docs/TASKS.md)): a CSV of recordings or equations to simulate, with optional truth. Both loops take it without code changes. Per task, the agent gets general affordances only; the method cards are off by default (D-017).
 - **Frontier: none yet.** Nothing beats the best *known* method on a pre-declared criterion. Candidates are in DISCOVERY.md for you to choose.
+
+## Tier 0: the first discovery loop
 
 ![One episode of the discovery loop](docs/figures/loop.svg)
 
@@ -169,6 +249,9 @@ uv run csd campaign  --config configs/campaigns/c003-five-systems-fresh.toml   #
 uv run csd audit                                                   # how each study's agent worked and reasoned
 uv run csd implications                                            # interventions and knockouts for every submission
 uv run csd dashboard                                               # results/DASHBOARD.md
+uv run csd task new my-task --csv data.csv                         # any dataset becomes a task file; then: csd task lint my-task
+uv run csd cost --headroom chain4-hidden,common-cause             # spend, caps, power, headroom: free
+uv run csd metasearch --config configs/metasearch/m002.toml         # meta-search v2 over setups (checks the cap first)
 uv run --group analysis python -I -m csd.systems.ev build "$(pwd)"  # build the EV data (downloads under data/external/ved/raw)
 uv run --group analysis python notebooks/build_01_three_systems.py  # rebuild and run the three-systems notebook
 ```

@@ -1,0 +1,16 @@
+## Strategy
+
+- Begin from the existing notebook and data report; do not redo an observation that already exists. Difference only within each recording, account for the sampling interval, and treat finite-step changes as effective slopes rather than automatically exact derivatives.
+- Prefer leave-one-recording-out evaluation to random row splits for autocorrelated series. Show foldwise and target-wise metrics. A nested grouped-holdout feature ablation is useful for screening conditional predictive value, but is not itself a causal test.
+- For edge claims, preregister the statistic and threshold before running the script. Separate prediction claims from causal existence claims. A predictive gain can be caused by correlated states, finite-step effects, omitted variables, or noise; state these alternatives and seek independent interventions or stronger conditional tests for causal conclusions.
+- Test nonlinear interaction feature families jointly where appropriate: parent effects can be difficult to separate when they enter through a shared interaction. Do not infer absence merely from a small ablation gain. Keep unresolved pairs represented with lower confidence rather than omitting them unless their absence was tested.
+- Fit compact mechanistic and broader polynomial models on grouped folds. If the broad model wins, regard extra terms as possible finite-step/noise corrections, not automatically as true mechanistic terms. Use explicit feature names and verify coefficient order consistently in `equations.json` and `model.py`.
+- Run the truth-free `check` after final edits. Review one-step score, multi-step rollout and push stability; a good one-step fit can still be unstable. Use NumPy least squares if optional packages are unavailable. Leave time to submit runnable files and cite only supported hypotheses for the claims they actually warrant.
+
+## Findings
+
+- The recorded system has three dimensionless variables, z1, z2, z3, sampled every 0.02 time units; training has 3 independent recordings and validation has 2, each with 2500 samples. Data are complete.
+- A broad quadratic one-step-change model was supported by grouped recording holdout: mean R² 0.994698, reproduced in episode 2. The first submission achieved validation R² 0.9947; final submission #2 also achieved 0.9947. The linear VAR reference was 0.4849.
+- A compact Lorenz-shaped model did not meet the preregistered sufficiency criterion (mean R² 0.98827 vs threshold >0.99). This does not refute the major Lorenz-like interactions; dense-model terms may capture finite-step and noise effects.
+- In an episode-2 nested grouped holdout, z3-related polynomial terms improved prediction of z1 by mean R² 0.00841 across all three held-out recordings. This is evidence of predictive relevance, not proof that z3 directly causes z1. The submitted graph includes z3→z1 at moderate-low confidence rather than omitting it.
+- The final model passed the truth-free check: one-step change R² 0.995, 10-step rollout R² 0.997; 1-SD and 3-SD pushes moved at most 1.02 and 1.44 data ranges. The polynomial coefficients are effective sampled-step slopes and should not be interpreted as uniquely identified continuous-time parameters.

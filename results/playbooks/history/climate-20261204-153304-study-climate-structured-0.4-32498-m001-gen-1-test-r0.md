@@ -1,0 +1,11 @@
+## Strategy
+- Parse native formats explicitly; check headers/sections, missing-value codes, units and date alignment. Create a standalone reproducible report before hypothesizing; print ranges, missing counts, autocorrelation, contemporaneous and lagged correlations. Treat screening correlations as candidate ranking, never edge decisions.
+- Preserve calendar boundaries and do not difference across separate recordings. For observational time series, conditional lagged regressions should include target and all measured drivers' histories and month indicators; use HAC/block methods for serial dependence. Pre-register an edge family and multiplicity correction. A non-rejection is inconclusive for existence, not evidence of absence; observational conditional effects are not interventions.
+- Test distinct mechanistic branches and rival drivers before spending tests tuning a predictor. Carry unresolved edges forward explicitly and favor unused recordings for confirmation where available.
+- Fit a simple one-step baseline first; inspect rollout and 1/3-SD push checks before submission. Sparse-looking causal graphs and predictive equations need separate justification. Include all untested edges ranked provisionally rather than implying their absence. The workspace check is training-only and does not validate causal responses.
+
+## Findings
+- NOAA source files align to 432 complete months (1980-2015); WWV uses anomaly/1e14 and WPAC uses ANOMALY section. Four-index descriptive report is in lab.jsonl under O1.
+- Conditional HAC screens controlled 3 lags of all indices and month indicators; Bonferroni family of 12. H2 supports a direct conditional lag association wind850 -> wwv (raw p=.000997; adjusted p=.01197). H3 supports nino34 -> wind850 (raw p=8.26e-30). These remain observational, not manipulated direct causes.
+- H1 WWV -> nino34 (p=.0635) and H4 WWV -> wind850 (p=.519) inconclusive, not absence. Other directions have only exploratory screens; graph ranks them provisionally.
+- OLS linear one-step equations use current values to predict changes. Training check rollout R² .220 at one step and .552 at 10, push checks finite; this does not independently validate causal graph or push responses. Validation one-step mean R² estimated .692 by build_model.py.

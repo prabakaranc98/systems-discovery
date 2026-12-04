@@ -1,0 +1,17 @@
+## Strategy
+
+- Begin with a reproducible report script covering units, missing values, recording lengths, ranges, within-recording autocorrelation and lagged associations. Always build transitions within recordings only; never concatenate drive boundaries.
+- Separate persistent-level association, conditional predictive association, useful out-of-sample prediction, and direct causal effects. They answer different questions. A conditional regression is not an intervention design.
+- Use independent recordings for confirmation where possible. For transition models, include meaningful state controls and target history; cluster uncertainty by recording to address within-drive dependence, and adjust screened/multiple edge tests (e.g. Holm). Register controls, effect/test statistic and threshold before running.
+- For prediction, fit on training drives and score on held-out drives; report per-target scores and gain over a nested baseline. A small prediction gain can refute only a stated usefulness threshold, never causal existence.
+- Keep an explicit ledger of supported, refuted, unresolved and untested branches. Preserve unresolved rivals across episodes, add a new driver class before tuning an existing predictor, and rank untested pairs provisionally. Do not omit a graph pair unless its absence was tested.
+- Screen simple correlations only as a ranking aid; high autocorrelation/shared trends can produce spurious cross-links. Prefer controls, nonlinear/rival models, independent confirmation and multiplicity control.
+- Train-fit equations and good one-step R² do not establish causal terms. Keep graph claims evidence-limited, and use equations as a forecast model only if needed. Check model.py/equations/graph together: rollout, push stability, term count and graph coverage; inspect individual-variable performance. State-only equations may not encode inertia or control regimes.
+- Scripts recorded in the notebook must run standalone and print the registered statistic and reported numbers. Record alternative explanations and what the design actually addresses.
+
+## Findings
+
+- This episode's system-specific evidence and unresolved graph ledger are in `notes.md`. In brief, the tested associations current_a→voltage_v and current_a→soc_pct passed recording-clustered, Holm-adjusted conditional tests on independent validation drives; speed-change history improved prediction of current changes. Heater+AC failed a modest useful-prediction threshold as a group, which does not establish absence. The state-only linear model scored about 0.097 validation mean R², near the VAR(1) reference; the training check showed finite push behavior but unsupported cross terms and no history remain limitations.
+
+## Episode 2 findings update
+The second episode tested additional HVAC and temperature branches. The validation HVAC→current family was inconclusive (Holm minimum p=.2303), so the prior small HVAC prediction gain still does not decide causal absence. The current→voltage/SOC conditional association family replicated on train recordings with clustered, multiplicity-adjusted inference (group minimum p≈4.1e−69); this is association, not intervention evidence. A training OAT→HVAC group had minimum Holm p=.0473, driven by AC, while oat→heater remained non-significant; the group does not decide each member and OAT is largely between-drive. Preserve these limitations, all untested pairs as provisional, and state-only model limitations (no history or HVAC modes).

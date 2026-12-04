@@ -1,0 +1,14 @@
+## Strategy
+
+- Start with a per-recording report of lengths, ranges, units, missingness, autocorrelation and lagged correlations. Never form differences/lags across recording boundaries. Very high autocorrelation means raw cross-lag correlation is weak causal evidence.
+- For smooth noisy dynamical traces, try within-recording Savitzky–Golay derivatives, then test compact mechanistic feature sets using leave-one-recording-out evaluation. Compare nested models and report improvements, not just in-sample coefficients. Resample contiguous blocks for uncertainty; ordinary iid standard errors are inappropriate for serial data.
+- Use held-out independent recordings to check coefficient and prediction stability. Distinguish existence of a predictive term from definitive intervention-level causality; shared latent forcing and synchrony can confound observational tests.
+- Compare derivative fitting with direct one-step increment fitting on training data. The latter may align better with a one-step change score and avoids some derivative-estimation choices. Pool across repeated units only when symmetry is supported; otherwise inspect separate fits.
+- Build the graph with supported edges ranked highest, untested pairs retained as lower-confidence candidates, and omit an edge only after an explicit absence test. Keep graph/equation claims aligned.
+- Run the truth-free `check` before submission: inspect rollout R², stability under pushes, term count and coverage. Reserve enough budget/steps for both checking and a runnable submission; if time is short, submission takes priority. Never use validation data to tune coefficients.
+
+## Findings
+
+- This system has four complete, dimensionless state variables (`a1`, `b1`, `a2`, `b2`), sampled every 0.1 units; train contains three 3000-step independent runs and validation two. Lag-1 autocorrelations are around 0.9995 and raw across-unit correlations are high, cautioning against raw-correlation graph inference. Evidence: `report.py` and observation O1.
+- Supported observational model: the two fast variables each have a cubic self term, depend on their own recovery variable, and have predictive coupling from the other fast variable; each recovery variable depends on its own fast and recovery state. Evidence: held-out recording tests H1/T1 (3.34% RSS reduction; lower bound 2.55%), H2/T2 (51.89%; lower bound 50.13%), and H3/T3 (95.54%; lower bound 92.75%). These support predictive mechanisms but do not establish intervention-level causation or exclude latent common drivers.
+- A pooled symmetric one-step-increment model was submitted (model.py, equations.json, graph.json); validation one-step change R² was 0.5633 versus the VAR(1) reference 0.3142. Cross-unit recovery links were not screened, so they remain low-confidence candidates rather than absences. `check` was not run before the episode deadline.

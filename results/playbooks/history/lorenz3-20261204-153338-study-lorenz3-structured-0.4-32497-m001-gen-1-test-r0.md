@@ -1,0 +1,15 @@
+## Strategy
+- First make a standalone data-report script that reads each recording independently, checks missingness, units, time step, ranges, autocorrelation and lagged correlations. Verify its output and never treat lagged correlation as a causal decision.
+- For smooth densely sampled noisy dynamics, centered finite-difference derivatives (several-step stencil) can stabilize coefficient estimates. Keep recording boundaries separate; estimate each recording separately when possible.
+- Use conditional local polynomial/bilinear regressions suggested by a sparse dynamics library. Assess coefficient stability across recordings. For confirmation, reserve independent recordings when possible; block bootstrap contiguous time blocks to address serial dependence. Pre-register edge-specific contrasts, controls, statistic and error adjustment before running tests. Apply multiplicity control across screened pairs.
+- State precisely which state-conditional effect a coefficient or contrast tests. A single interaction coefficient can imply state-varying effects; it does not automatically establish every graph edge. Nonsignificance at one state is not evidence of absence over all states. Test equivalence if claiming absence.
+- Separate existence tests from prediction tests. A good one-step score, an equation term, or a Granger/predictive association alone is not direct causal evidence. Explain residual confounding and trajectory dependence.
+- Save standalone reproducible scripts; ensure recorded statistics and numbers are printed by the scripts. Keep a compact ledger of tested, provisional, refuted and unresolved pairs.
+- Fit a simple baseline (persistence/VAR), then validate multi-step rollout and pushed-state stability using `check` before submission. Inspect term count and graph coverage; revise unstable/overfit models. Euler stepping can predict one step well but may be inaccurate or unstable over long horizons.
+- In a later episode, carry forward unresolved branches and test an unexamined driver class/rival before spending time tuning predictors. Preserve separate notes for evidence versus strategy.
+
+## Findings
+- Dataset consists of three training and two validation recordings of three dimensionless variables sampled every 0.02 time units, with 2500 samples per run and no missing values (O1, `report.py`).
+- Supported conditional effects: z2→z1 positive, controlling z1 (H1/T1); z3→z2 negative through z1*z3 at z1=1 (H3/T2); z1→z2 positive at z3=15 (H4/T3). These were block-bootstrap tested; H3 and H4 were confirmed in validation runs. These are observational conditional effects, not intervention demonstrations.
+- z1→z3 at z2=0 was inconclusive (H2); this is not a broad absence result. z2→z3 at z1=1 (H5) and z3→z1 are unresolved. Treat all other graph rankings as provisional.
+- The fitted sparse bilinear equations and Euler predictor achieved validation one-step R² 0.9770 on submission #1, versus VAR reference 0.4849. No `check` was run, so long rollout and stability remain unevaluated.

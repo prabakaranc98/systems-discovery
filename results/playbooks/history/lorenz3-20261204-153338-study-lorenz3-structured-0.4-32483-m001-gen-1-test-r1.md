@@ -1,0 +1,14 @@
+## Strategy
+
+- Begin with a standalone report script reading all files: lengths, recording boundaries, units/dt, missingness, range, autocorrelation and lagged correlation. Re-run it to verify the report. Never difference across recording boundaries.
+- Treat raw lag correlations and one-step score as screening/prediction evidence, not direct causation. With very autocorrelated trajectories, use conditional flow models (increments / dt against current state and justified nonlinear terms), controlling for relevant state variables.
+- For existence claims, pre-register a specific effect, controls, comparison set, statistic and multiplicity rule. Screening and confirmation should be separated by recording when feasible. Use HAC or block-aware uncertainty for serial data; acknowledge that single-recording confirmation, finite-difference noise, and functional-form errors remain.
+- Group tests must explicitly state whether they concern at least one effect or every effect. Interactions do not identify each variable's direct edge; do not promote a joint test to separate edges. A nonsignificant test is not an absence. To claim a narrow absence, use an equivalence/magnitude interval and clearly limit its scope; do not generalize an additive linear bound to all nonlinear forms.
+- For compact system identification, fit forward differences / dt to a parsimonious polynomial basis, then implement the same equation in predict with correct dt. Compare change-R² to persistence and simple VAR. Check coefficient stability across recordings; correlated nonlinear bases can make individual coefficients unreliable even when prediction is good.
+- Always run the truth-free check before submission: inspect 1- and multi-step rollout, pushes at 1 and 3 SD, term count and coverage. A large push displacement or unstable rollout should prompt equation revision/qualification. Record unsupported graph pairs as provisional ranked candidates rather than omissions.
+
+## Findings
+
+- This is a three-state, dimensionless, dt=.02 simulated system with clean recordings; the trajectories are highly autocorrelated. Detailed evidence and unresolved branches are in notes.md and lab.jsonl.
+- Hypothesis H2 supported a conditional z2→z1 flow effect in a held-out training recording. H1 supported at least one of the z1/z3 terms in the z2 equation, but the formal group result does not establish each separately. H3 supported a z1*z2 interaction in the z3 equation, not separate z1→z3 and z2→z3 effects. H4 only bounded the additive z3 coefficient in the z1 equation within ±.1; it is not a general non-edge.
+- A nine-term Euler polynomial model gave training rollout change R² .988 at one and .986 at ten steps. Largest 1-SD push response was 1.10× data range; 3-SD was 1.58×. The fit is credible locally but these checks do not validate causal structure; z3 offset/linear terms may be collinear.

@@ -1,0 +1,17 @@
+## Strategy
+
+- Begin with a reproducible data report: per-recording lengths/time span, units/ranges, missingness, autocorrelation and lagged state-to-change associations. Do not cross recording boundaries.
+- With strongly autocorrelated series, use independent recordings or blocked/run-wise validation as the replication unit. Transition-level p-values greatly exaggerate certainty. With only a few runs, run-level t-tests are themselves fragile and low-powered; report per-run effects and avoid treating a nonsignificant result as a tested non-edge.
+- Pre-register tests before running them. For a family of ordered edges, control multiplicity (e.g. Bonferroni); specify the statistic and criterion in advance. Distinguish failure to meet a strict existence threshold from evidence of absence. State alternative explanations such as omitted dynamics, shared trends, serial dependence and measurement noise.
+- For positive-valued states, a generalized Lotka–Volterra starting point is Δx_i/(dt·x_i) regressed on an intercept and current states, fit by recording and pooled. Compare more flexible polynomial or lagged models with run-wise/blocked holdout; complexity should earn its place through predictive improvement.
+- Make equations.json and model.py agree, and convert derivatives into the one-step state prediction with the correct dt. Include every ordered pair in graph.json; rank tested and untested candidates by evidence, omit a pair only when its absence was tested.
+- Run `check` before final submission. A one-step fit can diverge; inspect multi-step rollout, pushed-state stability, term count and graph coverage. Keep sufficient budget for checks and submission. Repeated submissions of an unchanged model only confirm reproducibility; use a second submission only for a meaningful candidate change.
+- If a nonlinear extension is under consideration, leave-one-recording-out comparison is a useful small-sample screen, but only three folds are noisy and each fold has little training data. Do not overinterpret tiny score differences.
+
+## Findings
+
+- This system has three positive, dimensionless states sampled at dt=0.1, with 3 training recordings and 2 validation recordings, each 2500 rows; observations are highly autocorrelated. See `report.py` and notebook observation O1.
+- The best-supported cross-variable effects are s2→s1 (recording-level GLV coefficient test p=.0014375; H1 supported) and s2→s3 (p=.000222925; H4 supported). The estimates were directionally consistent across the three recordings, but replication remains limited.
+- Other screened GLV effects did not meet the stringent p<.0016667 family cutoff: s1→s2 p=.0022876; s3→s2 p=.00193048 with coefficients [-.4323,-.3796,-.4366]; s3→s1 p=.0225496; s1→s3 p=.372054. These failures do not establish absence, particularly given just three independent runs.
+- Pooled GLV rate equations provide a useful predictive model. Submission #1 and Episode 2 submissions reproduced validation one-step change R²=.2586, above the VAR(1) reference .1639. Training check: 1-step change R²=.199, 10-step .628, 1-SD/3-SD pushes had largest move .41/.67 data ranges; 12 equation terms and all six ordered pairs listed.
+- Quadratic extension of GLV rate features did not improve leave-one-recording-out mean change R²: .18820 versus .18898 for linear (difference -.000783). Retain the parsimonious linear-rate form unless better validation evidence supports added complexity.

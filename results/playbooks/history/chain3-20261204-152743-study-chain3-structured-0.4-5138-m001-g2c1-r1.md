@@ -1,0 +1,18 @@
+## Strategy
+
+- First produce a reproducible data report: rows and lengths per recording, ranges, missingness, units, autocorrelation, and within-recording lag correlations. Never difference across recording boundaries.
+- With long autocorrelated trajectories and few independent runs, use leave-one-recording-out evaluation rather than random row splits. For graph screening, compare target-derivative models with and without all terms containing one candidate source, conditioning on the remaining state variables. Treat this as predictive screening, not proof of direct causation.
+- Register hypotheses before running their scripts. State a quantitative statistic and threshold; predictions about held-out performance are often more honest than overclaiming causal existence. For existence claims, use calibrated inference/error control. Distinguish failure to detect from evidence of absence.
+- Derivative regression from finite differences is a practical starting point for ODEs; compare degree-1/2/3 libraries and constrain interactions to supported parents when possible. Whole-recording CV checks overfit; high-degree polynomials can extrapolate badly. Consider smoothing derivatives, sparse/regularized fits, and one-step increment fitting as alternatives, while keeping the same recording-level validation discipline.
+- Translate a fitted derivative into a one-step state prediction with the known dt. Ensure `model.py`, `equations.json`, and `graph.json` agree. Rank supported edges highest, weak/refuted screens low, and do not omit a pair unless absence was actually tested.
+- Always run `check` before submission: inspect multi-step rollout, perturbation stability, number of terms, and graph coverage. One-step fit alone can conceal unstable dynamics. Use the submission validation score as a final comparative signal, not as graph/equation ground truth.
+
+## Findings
+
+- The system is a three-variable positive, dimensionless simulated system sampled every 0.1 time units. Train/validation have 3/2 independent recordings, each with 2500 observations; no missing values. States are strongly autocorrelated.
+- Recording-held-out polynomial screens support predictive links s2→s1 (gain 0.271), s1→s2 (0.131), s3→s2 (0.067), and s2→s3 (0.057). The s3→s1 and s1→s3 screens did not show incremental prediction gain (−0.0035 and −0.0008). These are predictive, observational findings; hidden common causes are not excluded, and weak results do not establish true non-edges.
+- A quadratic derivative model with incoming source sets {s1,s2} for s1, {s1,s2,s3} for s2, and {s2,s3} for s3 beat a linear derivative model by 1.11% pooled whole-recording CV SSE. Degree 3 was less reliable and performed worse on s3 in exploratory validation diagnostics.
+- The submitted Euler-step quadratic model achieved validation one-step change R² 0.2517, above the stated VAR(1) benchmark 0.1639. Training checks: rollout change R² 0.199 at one step and 0.633 at ten steps; 1- and 3-SD pushes remained bounded over ten steps. This is a useful approximate predictive model, not evidence the coefficients are uniquely identified.
+
+## Episode 2 lessons
+For this system, the parent-restricted quadratic model remained the best-supported option: cubic terms, nested ridge and centered-derivative training all failed preregistered whole-recording prediction improvements. Keep edges with weak conditional predictive gains as low-confidence candidates rather than dropping them; a prediction failure is not a causal non-edge result. The model passed rollout/stability checks and reached validation one-step change R² 0.2517. In future episodes, prioritize independent causal/edge-existence tests and replication across recordings before adding model complexity.

@@ -1,0 +1,13 @@
+## Strategy
+- First run and record a standalone data-report script: lengths/ranges/units/missingness, within-recording autocorrelation and lag correlations. Never difference across recording boundaries.
+- For time-series telemetry, very high persistence makes pooled raw lag correlations misleading. Screen only; distinguish predictive association from direct conditional effect.
+- For conditional-effect tests, specify controls and target transition, include recording fixed effects where feasible, cluster uncertainty by recording, and use multiplicity adjustment. A nonsignificant p-value is inconclusive, not evidence of no edge. Be cautious: cluster robust covariance only approximates within-drive serial dependence; latent modes and common trends remain plausible.
+- Register hypotheses and thresholds before running scripts. Standalone scripts should print the exact statistic and result captured in lab records. For prediction use recording-held-out folds; do not promote prediction gain to causal support.
+- Fit transition/change models rather than treating one-step state prediction as the objective. Compare simple VAR and persistence baselines. Polynomial ridge can provide a useful modest gain, but inspect term count and out-of-range push behavior. More terms are not more causal evidence.
+- Before submission run `check`; inspect 1-/multi-step rollout and 1-/3-SD pushes. Rank every pair in the graph, but preserve unsupported pairs as provisional screening ranks rather than declaring absence. Keep equations and graph evidence aligned; equation terms do not establish graph edges.
+
+## Findings
+- Report script `report.py`: train/validation have 242/81 recordings, no missing values and similar ranges. Lag-1 autocorrelations are exceptionally high (.988 to almost 1), a central confounding warning.
+- H1 supported as a conditional observational association: current_a→SOC increment, adjusting for all measured current-time variables and recording fixed effects; drive-cluster robust p=.00105, beta_std=−.001331. H2 supported similarly for current_a→voltage increment, p=4.73e−76, beta_std=+.7391. These do not alone identify direct intervention effects.
+- H3 heater_w→current_a (p=.266) and H4 oat_c→heater_w (p=.326) are inconclusive, not absences. Other pairs untested; use lag-correlation scores only as provisional screening.
+- Current model is quadratic ridge over all state variables. Training-only `check` gave one-step change R²=.127 and 10-step=.136; pushes moved at most .35 data ranges (1-SD) and 1.72 ranges (3-SD). It has 252 equation terms, so structural parsimony is poor. Five-fold prediction comparison was exploratory and not recorded as a tested hypothesis.

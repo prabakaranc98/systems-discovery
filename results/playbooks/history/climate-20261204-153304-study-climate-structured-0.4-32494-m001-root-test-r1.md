@@ -1,0 +1,16 @@
+## Strategy
+
+- For native monthly climate data, inspect each raw layout before parsing; yearly tables commonly have year plus 12 values, whereas other sources can be date records or have multiple labeled sections. Parse the requested anomaly column/section explicitly, convert units as specified, reject sentinel missing codes, align by year-month, and show counts/ranges/missingness before analysis.
+- Keep recordings/month sequences separate; never make lagged pairs across gaps or recording boundaries. Restrict fitting and causal screening to the designated training dates. Report serial autocorrelation and lagged associations, but do not interpret raw correlations as directed causality.
+- A multivariate lagged regression/conditional Granger screen can help rank candidate drivers after accounting for other variables' histories. Preregister an error-controlled existence criterion and treat a non-significant p-value as inconclusive, not evidence of no edge. Climate persistence and shared trends can violate textbook F assumptions; note that limitation, consider HAC/block/bootstrap robustness, and avoid claiming intervention-level causality from observational indices.
+- For one-step models that only receive the current state, fit monthly changes (next minus current) rather than levels; use temporal holdouts within training years to evaluate added features. Higher-order polynomial terms can overfit and should be retained only if a forward holdout beats a simple linear baseline. Check the exact scoring target (changes, equal variable weights), validation score, and truth-free rollout/stability before submission.
+- Rank all directed variable pairs; omit an edge only when absence is actually supported by an adequate test. Report uncertain edges as lower-confidence rather than coding non-significance as certainty of absence.
+
+## Findings
+
+### Episode 1: ENSO indices
+
+- The raw-data report aligned 432 months (1980-01–2015-12) for Niño 3.4, WWV anomaly / 1e14, west-Pacific wind850 anomaly, and SOI. The training period was 1980–2009. Lag-1 autocorrelations were .948, .944, .700, and .681, respectively.
+- Conditional VAR(6) screening on training records found wind850 -> nino34 (partial-F p=.0001008; H3 supported at registered p<.01), nino34 -> wind850 (p=.0000133), nino34 -> wwv (p=8.1e-10), wind850 -> wwv (p=6.1e-57), soi -> wwv (p=.00122), and wwv -> wind850 (p=.00910). All are observational predictive associations, not intervention-identifiable causal links; conventional F assumptions may be compromised by autocorrelation.
+- The registered WWV -> Niño hypothesis was inconclusive (p=.416), as was the joint nino34 -> wind850/SOI claim (SOI component p=.308). Do not interpret either as a tested absence.
+- A linear model of monthly change based on the current four-state row was submitted. The quadratic version had mean forward holdout change-R² gain -0.0404 over linear, failing its registered >.01 prediction criterion. Truth-free checks showed rollout change-R² .220 at one step and .551 at ten steps; 3-SD push maximum was 1.25× observed data range. Final validation one-step change-R² was .0921, below the provided VAR(1) reference .155. The fit needs substantial improvement in the next episode.
