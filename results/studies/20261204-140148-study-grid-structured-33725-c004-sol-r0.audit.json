@@ -1,0 +1,169 @@
+{
+ "run_id": "20261204-140148-study-grid-structured-33725-c004-sol-r0",
+ "system": "grid",
+ "protocol": "structured",
+ "execution": {
+  "commands": 20,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "score.py"
+  ],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 4,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.88,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "phase_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.88,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "midpoint_test.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "compare_test.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "coupling_test.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 6,
+  "test_records_accepted": 4,
+  "refusals": {
+   "numbers did not reproduce": 6
+  },
+  "supported_claims": 18,
+  "supported_claims_correct": 18,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "The relative phase dynamics are primarily determined by the matching bus frequency differe",
+    "criterion": "mean holdout R2 of matching frequency di > 0.8",
+    "tests": [
+     "0.9883094331916972 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Bus frequency accelerations depend on own damping and sparse phase-angle sine differences ",
+    "criterion": "number of undirected candidate pairs wit > 4",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "The discrete-time update includes second-order integration effects: predicting phase incre",
+    "criterion": "mean heldout phase-change R2 midpoint mi > 0.001",
+    "tests": [
+     "0.0020389515890186782 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Conditioning on the other observed frequencies and phase angles improves one-step frequenc",
+    "criterion": "mean heldout frequency-change R2 VAR min > 0.001",
+    "tests": [
+     "-0.00038746867199362933 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "The grid has six bidirectional physical phase couplings: bus pairs 1-2, 1-5, 2-3, 2-4, 3-4",
+    "criterion": "number of bidirectional restoring pairs  > 5",
+    "tests": [
+     "6 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "10/10"
+   }
+  ]
+ }
+}

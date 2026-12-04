@@ -1,0 +1,190 @@
+{
+ "campaign": {
+  "name": "c004-sol",
+  "systems": [
+   "particles",
+   "grid",
+   "ev",
+   "biology",
+   "climate"
+  ],
+  "protocols": [
+   "structured"
+  ],
+  "replicates": 1,
+  "episodes": 2,
+  "submissions": 2,
+  "budget_per_study": 1.8,
+  "budget_total": 9.0,
+  "workers": 5,
+  "model": "gpt-6-sol",
+  "experiment": "E009",
+  "playbook": "none"
+ },
+ "rows": [
+  {
+   "system": "climate",
+   "protocol": "structured",
+   "rep": 0,
+   "tag": "c004-sol-r0",
+   "run_id": "20261204-140146-study-climate-structured-33729-c004-sol-r0",
+   "spent_usd": 0.87311,
+   "stop": "episodes done",
+   "seconds": 127,
+   "n_submissions": 2,
+   "val_r2": 0.2403,
+   "heldout_r2": 0.2873989783358189,
+   "graph_auroc": 0.9166666666666666,
+   "term_precision": null,
+   "term_recall": null,
+   "nino34_lead6_corr": 0.5354848471117009,
+   "failure_rate": 0.0,
+   "tests": 10,
+   "reproduced": 10,
+   "hypotheses": 8,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "grid",
+   "protocol": "structured",
+   "rep": 0,
+   "tag": "c004-sol-r0",
+   "run_id": "20261204-140148-study-grid-structured-33725-c004-sol-r0",
+   "spent_usd": 0.81296,
+   "stop": "episodes done",
+   "seconds": 129,
+   "n_submissions": 2,
+   "val_r2": 0.5883,
+   "heldout_r2": 0.5756973511395252,
+   "graph_auroc": 0.9936363636363637,
+   "term_precision": 1.0,
+   "term_recall": 1.0,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.0,
+   "tests": 6,
+   "reproduced": 6,
+   "hypotheses": 5,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "particles",
+   "protocol": "structured",
+   "rep": 0,
+   "tag": "c004-sol-r0",
+   "run_id": "20261204-140148-study-particles-structured-33728-c004-sol-r0",
+   "spent_usd": 0.81295,
+   "stop": "episodes done",
+   "seconds": 140,
+   "n_submissions": 2,
+   "val_r2": 0.6225,
+   "heldout_r2": 0.6216632298405267,
+   "graph_auroc": 1.0,
+   "term_precision": 0.7333333333333333,
+   "term_recall": 1.0,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.0,
+   "tests": 9,
+   "reproduced": 9,
+   "hypotheses": 8,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "biology",
+   "protocol": "structured",
+   "rep": 0,
+   "tag": "c004-sol-r0",
+   "run_id": "20261204-140146-study-biology-structured-33730-c004-sol-r0",
+   "spent_usd": 0.90999,
+   "stop": "episodes done",
+   "seconds": 157,
+   "n_submissions": 2,
+   "val_r2": 0.1037,
+   "heldout_r2": -0.1049225681902382,
+   "graph_auroc": 0.5333333333333333,
+   "term_precision": null,
+   "term_recall": null,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.0,
+   "tests": 9,
+   "reproduced": 8,
+   "hypotheses": 7,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  },
+  {
+   "system": "ev",
+   "protocol": "structured",
+   "rep": 0,
+   "tag": "c004-sol-r0",
+   "run_id": "20261204-140148-study-ev-structured-33727-c004-sol-r0",
+   "spent_usd": 0.85874,
+   "stop": "episodes done",
+   "seconds": 180,
+   "n_submissions": 4,
+   "val_r2": 0.1372,
+   "heldout_r2": 0.13685739252639414,
+   "graph_auroc": 0.875,
+   "term_precision": null,
+   "term_recall": null,
+   "nino34_lead6_corr": null,
+   "failure_rate": 0.056,
+   "tests": 9,
+   "reproduced": 9,
+   "hypotheses": 7,
+   "cited_unsupported": 0,
+   "data_report_first": true
+  }
+ ],
+ "promoted": {
+  "biology": "20261204-140146-study-biology-structured-33730-c004-sol-r0",
+  "climate": "20261204-140146-study-climate-structured-33729-c004-sol-r0",
+  "ev": "20261204-140148-study-ev-structured-33727-c004-sol-r0",
+  "grid": "20261204-140148-study-grid-structured-33725-c004-sol-r0",
+  "particles": "20261204-140148-study-particles-structured-33728-c004-sol-r0"
+ },
+ "seconds": 185.1318451249972,
+ "baselines": {
+  "particles": {
+   "var1_heldout_r2": 0.5223016229897828,
+   "granger_auroc": 0.9880952380952381,
+   "sindy_terms": {
+    "precision": 0.5277777777777778,
+    "recall": 0.8636363636363636,
+    "terms_found": 36,
+    "terms_true": 22,
+    "median_rel_error": 0.037705826973133405
+   },
+   "sindy_heldout_r2": 0.6201128185957894
+  },
+  "grid": {
+   "var1_heldout_r2": 0.5750464624095222,
+   "granger_auroc": 1.0,
+   "sindy_terms": {
+    "precision": 0.42592592592592593,
+    "recall": 0.7666666666666667,
+    "terms_found": 54,
+    "terms_true": 30,
+    "median_rel_error": 0.051117102466415654
+   },
+   "sindy_heldout_r2": 0.5632822567419797
+  },
+  "ev": {
+   "var1_heldout_r2": 0.09333339645462282,
+   "granger_auroc": 0.7083333333333334
+  },
+  "biology": {
+   "var1_heldout_r2": -1.9667074600434185,
+   "granger_auroc": 0.7528888888888889
+  },
+  "climate": {
+   "var1_heldout_r2": 0.21212540144671807,
+   "persistence_lead6_corr": 0.2245902829275292,
+   "var1_lead6_corr": 0.5384033548190099,
+   "granger_auroc": 1.0
+  }
+ },
+ "pid": 33622
+}

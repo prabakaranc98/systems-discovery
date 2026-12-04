@@ -1,0 +1,16 @@
+# C004 (E009): C003's 0.3 arm with gpt-6-sol instead of gpt-6-luna. Your total for all Sol work: $10 (configs/budgets.toml).
+# Sol costs 20x Luna per token; Luna's traced climate study (500k input tokens) would cost $1.15 on Sol. The per-study
+# cap is $1.80 so the step limit (20 per episode), not the budget, should end each episode, as it did for Luna. Compare with c003-five-systems-fresh (structured rows).
+[campaign]
+name = "c004-sol"
+systems = ["particles", "grid", "ev", "biology", "climate"]
+protocols = ["structured"]
+replicates = 1
+episodes = 2
+submissions = 2
+budget_per_study = 1.80
+budget_total = 9.00
+workers = 5
+model = "gpt-6-sol"
+experiment = "E009"
+playbook = "none"

@@ -1,0 +1,227 @@
+{
+ "run_id": "20261204-140148-study-particles-structured-33728-c004-sol-r0",
+ "system": "particles",
+ "protocol": "structured",
+ "execution": {
+  "commands": 17,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 11,
+ "exploratory_scripts": 9,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 8,
+  "tested": 7,
+  "never_tested": 1,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_onsite.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_coupling.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_neighbors.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.9,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_kinematics.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 25,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_expanded.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_pool.py",
+    "exit": 0,
+    "recorded_numbers": 17,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_linear.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 8,
+  "preregistered": 8,
+  "with_parent": 3,
+  "refined_after_failure": 1,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 1,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 2
+  },
+  "supported_claims": 30,
+  "supported_claims_correct": 30,
+  "refuted_claims": 12,
+  "refuted_claims_correct": 6,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle's acceleration has a nonlinear onsite restoring force, including a cubic ter",
+    "criterion": "mean held-out R2 improvement cubic own v > 0.02",
+    "tests": [
+     "0.20796040014447836 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Cross-particle positions directly influence particle accelerations beyond own-position cub",
+    "criterion": "held-out mean velocity-change R2 gain of > 0.02",
+    "tests": [
+     "0.004856808128727824 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "6/12"
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Position coupling is restricted to adjacent particles in chain order; x1 influences v2, x2",
+    "criterion": "mean held-out velocity-change R2 gain fr > 0.002",
+    "tests": [
+     "0.006203784973095816 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "12/12"
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Position is advanced by trapezoidal integration dx_i \u2248 (v_i(t)+v_i(t+dt))*dt/2, with predi",
+    "criterion": "mean held-out position-change R2 gain us > 0.001",
+    "tests": [
+     "0.0024168498534751504 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H5",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Higher-order nonlinear forces (x_i^5 and v_i^3) improve predictions over cubic-position an",
+    "criterion": "mean held-out velocity-change R2 gain by > 0.002",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Nonlinear coupling and state-dependent damping add genuine predictive information to the c",
+    "criterion": "average grouped-holdout velocity-change  > 0.002",
+    "tests": [
+     "0.0007033058193576903 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "All four particles share an onsite cubic and damping law, and neighbor forces depend on di",
+    "criterion": "grouped-holdout mean velocity-change R2  > 0.001",
+    "tests": [
+     "0.000481755221238787 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "Linear nearest-neighbor displacement coupling and common onsite cubic force substantially ",
+    "criterion": "mean grouped-holdout velocity-change R2  > 0.08",
+    "tests": [
+     "0.2107457644812487 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   }
+  ]
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "run_id": "20261204-140146-study-climate-structured-33729-c004-sol-r0",
+ "system": "climate",
+ "protocol": "structured",
+ "execution": {
+  "commands": 19,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 11,
+ "exploratory_scripts": 9,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": [
+   "report.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 8,
+  "tested": 8,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 10,
+  "reproduced": 10,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_linear.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_nonlinear.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "ablation.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_atmosphere.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.5,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_cubic.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_ridge.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_recency.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "test_windwwv.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 8,
+  "preregistered": 8,
+  "with_parent": 5,
+  "refined_after_failure": 1,
+  "with_rival": 3,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 6,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 6,
+  "supported_naming_a_specific_threat": 6,
+  "supported_tests": 6,
+  "test_records_refused": 0,
+  "test_records_accepted": 8,
+  "refusals": {},
+  "supported_claims": 8,
+  "supported_claims_correct": 8,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Coupled instantaneous state variables forecast month-ahead changes better than independent",
+    "criterion": "held-out average change R2 coupled minus > 0.03",
+    "tests": [
+     "0.196371 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "3/3"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "The ENSO monthly drift contains useful nonlinear interactions beyond a coupled linear VAR,",
+    "criterion": "quadratic ridge minus linear average cha > 0.005",
+    "tests": [
+     "-0.020978 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 and equatorial warm water volume exert bidirectional predictive influence at a on",
+    "criterion": "min of fold-averaged conditional ablatio > 0.01",
+    "tests": [
+     "0.211629 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Ni\u00f1o temperature anomalies lead subsequent changes in both the trade-wind and Southern Osc",
+    "criterion": "minimum fold-mean ablation R2 gains nino > 0.05",
+    "tests": [
+     "0.062156 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "2/2"
+   },
+   {
+    "id": "H5",
+    "parent": "H2",
+    "rival": null,
+    "claim": "A cubically saturating ENSO response improves out-of-time monthly change prediction over l",
+    "criterion": "three-fold average target-mean change R2 > 0.01",
+    "tests": [
+     "-0.161317 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H1",
+    "rival": "H5",
+    "claim": "Small ridge regularization stabilizes the full linear coupled ENSO drift across historical",
+    "criterion": "three-fold mean change R2 ridge10 minus  > 0.002",
+    "tests": [
+     "0.002788 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": "H6",
+    "claim": "ENSO coupling parameters drift over decades; recency-weighted VAR estimation improves futu",
+    "criterion": "three-fold mean change R2 exponential ha > 0.005",
+    "tests": [
+     "0.01204 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Trade-wind anomaly is a predictive precursor to WWV change after conditioning on Ni\u00f1o34, S",
+    "criterion": "mean wind850->wwv conditional ablation g > 0.03",
+    "tests": [
+     "0.048692 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}
