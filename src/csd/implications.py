@@ -111,7 +111,7 @@ def interventional(code: str | None, st, horizons=(1, 10), n_states: int = 150, 
     for h in horizons:
         def truth(B, h=h):
             for _ in range(h):
-                B = true_step(B, st.names, st.terms, st.dt, SUBSTEPS[st.name])
+                B = true_step(B, st.names, st.terms, st.dt, _substeps(st))
             return B
 
         def model(B, h=h):
@@ -131,8 +131,12 @@ def interventional(code: str | None, st, horizons=(1, 10), n_states: int = 150, 
 
 def _roll_truth(B, st, h):
     for _ in range(h):
-        B = true_step(B, st.names, st.terms, st.dt, SUBSTEPS[st.name])
+        B = true_step(B, st.names, st.terms, st.dt, _substeps(st))
     return B
+
+
+def _substeps(st) -> int:
+    return SUBSTEPS.get(st.name, getattr(st, "substeps", 10))
 
 
 def _roll_var1(B, var1, h):
@@ -149,9 +153,9 @@ def score_run(run_dir, root) -> dict:
     from .study import build
     from .systems import analysis as A
     s = json.loads((Path(run_dir) / "summary.json").read_text())
-    if s["system"] not in ("particles", "grid", "biology", "chain3", "fhn2", "lorenz3"):
-        return {}
     st = build(s["system"], Path(root))
+    if s["system"] != "biology" and not st.terms:  # interventions need the true equations
+        return {}
     f = (lambda code, **kw: knockouts(code, st, root, **kw)) if s["system"] == "biology" else (lambda code, **kw: interventional(code, st, **kw))
     rows = []
     for sub in s["submissions"]:

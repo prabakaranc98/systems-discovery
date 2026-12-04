@@ -132,7 +132,7 @@ def _refusals(refusals: list[dict]) -> str:
     return f"{len(refusals)} in all: " + "; ".join(f"{n}× {k}" for k, n in sorted(counts.items(), key=lambda kv: -kv[1]))
 
 
-def evidence(root: Path, campaign: str) -> str:
+def evidence(root: Path, campaign: str, training: list[str] | None = None) -> str:
     from .study import build
     rec = json.loads((root / "results" / "campaigns" / f"{campaign}.json").read_text())
     imp_f = root / "results" / "studies" / "implications.json"
@@ -142,7 +142,7 @@ def evidence(root: Path, campaign: str) -> str:
           "precision/recall; causal check: interventional R² under a 3 SD push (particles, grid; 1 = perfect, VAR(1) gets "
           "0.30 on particles and 0.99 on grid) or correlation with measured knockouts (biology; VAR(1) 0.02).", ""]
     for r in rec["rows"]:
-        if r["system"] not in TRAINING or r.get("error"):
+        if r["system"] not in (training or TRAINING) or r.get("error"):
             continue
         s = json.loads((root / "runs" / r["run_id"] / "summary.json").read_text())
         st = build(s["system"], root)

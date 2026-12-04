@@ -1,0 +1,30 @@
+# A hidden slow driver h feeds a fast follower u1 and a slow follower u2; the only direct edge among observed variables
+# is u2 -> u3, and it is weak. Because u1 reacts to h before u2 does, u1 "predicts" u2: a spurious edge for any method that conditions
+# only on observed variables (the classic hidden-common-cause trap).
+[task]
+question = "Which of the observed quantities directly drive which?"
+description = "A simulated system observed through 3 quantities u1, u2, u3 (dimensionless). Not every quantity that matters is necessarily observed. Each recording is an independent run of the same system, with noise."
+time_step = 0.1
+time_unit = "time units"
+variables = [
+  { name = "u1", meaning = "observed quantity 1", units = "dimensionless" },
+  { name = "u2", meaning = "observed quantity 2", units = "dimensionless" },
+  { name = "u3", meaning = "observed quantity 3", units = "dimensionless" },
+]
+
+[data]
+kind = "simulate"
+hidden = ["h"]
+x0 = [0.0, 0.0, 0.0, 0.0]
+x0_spread = 0.5
+sigma = 0.3
+dt = 0.02
+every = 5
+T = 2500
+seeds = { train = [0, 1, 2], validation = [50, 51], heldout = [100, 101] }
+
+[data.terms]
+h = { "h" = -0.05 }
+u1 = { "u1" = -1.0, "h" = 1.0 }
+u2 = { "u2" = -0.2, "h" = 0.2 }
+u3 = { "u3" = -0.5, "u2" = 0.1 }

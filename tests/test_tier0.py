@@ -231,7 +231,7 @@ def test_model_budget_ledger(tmp_path):
     import json as _json
     from csd.campaign import check_model_budget
     (tmp_path / "configs").mkdir()
-    (tmp_path / "configs" / "budgets.toml").write_text('[models]\n"gpt-6-sol" = 10.0\n')
+    (tmp_path / "configs" / "budgets.toml").write_text('[project]\ntotal = 100.0\n[models]\n"gpt-6-sol" = 10.0\n')
     run = tmp_path / "runs" / "20261204-000000-study-grid"
     run.mkdir(parents=True)
     (run / "summary.json").write_text(_json.dumps({"model": "gpt-6-sol", "spent_usd": 6.5}))
@@ -309,3 +309,48 @@ def test_metasearch_noise_aware_front_and_prescription():
     root = _P(__file__).resolve().parents[1]
     spec = load_spec(root / "configs" / "metasearch" / "m001.toml")
     assert set(spec.selection).isdisjoint(spec.training + spec.test) and set(spec.training).isdisjoint(spec.test)
+
+
+def test_any_task_is_a_file(tmp_path):
+    """A CSV task scaffolded, linted and built without code; equation-defined tasks with a hidden variable."""
+    import csv as _csv
+    import numpy as _np
+    from pathlib import Path as _P
+    from csd import taskspec
+    from csd.study import build
+    root = _P(__file__).resolve().parents[1]
+    st = build("chain4-hidden", root)
+    assert st.names == ["u1", "u2", "u3"] and st.terms is None
+    assert st.truth[1, 2] and not st.truth[0, 1]       # u1 and u2 interact only through the hidden h: no direct edge
+    rng = _np.random.default_rng(0)
+    f = tmp_path / "d.csv"
+    with f.open("w", newline="") as fh:
+        w = _csv.writer(fh)
+        w.writerow(["recording", "t", "p", "q"])
+        for rec in range(5):
+            x = _np.zeros(2)
+            for t in range(120):
+                x = 0.9 * x + _np.array([0.0, 0.5 * x[0]]) + rng.standard_normal(2) * 0.1
+                w.writerow([rec, t, *x])
+    fake = tmp_path / "proj"
+    (fake / "configs" / "tasks").mkdir(parents=True)
+    out = taskspec.scaffold(f, "toy", fake)
+    text = out.read_text().replace("time_step = TODO", "time_step = 1").replace('meaning = "TODO", units = "TODO"', 'meaning = "a signal", units = "volts"')
+    text += '\n[truth]\nedges = [["p", "q"]]\n'
+    out.write_text(text)
+    st = taskspec.to_study("toy", fake)
+    assert len(st.train) == 3 and st.truth[0, 1] and not st.truth[1, 0]
+    assert not any(x.startswith("FAIL") for x in taskspec.lint("toy", fake))
+
+
+def test_project_cap_and_power(tmp_path):
+    import json as _json
+    from csd.cost import check, power
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs" / "budgets.toml").write_text('[project]\ntotal = 10.0\n[models]\n"gpt-6-sol" = 5.0\n')
+    run = tmp_path / "runs" / "20261204-000000-study-grid"
+    run.mkdir(parents=True)
+    (run / "summary.json").write_text(_json.dumps({"model": "gpt-6-luna", "spent_usd": 9.5, "experiment": "E1"}))
+    assert check(tmp_path, "gpt-6-luna", 0.4) == ""
+    assert "project budget" in check(tmp_path, "gpt-6-luna", 0.6)
+    assert power(0.1) > power(0.2) and power(0.1) == 18

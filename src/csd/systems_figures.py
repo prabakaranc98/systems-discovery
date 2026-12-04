@@ -54,13 +54,18 @@ def build(root):
     ps.use()
     out = Path(root) / "results" / "systems"
     out.mkdir(parents=True, exist_ok=True)
+    from .study import BUILTIN
+    from . import taskspec
     sts = {s: study(s, Path(root)) for s in ("particles", "grid", "ev", "biology", "climate")}
+    every = {s: study(s, Path(root)) for s in BUILTIN + taskspec.all_ids(Path(root))}
 
-    fig, axes = plt.subplots(1, 5, figsize=(13, 3.2))
+    fig, axes = plt.subplots(2, 5, figsize=(13, 6.4))
     titles = {"particles": "particles (true)", "grid": "grid (true)", "ev": "EV (physics labels)",
-              "biology": "biology (gold standard)", "climate": "climate (theory labels)"}
-    for ax, (k, st) in zip(axes, sts.items()):
-        _graph(ax, st.names, st.truth, st.labeled, titles[k])
+              "biology": "biology (gold standard)", "climate": "climate (theory labels)", "chain3": "chain3 (true, recall-free)",
+              "fhn2": "fhn2 (true, recall-free)", "lorenz3": "lorenz3 (true, recall-free)",
+              "chain4-hidden": "chain4-hidden (task file; h hidden)", "fhn3-weak": "fhn3-weak (task file)"}
+    for ax, (k, st) in zip(axes.ravel(), every.items()):
+        _graph(ax, st.names, st.truth, st.labeled, titles.get(k, k))
     fig.suptitle("What each system is scored against: an arrow means the source drives the target", x=0.01, ha="left",
                  y=1.0, color=ps.TITLE, fontsize=10.5, fontweight="semibold")
     fig.tight_layout(rect=(0, 0, 1, 0.9))

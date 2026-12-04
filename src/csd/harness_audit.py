@@ -26,11 +26,12 @@ RULES = [("data report first", "data report"), ("pre-registered criterion", "pre
 
 
 def _tasks(root: Path) -> list[str]:
-    from .study import _write_workspace, build
+    from . import taskspec
+    from .study import BUILTIN, _write_workspace, build
     md = ["## 1. Task definitions", "",
           "| system | description words | variables named in it | time step stated | causal sentences naming a true edge (text leak) | held-out data in the workspace |",
           "|---|---|---|---|---|---|"]
-    for k in SYSTEMS:
+    for k in BUILTIN + taskspec.all_ids(root):
         st = build(k, root)
         desc = st.description
         named = sum(1 for n in st.names if re.search(rf"\b{re.escape(n)}\b", desc))

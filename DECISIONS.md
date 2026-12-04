@@ -190,3 +190,27 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
   - If generations improve on training but not held-out systems, the analyst is fitting these systems: hold out more, or shrink what it sees.
   - If prompts keep growing while results stall, move improvements from prompt text into code (rules and tools).
 - **Outcome (filled in later):** E010.
+
+## D-017: No method library for the agent; general affordances per task (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** A library of methods harvested from earlier studies was proposed. You rejected it: it would overfit, and we want the agent to generalize. Per task, the agent should have only basic, useful tools: bash, scripting, a basic setup. Over generations, the system itself may keep what works.
+- **Evidence it is right:**
+  - playbooks carried earlier answers between runs (C002);
+  - the method census shows agents use whatever they are given: p-values in 0–4% of studies until the 0.4 prompt asked for error control, then 60–80%.
+  - Elsewhere: minimal harnesses (FreeHand; bash-only coding agents) generalize; the Darwin Gödel Machine keeps agent *tooling*, validated on held-out tasks, never task solutions; FunSearch and AlphaEvolve keep program databases within one problem only.
+- **Choice:**
+  - **Per task, general affordances only:** bash, Python (numpy, scipy), the data, and the interface (record, check, submit). No method cards, no playbook, no method recipes in the prompt.
+  - **The method cards in `refs/`, hand-written by us, are a method library** and are turned off by default for new runs. They stay available behind a flag, for an ablation. This lands after M001 finishes, since changing the harness during a run would confound it.
+  - **Across generations, the meta-level keeps an archive of setups** (prompts, rules, general tools), each kept only if it holds on systems it was not tuned on. Never solutions.
+- **What would change it:** If agents without the cards do worse on held-out systems beyond noise, the cards carry general knowledge worth keeping. Test by ablation.
+
+## D-018: Luna for both loops for now; a project budget cap (2026-12-04) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** $19.03 spent. You asked to stop burning money, to work in a structured way, and to use Luna for both the discovery loop and the meta-loop for now, so more experiments fit the budget, and to expand later.
+- **Where the money went:** 46% on 10 gpt-6-sol studies (one replicate each); M001 $3.85, whose main finding was visible for free beforehand; arms of 10 studies, too small to resolve differences below about 0.13.
+- **Choice:**
+  - **gpt-6-luna** runs discovery (about $0.055 per study) **and** the analyst (about $0.003 per call); Sol is opt-in per experiment, with its own budget line.
+  - **A project cap** in `configs/budgets.toml` ($20.00 now), checked by every paid command against spend so far plus the worst case.
+  - **Free gates before any paid run** ([PROCESS.md](docs/PROCESS.md)): power, headroom (meta-search refuses selection systems at the ceiling), mechanics, a pilot.
+  - **A per-study cap of $0.12 for Luna runs** (measured maximum $0.11).
+- **What would change it:** If the Luna analyst's fact checks or prediction record fall clearly below Sol's (E010: 3 of 7 predictions held; 6 of 6 facts verified), use Sol for the analyst only, which is cheap.

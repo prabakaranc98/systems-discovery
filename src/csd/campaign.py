@@ -40,6 +40,7 @@ class Campaign:
     prompt: str | None = None   # the agent's system prompt for this generation (meta-loop); default: the protocol's
     generation: int | None = None
     max_steps: int = 20
+    refs: bool = False          # hand-written method cards in the workspace (D-017: off by default)
 
     def units(self) -> list[dict]:
         return [{"system": s, "protocol": p, "rep": r, "tag": f"{self.name}-r{r}"}
@@ -53,7 +54,8 @@ def model_spent(root: Path, model: str) -> float:
         s = json.loads(f.read_text())
         if s.get("model") == model:
             total += s.get("spent_usd") or 0.0
-    for f in (root / "results" / "generations").glob("*/analysis.json"):  # meta-loop analyst calls
+    for f in list((root / "results" / "generations").glob("*/analysis.json")) + list(
+            (root / "results" / "metasearch").glob("*/gen-*/analysis.json")):  # meta-loop and meta-search analyst calls
         a = json.loads(f.read_text())
         if a.get("model") == model:
             total += a.get("spent_usd") or 0.0
@@ -104,7 +106,7 @@ def _unit(root: str, c: Campaign, u: dict) -> dict:
         s = run_study(u["system"], root_p, llm, root_p / "runs", c.episodes, c.submissions, c.budget_per_study,
                       experiment=c.experiment, protocol=u["protocol"], update_playbook=False, tag=u["tag"],
                       playbook_mode=c.playbook, max_steps=c.max_steps,
-                      prompt_path=(root_p / c.prompt) if c.prompt else None, generation=c.generation)
+                      prompt_path=(root_p / c.prompt) if c.prompt else None, generation=c.generation, refs=c.refs)
     except Exception as exc:  # noqa: BLE001  a failed unit is a result, not a crash of the campaign
         return {**u, "error": f"{type(exc).__name__}: {str(exc)[:300]}", "seconds": round(time.perf_counter() - t0)}
     report(s, root_p, root_p / "results" / "studies")

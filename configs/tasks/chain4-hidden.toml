@@ -1,0 +1,31 @@
+# A four-level chain with its second level hidden: u1 and u2 interact only through h, which is never observed.
+# Direct edges among observed variables: u2 <-> u3 only. A method that conditions on observed variables alone will
+# tend to report u1 <-> u2: the trap. Written as a file, no code (src/csd/taskspec.py).
+[task]
+question = "Which of the observed quantities directly drive which, and by what equations?"
+description = "A simulated system observed through 3 quantities u1, u2, u3 (dimensionless, always positive). Not every quantity that matters is necessarily observed. Each recording is an independent run of the same system, with noise."
+time_step = 0.1
+time_unit = "time units"
+variables = [
+  { name = "u1", meaning = "observed quantity 1", units = "dimensionless" },
+  { name = "u2", meaning = "observed quantity 2", units = "dimensionless" },
+  { name = "u3", meaning = "observed quantity 3", units = "dimensionless" },
+]
+
+[data]
+kind = "simulate"
+hidden = ["h"]
+x0 = [1.8, 1.28, 1.0, 0.28]
+x0_spread = 0.3
+sigma = 0.12
+dt = 0.01
+every = 10
+T = 2500
+floor = 0.001
+seeds = { train = [0, 1, 2], validation = [50, 51], heldout = [100, 101] }
+
+[data.terms]
+u1 = { "u1" = 1.0, "u1^2" = -0.2, "u1*h" = -0.5 }
+h = { "h" = -0.5, "u1*h" = 0.5, "h*u2" = -0.4 }
+u2 = { "u2" = -0.3, "h*u2" = 0.3, "u2*u3" = -0.3 }
+u3 = { "u3" = -0.2, "u2*u3" = 0.2 }

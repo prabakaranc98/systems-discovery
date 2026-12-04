@@ -57,8 +57,23 @@ One system, several questions, each with its own deliverable and score (`configs
 | identifiability | what this data can and cannot decide, and why | agreement with the card |
 | partial | the same with some states hidden | as above, against the reduced card |
 
-## 4. Order of work
+## 4. Implemented: any task is a file (`src/csd/taskspec.py`)
 
-1. Move the five descriptions from `study.build` into task files, unchanged, so current runs reproduce.
+Both loops now take any task written as `configs/tasks/<id>.toml`, with no code changes. The discovery loop studies it; the meta-loop can put it in its training, selection or test set.
+
+| Data | How | Example |
+|---|---|---|
+| A CSV of recordings | columns `recording, t`, then the variables; splits by recording id; truth optional (`edges`, `non_edges`, `equations`) | `uv run csd task new my-task --csv data.csv` scaffolds the file; fill in the meanings, units and question |
+| Equations to simulate | right-hand sides over all variables; `hidden` lists variables simulated but not observed; truth derived from the equations (direct edges among observed variables) | [chain4-hidden](../configs/tasks/chain4-hidden.toml) (a hidden mediator: Granger 0.62), [fhn3-weak](../configs/tasks/fhn3-weak.toml) (weak couplings, short recordings) |
+
+- `uv run csd task list`: the built-in systems and the task files.
+- `uv run csd task lint <id>`: checks 1–3 and 5 of §2. These are completeness, leakage in the text, leakage in the workspace, truth and data size, plus a warning when hidden variables make some pairs undecidable.
+- `uv run csd study --system <id>`, `csd campaign` and `csd metasearch`: unchanged, for any id.
+- **Without truth, a task still runs:** it is scored on truth-free measures (validation R², the `check` tool).
+- **Per task, the agent gets general affordances only** (D-017): bash, Python, the data, and the record, check and submit interface. No method cards and no playbook.
+
+## 5. Order of work
+
+1. ✅ Task files (CSV and equation-defined), `csd task new` and `csd task lint`. Still to do: move the five built-in descriptions into task files.
 2. Write `csd task lint` checks 1–3 and 5 (mechanical), then 4 (needs the identifiability cards).
 3. Add the anonymized twins for climate and biology, and run named against anonymized as an experiment.

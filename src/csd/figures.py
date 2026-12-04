@@ -501,3 +501,34 @@ def meta_svg() -> str:
             body.append(_text(xs[c], 556 + 22 * r, cell, "h3" if r == 0 or c == 0 else "body2"))
     body.append(_line(24, 562, 976, 562, "rule2", 1))
     return _svg(w, h, body, "CD² architecture: discovery loop and meta-loop")
+
+
+def journey_svg() -> str:
+    """From a simple discovery loop to a meta-loop: what each stage changed and what it taught."""
+    w, h = 1000, 560
+    body = [_markers("ink", "pencil"),
+            _text(24, 30, "How CD² got here: each stage changed one thing, and an experiment said what it was worth", "title"),
+            _text(24, 48, "Read left to right, top then bottom. Green: where we are now.", "t2")]
+    stages = [
+        ("1 · Program evolution", "E001–E003, tier 0", ["an LLM edits a causal-discovery", "program; a gate on validation", "stops over-fitting; one idea found", "in 5 of 6 runs, ties the tuned bar"]),
+        ("2 · Agent studies", "E004–E005, 4 systems", ["an agent with bash studies a", "system: graph + equations;", "matches baselines; prediction", "picks padded equations"]),
+        ("3 · Lab notebook (0.2)", "E006", ["hypotheses, tests, verdicts", "recorded; traceable, but not", "better: recording is not", "reasoning"]),
+        ("4 · Reasoning checks (0.3)", "E007, 5 systems", ["pre-registered criteria, scripts", "re-run: supported claims 93%", "true, but refutations 82% wrong;", "rigor up, reach down"]),
+        ("5 · Self-reference (0.4)", "E008, E009", ["the record fed back each episode;", "a truth-free check tool; episodes", "now build on each other; Sol", "keeps rigor and recovers reach"]),
+        ("6 · Meta-loop v1", "E010, 3 generations", ["an analyst (Sol) rewrites the", "agent's setup from its traces;", "real fixes, but no selection:", "gains found, then lost"]),
+        ("7 · Meta-search v2", "E012", ["archive, noise-aware Pareto", "selection, single changes,", "training / selection / test", "systems; goals, not recipes"]),
+    ]
+    xs = [24, 270, 516, 762]
+    for k, (title, sub, lines) in enumerate(stages):
+        row, col = divmod(k, 4)
+        x, y = xs[col] if row == 0 else xs[col] + 123, 78 + row * 230
+        body += _box(x, y, 214, 150, title, [sub, ""] + lines, wash=(k == len(stages) - 1))
+        if k < len(stages) - 1:
+            if col < 3 and not (row == 1 and col == 2):
+                body += _path([(x + 214, y + 75), (x + 244, y + 75)])
+    body += _path([(869, 228), (869, 262), (230, 262), (230, 306)], "", 0, 0)
+    body.append(_accent_point(840, 458, tip="where we are now"))
+    body.append(_text(24, 488, "What stayed constant: truth-free feedback for the agent; truth only in the evaluator; held-out data never in", "t2"))
+    body.append(_text(24, 506, "the workspace; every run versioned, audited and recorded; one experiment card per change, prediction first.", "t2"))
+    body.append(_text(24, 530, "Next: harder selection systems, approved code changes (turns, tools), selection as an experiment (E011).", "t2"))
+    return _svg(w, h, body, "How CD² got here")

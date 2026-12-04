@@ -1,0 +1,32 @@
+# Three excitable units with weak couplings of 0.06 (one link absent), short recordings and more noise: edges are hard to detect.
+[task]
+question = "Which variables drive which, and by what equations?"
+description = "A simulated system of 6 interacting quantities (dimensionless). Each recording is an independent run of the same system, with noise."
+time_step = 0.1
+time_unit = "time units"
+variables = [
+  { name = "a1", meaning = "quantity a of unit 1", units = "dimensionless" },
+  { name = "b1", meaning = "quantity b of unit 1", units = "dimensionless" },
+  { name = "a2", meaning = "quantity a of unit 2", units = "dimensionless" },
+  { name = "b2", meaning = "quantity b of unit 2", units = "dimensionless" },
+  { name = "a3", meaning = "quantity a of unit 3", units = "dimensionless" },
+  { name = "b3", meaning = "quantity b of unit 3", units = "dimensionless" },
+]
+
+[data]
+kind = "simulate"
+x0 = [0.0, 0.0, 1.0, 0.5, -1.0, 0.2]
+x0_spread = 0.5
+sigma = 0.12
+dt = 0.02
+every = 5
+T = 800
+seeds = { train = [0, 1, 2], validation = [50, 51], heldout = [100, 101] }
+
+[data.terms]
+a1 = { "a1" = 0.94, "a1^3" = -0.3333, "b1" = -1.0, "1" = 0.5, "a2" = 0.06 }
+b1 = { "a1" = 0.08, "1" = 0.056, "b1" = -0.064 }
+a2 = { "a2" = 0.88, "a2^3" = -0.3333, "b2" = -1.0, "1" = 0.5, "a1" = 0.06, "a3" = 0.06 }
+b2 = { "a2" = 0.08, "1" = 0.056, "b2" = -0.064 }
+a3 = { "a3" = 0.94, "a3^3" = -0.3333, "b3" = -1.0, "1" = 0.5, "a2" = 0.06 }
+b3 = { "a3" = 0.08, "1" = 0.056, "b3" = -0.064 }

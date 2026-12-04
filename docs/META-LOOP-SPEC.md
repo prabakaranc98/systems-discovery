@@ -41,6 +41,8 @@ The meta-loop is an optimizer over discovery setups, and like any optimizer it c
 | G12 Within-study selection by prediction | – | Within a study, the submission is chosen by validation R². In biology r0 that chose knockout correlation 0.00 over 0.39; in particles, a model that diverges under a push. Prompts cannot change it |
 | G13 One proposal per generation | P11 | One analyst sample per generation: no diversity, no branching |
 | G14 The analyst sees outcomes but not data or code | – | By design it never reads datasets. It now reads the task texts, tool schemas, rules, prompts, runtime and its own record (setup audit), but not the agents' scripts |
+| G15 **Selection systems without headroom** (found in M001) | P2 | On chain3 and fhn2, all four seeds score graph AUROC 1.00, supported claims about 1.00 and causal checks about 0.98: at the ceiling, selection cannot tell setups apart. Selection systems need headroom: more variables, weak couplings, a hidden variable, less data |
+| G16 **Method cards are a method library** | P7 | `refs/` (Granger, conditional independence, SINDy, CCM, regularization, interventions) was written by us and copied into every structured workspace: hand-made knowledge, against the bitter lesson. Off by default from the next runs (D-017) |
 
 ## 3. What v2 fixes (`csd metasearch`, [metasearch.py](../src/csd/metasearch.py))
 
@@ -61,7 +63,8 @@ The meta-loop is an optimizer over discovery setups, and like any optimizer it c
 | Open | What it needs | Your decision? |
 |---|---|---|
 | **Innovation pressure without bias** (G9, P11) | Reward outcomes and diversity, not named methods. (a) Goals on consequences: a model must survive rollouts and pushes, which rewards simulation-based fitting without naming it. (b) **Quality-diversity:** use the method census as a behaviour descriptor and keep the best setup per method family, MAP-Elites style, so different approaches survive. (c) More turns, so alternatives can be tried | (c) yes: a budget change |
-| **An agent-made method library** (P11, self-reference) | Scripts that produced supported claims, harvested and offered to later studies as `library/`, made by agents, not by us. Guard: a library is never offered on the system it came from, and numeric constants are stripped, or it carries answers like the playbooks did | yes |
+| ~~An agent-made method library~~ | **Rejected (D-017).** It would overfit and carry answers, as the playbooks did. Per task: general affordances only (bash, Python, the data, the interface). Across generations: an archive of setups and general tools, kept only if they hold on held-out systems | decided: no |
+| **Harder selection systems** (G15) | Variants with headroom: more variables, weak couplings, a hidden variable, shorter recordings | no: next step |
 | **Code-level changes** (G10) | The approval queue in [META-LOOP.md §6](META-LOOP.md#6-pending-your-approval-rule-tool-and-budget-changes): 25 turns, per-kind tools, refusal diffs, a content-keyed existence rule, a push-testing `check` | yes |
 | **Within-study selection** (G12) | Choose the submission by validation R² *and* the truth-free checks (stability under pushes, rollout), not R² alone | yes |
 | **The analyst reads the agents' scripts** (G14) | Add the method census and a sample of scripts to the evidence pack | no: next step |

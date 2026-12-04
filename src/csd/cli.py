@@ -129,13 +129,13 @@ def cmd_study(args) -> None:
     load_dotenv(ROOT / ".env")
     cap = float(os.environ.get("MAX_USD_PER_RUN", "5"))
     llm = LLM(load_prices(ROOT / "configs" / "prices.toml"), args.model, 6000)
-    from .campaign import check_model_budget
-    if why := check_model_budget(ROOT, llm.model, min(args.budget, cap)):
+    from .cost import check as cost_check
+    if why := cost_check(ROOT, llm.model, min(args.budget, cap)):
         raise SystemExit(why)
     print(f"study {args.system}: {args.episodes} episodes x {args.submissions} submissions, budget ${min(args.budget, cap):.2f}, model {llm.model}")
     summary = run_study(args.system, ROOT, llm, RUNS, args.episodes, args.submissions, min(args.budget, cap),
                         experiment=args.exp, protocol=args.protocol, update_playbook=not args.no_playbook_update, tag=args.tag,
-                        playbook_mode=args.playbook)
+                        playbook_mode=args.playbook, refs=args.refs)
     print(f"report: {report(summary, ROOT, RESULTS / 'studies').relative_to(ROOT)}")
     from .audit import write as audit_write
     print(f"audit: {audit_write(RUNS / summary['run_id'], RESULTS / 'studies')[0].relative_to(ROOT)}")
@@ -150,13 +150,63 @@ def cmd_implications(args) -> None:
     print(f"wrote results/studies/IMPLICATIONS.md ({len(rows)} runs)")
 
 
+def cmd_cost(args) -> None:
+    from .cost import estimate, headroom, power, spent
+    s = spent(ROOT)
+    print(f"spent ${s['total']:.2f} of the ${s['cap_total']:.2f} project cap; left ${s['cap_total'] - s['total']:.2f}")
+    for m, v in s["by_model"].items():
+        cap = s["cap_models"].get(m)
+        print(f"  {m}: ${v:.2f}" + (f" of ${cap:.2f}" if cap else "") + (f" · ${s['mean_per_study'][m]:.3f} per study" if m in s["mean_per_study"] else ""))
+    print("by experiment:")
+    for k, v in sorted(s["by_experiment"].items(), key=lambda kv: -kv[1]):
+        print(f"  {k:14s} ${v:6.2f}  ({s['count'][k]} studies or calls)")
+    if args.estimate:
+        from .campaign import load
+        c = load(ROOT / args.estimate)
+        mean, worst = estimate(ROOT, len(c.units()), c.model, c.budget_per_study)
+        print(f"{args.estimate}: {len(c.units())} studies, about ${mean:.2f}, worst case ${worst:.2f}")
+    if args.headroom:
+        for k, g, v, at in headroom(ROOT, args.headroom.split(",")):
+            print(f"headroom {k}: Granger AUROC {g:.2f}, VAR(1) R² {v:.2f}" + ("  AT THE CEILING: selection cannot discriminate" if at else ""))
+    print("power (graph AUROC, per-study SD 0.106): studies per arm to detect a difference of "
+          + ", ".join(f"{d}: {power(d)}" for d in (0.05, 0.1, 0.15, 0.2)))
+
+
+def cmd_task(args) -> None:
+    from . import taskspec
+    from .study import BUILTIN
+    if args.action == "list":
+        print("built-in:", ", ".join(BUILTIN))
+        print("task files:", ", ".join(taskspec.all_ids(ROOT)) or "none")
+    elif args.action == "lint":
+        lines = taskspec.lint(args.id, ROOT)
+        print("\n".join(lines))
+        if any(x.startswith("FAIL") for x in lines):
+            raise SystemExit(1)
+    elif args.action == "new":
+        print(f"wrote {taskspec.scaffold(Path(args.csv), args.id, ROOT).relative_to(ROOT)}: fill in the TODOs, then csd task lint {args.id}")
+
+
 def cmd_metasearch(args) -> None:
-    from .campaign import check_model_budget
+    from .cost import check as cost_check, headroom
     from .metasearch import load_spec, run_search
     load_dotenv(ROOT / ".env")
     spec = load_spec(ROOT / args.config)
     llm = LLM(load_prices(ROOT / "configs" / "prices.toml"), spec.analyst, 24000)
-    if why := check_model_budget(ROOT, llm.model, spec.generations * llm.worst_case_cost(300000)):
+    saturated = [k for k, g, _, at in headroom(ROOT, spec.selection) if at]
+    if saturated and not args.force:
+        raise SystemExit(f"selection systems at the ceiling (Granger AUROC >= 0.95): {', '.join(saturated)}. Selection cannot "
+                         "discriminate there (M001). Choose harder ones, or pass --force.")
+    from .cost import spent
+    tr = spec.test_replicates or spec.replicates
+    studies = ((len(spec.seeds) + 1) * len(spec.selection) * spec.replicates
+               + (spec.generations - 1) * spec.children * (len(spec.training) + len(spec.selection)) * spec.replicates
+               + spec.children * len(spec.selection) * spec.replicates
+               + (1 + len(spec.seeds) + spec.children) * len(spec.test) * tr)
+    mean = spent(ROOT)["mean_per_study"].get(spec.model or "gpt-6-luna", spec.budget_per_study)
+    worst = studies * spec.budget_per_study + spec.generations * llm.worst_case_cost(300000)
+    print(f"up to {studies} studies: about ${studies * mean:.2f}, worst case ${worst:.2f}")
+    if why := cost_check(ROOT, None, worst) or cost_check(ROOT, llm.model, spec.generations * llm.worst_case_cost(300000)):
         raise SystemExit(why)
     print(f"wrote {run_search(ROOT, spec, llm).relative_to(ROOT)}")
 
@@ -177,7 +227,6 @@ def cmd_generations(args) -> None:
 
 
 def cmd_meta(args) -> None:
-    from .campaign import check_model_budget
     from .meta import analyze
     load_dotenv(ROOT / ".env")
     llm = LLM(load_prices(ROOT / "configs" / "prices.toml"), args.model, 24000)
@@ -221,9 +270,12 @@ def cmd_campaign(args) -> None:
     cap = float(os.environ.get("MAX_USD_PER_CAMPAIGN", "10"))
     if not args.dry_run and c.budget_total > cap:
         raise SystemExit(f"budget_total ${c.budget_total:.2f} exceeds MAX_USD_PER_CAMPAIGN ${cap:.2f}")
-    from .campaign import check_model_budget
-    if not args.dry_run and not args.report_only and (why := check_model_budget(ROOT, c.model, c.budget_total)):
-        raise SystemExit(why)
+    from .cost import check as cost_check, estimate
+    if not args.dry_run and not args.report_only:
+        mean, worst = estimate(ROOT, len(c.units()), c.model, c.budget_per_study)
+        print(f"estimated ${mean:.2f} (worst case ${worst:.2f}) for {len(c.units())} studies")
+        if why := cost_check(ROOT, c.model, worst):
+            raise SystemExit(why)
     if args.report_only:
         from .campaign import rerender
         print(f"report: {rerender(ROOT, c).relative_to(ROOT)}")
@@ -303,7 +355,7 @@ def main() -> None:
     ag.add_argument("--model")
     ag.add_argument("--exp", help="experiment card id, e.g. E003")
     sy = sub.add_parser("study", help="an agent studies one system: causal graph and dynamics")
-    sy.add_argument("--system", required=True, choices=["particles", "grid", "ev", "biology", "climate", "chain3", "fhn2", "lorenz3"])
+    sy.add_argument("--system", required=True, help="a built-in system or a task file id (csd task list)")
     sy.add_argument("--episodes", type=int, default=3)
     sy.add_argument("--submissions", type=int, default=2)
     sy.add_argument("--budget", type=float, default=0.30)
@@ -315,11 +367,20 @@ def main() -> None:
                          "check tool, existence tests with error control; "
                          "structured-0.2 = lab notebook without those checks; free = 0.1 (bash and submit only)")
     sy.add_argument("--tag", default="", help="suffix for the run id, e.g. a campaign name")
+    sy.add_argument("--refs", action="store_true", help="put the hand-written method cards in the workspace (off by default, D-017)")
     sy.add_argument("--no-playbook-update", action="store_true", help="write the run's playbook to history only")
     sy.add_argument("--playbook", choices=["none", "strategy", "full"], default="strategy",
                     help="what the run inherits: none (measures discovery), strategy (methods only), full (also findings)")
+    co = sub.add_parser("cost", help="spend by experiment and model, caps, estimates, headroom and power (no cost)")
+    co.add_argument("--estimate", help="a campaign config to estimate")
+    co.add_argument("--headroom", help="comma-separated systems: are their baselines at the ceiling?")
+    tk = sub.add_parser("task", help="tasks as files: list, lint, or scaffold one from a CSV")
+    tk.add_argument("action", choices=["list", "lint", "new"])
+    tk.add_argument("id", nargs="?")
+    tk.add_argument("--csv", help="for new: a CSV with columns recording, t, then the variables")
     ms = sub.add_parser("metasearch", help="meta-loop v2: archive, noise-aware Pareto selection, single-change children, test split")
     ms.add_argument("--config", required=True)
+    ms.add_argument("--force", action="store_true", help="run even if a selection system is at the ceiling")
     sub.add_parser("harness-audit", help="results/HARNESS_AUDIT.md: tasks, tools, rules, prompts, runtime, evaluation, meta-loop")
     sub.add_parser("evaluate", help="results/EVALUATION.md: every fresh condition with 95% bootstrap intervals")
     sub.add_parser("generations", help="results/GENERATIONS.md: the meta-loop's generations, lineage and scores")
@@ -327,7 +388,7 @@ def main() -> None:
     me.add_argument("--campaign", required=True, help="the generation's campaign")
     me.add_argument("--gen", type=int, required=True, help="the generation to create")
     me.add_argument("--parent-prompt", default="prompts/study_structured_0.4.md")
-    me.add_argument("--model", default="gpt-6-sol")
+    me.add_argument("--model", default="gpt-6-luna", help="the analyst (D-018: Luna for now)")
     me.add_argument("--archive", action="store_true", help="show all generations; the analyst chooses which to build on")
     sub.add_parser("traces", help="results/studies/TRACES.md: how the loop behaves per campaign arm; episodes figure")
     so = sub.add_parser("solutions", help="results/solutions/<campaign>.md: final solutions and how they evolved")
@@ -351,7 +412,7 @@ def main() -> None:
     sub.add_parser("compare", help="results/COMPARE.md: every assessed run side by side, by experiment")
     sub.add_parser("report", help="rebuild results/RESULTS.md and figures from results/runs.jsonl")
     args = ap.parse_args()
-    {"diagram": cmd_diagram, "data": cmd_data, "baselines": cmd_baselines, "tune": cmd_tune, "snapshots": cmd_snapshots, "trace": cmd_trace, "audit": cmd_audit, "study": cmd_study, "campaign": cmd_campaign, "implications": cmd_implications, "dashboard": cmd_dashboard, "systems": cmd_systems, "solutions": cmd_solutions, "traces": cmd_traces, "meta": cmd_meta, "generations": cmd_generations, "evaluate": cmd_evaluate, "harness-audit": cmd_harness_audit, "metasearch": cmd_metasearch, "assess": cmd_assess, "loop": cmd_loop, "agent": cmd_agent, "report": lambda a: rebuild(RESULTS), "compare": lambda a: print(write_compare(RESULTS))}[args.cmd](args)
+    {"diagram": cmd_diagram, "data": cmd_data, "baselines": cmd_baselines, "tune": cmd_tune, "snapshots": cmd_snapshots, "trace": cmd_trace, "audit": cmd_audit, "study": cmd_study, "campaign": cmd_campaign, "implications": cmd_implications, "dashboard": cmd_dashboard, "systems": cmd_systems, "solutions": cmd_solutions, "traces": cmd_traces, "meta": cmd_meta, "generations": cmd_generations, "evaluate": cmd_evaluate, "harness-audit": cmd_harness_audit, "metasearch": cmd_metasearch, "task": cmd_task, "cost": cmd_cost, "assess": cmd_assess, "loop": cmd_loop, "agent": cmd_agent, "report": lambda a: rebuild(RESULTS), "compare": lambda a: print(write_compare(RESULTS))}[args.cmd](args)
 
 
 if __name__ == "__main__":

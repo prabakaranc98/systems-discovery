@@ -228,8 +228,14 @@ class Study:
     baselines: dict = field(default_factory=dict)
 
 
+BUILTIN = ["particles", "grid", "ev", "biology", "climate", "chain3", "fhn2", "lorenz3"]
+
+
 def build(system: str, root: Path) -> Study:
+    from . import taskspec
     from .systems import ev, grid, odes, particles
+    if system not in BUILTIN and taskspec.exists(system, root):  # any task written as a file (configs/tasks/<id>.toml)
+        return taskspec.to_study(system, root)
     if system in odes.SPECS:  # tier 1b: neutral names, recall-free
         spec = odes.SPECS[system]
         sim = lambda s: odes.simulate(system, s)[0]  # noqa: E731
@@ -461,7 +467,7 @@ def inherit(playbook: Path, system: str, mode: str) -> str:
 def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, submissions: int, budget: float,
               max_steps: int = 20, experiment: str | None = None, protocol: str = "structured",
               update_playbook: bool = True, tag: str = "", playbook_mode: str = "strategy",
-              prompt_path: Path | None = None, generation: int | None = None) -> dict:
+              prompt_path: Path | None = None, generation: int | None = None, refs: bool = False) -> dict:
     """protocol="free" is agent-study 0.1 (bash and submit only); "structured-0.2" adds the lab notebook,
     tested hypotheses before submitting, method cards and a playbook carried across runs; "structured" (0.3)
     adds the hygiene checks: a data report first, tests that reproduce when recorded, citing supported
@@ -482,7 +488,7 @@ def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, 
     v04 = protocol == "structured-0.4"
     lab = LabNotebook(ws, run_dir, strict=(protocol in ("structured", "structured-0.4")), names=st.names, typed=v04)
     playbook = Path(root) / "results" / "playbooks" / f"{system}.md"
-    if structured:
+    if structured and refs:  # hand-written method cards: a method library, off by default (D-017)
         (ws / "refs").mkdir()
         for card in sorted((Path(root) / "refs").glob("*.md")):
             (ws / "refs" / card.name).write_text(card.read_text())
@@ -493,6 +499,8 @@ def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, 
                    "structured-0.4": "study_structured_0.4.md"}[protocol]
     system_prompt = (Path(prompt_path) if prompt_path else Path(root) / "prompts" / prompt_file).read_text().format(
         allowed_imports=", ".join(sorted(ALLOWED_IMPORTS - {"__future__", "typing"})), submissions=submissions)
+    if not refs:  # no method cards in the workspace: drop the prompt's lines about them
+        system_prompt = "\n".join(line for line in system_prompt.splitlines() if "refs/" not in line)
     spent, subs_all, stop, t0, harness_errors = 0.0, [], "episodes done", time.perf_counter(), []
     args: dict = {}
 
@@ -624,7 +632,7 @@ def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, 
     (run_dir / "progress.json").write_text(json.dumps(progress, indent=1))
     summary = {"run_id": run_id, "kind": "study", "system": system, "experiment": experiment, "model": llm.model,
                "harness": "agent-study", "harness_version": {"free": "0.1.1", "structured-0.2": "0.2.2", "structured": "0.3.2", "structured-0.4": "0.4.0"}[protocol],
-               "protocol": protocol, "tag": tag, "playbook_mode": playbook_mode, "generation": generation,
+               "protocol": protocol, "tag": tag, "playbook_mode": playbook_mode, "generation": generation, "refs": refs,
                "prompt": str(prompt_path) if prompt_path else f"prompts/{prompt_file}",
                "progress": progress, "lab": lab.entries, "refusals": lab.refusals, "harness_errors": harness_errors, "spent_usd": round(spent, 5), "stop": stop,
                "episodes": episodes, "submissions": subs_all, "chosen": chosen["id"] if chosen else None,

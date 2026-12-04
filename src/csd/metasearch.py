@@ -52,9 +52,11 @@ class Spec:
     children: int = 2
     generations: int = 2
     budget_usd: float = 6.0
-    analyst: str = "gpt-6-sol"
+    analyst: str = "gpt-6-luna"   # D-018: Luna for both loops for now
     model: str | None = None
     workers: int = 10
+    budget_per_study: float = 0.12   # Luna studies: mean $0.055, max $0.11 (n = 177); the harness stops a study at this cap
+    test_replicates: int | None = None
 
 
 def load_spec(path: Path) -> Spec:
@@ -147,8 +149,9 @@ def front(nodes: list[dict]) -> list[dict]:
 
 def _campaign(root: Path, spec: Spec, name: str, prompt: str, systems: list[str]) -> str:
     from .campaign import Campaign, run
-    c = Campaign(name=name, systems=systems, protocols=["structured-0.4"], replicates=spec.replicates, episodes=2, submissions=2,
-                 budget_per_study=0.30, budget_total=0.30 * len(systems) * spec.replicates, workers=spec.workers,
+    reps = spec.test_replicates if name.endswith("-test") and spec.test_replicates else spec.replicates
+    c = Campaign(name=name, systems=systems, protocols=["structured-0.4"], replicates=reps, episodes=2, submissions=2,
+                 budget_per_study=spec.budget_per_study, budget_total=spec.budget_per_study * len(systems) * reps, workers=spec.workers,
                  model=spec.model, experiment=f"meta:{spec.name}", playbook="none", prompt=prompt)
     run(root, c)
     return name
@@ -201,7 +204,7 @@ def propose(root: Path, spec: Spec, parent: dict, archive: list[dict], out: Path
     from .study import build
     out.mkdir(parents=True, exist_ok=True)
     train_campaign = next(c for c in parent["campaigns"] if c in parent.get("training_campaigns", parent["campaigns"]))
-    ev = evidence(root, train_campaign)
+    ev = evidence(root, train_campaign, spec.training)
     table = ["## Archive (training systems only; selection and test scores are hidden from you)", "",
              "| node | parent | change | prompt words | " + " | ".join(MEASURES) + " |", "|---|---|---|---|" + "---|" * len(MEASURES)]
     for n in archive:
@@ -280,13 +283,15 @@ def run_search(root: Path, spec: Spec, llm) -> Path:
         parent["children"] += len(kids)
         todo = [(i, k) for i, k in enumerate(kids) if k.get("prompt")]
         with ThreadPoolExecutor(max(1, len(todo))) as pool:
-            camps = list(pool.map(lambda ik: _campaign(root, spec, f"{spec.name}-g{g}c{ik[0] + 1}", ik[1]["prompt"],
-                                                       spec.training + spec.selection), todo))
+            # the last generation's children are scored on the selection systems only: their training evidence would
+            # feed only a next generation that does not exist
+            systems = spec.training + spec.selection if g < spec.generations else spec.selection
+            camps = list(pool.map(lambda ik: _campaign(root, spec, f"{spec.name}-g{g}c{ik[0] + 1}", ik[1]["prompt"], systems), todo))
         for (i, k), c in zip(todo, camps):
             node = _score(root, spec, {"id": f"g{g}c{i + 1}", "parent": parent["id"], "change": k["change"], "prompt": k["prompt"],
                                        "campaigns": [c], "training_campaigns": [c], "children": 0, "generation": g,
                                        "prediction": {"metric": k["metric"], "direction": k["direction"]}})
-            node["prediction"]["outcome"] = _judge(root, spec, node, parent, k)
+            node["prediction"]["outcome"] = _judge(root, spec, node, parent, k, spec.selection if g == spec.generations else None)
             archive.append(node)
         spent = sum(n["cost"] for n in archive)
         save()
@@ -305,13 +310,13 @@ def run_search(root: Path, spec: Spec, llm) -> Path:
     return report(root, spec, archive, time.perf_counter() - t0)
 
 
-def _judge(root: Path, spec: Spec, child: dict, parent: dict, k: dict) -> str:
+def _judge(root: Path, spec: Spec, child: dict, parent: dict, k: dict, systems: list[str] | None = None) -> str:
     """held / failed / undetermined: the bootstrap interval of child minus parent on the named measure."""
     name = (k.get("metric") or "").replace(", training", "")
     measure = next((m for m in MEASURES if m in name), None)
     if measure is None:
         return "not scoreable (measure not tracked by the search)"
-    lo, hi = diff_ci(studies(root, child["campaigns"]), studies(root, parent["campaigns"]), measure, spec.training + spec.selection)
+    lo, hi = diff_ci(studies(root, child["campaigns"]), studies(root, parent["campaigns"]), measure, systems or spec.training + spec.selection)
     if lo is None:
         return "undetermined (no data)"
     up = k.get("direction") == "up"
