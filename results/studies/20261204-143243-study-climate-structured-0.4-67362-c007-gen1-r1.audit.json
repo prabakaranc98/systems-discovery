@@ -1,0 +1,252 @@
+{
+ "run_id": "20261204-143243-study-climate-structured-0.4-67362-c007-gen1-r1",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 16,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 4,
+ "exploratory_scripts": 1,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": [
+   "make_model.py",
+   "observe.py",
+   "test_episode2.py",
+   "test_edges.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 9,
+  "tested": 9,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 10,
+  "reproduced": 10,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 20,
+    "reproduced_share": 0.65,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_edges.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.88,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "test_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "test_episode2.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 9,
+  "preregistered": 9,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 6
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 1,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 9,
+  "refusals": {},
+  "supported_claims": 3,
+  "supported_claims_correct": 3,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV has a nonzero conditional lag-1 linear predictive coefficient for next-month Ni\u00f1o 3.4 ",
+    "criterion": "training HAC two-sided p-value for WWV(t < 0.0167",
+    "tests": [
+     "3.5269418e-07 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "West-Pacific wind has a nonzero conditional lag-1 linear predictive coefficient for next-m",
+    "criterion": "training HAC two-sided p-value for wind8 < 0.0167",
+    "tests": [
+     "3.4504922e-08 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "SOI has a nonzero conditional lag-1 linear predictive coefficient for next-month west-Paci",
+    "criterion": "training HAC two-sided p-value for soi(t < 0.0167",
+    "tests": [
+     "0.14864968 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 has a nonzero conditional lag-1 linear predictive coefficient for next-month SOI,",
+    "criterion": "validation HAC two-sided p-value for nin < 0.0167",
+    "tests": [
+     "0.3453689353 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV has a nonzero conditional lag-1 linear predictive coefficient for next-month west-Paci",
+    "criterion": "validation HAC two-sided p-value for wwv < 0.0167",
+    "tests": [
+     "0.01789936254 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 has a nonzero conditional lag-1 linear predictive coefficient for next-month west",
+    "criterion": "validation HAC two-sided p-value for nin < 0.0167",
+    "tests": [
+     "0.266409431 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "West-Pacific wind has a nonzero conditional lag-1 linear predictive coefficient for next-m",
+    "criterion": "validation HAC two-sided p-value for win < 0.0167",
+    "tests": [
+     "5.140071324e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": "H4",
+    "claim": "SOI has a nonzero conditional lag-1 linear predictive coefficient for next-month Ni\u00f1o 3.4,",
+    "criterion": "validation HAC two-sided p-value for soi < 0.0167",
+    "tests": [
+     "0.04410506052 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H9",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV has a nonzero conditional lag-1 linear predictive coefficient for next-month SOI, cont",
+    "criterion": "validation HAC two-sided p-value for wwv < 0.0167",
+    "tests": [
+     "0.7911199704 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

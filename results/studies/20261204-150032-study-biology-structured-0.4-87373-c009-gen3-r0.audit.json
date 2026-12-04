@@ -1,0 +1,138 @@
+{
+ "run_id": "20261204-150032-study-biology-structured-0.4-87373-c009-gen3-r0",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 17,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.059
+ },
+ "scripts": 7,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 3,
+  "tested": 3,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 65,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "cv_ridge.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 3,
+  "preregistered": 3,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 1,
+  "supported_tests": 2,
+  "test_records_refused": 0,
+  "test_records_accepted": 3,
+  "refusals": {
+   "script missing or not in the workspace": 1,
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 1,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "G1 at t has a useful one-step predictive association with the next change in G5, condition",
+    "criterion": "held-out recording 1 MSE(reduced)-MSE(fu > 0",
+    "tests": [
+     "0.002855002867352279 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "G7 at t has a useful one-step predictive association with \u0394G4 conditional on all other cur",
+    "criterion": "held-out recording 0 MSE(reduced)-MSE(fu > 0",
+    "tests": [
+     "-0.0003852277680982952 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": "H1",
+    "rival": null,
+    "claim": "G1 adds useful one-step prediction of \u0394G5 conditional on the other nine expression values,",
+    "criterion": "held-out recording 0 MSE(reduced)-MSE(fu > 0",
+    "tests": [
+     "0.005754582044129022 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

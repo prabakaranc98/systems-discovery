@@ -1,0 +1,201 @@
+{
+ "run_id": "20261204-143851-study-biology-structured-0.4-94471-c008-gen2-r0",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 9,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "replicate.py",
+   "confirm.py"
+  ],
+  "differences_without_recording": [
+   "replicate.py",
+   "confirm.py"
+  ],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 6,
+  "tested": 6,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "broad_screen.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "conditional.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "cvmodels.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.56,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "confirm.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "confirm.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "replicate.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 6,
+  "preregistered": 6,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 4,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 1,
+   "refuted": 2,
+   "inconclusive": 3
+  },
+  "supported_with_alternatives": 1,
+  "supported_naming_a_specific_threat": 1,
+  "supported_tests": 1,
+  "test_records_refused": 0,
+  "test_records_accepted": 6,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 1,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one of the 18 candidate current-state inputs G1..G10 except the target improves o",
+    "criterion": "held-out fractional SSE reduction for th > 0.05",
+    "tests": [
+     "0.043514 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "At least one of the 90 directed cross-gene pairs improves one-step expression-change predi",
+    "criterion": "recording-2 fractional SSE reduction for > 0.1",
+    "tests": [
+     "0.710795 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "For the preselected pair G1\u2192G5, the G1(t) coefficient in a linear model of \u0394G5 conditional",
+    "criterion": "absolute Newey-West HAC(2) t-statistic f > 2.5",
+    "tests": [
+     "2.360035 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": "H3",
+    "claim": "In the independent validation recording, G1 has a nonzero linear conditional association w",
+    "criterion": "absolute HAC(2) t statistic for G1 coeff > 3.5",
+    "tests": [
+     "0.053381 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H4",
+    "claim": "In the independent validation recording, G8 has a nonzero linear conditional association w",
+    "criterion": "absolute HAC(2) t statistic for G8 coeff > 3.5",
+    "tests": [
+     "2.033979 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H2",
+    "rival": "H4",
+    "claim": "The training-discovered pair G1\u2192G5 improves one-step \u0394G5 prediction beyond current G5 alon",
+    "criterion": "validation fractional SSE reduction for  > 0.1",
+    "tests": [
+     "0.082535 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   }
+  ]
+ }
+}

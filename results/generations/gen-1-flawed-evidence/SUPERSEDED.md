@@ -1,0 +1,1 @@
+Superseded: the evidence pack cut numbers to 8 characters (1.0e-12 became 1.008348), and the analyst diagnosed impossible p-values that did not exist. Kept as a record; gen-1 was rerun with numbers at 3 significant figures.

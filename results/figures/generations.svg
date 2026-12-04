@@ -1,0 +1,812 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="851.978573pt" height="209.52pt" viewBox="0 0 851.978573 209.52" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T15:05:57.772036</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 209.52 
+L 851.978573 209.52 
+L 851.978573 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 24.72 188.272 
+L 205.516601 188.272 
+L 205.516601 71.177 
+L 24.72 71.177 
+L 24.72 188.272 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m5a44f3876c" d="M 0 0 
+L 0 2.5 
+" style="stroke: #6c7062; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m5a44f3876c" x="32.938027" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="32.938027" y="202.272" transform="rotate(-0 32.938027 202.272)">gen 0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="87.724876" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="87.724876" y="202.272" transform="rotate(-0 87.724876 202.272)">gen 1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="142.511725" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="142.511725" y="202.272" transform="rotate(-0 142.511725 202.272)">gen 2</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="197.298573" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="197.298573" y="202.272" transform="rotate(-0 197.298573 202.272)">gen 3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5">
+      <defs>
+       <path id="mfbb490471e" d="M 0 0 
+L -2.5 0 
+" style="stroke: #6c7062; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mfbb490471e" x="24.72" y="182.9495" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="18.72" y="187.1995" transform="rotate(-0 18.72 187.1995)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mfbb490471e" x="24.72" y="161.6595" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="18.72" y="165.9095" transform="rotate(-0 18.72 165.9095)">0.2</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#mfbb490471e" x="24.72" y="140.3695" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="18.72" y="144.6195" transform="rotate(-0 18.72 144.6195)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#mfbb490471e" x="24.72" y="119.0795" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="18.72" y="123.3295" transform="rotate(-0 18.72 123.3295)">0.6</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#mfbb490471e" x="24.72" y="97.7895" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="18.72" y="102.0395" transform="rotate(-0 18.72 102.0395)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#mfbb490471e" x="24.72" y="76.4995" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="18.72" y="80.7495" transform="rotate(-0 18.72 80.7495)">1.0</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_11">
+    <path d="M 32.938027 86.434833 
+L 87.724876 105.963339 
+L 142.511725 111.300462 
+L 197.298573 103.678223 
+" clip-path="url(#p6780f47fba)" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+    <defs>
+     <path id="mb346914d0c" d="M 0 2.25 
+C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099 
+C 2.012926 1.169055 2.25 0.596707 2.25 0 
+C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099 
+C 1.169055 -2.012926 0.596707 -2.25 0 -2.25 
+C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099 
+C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0 
+C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099 
+C -1.169055 2.012926 -0.596707 2.25 0 2.25 
+z
+" style="stroke: #1d211f"/>
+    </defs>
+    <g clip-path="url(#p6780f47fba)">
+     <use xlink:href="#mb346914d0c" x="32.938027" y="86.434833" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="87.724876" y="105.963339" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="142.511725" y="111.300462" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="197.298573" y="103.678223" style="fill: #1d211f; stroke: #1d211f"/>
+    </g>
+   </g>
+   <g id="line2d_12">
+    <path d="M 32.938027 158.618071 
+L 87.724876 83.152625 
+L 142.511725 119.586405 
+L 197.298573 182.9495 
+" clip-path="url(#p6780f47fba)" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+    <defs>
+     <path id="mf518652523" d="M -2.25 2.25 
+L 2.25 2.25 
+L 2.25 -2.25 
+L -2.25 -2.25 
+z
+" style="stroke: #2e6b27; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#p6780f47fba)">
+     <use xlink:href="#mf518652523" x="32.938027" y="158.618071" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="87.724876" y="83.152625" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="142.511725" y="119.586405" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="197.298573" y="182.9495" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 24.72 188.272 
+L 24.72 71.177 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 24.72 188.272 
+L 205.516601 188.272 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 600; font-size: 9px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="24.72" y="65.177" transform="rotate(-0 24.72 65.177)">self-verification (training)</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_13">
+     <path d="M 136.876601 81.252 
+L 143.376601 81.252 
+L 149.876601 81.252 
+" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mb346914d0c" x="143.376601" y="81.252" style="fill: #1d211f; stroke: #1d211f"/>
+     </g>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="155.076601" y="83.527" transform="rotate(-0 155.076601 83.527)">supported true</text>
+    </g>
+    <g id="line2d_14">
+     <path d="M 136.876601 93.381 
+L 143.376601 93.381 
+L 149.876601 93.381 
+" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mf518652523" x="143.376601" y="93.381" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="155.076601" y="95.656" transform="rotate(-0 155.076601 95.656)">refuted false</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 238.02 188.272 
+L 418.816601 188.272 
+L 418.816601 71.177 
+L 238.02 71.177 
+L 238.02 188.272 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_5">
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="246.238027" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="246.238027" y="202.272" transform="rotate(-0 246.238027 202.272)">gen 0</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="301.024876" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="301.024876" y="202.272" transform="rotate(-0 301.024876 202.272)">gen 1</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="355.811725" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="355.811725" y="202.272" transform="rotate(-0 355.811725 202.272)">gen 2</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="410.598573" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="410.598573" y="202.272" transform="rotate(-0 410.598573 202.272)">gen 3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#mfbb490471e" x="238.02" y="172.659333" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="232.02" y="176.909333" transform="rotate(-0 232.02 176.909333)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#mfbb490471e" x="238.02" y="141.434" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_19">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="232.02" y="145.684" transform="rotate(-0 232.02 145.684)">0.6</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#mfbb490471e" x="238.02" y="110.208667" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="232.02" y="114.458667" transform="rotate(-0 232.02 114.458667)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#mfbb490471e" x="238.02" y="78.983333" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="232.02" y="83.233333" transform="rotate(-0 232.02 83.233333)">1.0</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <path d="M 246.238027 117.233578 
+L 301.024876 102.326005 
+L 355.811725 112.148916 
+L 410.598573 116.973909 
+" clip-path="url(#p0f6d58b8a9)" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+    <g clip-path="url(#p0f6d58b8a9)">
+     <use xlink:href="#mb346914d0c" x="246.238027" y="117.233578" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="301.024876" y="102.326005" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="355.811725" y="112.148916" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="410.598573" y="116.973909" style="fill: #1d211f; stroke: #1d211f"/>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <path d="M 246.238027 121.538692 
+L 301.024876 95.517581 
+L 355.811725 115.846574 
+L 410.598573 123.436065 
+" clip-path="url(#p0f6d58b8a9)" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+    <g clip-path="url(#p0f6d58b8a9)">
+     <use xlink:href="#mf518652523" x="246.238027" y="121.538692" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="301.024876" y="95.517581" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="355.811725" y="115.846574" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="410.598573" y="123.436065" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="patch_6">
+    <path d="M 238.02 188.272 
+L 238.02 71.177 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 238.02 188.272 
+L 418.816601 188.272 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 600; font-size: 9px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="238.02" y="65.177" transform="rotate(-0 238.02 65.177)">graph AUROC</text>
+   </g>
+   <g id="legend_2">
+    <g id="line2d_25">
+     <path d="M 344.781601 81.252 
+L 351.281601 81.252 
+L 357.781601 81.252 
+" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mb346914d0c" x="351.281601" y="81.252" style="fill: #1d211f; stroke: #1d211f"/>
+     </g>
+    </g>
+    <g id="text_23">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="362.981601" y="83.527" transform="rotate(-0 362.981601 83.527)">AUROC train</text>
+    </g>
+    <g id="line2d_26">
+     <path d="M 344.781601 93.381 
+L 351.281601 93.381 
+L 357.781601 93.381 
+" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mf518652523" x="351.281601" y="93.381" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="text_24">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="362.981601" y="95.656" transform="rotate(-0 362.981601 95.656)">AUROC held-out</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_8">
+    <path d="M 451.32 188.272 
+L 632.116601 188.272 
+L 632.116601 71.177 
+L 451.32 71.177 
+L 451.32 188.272 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_9">
+     <g id="line2d_27">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="459.538027" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="459.538027" y="202.272" transform="rotate(-0 459.538027 202.272)">gen 0</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_28">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="514.324876" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="514.324876" y="202.272" transform="rotate(-0 514.324876 202.272)">gen 1</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_29">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="569.111725" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="569.111725" y="202.272" transform="rotate(-0 569.111725 202.272)">gen 2</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_30">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="623.898573" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_28">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="623.898573" y="202.272" transform="rotate(-0 623.898573 202.272)">gen 3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6">
+    <g id="ytick_11">
+     <g id="line2d_31">
+      <g>
+       <use xlink:href="#mfbb490471e" x="451.32" y="182.9495" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_29">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="445.32" y="187.1995" transform="rotate(-0 445.32 187.1995)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_32">
+      <g>
+       <use xlink:href="#mfbb490471e" x="451.32" y="161.6595" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_30">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="445.32" y="165.9095" transform="rotate(-0 445.32 165.9095)">0.2</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_33">
+      <g>
+       <use xlink:href="#mfbb490471e" x="451.32" y="140.3695" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_31">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="445.32" y="144.6195" transform="rotate(-0 445.32 144.6195)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#mfbb490471e" x="451.32" y="119.0795" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_32">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="445.32" y="123.3295" transform="rotate(-0 445.32 123.3295)">0.6</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_35">
+      <g>
+       <use xlink:href="#mfbb490471e" x="451.32" y="97.7895" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_33">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="445.32" y="102.0395" transform="rotate(-0 445.32 102.0395)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_36">
+      <g>
+       <use xlink:href="#mfbb490471e" x="451.32" y="76.4995" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_34">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="445.32" y="80.7495" transform="rotate(-0 445.32 80.7495)">1.0</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_37">
+    <path d="M 459.538027 136.3244 
+L 514.324876 176.64766 
+L 569.111725 148.77905 
+L 623.898573 130.540617 
+" clip-path="url(#p647577c7f3)" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+    <g clip-path="url(#p647577c7f3)">
+     <use xlink:href="#mb346914d0c" x="459.538027" y="136.3244" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="514.324876" y="176.64766" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="569.111725" y="148.77905" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="623.898573" y="130.540617" style="fill: #1d211f; stroke: #1d211f"/>
+    </g>
+   </g>
+   <g id="line2d_38">
+    <path d="M 459.538027 125.510367 
+L 514.324876 125.573415 
+L 569.111725 125.510367 
+L 623.898573 129.488651 
+" clip-path="url(#p647577c7f3)" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+    <g clip-path="url(#p647577c7f3)">
+     <use xlink:href="#mf518652523" x="459.538027" y="125.510367" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="514.324876" y="125.573415" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="569.111725" y="125.510367" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="623.898573" y="129.488651" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="patch_9">
+    <path d="M 451.32 188.272 
+L 451.32 71.177 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 451.32 188.272 
+L 632.116601 188.272 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_35">
+    <text style="font-weight: 600; font-size: 9px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="451.32" y="65.177" transform="rotate(-0 451.32 65.177)">causal checks</text>
+   </g>
+   <g id="legend_3">
+    <g id="line2d_39">
+     <path d="M 573.323085 81.252 
+L 579.823085 81.252 
+L 586.323085 81.252 
+" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mb346914d0c" x="579.823085" y="81.252" style="fill: #1d211f; stroke: #1d211f"/>
+     </g>
+    </g>
+    <g id="text_36">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="591.523085" y="83.527" transform="rotate(-0 591.523085 83.527)">causal train</text>
+    </g>
+    <g id="line2d_40">
+     <path d="M 573.323085 93.381 
+L 579.823085 93.381 
+L 586.323085 93.381 
+" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mf518652523" x="579.823085" y="93.381" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="text_37">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="591.523085" y="95.656" transform="rotate(-0 591.523085 95.656)">Niño lead-6</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="patch_11">
+    <path d="M 664.62 188.272 
+L 845.416601 188.272 
+L 845.416601 71.177 
+L 664.62 71.177 
+L 664.62 188.272 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_7">
+    <g id="xtick_13">
+     <g id="line2d_41">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="672.838027" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_38">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="672.838027" y="202.272" transform="rotate(-0 672.838027 202.272)">gen 0</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_42">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="727.624876" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_39">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="727.624876" y="202.272" transform="rotate(-0 727.624876 202.272)">gen 1</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_43">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="782.411725" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_40">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="782.411725" y="202.272" transform="rotate(-0 782.411725 202.272)">gen 2</text>
+     </g>
+    </g>
+    <g id="xtick_16">
+     <g id="line2d_44">
+      <g>
+       <use xlink:href="#m5a44f3876c" x="837.198573" y="188.272" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_41">
+      <text style="font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="837.198573" y="202.272" transform="rotate(-0 837.198573 202.272)">gen 3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_8">
+    <g id="ytick_17">
+     <g id="line2d_45">
+      <g>
+       <use xlink:href="#mfbb490471e" x="664.62" y="176.808154" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_42">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="658.62" y="181.058154" transform="rotate(-0 658.62 181.058154)">1</text>
+     </g>
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_46">
+      <g>
+       <use xlink:href="#mfbb490471e" x="664.62" y="156.337" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_43">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="658.62" y="160.587" transform="rotate(-0 658.62 160.587)">2</text>
+     </g>
+    </g>
+    <g id="ytick_19">
+     <g id="line2d_47">
+      <g>
+       <use xlink:href="#mfbb490471e" x="664.62" y="135.865846" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_44">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="658.62" y="140.115846" transform="rotate(-0 658.62 140.115846)">3</text>
+     </g>
+    </g>
+    <g id="ytick_20">
+     <g id="line2d_48">
+      <g>
+       <use xlink:href="#mfbb490471e" x="664.62" y="115.394692" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_45">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="658.62" y="119.644692" transform="rotate(-0 658.62 119.644692)">4</text>
+     </g>
+    </g>
+    <g id="ytick_21">
+     <g id="line2d_49">
+      <g>
+       <use xlink:href="#mfbb490471e" x="664.62" y="94.923538" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_46">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="658.62" y="99.173538" transform="rotate(-0 658.62 99.173538)">5</text>
+     </g>
+    </g>
+    <g id="ytick_22">
+     <g id="line2d_50">
+      <g>
+       <use xlink:href="#mfbb490471e" x="664.62" y="74.452385" style="fill: #6c7062; stroke: #6c7062; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_47">
+      <text style="font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #6c7062" x="658.62" y="78.702385" transform="rotate(-0 658.62 78.702385)">6</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_51">
+    <path d="M 672.838027 78.546615 
+L 727.624876 76.4995 
+L 782.411725 92.876423 
+L 837.198573 129.7245 
+" clip-path="url(#p8c6876271c)" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+    <g clip-path="url(#p8c6876271c)">
+     <use xlink:href="#mb346914d0c" x="672.838027" y="78.546615" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="727.624876" y="76.4995" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="782.411725" y="92.876423" style="fill: #1d211f; stroke: #1d211f"/>
+     <use xlink:href="#mb346914d0c" x="837.198573" y="129.7245" style="fill: #1d211f; stroke: #1d211f"/>
+    </g>
+   </g>
+   <g id="line2d_52">
+    <path d="M 672.838027 125.630269 
+L 727.624876 109.253346 
+L 782.411725 123.583154 
+L 837.198573 146.101423 
+" clip-path="url(#p8c6876271c)" style="fill: none; stroke: #6c7062; stroke-width: 1.1; stroke-linecap: square"/>
+    <defs>
+     <path id="m4c403d8deb" d="M 0 -2.25 
+L -2.25 2.25 
+L 2.25 2.25 
+z
+" style="stroke: #6c7062; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#p8c6876271c)">
+     <use xlink:href="#m4c403d8deb" x="672.838027" y="125.630269" style="fill: #6c7062; stroke: #6c7062; stroke-linejoin: miter"/>
+     <use xlink:href="#m4c403d8deb" x="727.624876" y="109.253346" style="fill: #6c7062; stroke: #6c7062; stroke-linejoin: miter"/>
+     <use xlink:href="#m4c403d8deb" x="782.411725" y="123.583154" style="fill: #6c7062; stroke: #6c7062; stroke-linejoin: miter"/>
+     <use xlink:href="#m4c403d8deb" x="837.198573" y="146.101423" style="fill: #6c7062; stroke: #6c7062; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_53">
+    <path d="M 672.838027 172.713923 
+L 727.624876 180.902385 
+L 782.411725 180.902385 
+L 837.198573 182.9495 
+" clip-path="url(#p8c6876271c)" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+    <g clip-path="url(#p8c6876271c)">
+     <use xlink:href="#mf518652523" x="672.838027" y="172.713923" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="727.624876" y="180.902385" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="782.411725" y="180.902385" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     <use xlink:href="#mf518652523" x="837.198573" y="182.9495" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="patch_12">
+    <path d="M 664.62 188.272 
+L 664.62 71.177 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 664.62 188.272 
+L 845.416601 188.272 
+" style="fill: none; stroke: #6c7062; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_48">
+    <text style="font-weight: 600; font-size: 9px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="664.62" y="65.177" transform="rotate(-0 664.62 65.177)">hypothesis trees</text>
+   </g>
+   <g id="legend_4">
+    <g id="line2d_54">
+     <path d="M 787.247695 81.252 
+L 793.747695 81.252 
+L 800.247695 81.252 
+" style="fill: none; stroke: #1d211f; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mb346914d0c" x="793.747695" y="81.252" style="fill: #1d211f; stroke: #1d211f"/>
+     </g>
+    </g>
+    <g id="text_49">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="805.447695" y="83.527" transform="rotate(-0 805.447695 83.527)">hypotheses</text>
+    </g>
+    <g id="line2d_55">
+     <path d="M 787.247695 93.381 
+L 793.747695 93.381 
+L 800.247695 93.381 
+" style="fill: none; stroke: #6c7062; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#m4c403d8deb" x="793.747695" y="93.381" style="fill: #6c7062; stroke: #6c7062; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="text_50">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="805.447695" y="95.656" transform="rotate(-0 805.447695 95.656)">roots</text>
+    </g>
+    <g id="line2d_56">
+     <path d="M 787.247695 105.51 
+L 793.747695 105.51 
+L 800.247695 105.51 
+" style="fill: none; stroke: #2e6b27; stroke-width: 1.1; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mf518652523" x="793.747695" y="105.51" style="fill: #2e6b27; stroke: #2e6b27; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="text_51">
+     <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="805.447695" y="107.785" transform="rotate(-0 805.447695 107.785)">max depth</text>
+    </g>
+   </g>
+  </g>
+  <g id="text_52">
+   <text style="font-weight: 600; font-size: 9.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="4.32" y="13.82" transform="rotate(-0 4.32 13.82)">The meta-loop, generation by generation (discovery: gpt-6-luna; analyst: gpt-6-sol). Held-out systems (green squares) were never shown to the analyst</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6780f47fba">
+   <rect x="24.72" y="71.177" width="180.796601" height="117.095"/>
+  </clipPath>
+  <clipPath id="p0f6d58b8a9">
+   <rect x="238.02" y="71.177" width="180.796601" height="117.095"/>
+  </clipPath>
+  <clipPath id="p647577c7f3">
+   <rect x="451.32" y="71.177" width="180.796601" height="117.095"/>
+  </clipPath>
+  <clipPath id="p8c6876271c">
+   <rect x="664.62" y="71.177" width="180.796601" height="117.095"/>
+  </clipPath>
+ </defs>
+</svg>

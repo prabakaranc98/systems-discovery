@@ -1,0 +1,207 @@
+{
+ "run_id": "20261204-143243-study-biology-structured-0.4-67365-c007-gen1-r1",
+ "system": "biology",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.053
+ },
+ "scripts": 7,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "predictive_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "predictive_tests.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "predictive_tests.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "conditional_prediction.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "conditional_prediction.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "branch_test.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "nonlinear_rival.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 3,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 5,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 5,
+  "supported_claims_correct": 4,
+  "refuted_claims": 2,
+  "refuted_claims_correct": 1,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "G8 at t predicts G2's next-step change beyond G2's own current expression and a common qua",
+    "criterion": "fractional reduction in pooled leave-one > 0.05",
+    "tests": [
+     "0.4277788139268512 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "G7 at t predicts G3's next-step change beyond G3's own current expression and common quadr",
+    "criterion": "fractional reduction in pooled leave-one > 0.05",
+    "tests": [
+     "0.4688124969497761 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "G10 at t provides useful prediction of G5's next-step change beyond G5's current expressio",
+    "criterion": "fractional reduction in pooled leave-one > 0.05",
+    "tests": [
+     "0.06841772680657673 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H4",
+    "parent": "H1",
+    "rival": null,
+    "claim": "G8 adds held-out predictive information for G2's next-step change beyond the current level",
+    "criterion": "fractional OOF SSE reduction due to addi > 0.05",
+    "tests": [
+     "0.021619001819409824 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": "H2",
+    "rival": null,
+    "claim": "G7 adds held-out predictive information for G3's next-step change beyond the current level",
+    "criterion": "fractional OOF SSE reduction due to addi > 0.05",
+    "tests": [
+     "0.1367432384964298 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "G1 at time t provides useful observed prediction of G6's next-step change beyond the other",
+    "criterion": "fractional pooled leave-one-recording-ou > 0.05",
+    "tests": [
+     "-0.06392045336101385 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H5",
+    "rival": "H5",
+    "claim": "G7 retains useful conditional predictive information for \u0394G3 when quadratic responses to e",
+    "criterion": "fractional pooled leave-one-recording-ou > 0.05",
+    "tests": [
+     "0.09798070861010501 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

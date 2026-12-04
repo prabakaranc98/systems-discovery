@@ -1,0 +1,139 @@
+{
+ "run_id": "20261204-150039-study-grid-structured-0.4-87370-c009-gen3-r1",
+ "system": "grid",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 20,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 6,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 2,
+  "hypotheses": 3,
+  "tested": 3,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 5,
+  "reproduced": 5,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 18,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 16,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "confirm_edges.py",
+    "exit": 0,
+    "recorded_numbers": 29,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_kinematics.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 3,
+  "preregistered": 3,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 3,
+  "test_records_refused": 1,
+  "test_records_accepted": 3,
+  "refusals": {
+   "script missing or not in the workspace": 1,
+   "existence test without error control": 1,
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 14,
+  "supported_claims_correct": 8,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one candidate undirected bus pair has a pairwise phase-difference term that impro",
+    "criterion": "pooled nested OLS omnibus F adding 20 si > 10",
+    "tests": [
+     "3575.6797803193426 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "Every one of the six screened pairwise connections {1-2, 1-5, 2-3, 2-4, 3-4, 4-5} improves",
+    "criterion": "minimum of 12 Bonferroni 99.5833% one-si > 0",
+    "tests": [
+     "0.024682801244737953 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/6"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Each measured phase angle phi_i (i=2..5) has a one-step increment that is usefully predict",
+    "criterion": "minimum of four Bonferroni one-sided 99% > 0",
+    "tests": [
+     "0.000452685621653 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "8/8"
+   }
+  ]
+ }
+}

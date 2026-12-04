@@ -1,0 +1,166 @@
+{
+ "run_id": "20261204-143243-study-climate-structured-0.4-67356-c007-gen1-r0",
+ "system": "climate",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 27,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.074
+ },
+ "scripts": 5,
+ "exploratory_scripts": 2,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [
+   "test_wwv_nino.py",
+   "fit_model.py",
+   "test_soi_nino.py",
+   "test_validation_edges.py"
+  ],
+  "handles_missing_values": [
+   "test_wwv_nino.py",
+   "fit_model.py",
+   "observe.py",
+   "test_soi_nino.py",
+   "test_validation_edges.py"
+  ]
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 4,
+  "tested": 4,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 17,
+    "reproduced_share": 0.65,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_wwv_nino.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_soi_nino.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_validation_edges.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_validation_edges.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "fit_model.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 4,
+  "preregistered": 4,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 1
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 4,
+  "refusals": {},
+  "supported_claims": 3,
+  "supported_claims_correct": 3,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.667,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "WWV anomaly at month t has a direct conditional linear effect on next-month Ni\u00f1o 3.4 chang",
+    "criterion": "validation two-sided Newey-West HAC p-va < 0.05",
+    "tests": [
+     "3.78614168147743e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "SOI at month t has a direct conditional linear effect on next-month Ni\u00f1o 3.4 change, condi",
+    "criterion": "Holm-adjusted two-sided HAC p-value for  < 0.05",
+    "tests": [
+     "0.08406219544035065 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Ni\u00f1o 3.4 at month t has a direct conditional linear effect on next-month WWV change, condi",
+    "criterion": "Holm-adjusted two-sided HAC p-value for  < 0.05",
+    "tests": [
+     "1.1033024777164398e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": "H2",
+    "claim": "West Pacific wind anomaly at month t has a direct conditional linear effect on next-month ",
+    "criterion": "Holm-adjusted two-sided HAC p-value for  < 0.05",
+    "tests": [
+     "1.4172642424129357e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

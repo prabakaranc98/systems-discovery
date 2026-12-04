@@ -1,0 +1,51 @@
+{
+ "generation": 1,
+ "parent_prompt": "prompts/study_structured_0.4.md",
+ "evidence_from": "c005-v04-luna",
+ "model": "gpt-6-sol",
+ "spent_usd": 0.03991,
+ "tokens_in": 5955,
+ "tokens_out": 2800,
+ "seconds": 24.7,
+ "prompt_problems": [],
+ "prompt": "results/generations/gen-1/prompt.md",
+ "proposal": {
+  "diagnosis": [
+   {
+    "failure": "Predictive tests were treated as evidence about whether effects exist.",
+    "evidence": "In particles r0, H3 refuted neighboring-position coupling because held-out R\u00b2 gain was 0.00457, below its 0.01 threshold; the six asserted edges were true. Its later existence test H6 supported the same class of effects with a joint HAC p-value of 1.01e-12. In particles r1, H2 similarly refuted a coupling claim on an R\u00b2-gain threshold of 0.03, while H3 supported six true effects using simultaneous confidence bounds.",
+    "cause": "The agent put graph claims inside prediction hypotheses, then let a minimum useful-prediction threshold determine their status. A small conditional effect can be real without noticeably improving prediction."
+   },
+   {
+    "failure": "Edge verification was narrow, and some selected edge sets received inconsistent tests.",
+    "evidence": "Biology r0 tested five prediction hypotheses and biology r1 tested six; neither run tested an edge-existence claim. Their graph AUROCs were 0.548 and 0.47. Grid r1 H3 supported a selected seven-link claim with a maximum reported p-value of 2.89e-11 and 14/15 edge claims right, but H4 refuted a related claim about both endpoints of those links with a maximum p-value of 0.459. The hypothesis trees had at most eight nodes across all runs.",
+    "cause": "Model-family refinements consumed the hypothesis budget. The agent did not consistently separate screening, selection, and confirmatory tests, or specify whether a group test established a group effect or every constituent edge. The grid results show that these distinctions mattered; they do not by themselves identify which individual test was invalid."
+   },
+   {
+    "failure": "Submission emphasized one-step fit more than verified dynamical consequences.",
+    "evidence": "Both particles replicates submitted models with validation R\u00b2 of 0.5228 and graph AUROC of 1, yet their causal-check scores were 0.303\u20130.304, approximately the stated VAR(1) benchmark of 0.30; equation-term precision was 0.45 and 0.64. Biology r1 submitted at validation R\u00b2 0.0009 with a causal-check score of -0.184. Grid r1 made no `check` call before submitting.",
+    "cause": "Although the prompt recommends `check`, it gives no explicit decision procedure for responding to poor rollout, stability, or push diagnostics, and no requirement to reconcile equations and graph with those diagnostics. The causal-check scores are retrospective evidence, not feedback the agent had."
+   }
+  ],
+  "changes": [
+   {
+    "kind": "prompt",
+    "change": "Separate existence, magnitude, and prediction claims operationally. For each proposed edge, define the conditional effect and comparison set; screen candidates, then test prioritized edges with multiplicity-aware uncertainty and a genuinely unused recording or independent check where feasible. A joint test establishes only its stated group claim. Never label an edge absent solely because its predictive gain misses a threshold.",
+    "why": "This addresses the particles coupling reversals and the ambiguous grid group-versus-endpoint conclusions without prescribing a system-specific method.",
+    "predicted_effect": "More supported edges will be true and more refuted edges will be false; fewer true edges will be refuted for small R\u00b2 gains. Notebook entries will identify which tested pairs, rather than merely which models, were decided."
+   },
+   {
+    "kind": "prompt",
+    "change": "Keep a pair-and-mechanism coverage ledger. At the start of episode two, carry forward unresolved and untested branches; allocate tests to at least one unexamined driver class or rival before further tuning an already-tested predictor, unless recorded evidence explains why that is infeasible.",
+    "why": "Both biology runs spent their tests on predictive variants without testing edges, while hypothesis trees across systems remained shallow.",
+    "predicted_effect": "A larger fraction of candidate pairs and distinct mechanism classes will receive explicit tests, with fewer second-episode hypotheses differing only in regularization or prediction threshold."
+   },
+   {
+    "kind": "prompt",
+    "change": "Make `check` a model-revision gate: inspect rollout, push response, stability, and complexity against simple baselines; record failures, revise or qualify the model, and rerun checks before submission. Do not infer causal validity from one-step R\u00b2 or from an untested equation term.",
+    "why": "The particles models had strong graphs and moderate one-step scores but weak retrospective push performance; one grid run skipped `check` altogether.",
+    "predicted_effect": "More submissions will have recorded rollout and push diagnostics, fewer will retain known divergent or baseline-level responses, and submitted equations will have clearer links to tested claims."
+   }
+  ]
+ }
+}

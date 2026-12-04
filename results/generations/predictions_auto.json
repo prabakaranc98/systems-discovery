@@ -1,0 +1,46 @@
+[
+ {
+  "generation": 3,
+  "parent": 1,
+  "kind": "prompt",
+  "change": "Replace the lengthy status-ledger instructions with a compact evidence table that separates predictive, individual condi",
+  "metric": "supported claims true",
+  "direction": "up",
+  "before": 0.723,
+  "after": 0.745,
+  "outcome": "held"
+ },
+ {
+  "generation": 3,
+  "parent": 1,
+  "kind": "prompt",
+  "change": "Require the agent to distinguish a refuted usefulness claim from a refuted existence claim, and to plan an equivalence-s",
+  "metric": "refuted claims false",
+  "direction": "up",
+  "before": 0.938,
+  "after": 0.0,
+  "outcome": "failed"
+ },
+ {
+  "generation": 3,
+  "parent": 1,
+  "kind": "prompt",
+  "change": "Replace repeated check reminders with a short consequence-repair loop: check an early candidate against a simple baselin",
+  "metric": "causal check, training",
+  "direction": "up",
+  "before": 0.059,
+  "after": 0.492,
+  "outcome": "held"
+ },
+ {
+  "generation": 3,
+  "parent": 1,
+  "kind": "budget",
+  "change": "Subject to approval, increase the episode turn allowance from 20 to 25 without adding episodes.",
+  "metric": "hypotheses per study",
+  "direction": "up",
+  "before": null,
+  "after": null,
+  "outcome": "not applied (needs approval)"
+ }
+]

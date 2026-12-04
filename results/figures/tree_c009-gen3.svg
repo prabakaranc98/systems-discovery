@@ -1,0 +1,667 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="781.92pt" height="1133.856pt" viewBox="0 0 781.92 1133.856" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T15:06:13.318286</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 1133.856 
+L 781.92 1133.856 
+L 781.92 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 249.733333 96.074379 
+L 392.4 124.954724 
+" clip-path="url(#pe35298abb2)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 392.4 124.954724 
+L 535.066667 96.074379 
+" clip-path="url(#pe35298abb2)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 392.4 124.954724 
+L 677.733333 96.074379 
+" clip-path="url(#pe35298abb2)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_4">
+    <defs>
+     <path id="m6c01a7bbd7" d="M 0 5.5 
+C 1.458617 5.5 2.857689 4.920485 3.889087 3.889087 
+C 4.920485 2.857689 5.5 1.458617 5.5 0 
+C 5.5 -1.458617 4.920485 -2.857689 3.889087 -3.889087 
+C 2.857689 -4.920485 1.458617 -5.5 0 -5.5 
+C -1.458617 -5.5 -2.857689 -4.920485 -3.889087 -3.889087 
+C -4.920485 -2.857689 -5.5 -1.458617 -5.5 0 
+C -5.5 1.458617 -4.920485 2.857689 -3.889087 3.889087 
+C -2.857689 4.920485 -1.458617 5.5 0 5.5 
+z
+" style="stroke: #1d211f; stroke-width: 0.9"/>
+    </defs>
+    <g clip-path="url(#pe35298abb2)">
+     <use xlink:href="#m6c01a7bbd7" x="107.066667" y="96.074379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_5">
+    <g clip-path="url(#pe35298abb2)">
+     <use xlink:href="#m6c01a7bbd7" x="249.733333" y="96.074379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_6">
+    <defs>
+     <path id="m61bdfca81b" d="M 0 5.5 
+C 1.458617 5.5 2.857689 4.920485 3.889087 3.889087 
+C 4.920485 2.857689 5.5 1.458617 5.5 0 
+C 5.5 -1.458617 4.920485 -2.857689 3.889087 -3.889087 
+C 2.857689 -4.920485 1.458617 -5.5 0 -5.5 
+C -1.458617 -5.5 -2.857689 -4.920485 -3.889087 -3.889087 
+C -4.920485 -2.857689 -5.5 -1.458617 -5.5 0 
+C -5.5 1.458617 -4.920485 2.857689 -3.889087 3.889087 
+C -2.857689 4.920485 -1.458617 5.5 0 5.5 
+z
+" style="stroke: #1d211f; stroke-width: 0.9"/>
+    </defs>
+    <g clip-path="url(#pe35298abb2)">
+     <use xlink:href="#m61bdfca81b" x="392.4" y="124.954724" style="fill: #ffffff; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_7">
+    <g clip-path="url(#pe35298abb2)">
+     <use xlink:href="#m6c01a7bbd7" x="535.066667" y="96.074379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_8">
+    <g clip-path="url(#pe35298abb2)">
+     <use xlink:href="#m6c01a7bbd7" x="677.733333" y="96.074379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_9">
+    <path d="M 463.733333 148.059 
+L 463.733333 64.306 
+" clip-path="url(#pe35298abb2)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="107.066667" y="114.704124" transform="rotate(-0 107.066667 114.704124)">H1</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="135.6" y="98.610379" transform="rotate(-0 135.6 98.610379)">✓</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="249.733333" y="114.704124" transform="rotate(-0 249.733333 114.704124)">H2</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="278.266667" y="98.610379" transform="rotate(-0 278.266667 98.610379)">10/16</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="392.4" y="143.584469" transform="rotate(-0 392.4 143.584469)">H3</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="420.933333" y="127.490724" transform="rotate(-0 420.933333 127.490724)">×</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="535.066667" y="114.704124" transform="rotate(-0 535.066667 114.704124)">H4</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="677.733333" y="114.704124" transform="rotate(-0 677.733333 114.704124)">H5</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="706.266667" y="98.610379" transform="rotate(-0 706.266667 98.610379)">✓</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="749.066667" y="70.082069" transform="rotate(-0 749.066667 70.082069)">submitted: val R² 0.5228, AUROC 0.82</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="58.306" transform="rotate(-0 7.2 58.306)">particles · structured-0.4 · gpt-6-luna · 5 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="line2d_10">
+    <path d="M 165.811765 205.127379 
+L 392.4 234.007724 
+" clip-path="url(#pffd33b0d34)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_11">
+    <g clip-path="url(#pffd33b0d34)">
+     <use xlink:href="#m6c01a7bbd7" x="165.811765" y="205.127379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_12">
+    <g clip-path="url(#pffd33b0d34)">
+     <use xlink:href="#m6c01a7bbd7" x="392.4" y="234.007724" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_13">
+    <g clip-path="url(#pffd33b0d34)">
+     <use xlink:href="#m6c01a7bbd7" x="618.988235" y="205.127379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_14">
+    <path d="M 279.105882 257.112 
+L 279.105882 173.359 
+" clip-path="url(#pffd33b0d34)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="165.811765" y="223.757124" transform="rotate(-0 165.811765 223.757124)">H1</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="211.129412" y="207.663379" transform="rotate(-0 211.129412 207.663379)">✓</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="392.4" y="252.637469" transform="rotate(-0 392.4 252.637469)">H2</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="437.717647" y="236.543724" transform="rotate(-0 437.717647 236.543724)">✓</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="618.988235" y="223.757124" transform="rotate(-0 618.988235 223.757124)">H3</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="279.105882" y="179.135069" transform="rotate(-0 279.105882 179.135069)">submitted: val R² 0.5228, AUROC 0.95</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="732.282353" y="179.135069" transform="rotate(-0 732.282353 179.135069)">submitted: val R² 0.5228, AUROC 0.95</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="167.359" transform="rotate(-0 7.2 167.359)">particles · structured-0.4 · gpt-6-luna · 3 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="line2d_15">
+    <path d="M 107.066667 314.180379 
+L 249.733333 343.060724 
+" clip-path="url(#p327f91f125)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 107.066667 314.180379 
+L 392.4 343.060724 
+" clip-path="url(#p327f91f125)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 249.733333 343.060724 
+L 392.4 343.060724 
+" clip-path="url(#p327f91f125)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 107.066667 314.180379 
+L 535.066667 314.180379 
+" clip-path="url(#p327f91f125)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 535.066667 314.180379 
+L 677.733333 314.180379 
+" clip-path="url(#p327f91f125)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_20">
+    <g clip-path="url(#p327f91f125)">
+     <use xlink:href="#m6c01a7bbd7" x="107.066667" y="314.180379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_21">
+    <g clip-path="url(#p327f91f125)">
+     <use xlink:href="#m6c01a7bbd7" x="249.733333" y="343.060724" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_22">
+    <g clip-path="url(#p327f91f125)">
+     <use xlink:href="#m6c01a7bbd7" x="392.4" y="343.060724" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <g clip-path="url(#p327f91f125)">
+     <use xlink:href="#m6c01a7bbd7" x="535.066667" y="314.180379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <g clip-path="url(#p327f91f125)">
+     <use xlink:href="#m61bdfca81b" x="677.733333" y="314.180379" style="fill: #ffffff; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <path d="M 463.733333 366.165 
+L 463.733333 282.412 
+" clip-path="url(#p327f91f125)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="107.066667" y="332.810124" transform="rotate(-0 107.066667 332.810124)">H1</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="249.733333" y="361.690469" transform="rotate(-0 249.733333 361.690469)">H2</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="278.266667" y="345.596724" transform="rotate(-0 278.266667 345.596724)">✓</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="392.4" y="361.690469" transform="rotate(-0 392.4 361.690469)">H3</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="420.933333" y="345.596724" transform="rotate(-0 420.933333 345.596724)">✓</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="535.066667" y="332.810124" transform="rotate(-0 535.066667 332.810124)">H4</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="563.6" y="316.716379" transform="rotate(-0 563.6 316.716379)">✓</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="677.733333" y="332.810124" transform="rotate(-0 677.733333 332.810124)">H5</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="706.266667" y="316.716379" transform="rotate(-0 706.266667 316.716379)">×</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="463.733333" y="288.188069" transform="rotate(-0 463.733333 288.188069)">submitted: val R² 0.375, AUROC 0.89</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="749.066667" y="288.188069" transform="rotate(-0 749.066667 288.188069)">submitted: val R² 0.588, AUROC 0.82</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="276.412" transform="rotate(-0 7.2 276.412)">grid · structured-0.4 · gpt-6-luna · 5 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="line2d_26">
+    <path d="M 165.811765 423.233379 
+L 392.4 452.113724 
+" clip-path="url(#p21df02e0a8)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_27">
+    <g clip-path="url(#p21df02e0a8)">
+     <use xlink:href="#m6c01a7bbd7" x="165.811765" y="423.233379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_28">
+    <g clip-path="url(#p21df02e0a8)">
+     <use xlink:href="#m6c01a7bbd7" x="392.4" y="452.113724" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_29">
+    <g clip-path="url(#p21df02e0a8)">
+     <use xlink:href="#m6c01a7bbd7" x="618.988235" y="423.233379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_30">
+    <path d="M 505.694118 475.218 
+L 505.694118 391.465 
+" clip-path="url(#p21df02e0a8)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="165.811765" y="441.863124" transform="rotate(-0 165.811765 441.863124)">H1</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="392.4" y="470.743469" transform="rotate(-0 392.4 470.743469)">H2</text>
+   </g>
+   <g id="text_34">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="437.717647" y="454.649724" transform="rotate(-0 437.717647 454.649724)">×</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="618.988235" y="441.863124" transform="rotate(-0 618.988235 441.863124)">H3</text>
+   </g>
+   <g id="text_36">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="664.305882" y="425.769379" transform="rotate(-0 664.305882 425.769379)">✓</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="732.282353" y="397.241069" transform="rotate(-0 732.282353 397.241069)">submitted: val R² 0.5873, AUROC 1.00</text>
+   </g>
+   <g id="text_38">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="385.465" transform="rotate(-0 7.2 385.465)">grid · structured-0.4 · gpt-6-luna · 3 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_5">
+   <g id="line2d_31">
+    <path d="M 304.854545 532.286379 
+L 479.945455 532.286379 
+" clip-path="url(#pa26aaecc11)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 304.854545 532.286379 
+L 655.036364 561.166724 
+" clip-path="url(#pa26aaecc11)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_33">
+    <defs>
+     <path id="mcf148ea840" d="M 0 5.5 
+C 1.458617 5.5 2.857689 4.920485 3.889087 3.889087 
+C 4.920485 2.857689 5.5 1.458617 5.5 0 
+C 5.5 -1.458617 4.920485 -2.857689 3.889087 -3.889087 
+C 2.857689 -4.920485 1.458617 -5.5 0 -5.5 
+C -1.458617 -5.5 -2.857689 -4.920485 -3.889087 -3.889087 
+C -4.920485 -2.857689 -5.5 -1.458617 -5.5 0 
+C -5.5 1.458617 -4.920485 2.857689 -3.889087 3.889087 
+C -2.857689 4.920485 -1.458617 5.5 0 5.5 
+z
+" style="stroke: #1d211f; stroke-width: 0.9"/>
+    </defs>
+    <g clip-path="url(#pa26aaecc11)">
+     <use xlink:href="#mcf148ea840" x="129.763636" y="532.286379" style="fill: #a7b8a0; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_34">
+    <g clip-path="url(#pa26aaecc11)">
+     <use xlink:href="#m6c01a7bbd7" x="304.854545" y="532.286379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_35">
+    <g clip-path="url(#pa26aaecc11)">
+     <use xlink:href="#mcf148ea840" x="479.945455" y="532.286379" style="fill: #a7b8a0; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_36">
+    <g clip-path="url(#pa26aaecc11)">
+     <use xlink:href="#m6c01a7bbd7" x="655.036364" y="561.166724" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_37">
+    <path d="M 392.4 584.271 
+L 392.4 500.518 
+" clip-path="url(#pa26aaecc11)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="129.763636" y="550.916124" transform="rotate(-0 129.763636 550.916124)">H1</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="304.854545" y="550.916124" transform="rotate(-0 304.854545 550.916124)">H2</text>
+   </g>
+   <g id="text_41">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="339.872727" y="534.822379" transform="rotate(-0 339.872727 534.822379)">✓</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="479.945455" y="550.916124" transform="rotate(-0 479.945455 550.916124)">H3</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="655.036364" y="579.796469" transform="rotate(-0 655.036364 579.796469)">H4</text>
+   </g>
+   <g id="text_44">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="690.054545" y="563.702724" transform="rotate(-0 690.054545 563.702724)">✓</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="392.4" y="506.294069" transform="rotate(-0 392.4 506.294069)">submitted: val R² 0.0971, AUROC 0.98</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="742.581818" y="506.294069" transform="rotate(-0 742.581818 506.294069)">submitted: val R² 0.0971, AUROC 0.98</text>
+   </g>
+   <g id="text_47">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="494.518" transform="rotate(-0 7.2 494.518)">ev · structured-0.4 · gpt-6-luna · 4 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_6">
+   <g id="line2d_38">
+    <path d="M 392.4 641.339379 
+L 618.988235 670.219724 
+" clip-path="url(#pbf25233cc8)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_39">
+    <g clip-path="url(#pbf25233cc8)">
+     <use xlink:href="#m6c01a7bbd7" x="165.811765" y="641.339379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_40">
+    <g clip-path="url(#pbf25233cc8)">
+     <use xlink:href="#mcf148ea840" x="392.4" y="641.339379" style="fill: #a7b8a0; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_41">
+    <g clip-path="url(#pbf25233cc8)">
+     <use xlink:href="#m6c01a7bbd7" x="618.988235" y="670.219724" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_42">
+    <path d="M 505.694118 693.324 
+L 505.694118 609.571 
+" clip-path="url(#pbf25233cc8)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="165.811765" y="659.969124" transform="rotate(-0 165.811765 659.969124)">H1</text>
+   </g>
+   <g id="text_49">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="211.129412" y="643.875379" transform="rotate(-0 211.129412 643.875379)">✓</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="392.4" y="659.969124" transform="rotate(-0 392.4 659.969124)">H2</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="618.988235" y="688.849469" transform="rotate(-0 618.988235 688.849469)">H3</text>
+   </g>
+   <g id="text_52">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="664.305882" y="672.755724" transform="rotate(-0 664.305882 672.755724)">✓</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="505.694118" y="615.347069" transform="rotate(-0 505.694118 615.347069)">submitted: val R² 0.0971, AUROC 0.44</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="732.282353" y="615.347069" transform="rotate(-0 732.282353 615.347069)">submitted: val R² 0.097, AUROC 0.44</text>
+   </g>
+   <g id="text_55">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="603.571" transform="rotate(-0 7.2 603.571)">ev · structured-0.4 · gpt-6-luna · 3 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_7">
+   <g id="line2d_43">
+    <path d="M 165.811765 750.392379 
+L 618.988235 779.272724 
+" clip-path="url(#p2009fdc9ae)" style="fill: none; stroke: #6c7062; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_44">
+    <g clip-path="url(#p2009fdc9ae)">
+     <use xlink:href="#m6c01a7bbd7" x="165.811765" y="750.392379" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_45">
+    <g clip-path="url(#p2009fdc9ae)">
+     <use xlink:href="#m61bdfca81b" x="392.4" y="750.392379" style="fill: #ffffff; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_46">
+    <g clip-path="url(#p2009fdc9ae)">
+     <use xlink:href="#m6c01a7bbd7" x="618.988235" y="779.272724" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_47">
+    <path d="M 505.694118 802.377 
+L 505.694118 718.624 
+" clip-path="url(#p2009fdc9ae)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="165.811765" y="769.022124" transform="rotate(-0 165.811765 769.022124)">H1</text>
+   </g>
+   <g id="text_57">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="211.129412" y="752.928379" transform="rotate(-0 211.129412 752.928379)">✓</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="392.4" y="769.022124" transform="rotate(-0 392.4 769.022124)">H2</text>
+   </g>
+   <g id="text_59">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="437.717647" y="752.928379" transform="rotate(-0 437.717647 752.928379)">×</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="618.988235" y="797.902469" transform="rotate(-0 618.988235 797.902469)">H3</text>
+   </g>
+   <g id="text_61">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="664.305882" y="781.808724" transform="rotate(-0 664.305882 781.808724)">✓</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="505.694118" y="724.400069" transform="rotate(-0 505.694118 724.400069)">submitted: val R² -0.872, AUROC 0.62</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="732.282353" y="724.400069" transform="rotate(-0 732.282353 724.400069)">submitted: val R² 0.0261, AUROC 0.49</text>
+   </g>
+   <g id="text_64">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="712.624" transform="rotate(-0 7.2 712.624)">biology · structured-0.4 · gpt-6-luna · 3 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_8">
+   <g id="line2d_48">
+    <path d="M 165.811765 876.165579 
+L 392.4 876.165579 
+" clip-path="url(#p105977abb9)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_49">
+    <g clip-path="url(#p105977abb9)">
+     <use xlink:href="#m61bdfca81b" x="165.811765" y="876.165579" style="fill: #ffffff; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_50">
+    <g clip-path="url(#p105977abb9)">
+     <use xlink:href="#m61bdfca81b" x="392.4" y="876.165579" style="fill: #ffffff; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_51">
+    <g clip-path="url(#p105977abb9)">
+     <use xlink:href="#m6c01a7bbd7" x="618.988235" y="876.165579" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_52">
+    <path d="M 505.694118 911.43 
+L 505.694118 827.677 
+" clip-path="url(#p105977abb9)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="165.811765" y="901.1794" transform="rotate(-0 165.811765 901.1794)">H1</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="392.4" y="901.1794" transform="rotate(-0 392.4 901.1794)">H2</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="618.988235" y="901.1794" transform="rotate(-0 618.988235 901.1794)">H3</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="732.282353" y="836.493105" transform="rotate(-0 732.282353 836.493105)">submitted: val R² 0.0261, AUROC 0.47</text>
+   </g>
+   <g id="text_69">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="821.677" transform="rotate(-0 7.2 821.677)">biology · structured-0.4 · gpt-6-luna · 3 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_9">
+   <g id="line2d_53">
+    <path d="M 231.9 985.218579 
+L 552.9 985.218579 
+" clip-path="url(#p457e53d69b)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_54">
+    <g clip-path="url(#p457e53d69b)">
+     <use xlink:href="#m6c01a7bbd7" x="231.9" y="985.218579" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_55">
+    <g clip-path="url(#p457e53d69b)">
+     <use xlink:href="#m61bdfca81b" x="552.9" y="985.218579" style="fill: #ffffff; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="231.9" y="1010.2324" transform="rotate(-0 231.9 1010.2324)">H1</text>
+   </g>
+   <g id="text_71">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="296.1" y="987.754579" transform="rotate(-0 296.1 987.754579)">✓</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="552.9" y="1010.2324" transform="rotate(-0 552.9 1010.2324)">H2</text>
+   </g>
+   <g id="text_73">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d211f" x="617.1" y="987.754579" transform="rotate(-0 617.1 987.754579)">×</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="713.4" y="945.546105" transform="rotate(-0 713.4 945.546105)">submitted: val R² 0.0921, AUROC 0.83</text>
+   </g>
+   <g id="text_75">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="930.73" transform="rotate(-0 7.2 930.73)">climate · structured-0.4 · gpt-6-luna · 2 hypotheses</text>
+   </g>
+  </g>
+  <g id="axes_10">
+   <g id="line2d_56">
+    <path d="M 231.9 1094.271579 
+L 552.9 1094.271579 
+" clip-path="url(#pc0e944164e)" style="fill: none; stroke-dasharray: 1.6,1.6; stroke-dashoffset: 0; stroke: #a7b8a0; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_57">
+    <g clip-path="url(#pc0e944164e)">
+     <use xlink:href="#m6c01a7bbd7" x="231.9" y="1094.271579" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_58">
+    <g clip-path="url(#pc0e944164e)">
+     <use xlink:href="#m6c01a7bbd7" x="552.9" y="1094.271579" style="fill: #1d211f; stroke: #1d211f; stroke-width: 0.9"/>
+    </g>
+   </g>
+   <g id="line2d_59">
+    <path d="M 392.4 1129.536 
+L 392.4 1045.783 
+" clip-path="url(#pc0e944164e)" style="fill: none; stroke: #e1e6dc; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="231.9" y="1119.2854" transform="rotate(-0 231.9 1119.2854)">H1</text>
+   </g>
+   <g id="text_77">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="296.1" y="1096.807579" transform="rotate(-0 296.1 1096.807579)">✓</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #6c7062" x="552.9" y="1119.2854" transform="rotate(-0 552.9 1119.2854)">H2</text>
+   </g>
+   <g id="text_79">
+    <text style="font-weight: 600; font-size: 8px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2e6b27" x="617.1" y="1096.807579" transform="rotate(-0 617.1 1096.807579)">✓</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="392.4" y="1054.599105" transform="rotate(-0 392.4 1054.599105)">submitted: val R² 0.1064, AUROC 0.61</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 6.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666c3a" x="713.4" y="1054.599105" transform="rotate(-0 713.4 1054.599105)">submitted: val R² 0.1064, AUROC 0.78</text>
+   </g>
+   <g id="text_82">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="7.2" y="1039.783" transform="rotate(-0 7.2 1039.783)">climate · structured-0.4 · gpt-6-luna · 2 hypotheses</text>
+   </g>
+  </g>
+  <g id="text_83">
+   <text style="font-weight: 600; font-size: 9px; font-family: 'Avenir Next', 'Nunito Sans', 'Figtree', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1d4a32" x="4.32" y="13.32" transform="rotate(-0 4.32 13.32)">c009-gen3: the path through the hypothesis tree (filled: supported; open: refuted; grey: inconclusive or never tested; ✓ / ×: its edge claims true or not; rule: episode 2 starts)</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe35298abb2">
+   <rect x="7.2" y="64.306" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="pffd33b0d34">
+   <rect x="7.2" y="173.359" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="p327f91f125">
+   <rect x="7.2" y="282.412" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="p21df02e0a8">
+   <rect x="7.2" y="391.465" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="pa26aaecc11">
+   <rect x="7.2" y="500.518" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="pbf25233cc8">
+   <rect x="7.2" y="609.571" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="p2009fdc9ae">
+   <rect x="7.2" y="718.624" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="p105977abb9">
+   <rect x="7.2" y="827.677" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="p457e53d69b">
+   <rect x="7.2" y="936.73" width="770.4" height="83.753"/>
+  </clipPath>
+  <clipPath id="pc0e944164e">
+   <rect x="7.2" y="1045.783" width="770.4" height="83.753"/>
+  </clipPath>
+ </defs>
+</svg>

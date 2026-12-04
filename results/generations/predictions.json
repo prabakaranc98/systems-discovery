@@ -1,0 +1,9 @@
+[
+ {"generation": 1, "change": "separate existence from prediction; never refute existence on a predictive threshold", "metric": "refuted claims false", "direction": "up", "before": 0.23, "after": 0.94, "outcome": "held", "scored_by": "Claude, from GENERATIONS.md"},
+ {"generation": 1, "change": "coverage ledger; episode 2 for unexamined branches", "metric": "roots per study", "direction": "up", "before": 3.5, "after": 4.3, "outcome": "held", "scored_by": "Claude"},
+ {"generation": 1, "change": "check as a gate before submitting", "metric": "causal check, training", "direction": "up", "before": 0.44, "after": 0.06, "outcome": "failed", "scored_by": "Claude"},
+ {"generation": 2, "change": "reproducible-recording workflow", "metric": "reproducibility refusals", "direction": "down", "before": 27, "after": 3, "outcome": "held", "scored_by": "Claude"},
+ {"generation": 2, "change": "typed pair-status ledger; group tests do not settle pairs", "metric": "supported claims true", "direction": "up", "before": 0.72, "after": 0.67, "outcome": "failed", "scored_by": "Claude"},
+ {"generation": 2, "change": "staged evidence plan; at least two branches", "metric": "roots per study", "direction": "up", "before": 4.3, "after": 3.6, "outcome": "failed", "scored_by": "Claude"},
+ {"generation": 2, "change": "check as a design loop", "metric": "causal check, training", "direction": "up", "before": 0.06, "after": 0.32, "outcome": "partly (below gen-0's 0.44)", "scored_by": "Claude"}
+]

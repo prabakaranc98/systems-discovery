@@ -1,0 +1,16 @@
+# C007 (E010): generation 3 of the meta-loop (holistic analyst; parent chosen from the archive: gen-1). Discovery: gpt-6-luna, protocol 0.4, with the system prompt the gpt-6-sol
+# analyst wrote from gen-0's evidence (C005): results/generations/gen-3/prompt.md. Fresh playbooks.
+[campaign]
+name = "c009-gen3"
+systems = ["particles", "grid", "ev", "biology", "climate"]
+protocols = ["structured-0.4"]
+replicates = 2
+episodes = 2
+submissions = 2
+budget_per_study = 0.30
+budget_total = 3.00
+workers = 10
+experiment = "E010"
+playbook = "none"
+prompt = "results/generations/gen-3/prompt.md"
+generation = 3

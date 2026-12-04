@@ -1,0 +1,169 @@
+{
+ "run_id": "20261204-150039-study-particles-structured-0.4-87369-c009-gen3-r0",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 19,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 8,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 13,
+    "reproduced_share": 0.77,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "screen_cross.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.9,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "confirm_pair.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_self_v4.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_self_x4.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 2,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 1,
+  "test_records_accepted": 5,
+  "refusals": {
+   "script missing or not in the workspace": 2
+  },
+  "supported_claims": 21,
+  "supported_claims_correct": 15,
+  "refuted_claims": 1,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Every own-velocity input v_i(t) provides a useful conditional one-step prediction of the p",
+    "criterion": "minimum over i of held-out R\u00b2(augmented) > 0.05",
+    "tests": [
+     "0.9995189109368885 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Screening claim: at least one off-diagonal position x_j is a useful conditional predictor ",
+    "criterion": "maximum across 12 pairs of \u0394 in-sample R > 0.001",
+    "tests": [
+     "0.017528029256312805 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "10/16"
+   },
+   {
+    "id": "H3",
+    "parent": "H2",
+    "rival": null,
+    "claim": "x3(t) provides useful conditional prediction of \u0394v4(t) beyond all other seven state variab",
+    "criterion": "R\u00b2 increment on recording 2 for \u0394v4 afte > 0.001",
+    "tests": [
+     "0.000730481 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": "H3",
+    "claim": "v4(t) provides useful conditional one-step prediction of \u0394v4(t) beyond the other seven cur",
+    "criterion": "recording-2 R\u00b2 increment for \u0394v4 when ad > 0.001",
+    "tests": [
+     "0.013962771 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": "H3",
+    "claim": "x4(t) provides useful conditional one-step prediction of \u0394v4(t) beyond the other seven cur",
+    "criterion": "recording-2 R\u00b2 increment for \u0394v4 when ad > 0.001",
+    "tests": [
+     "0.044820555 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

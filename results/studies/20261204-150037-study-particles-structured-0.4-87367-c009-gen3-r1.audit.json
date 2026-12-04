@@ -1,0 +1,145 @@
+{
+ "run_id": "20261204-150037-study-particles-structured-0.4-87367-c009-gen3-r1",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 22,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.045
+ },
+ "scripts": 7,
+ "exploratory_scripts": 5,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 2,
+  "hypotheses": 3,
+  "tested": 3,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 29,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "O2",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 0.86,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "confirm_x2_v1.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "replicate_h1_rec0.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_relative_sine.py",
+    "exit": 0,
+    "recorded_numbers": 8,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "O3",
+    "program": "audit_candidate.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 3,
+  "preregistered": 3,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 3,
+  "refusals": {
+   "script missing or not in the workspace": 1
+  },
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "In recording 2, x2 has a positive conditional predictive association with next-step accele",
+    "criterion": "2.5th percentile of moving-block bootstr > 0",
+    "tests": [
+     "0.18940864 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": "H1",
+    "rival": null,
+    "claim": "In recording 0, the coefficient of x2 in the linear conditional model for \u0394v1/0.05 on all ",
+    "criterion": "one-sided 95% moving-block bootstrap low > 0",
+    "tests": [
+     "0.17179501 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Pairwise relative-position sine features add out-of-recording predictive information for a",
+    "criterion": "pooled leave-one-recording-out relative  > 0",
+    "tests": [
+     "0.00030545 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

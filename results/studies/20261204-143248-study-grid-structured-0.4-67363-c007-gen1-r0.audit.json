@@ -1,0 +1,92 @@
+{
+ "run_id": "20261204-143248-study-grid-structured-0.4-67363-c007-gen1-r0",
+ "system": "grid",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 21,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.143
+ },
+ "scripts": 4,
+ "exploratory_scripts": 1,
+ "data_hygiene": {
+  "fits_on_validation_only": [
+   "test_h1.py"
+  ],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 2,
+  "tested": 0,
+  "never_tested": 2,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 1,
+  "reproduced": 0,
+  "rate": 0.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "data_report.py",
+    "exit": 0,
+    "recorded_numbers": 0,
+    "reproduced_share": null,
+    "reproduced": false
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 2,
+  "preregistered": 2,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 0,
+   "refuted": 0,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 0,
+  "supported_naming_a_specific_threat": 0,
+  "supported_tests": 0,
+  "test_records_refused": 13,
+  "test_records_accepted": 0,
+  "refusals": {
+   "existence test without error control": 1,
+   "numbers did not reproduce": 13
+  },
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.306,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Every listed frequency-to-phase edge is a direct conditional effect: w1 and the local bus ",
+    "criterion": "maximum two-sided normal-reference HAC p < 0.00625",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "At least one relative phase coordinate phi2..phi5 has a nonzero direct conditional linear-",
+    "criterion": "minimum two-sided normal-reference HAC p < 0.0025",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   }
+  ]
+ }
+}

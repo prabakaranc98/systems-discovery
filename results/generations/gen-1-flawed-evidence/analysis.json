@@ -1,0 +1,62 @@
+{
+ "generation": 1,
+ "parent_prompt": "prompts/study_structured_0.4.md",
+ "evidence_from": "c005-v04-luna",
+ "model": "gpt-6-sol",
+ "spent_usd": 0.04394,
+ "tokens_in": 5975,
+ "tokens_out": 3199,
+ "seconds": 28.1,
+ "prompt_problems": [],
+ "prompt": "results/generations/gen-1/prompt.md",
+ "proposal": {
+  "diagnosis": [
+   {
+    "failure": "Prediction tests were used to decide causal existence and absence.",
+    "evidence": "Particles r1 H2 refuted cross-particle influence because held-out R\u00b2 gain was 0.004111 rather than >0.03, although 6/12 asserted edges were true; H3 then supported six neighboring effects. Particles r0 H3 similarly refuted a predictive-gain claim at 0.004569 rather than >0.01, while H6 supported a related existence claim. Biology r0 tested five prediction hypotheses and no graph-edge existence hypotheses.",
+    "cause": "The protocol says not to refute existence on a prediction threshold, but also says to mark any failed criterion refuted. The agent did not consistently distinguish 'this model improves prediction enough' from 'this effect exists,' or reserve separate tests for absence."
+   },
+   {
+    "failure": "Some recorded statistics and decisions did not match their stated meanings.",
+    "evidence": "Particles r0 H6 calls its statistic a HAC p-value, reports 1.008348 and marks it supported under <0.01. Grid r1 H3 calls its statistic a maximum p-value, reports 2.888280 and marks it supported under <0.005. Particles r0 H7 describes an R\u00b2 gain, reports 9.703079 and marks it refuted under >0.0001. Grid r1 also had a test-script reproduction refusal.",
+    "cause": "A reproducible printed number is not necessarily the pre-registered statistic. The agent lacked an explicit audit of statistic identity, range, inequality and verdict before recording a test. The evidence does not establish which reported numbers were intended."
+   },
+   {
+    "failure": "Selected structures received insufficient independent verification, while hypothesis trees remained shallow.",
+    "evidence": "Grid r1 H3 supported a topology chosen by a prior screen, but H4 subsequently refuted the claim that every selected link had a nonzero effect; its graph AUROC was 0.599. Trees across the pack had maximum depths of one or two. Biology r1 spent six hypotheses on predictive variants, with graph AUROC 0.47 and causal check -0.184.",
+    "cause": "The agent repeatedly tuned or compared models without reserving distinct recordings or a second method for confirming selected edges. Episode two often continued prediction refinements rather than auditing uncertain graph pairs and earlier claims."
+   },
+   {
+    "failure": "Good one-step prediction or graph ranking did not reliably yield consequential dynamics.",
+    "evidence": "Particles r0 and r1 achieved graph AUROC 1.0, but causal checks were 0.303 and 0.304, near the supplied VAR(1) reference of 0.30; their equation-term precisions were 0.45 and 0.64. Grid r0 had causal check 0.998, but the supplied VAR(1) reference is already 0.99. Grid r1 made no check call. Biology r1's causal check was -0.184.",
+    "cause": "Rollout, pushed-state behavior and equation terms were not consistently treated as separate claims requiring checks against simple baselines. The current instruction to use `check` is advisory, and a high absolute check value can obscure a strong baseline."
+   }
+  ],
+  "changes": [
+   {
+    "kind": "prompt",
+    "change": "Require each hypothesis to specify exactly what its criterion decides. A failed prediction or magnitude threshold decides only that claim. Treat failure to reject an existence null as inconclusive about absence; claim absence only with a pre-registered equivalence bound or another adequately powered test of a stated smallest meaningful effect.",
+    "why": "This prevents small but real effects from being converted into false negative edge claims.",
+    "predicted_effect": "Fewer incorrectly refuted true edges; more existence/absence decisions supported by tests appropriate to those decisions."
+   },
+   {
+    "kind": "rule",
+    "change": "Before accepting a test, require the script to print a uniquely labelled value for the registered statistic. Reject nonfinite values, p-values outside [0,1], verdicts inconsistent with the numeric criterion, and tests whose labelled statistic is not the registered one. This requires harness code and approval.",
+    "why": "Several accepted records contain numbers incompatible with their stated statistic or verdict; rerunning a script alone cannot catch that.",
+    "predicted_effect": "Near-zero accepted impossible p-values and arithmetic verdict contradictions; fewer spurious decided claims."
+   },
+   {
+    "kind": "prompt",
+    "change": "Make the two episodes complementary: broadly screen candidate drivers and functional forms in episode one; in episode two, prioritize independent confirmation of selected edges, tests of plausible alternatives and unchecked pairs. Separate discovery data from confirmation by recording or by a second method, and correct for multiple candidate tests.",
+    "why": "The observed work repeatedly revisited predictive variants while leaving structure unexamined or confirming it on selection data.",
+    "predicted_effect": "More distinct structural branches examined and a higher fraction of decided edge claims replicated or checked on unseen data."
+   },
+   {
+    "kind": "prompt",
+    "change": "Require a pre-submission consequence audit: run `check`, inspect multi-step rollout and pushed-state behavior against a simple baseline, and reconcile material failures with the graph, equations and model. Describe observationally inferred edges as conditional evidence rather than proven interventions.",
+    "why": "One-step performance and graph ranking alone did not demonstrate stable or intervention-like dynamics.",
+    "predicted_effect": "Fewer submissions with avoidable rollout or stability failures, and clearer separation of supported dynamics from provisional predictions."
+   }
+  ]
+ }
+}
