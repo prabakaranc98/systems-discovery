@@ -1,0 +1,134 @@
+{
+ "particles": {
+  "granger_auroc": 0.9880952380952381,
+  "sindy_graph_auroc": 1.0,
+  "sindy_terms": {
+   "precision": 0.5277777777777778,
+   "recall": 0.8636363636363636,
+   "terms_found": 36,
+   "terms_true": 22,
+   "median_rel_error": 0.037705826973133405
+  },
+  "one_step_r2": {
+   "sindy": 0.2833138533252686,
+   "var1": 0.0952833464178714
+  }
+ },
+ "grid": {
+  "granger_auroc": 1.0,
+  "sindy_graph_auroc": 0.9127272727272727,
+  "sindy_terms": {
+   "precision": 0.42592592592592593,
+   "recall": 0.7666666666666667,
+   "terms_found": 54,
+   "terms_true": 30,
+   "median_rel_error": 0.051117102466415654
+  },
+  "one_step_r2": {
+   "sindy": 0.2814795281144531,
+   "var1": 0.3000651913540109
+  }
+ },
+ "ev": {
+  "granger_auroc_physics_labeled": 0.7083333333333334,
+  "granger_top_edges": [
+   [
+    "current_a",
+    "voltage_v",
+    5170.3,
+    "expected"
+   ],
+   [
+    "soc_pct",
+    "voltage_v",
+    4954.7,
+    "expected"
+   ],
+   [
+    "current_a",
+    "speed_kmh",
+    4562.9,
+    "expected"
+   ],
+   [
+    "speed_kmh",
+    "current_a",
+    1884.3,
+    "expected"
+   ],
+   [
+    "oat_c",
+    "voltage_v",
+    1196.1,
+    "unlabeled"
+   ],
+   [
+    "heater_w",
+    "voltage_v",
+    522.0,
+    "unlabeled"
+   ],
+   [
+    "voltage_v",
+    "speed_kmh",
+    353.2,
+    "unlabeled"
+   ],
+   [
+    "speed_kmh",
+    "voltage_v",
+    210.5,
+    "unlabeled"
+   ],
+   [
+    "ac_w",
+    "voltage_v",
+    171.8,
+    "unlabeled"
+   ],
+   [
+    "speed_kmh",
+    "soc_pct",
+    156.6,
+    "unlabeled"
+   ],
+   [
+    "heater_w",
+    "speed_kmh",
+    49.4,
+    "unlabeled"
+   ],
+   [
+    "speed_kmh",
+    "oat_c",
+    42.0,
+    "IMPOSSIBLE"
+   ]
+  ],
+  "physics": {
+   "charge_counting": {
+    "capacity_ah": 61.002796948345534,
+    "r2_heldout": 0.1765015167791918
+   },
+   "voltage": {
+    "resistance_ohm": 0.0954815689555657,
+    "volts_per_soc_pct": 0.33423413072076974,
+    "r2_heldout": 0.8027651893267285
+   },
+   "power": {
+    "coef": {
+     "1": -0.3804,
+     "v*a": -1.2266,
+     "v": -0.3331,
+     "v^3": -0.0002,
+     "heater_kw": -1.466,
+     "ac_kw": -1.0497
+    },
+    "r2_heldout": 0.6883246629961082
+   }
+  },
+  "one_step_r2": {
+   "var1": 0.0871390092757165
+  }
+ }
+}
