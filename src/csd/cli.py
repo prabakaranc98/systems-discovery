@@ -370,7 +370,7 @@ def main() -> None:
     sy.add_argument("--budget", type=float, default=0.30)
     sy.add_argument("--model")
     sy.add_argument("--exp")
-    sy.add_argument("--protocol", choices=["structured", "structured-0.4", "structured-0.2", "free"], default="structured",
+    sy.add_argument("--protocol", choices=["structured", "structured-0.5", "structured-0.4", "structured-0.2", "free"], default="structured",
                     help="structured = agent-study 0.3 (data report first, reproduce on record, cite supported only); "
                          "structured-0.4 = 0.3 plus self-reference (state brief and agenda from the record), a truth-free "
                          "check tool, existence tests with error control; "

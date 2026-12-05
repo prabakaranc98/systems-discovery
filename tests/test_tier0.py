@@ -372,3 +372,47 @@ def test_metasearch_tracks_breadth_and_scores_named_measures():
     assert stat(st, "roots per study", ["a"]) == 2 and stat(st, "decided pairs per study", ["a"]) == 3
     assert stat(st, "causal check", ["a"]) is None          # not offered to the analyst on such systems
     assert set(TRACKED) >= {"roots per study", "never tested per study"}
+
+
+def test_v05_finish_before_branching_and_edge_refutation(tmp_path):
+    from csd.study import LabNotebook
+    ws, run = tmp_path / "ws", tmp_path / "run"
+    ws.mkdir(); run.mkdir()
+    lab = LabNotebook(ws, run, names=["x", "y", "z"], typed=True, max_open=2, edge_refutation=True)
+    (ws / "eda.py").write_text("print('T = 400')")
+    lab.record({"kind": "observation", "text": "T = 400", "program": "eda.py"}, 1)
+    h = {"kind": "hypothesis", "claim": "x drives y", "prediction": "gain > 0.01", "test_plan": "fit",
+         "statistic": "R2 gain", "op": ">", "threshold": 0.01, "test_type": "prediction",
+         "about": [{"source": "x", "target": "y", "present": True}]}
+    assert lab.record(h, 1) == "Recorded H1." and lab.record(dict(h, claim="z drives y"), 1) == "Recorded H2."
+    assert "finish before branching" in lab.record(dict(h, claim="x drives z"), 1)
+    (ws / "t.py").write_text("print('gain = 0.004')")
+    refute = {"kind": "test", "hypothesis_id": "H1", "program": "t.py", "result": "gain = 0.004", "value": 0.004, "verdict": "refuted"}
+    assert "needs an existence test" in lab.record(refute, 1)            # a prediction-typed edge claim cannot be refuted
+    assert "now inconclusive" in lab.record(dict(refute, verdict="inconclusive"), 1)
+    assert lab.record(dict(h, claim="x drives z"), 1) == "Recorded H3."   # H1 closed: room to branch again
+
+
+def test_v05_study_records_both_choices(tmp_path):
+    import json as _json
+    from pathlib import Path as _P
+    from csd.study import run_study
+
+    class S:
+        chars = 0
+        def __init__(self):
+            self.turn = 0
+        def send(self, user=None, results=None):
+            self.turn += 1
+            return "t", [], 0.0, 1, 1
+
+    class L:
+        model = "scripted"
+        def session(self, system, tools):
+            return S()
+        def worst_case_cost(self, c):
+            return 0.0
+
+    s = run_study("chain3", _P(__file__).resolve().parents[1], L(), tmp_path, episodes=1, submissions=1, budget=1.0,
+                  max_steps=2, protocol="structured-0.5", update_playbook=False)
+    assert s["harness_version"] == "0.5.0" and s["selection_rule"] == "checks" and "chosen_r2" in s and "chosen_checks" in s

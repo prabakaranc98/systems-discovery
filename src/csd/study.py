@@ -96,8 +96,11 @@ class LabNotebook:
     """The structured protocol: observations, hypotheses (with predictions and test plans), tests
     (a program, its result and a verdict) and decisions, each with an id, in lab.jsonl."""
 
-    def __init__(self, ws: Path, run_dir: Path, strict: bool = True, names: list[str] | None = None, typed: bool = False):
+    def __init__(self, ws: Path, run_dir: Path, strict: bool = True, names: list[str] | None = None, typed: bool = False,
+                 max_open: int | None = None, edge_refutation: bool = False):
         self.ws, self.run_dir, self.entries, self.strict, self.names = ws, run_dir, [], strict, names
+        self.max_open = max_open                # 0.5 (#6): finish before branching
+        self.edge_refutation = edge_refutation  # 0.5 (#2): refuting an edge claim needs an existence test, whatever the label
         self.typed = typed  # 0.4: every hypothesis says what it tests; existence claims need error control
         self.refusals: list[dict] = []
         self.count = {"observation": 0, "hypothesis": 0, "test": 0, "decision": 0}
@@ -126,6 +129,11 @@ class LabNotebook:
             return "Protocol: record a data report (an observation with its script) before any hypothesis."
         if kind == "hypothesis" and not (args.get("claim") and args.get("prediction") and args.get("test_plan")):
             return "A hypothesis needs a claim, a measurable prediction and a test plan."
+        if kind == "hypothesis" and self.max_open:
+            open_ = [h["id"] for h in hyps.values() if h.get("status") == "open"]
+            if len(open_) >= self.max_open:
+                return (f"Protocol (finish before branching): {len(open_)} hypotheses are still untested ({', '.join(open_)}). "
+                        "Test one first; a test may close it as inconclusive.")
         if kind == "hypothesis":
             for k in ("parent", "rival"):
                 if args.get(k) and args[k] not in hyps:
@@ -148,6 +156,11 @@ class LabNotebook:
             if args.get("verdict") not in ("supported", "refuted", "inconclusive") or not args.get("result"):
                 return "A test needs a result and a verdict: supported, refuted or inconclusive."
             h = hyps[args["hypothesis_id"]]
+            if (self.edge_refutation and args.get("verdict") == "refuted" and h.get("test_type") != "existence"
+                    and any(e.get("present") for e in (h.get("about") or []))):
+                return ("Protocol: this refutation would mean the edges this hypothesis asserts are absent. Refuting an edge "
+                        "needs an existence test with error control, whatever the hypothesis type. Record it as inconclusive, "
+                        "or test existence in a new hypothesis.")
             if self.strict and "threshold" in h:
                 if not isinstance(args.get("value"), (int, float)):
                     return f"Protocol: give value, the computed {h['statistic']!r}, so the verdict can be checked against {h['op']} {h['threshold']}."
@@ -484,9 +497,11 @@ def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, 
     (run_dir / "submissions").mkdir(parents=True)
     (run_dir / "sessions").mkdir()
     var1_val = var1_r2(st.train, st.validation)
-    structured = protocol in ("structured", "structured-0.2", "structured-0.4")
-    v04 = protocol == "structured-0.4"
-    lab = LabNotebook(ws, run_dir, strict=(protocol in ("structured", "structured-0.4")), names=st.names, typed=v04)
+    structured = protocol in ("structured", "structured-0.2", "structured-0.4", "structured-0.5")
+    v04 = protocol in ("structured-0.4", "structured-0.5")      # 0.5 = 0.4 + the rules below + submission choice by checks
+    v05 = protocol == "structured-0.5"
+    lab = LabNotebook(ws, run_dir, strict=(protocol in ("structured", "structured-0.4", "structured-0.5")), names=st.names,
+                      typed=v04, max_open=2 if v05 else None, edge_refutation=v05)
     playbook = Path(root) / "results" / "playbooks" / f"{system}.md"
     if structured and refs:  # hand-written method cards: a method library, off by default (D-017)
         (ws / "refs").mkdir()
@@ -496,7 +511,7 @@ def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, 
     tools = ([TOOLS[0], RECORD_TOOL_04, CHECK_TOOL, SUBMIT_STRUCTURED] if v04 else
              [TOOLS[0], RECORD_TOOL if protocol == "structured" else RECORD_TOOL_02, SUBMIT_STRUCTURED] if structured else TOOLS)
     prompt_file = {"free": "study_system.md", "structured-0.2": "study_structured_0.2.md", "structured": "study_structured.md",
-                   "structured-0.4": "study_structured_0.4.md"}[protocol]
+                   "structured-0.4": "study_structured_0.4.md", "structured-0.5": "study_structured_0.5.md"}[protocol]
     system_prompt = (Path(prompt_path) if prompt_path else Path(root) / "prompts" / prompt_file).read_text().format(
         allowed_imports=", ".join(sorted(ALLOWED_IMPORTS - {"__future__", "typing"})), submissions=submissions)
     if not refs:  # no method cards in the workspace: drop the prompt's lines about them
@@ -619,7 +634,14 @@ def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, 
     for s in subs_all:
         s["truth"] = truth_scores(run_dir / "submissions" / f"s{s['id']:02d}", st) if s["val_r2"] is not None else {}
     valid = [s for s in subs_all if s["val_r2"] is not None]
-    chosen = max(valid, key=lambda s: s["val_r2"]) if valid else None
+    # truth-free checks of every valid submission (#5): stability under a push (training data) and number of terms
+    from .selection import choose, stability, terms
+    for s_ in valid:
+        d_ = run_dir / "submissions" / f"s{s_['id']:02d}"
+        s_["growth"] = stability((d_ / "model.py").read_text(), st)
+        s_["n_terms"] = terms(d_ / "equations.json")
+    by_r2, by_checks = choose(valid, "r2"), choose(valid, "checks")
+    chosen = by_checks if v05 else by_r2
     if structured and (ws / "playbook.md").exists():
         hist = Path(root) / "results" / "playbooks" / "history"
         hist.mkdir(parents=True, exist_ok=True)
@@ -631,11 +653,13 @@ def run_study(system: str, root: Path, llm: LLM, runs_dir: Path, episodes: int, 
                 "seconds": round(time.perf_counter() - t0), **(lab.summary() if structured else {})}
     (run_dir / "progress.json").write_text(json.dumps(progress, indent=1))
     summary = {"run_id": run_id, "kind": "study", "system": system, "experiment": experiment, "model": llm.model,
-               "harness": "agent-study", "harness_version": {"free": "0.1.1", "structured-0.2": "0.2.2", "structured": "0.3.2", "structured-0.4": "0.4.0"}[protocol],
+               "harness": "agent-study", "harness_version": {"free": "0.1.1", "structured-0.2": "0.2.2", "structured": "0.3.2", "structured-0.4": "0.4.0", "structured-0.5": "0.5.0"}[protocol],
                "protocol": protocol, "tag": tag, "playbook_mode": playbook_mode, "generation": generation, "refs": refs,
                "prompt": str(prompt_path) if prompt_path else f"prompts/{prompt_file}",
                "progress": progress, "lab": lab.entries, "refusals": lab.refusals, "harness_errors": harness_errors, "spent_usd": round(spent, 5), "stop": stop,
                "episodes": episodes, "submissions": subs_all, "chosen": chosen["id"] if chosen else None,
+               "chosen_r2": by_r2["id"] if by_r2 else None, "chosen_checks": by_checks["id"] if by_checks else None,
+               "selection_rule": "checks" if v05 else "r2",
                "reference": {"var1_validation_r2": var1_val}, "notes": (ws / "notes.md").read_text()[-4000:]}
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=float))
     return summary
