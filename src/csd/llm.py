@@ -23,10 +23,11 @@ class LLM:
     def __init__(self, prices: dict[str, tuple[float, float]], model: str | None = None, max_output_tokens: int = 8000):
         provider = os.environ.get("LLM_PROVIDER", "openai")
         if provider == "openrouter":
-            self.client = OpenAI(api_key=os.environ["OPENROUTER_API_KEY"],
+            self.client = OpenAI(api_key=os.environ["OPENROUTER_API_KEY"], timeout=120.0, max_retries=2,
                                  base_url=os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"))
         else:
-            self.client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+            # fail fast: a hung request once stalled every study in C010 for 20 minutes (default 600 s × retries)
+            self.client = OpenAI(api_key=os.environ["OPENAI_API_KEY"], timeout=120.0, max_retries=2)
         self.model = model or os.environ.get("PROPOSER_MODEL_FAST", "")
         if not self.model:
             raise ValueError("no model: pass --model or set PROPOSER_MODEL_FAST in .env")

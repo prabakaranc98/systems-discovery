@@ -1,0 +1,389 @@
+{
+ "run_id": "20261204-210641-study-common-cause-structured-0.5-15589-c010-v05-r1",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "E014",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.5.0",
+ "protocol": "structured-0.5",
+ "tag": "c010-v05-r1",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "prompts/study_structured_0.5.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.03996,
+  "seconds": 1559,
+  "observations": 1,
+  "hypotheses": 9,
+  "tests": 8,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 1,
+   "supported": 3,
+   "refuted": 5,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 rows each; validation 2 of 2500. All u1-u3 are dimensionless and complete (no missing). Train ranges: u1 [-2.992,2.498], u2 [-2.500,3.625], u3 [-1.061,1.277]; standard deviations 0.988, 0.991, 0.367. Validation ranges u1 [-2.662,3.589], u2 [-2.152,3.567], u3 [-1.411,1.208]. Lag-1 autocorrelations are high (.9954,.9953,.9670) and cross lagged correlations are substantial; changes have SD near .095 each. These correlations are not causal evidence given autocorrelation/common dynamics.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1 (its state contributes to the conditional expected instantaneous change in u1).",
+   "prediction": "In a cubic polynomial drift regression for \u0394u1/0.1 conditional on all three contemporaneous states, the joint HAC-robust test for terms containing u2 rejects their zero coefficients at p < 0.01.",
+   "test_plan": "Fit cubic polynomial OLS to within-recording one-step changes, calculate Newey-West covariance with lag 20 separately within each independent recording, and a joint Wald chi-square p-value for all monomials containing u2. This tests conditional association; residual confounding by hidden state remains possible.",
+   "statistic": "HAC joint Wald p-value for u2 terms in u1 drift",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "testedge.py",
+   "hypothesis_id": "H1",
+   "result": "Wald=30.3849, df=10, p=0.000740845, n=7497",
+   "value": 0.000740844643259344,
+   "alternatives": "High autocorrelation or shared state can create apparent lagged effects; this is instead a same-time conditional drift regression with Newey-West lag-20 covariance and separate recording boundaries, reducing serial-dependence false positives. A hidden unobserved driver could still explain the conditional dependence, so graph direction is not identified conclusively from this test alone.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2, beyond the contemporaneous effects of u2 and u3.",
+   "prediction": "The conditional cubic drift regression for \u0394u2/0.1 has a HAC joint p-value below 0.01 for polynomial terms containing u1.",
+   "test_plan": "Use a target/source-specific version of the cubic polynomial regression and lag-20 within-recording Newey-West joint Wald test, testing all terms containing u1.",
+   "statistic": "HAC joint Wald p-value for u1 terms in u2 drift",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_u1_u2.py",
+   "hypothesis_id": "H2",
+   "result": "Wald=103.301, df=10, p=1.18830e-17, n=7497",
+   "value": 1.1883040750911672e-17,
+   "alternatives": "Serially correlated noise or a shared unobserved driver may produce association; the joint conditional cubic regression with recording-separated HAC covariance mitigates serial dependence and controls the other observed states, but it cannot exclude latent confounding.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u1 conditional on u1 and u2.",
+   "prediction": "A cubic conditional drift regression finds the u3-term group nonzero for u1 at HAC p < 0.01.",
+   "test_plan": "Joint Wald test of all cubic monomials containing u3 with lag-20 within-recording Newey-West covariance.",
+   "statistic": "HAC joint Wald p-value for u3 terms in u1 drift",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_u3_u1.py",
+   "hypothesis_id": "H3",
+   "result": "Wald=19.6190, df=10, p=0.0330698, n=7497",
+   "value": 0.033069789393621415,
+   "alternatives": "HAC covariance handles serial dependence approximately but does not rule out hidden common causes; failure to meet 0.01 is not evidence of no edge, especially with only three recordings and a 10-df test.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u3 conditional on u1 and u3.",
+   "prediction": "A cubic conditional drift regression finds the u2-term group nonzero for u3 at HAC p < 0.01.",
+   "test_plan": "Joint Wald test of all cubic monomials containing u2 with lag-20 within-recording Newey-West covariance.",
+   "statistic": "HAC joint Wald p-value for u2 terms in u3 drift",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_u2_u3.py",
+   "hypothesis_id": "H4",
+   "result": "Wald=49.4706, df=10, p=3.33910e-07, n=7497",
+   "value": 3.3391023737451796e-07,
+   "alternatives": "The conditional polynomial test and HAC covariance reduce confounding by observed states and serial correlation, but an unobserved common driver can still explain this association.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u3 conditional on u2 and u3.",
+   "prediction": "A cubic conditional drift regression finds the u1-term group nonzero for u3 at HAC p < 0.01.",
+   "test_plan": "Joint Wald test of all cubic monomials containing u1 with lag-20 within-recording Newey-West covariance.",
+   "statistic": "HAC joint Wald p-value for u1 terms in u3 drift",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_u1_u3.py",
+   "hypothesis_id": "H5",
+   "result": "Wald=16.7135, df=10, p=0.0809492, n=7497",
+   "value": 0.08094919451846945,
+   "alternatives": "HAC accounts approximately for serial dependence, but unobserved common causes remain possible. This non-significant result does not establish absence of an edge; the test has limited power for a 10-parameter group.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u2 conditional on the contemporaneous observed states u1 and u2.",
+   "prediction": "In a cubic conditional-drift model for du2/dt, the joint HAC Wald test of all terms containing u3 will have p < 0.01.",
+   "test_plan": "Fit a cubic polynomial to one-step du2/dt using all three observed state variables, estimate a Newey-West sandwich covariance with lag 20 computed within each recording, then jointly test the 10 coefficients whose monomials include u3.",
+   "statistic": "HAC joint Wald p-value for u3 terms in u2 drift",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_u3_u2.py",
+   "hypothesis_id": "H6",
+   "result": "wald=17.489332099948506, df=10, p=0.06421358547337742, n=7497",
+   "value": 0.06421358547337742,
+   "alternatives": "The nonsignificant result does not establish absence: a 10-degree-of-freedom cubic group test may have low power for a small or sparse u3 effect. HAC and conditioning on observed states address serial dependence and measured covariates only approximately; latent confounding and model misspecification remain. The prespecified existence criterion is not met.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The u2\u2192u1 conditional drift effect replicates in an independent training recording rather than being driven solely by pooling runs.",
+   "prediction": "In recording 0 alone, a cubic conditional-drift model yields a HAC joint Wald p-value below 0.01 for u2-containing terms in du1/dt.",
+   "test_plan": "Repeat the prior within-recording HAC cubic group test, restricting data to the first recording (identified by sorted recording label), and test the 10 u2-containing monomials. This is a prespecified single-recording replication of H1.",
+   "parent": "H1",
+   "statistic": "HAC joint Wald p-value for u2 terms in u1 drift in the first recording",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "replicate_u2_u1.py",
+   "hypothesis_id": "H7",
+   "result": "wald=19.278770646009086, df=10, p=0.036861446311516104, n=2499",
+   "value": 0.036861446311516104,
+   "alternatives": "This single-run estimate is noisy and the 10-df cubic group may dilute a real low-dimensional effect; p=.0369 is suggestive but fails the stringent preregistered .01 criterion. Within-run HAC controls serial autocorrelation approximately, but not hidden causes.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A cubic polynomial drift model predicts held-out-recording changes better than a linear drift model on average.",
+   "prediction": "Leave-one-recording-out evaluation on training runs will show an average change-R\u00b2 gain greater than 0.001 for cubic over linear.",
+   "test_plan": "Fit multivariate derivative regressions using each pair of training recordings and evaluate next-step changes on the untouched recording; average variable-wise held-out R\u00b2 differences over folds and variables. Features are all monomials up to degree 3, compared with intercept plus linear states.",
+   "statistic": "mean held-out change R\u00b2(cubic) minus mean held-out change R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.001,
+   "program": "cv_poly.py",
+   "hypothesis_id": "H8",
+   "result": "mean_gain=-0.0033375561460158667, mean_linear=0.011908233045911994, mean_cubic=0.008570676899896126",
+   "value": -0.0033375561460158667,
+   "alternatives": "Only three recordings give a noisy leave-one-run-out estimate, and the candidate cubic family may miss other nonlinearities. But the held-out recording comparison directly guards against the in-sample overfitting that would favor cubic; no benefit was shown.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Retain the linear drift equations for submission: cubic terms failed the preregistered leave-one-recording-out predictive comparison, with mean held-out change-R\u00b2 lower by 0.00334. Keep all six graph pairs ranked rather than omitting nonsignificant pairs, because the cubic existence tests do not establish absence. Treat the originally supported u2\u2192u1/u1\u2192u2/u2\u2192u3 edges as conditional observational dependencies, with H7 showing the u2\u2192u1 signal did not meet the stricter single-recording replication criterion.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H9",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A quadratic conditional-drift model improves held-out-recording change prediction over the linear drift model.",
+   "prediction": "Leave-one-recording-out mean change-R\u00b2 gain from degree-2 monomials exceeds 0.001.",
+   "test_plan": "Use three-fold leave-one-recording-out evaluation, fit all variable-wise derivative equations on the other recordings, and compute mean per-variable held-out change R\u00b2 difference (quadratic minus linear).",
+   "rival": "H8",
+   "statistic": "mean held-out change R\u00b2(quadratic) minus mean held-out change R\u00b2(linear)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "open"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.03996,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "The leading conditional dependencies are u2\u2192u1, u1\u2192u2, and u2\u2192u3, based on cubic conditional-drift HAC tests in the pooled training recordings. The u3\u2192u2 test and prior u3\u2192u1/u1\u2192u3 tests did not meet the .01 existence threshold; these are ranked low but retained rather than treated as proven absent. A single-recording replication of u2\u2192u1 was suggestive but failed its stricter .01 criterion. Use the linear drift equations because cubic drift did not improve held-out-recording change prediction.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.8,
+    "heldout_r2": 0.012829683335805328,
+    "model_error": ""
+   },
+   "growth": 0.3348733565590427,
+   "n_terms": 12
+  }
+ ],
+ "chosen": 1,
+ "chosen_r2": 1,
+ "chosen_checks": 1,
+ "selection_rule": "checks",
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Episode 2 notes\n\n## What was done\n- Continued from Episode 1's data report O1; did not re-run it. The data comprise three independent 2,500-row training recordings and two validation recordings, sampled at 0.1 time units, with complete dimensionless u1, u2, u3 measurements.\n- Tested the remaining unaddressed pair u3\u2192u2 using a cubic conditional drift model (all observed states, within-recording Newey\u2013West/HAC lag 20). Result: Wald=17.4893, df=10, p=0.06421 (n=7,497), so the preregistered p<.01 existence criterion was not met. This is not proof of absence; a 10-df group test can have limited power.\n- Attempted a single-recording replication of u2\u2192u1 using the same cubic/HAC method. On the first training recording, Wald=19.2788, df=10, p=0.03686 (n=2,499): suggestive, but below the preregistered .01 criterion, hence not supported as a replication.\n- Compared linear and cubic derivative regressions by leaving out each training recording in turn. Mean per-variable held-out change-R\u00b2 was .01191 for linear and .00857 for cubic (cubic-minus-linear = -0.00334). Cubic did not improve the preregistered predictive criterion.\n- Ran the truth-free check on the retained linear model: training change-R\u00b2=.009 at one step and .118 at 10 steps; pushes remained bounded (largest move .20 and .31 data ranges at 1 and 3 SD); 12 equation terms and all 6 ordered graph pairs listed.\n- Submitted the linear model. Validation one-step change-R\u00b2 was .0125, equal to the stated VAR(1) reference.\n\n## Conclusions and caveats\n- The previously supported cubic conditional-drift tests remain: u2\u2192u1 (p=.0007408), u1\u2192u2 (p=1.1883e-17), and u2\u2192u3 (p=3.3391e-7), conditional on the other measured states. These are observational conditional associations, not definitive causal identification.\n- Previous tests for u3\u2192u1 (p=.03307) and u1\u2192u3 (p=.08095), and this episode's u3\u2192u2 result (p=.06421), failed their .01 existence threshold. Do not interpret these nonsignificant tests as evidence that the edges are absent.\n- The u2\u2192u1 single-run replication did not meet .01, so confidence should be tempered despite the pooled result.\n- The linear predictor matched, but did not beat, the stated VAR(1) validation reference. Cubic terms worsened the training-recording holdout result; this supports retaining the simpler linear predictor, not a claim that the true dynamics are linear.\n\n## What to try next (if another run is available)\n- Explore low-dimensional, prespecified alternatives (e.g. source linear/quadratic terms or carefully chosen interactions) with leave-one-recording-out evaluation; avoid broad high-degree groups unless there is enough independent data.\n- For edge replication, use independent recordings and report effect estimates/intervals as well as p-values. A failed threshold in one run is inconclusive about small effects.\n- If using validation feedback, reserve it for final model selection; avoid repeated tuning against the same validation set. Seek gains over the VAR reference and check multi-step rollout/stability before a final submission.\n"
+}

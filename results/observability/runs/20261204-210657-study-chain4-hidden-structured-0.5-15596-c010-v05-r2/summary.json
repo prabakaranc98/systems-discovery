@@ -1,0 +1,96 @@
+{
+ "run_id": "20261204-210657-study-chain4-hidden-structured-0.5-15596-c010-v05-r2",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "E014",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.5.0",
+ "protocol": "structured-0.5",
+ "tag": "c010-v05-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "prompts/study_structured_0.5.md",
+ "progress": {
+  "episodes_run": 1,
+  "submissions": 0,
+  "spent_usd": 0.01484,
+  "seconds": 1267,
+  "observations": 1,
+  "hypotheses": 1,
+  "tests": 1,
+  "decisions": 0,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 0,
+   "refuted": 0,
+   "inconclusive": 1
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 rows, validation 2 of 2500; dt=0.1, no missing values, all observed quantities positive. u1 range 0.756\u20132.864, u2 0.001\u20132.118, u3 0.001\u20131.027 in train. All have high lag-1 autocorrelation (~0.98\u20130.99); simple lagged correlations are weak and potentially misleading. Report computes these within recordings, including x(t) vs next-step change.",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2 with a nonzero additive linear contribution to the instantaneous change, conditional on u2 and u3.",
+   "prediction": "A model predicting \u0394u2 from current u1,u2,u3 will have lower held-out squared error than one using only u2,u3 on recordings held out from fitting.",
+   "test_plan": "Leave one entire training recording out, fit nested linear regressions to raw one-step change in u2, and compute paired squared-error improvement on the held-out recording, averaged within contiguous 50-row blocks. Bootstrap those blocks 5000 times; support the existence edge only if the one-sided 95% lower bootstrap bound for mean improvement is above zero. This tests out-of-recording prediction rather than in-sample fit.",
+   "statistic": "one-sided 95% bootstrap lower confidence bound on block-averaged held-out MSE improvement (restricted minus full)",
+   "op": ">",
+   "threshold": 0,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "blocks=147; mean held-out MSE improvement=0.0003181011; bootstrap 5th percentile lower bound=-0.0000335253; median=0.0003224173",
+   "value": -3.352532529336162e-05,
+   "alternatives": "The tiny mean improvement could reflect correlated trajectories, nonlinear effects, or chance. Whole-recording holdout counters leakage from fitting the same trajectory, and block bootstrap reduces autocorrelation inflation, but only three independent training runs, block dependence beyond 50 steps, and measurement noise mean the interval is not decisive.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.01484,
+ "stop": "api error: APITimeoutError: Request timed out.",
+ "episodes": 2,
+ "submissions": [],
+ "chosen": null,
+ "chosen_r2": null,
+ "chosen_checks": null,
+ "selection_rule": "checks",
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Notes\n"
+}

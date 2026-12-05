@@ -1,0 +1,324 @@
+{
+ "run_id": "20261204-210637-study-particles-structured-0.5-15595-c010-v05-r2",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E014",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.5.0",
+ "protocol": "structured-0.5",
+ "tag": "c010-v05-r2",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "prompts/study_structured_0.5.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05685,
+  "seconds": 1550,
+  "observations": 1,
+  "hypotheses": 5,
+  "tests": 5,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 3,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training report: 12,000 rows, three independent 4,000-sample recordings at dt=0.05 (no missing values). x1\u2013x4 range roughly -1.84 to 1.71; v1\u2013v4 roughly -3.08 to 3.44. Positions have lag-1 autocorrelation 0.9986 and velocities about 0.972\u20130.975. Lagged position-position correlations are strongest for neighboring indices (x1-x2 ~0.304; x2-x3 ~0.282; x3-x4 ~0.323), weaker for farther pairs, suggesting a 1D chain. Positions correspond to location; velocities to location/time (scale units unspecified).",
+   "op": ">",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Nearest-neighbor positions have direct effects on particle accelerations, beyond each particle's own position and all velocities (a chain interaction).",
+   "prediction": "In a pooled linear acceleration regression, adding the adjacent-particle position terms to self-position and velocity predictors yields a joint partial F-test p-value below 0.01.",
+   "test_plan": "Estimate acceleration by forward velocity differences within each recording; compare nested OLS models with own position + all velocities versus all positions + all velocities; use the joint partial F-test for the three neighbor-position coefficients on each side combined. The result screens for the adjacency interaction; temporal dependence may make nominal p-values optimistic.",
+   "statistic": "joint partial F-test p-value for adding neighboring position terms",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "joint partial F=56.0871, p=2.13905e-69, df=(6,47973), SSE reduction=0.006966",
+   "value": 2.1390457684469478e-69,
+   "alternatives": "The very large nominal sample size and temporal autocorrelation can make the ordinary F-test p-value too small; a shared trend or omitted nonlinear forces could also create association. The model controls all velocities and each target's own position and examines directed neighbor contributions, but it does not eliminate temporal dependence. Neighbor coefficients are consistently positive (~0.31\u20130.36) and their inclusion reduces in-sample acceleration SSE, though modestly. Treat this as strong screening evidence for adjacency, not proof of exact force law.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's velocity directly drives its own position change (kinematic relation dx_i/dt = v_i).",
+   "prediction": "A pooled regression of within-recording position differences on current velocities, with particle-specific intercepts, has a highly significant positive coefficient for each matched v_i; joint null p<0.01.",
+   "test_plan": "Use forward position differences divided by 0.05 and test matched velocity coefficients against zero in a pooled linear regression, with target-specific intercepts and all velocity components. Report joint partial F-test p-value and coefficient estimates. This is an existence test, not a comparison of physical magnitudes.",
+   "statistic": "joint partial F-test p-value for the four matched velocity coefficients",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "joint partial F=1010417.085, p=0 (floating-point underflow), df=(4,47968), matched coefficients=[0.990582, 0.990484, 0.989917, 0.989226], SSE reduction=0.988271",
+   "value": 0,
+   "alternatives": "Position differences are constructed from adjacent states, so matching the contemporaneous velocity is precisely the mechanical kinematic relationship expected. Measurement noise and autocorrelation affect nominal significance, but cannot easily explain a matched slope near 0.99 when the other velocity components are controlled; all four coefficients are consistent. This strongly supports the direction v_i to x_i, though the test is not independent of the data construction.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Acceleration is better predicted by a nonlinear self-restoring force including x_i^3 than by a linear state-dependent acceleration model.",
+   "prediction": "Leave-one-recording-out acceleration R\u00b2 improves by more than 0.10 on average when cubic self terms are added to a linear all-state model.",
+   "test_plan": "For each of three held-out recordings and each acceleration, compare OLS based on all positions and velocities with an alternative adding each target's x_i^3 term and local sin(x_neighbor-x_i) terms. Average the held-out R\u00b2 difference across targets and recordings. Holding out entire recordings controls temporal leakage; this is a prediction test for the nonlinear model, not a causal existence test.",
+   "statistic": "mean leave-one-recording-out acceleration R\u00b2 improvement",
+   "op": ">",
+   "threshold": 0.1,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "mean held-out R\u00b2 improvement=0.205761; linear mean R\u00b2=0.064746; nonlinear mean R\u00b2=0.270507. The nonlinear alternative improved in each of the 12 held-out target/fold comparisons.",
+   "value": 0.20576112726679377,
+   "alternatives": "The nonlinear alternative adds local sine terms as well as the cubic self term, so the gain does not isolate x_i^3 as the sole cause. However the entire recording is held out in each fold and improvement is consistent across all 12 comparisons; this rules out row-level leakage and makes overfitting less likely. Dependence within runs remains, but does not explain systematic transfer across independent recordings.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The four particles share a common Duffing-like self-force, damping, and nearest-neighbor coupling law; pooling the acceleration equations across particles predicts held-out recordings better than particle-specific coefficients.",
+   "prediction": "In leave-one-recording-out validation of acceleration, the pooled-parameter model will improve mean R\u00b2 over the particle-specific cubic-plus-sine model by more than 0.005.",
+   "test_plan": "Fit a pooled equation with common intercept, x, x\u00b3, self-velocity, and adjacent sin(x_neighbor\u2212x_i) coefficients using two recordings, and compare to the existing particle-specific feature model on the held-out recording for each particle and fold.",
+   "statistic": "mean held-out acceleration R\u00b2(pooled) minus R\u00b2(individual)",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "delta_r2=0.0003415484849768428; pooled_r2=0.2707629796517278; individual_r2=0.270421431166751",
+   "value": 0.0003415484849768428,
+   "alternatives": "Leave-one-recording-out evaluation blocks recording leakage and the small parameter pooling constraint limits overfitting; however training and test runs are serially dependent and only three runs exist. The average gain is far below the preregistered 0.005 criterion and some folds favor individualized coefficients, so it does not establish benefit from pooling.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The coefficient on velocity in each position update is measurably below the nominal dt-based value, so estimating it from training recordings improves held-out one-step position-change prediction over using exactly 0.05.",
+   "prediction": "Leave-one-recording-out position-change R\u00b2 averaged over four positions increases by more than 0.001 when the dt coefficient is replaced by per-coordinate training-fitted slopes.",
+   "test_plan": "On each fold, fit delta-x_i = c_i*v_i on the other two independent recordings, then compare held-out R\u00b2 against delta-x_i=0.05*v_i; do not cross recording boundaries.",
+   "parent": "H2",
+   "statistic": "mean held-out position-change R\u00b2(fitted slope) minus R\u00b2(fixed dt)",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "delta_r2=0.00010028454813049148; fitted_r2=0.9881105605319984; fixed_r2=0.9880102759838679; slopes=[0.04954905,0.04950017,0.04949724,0.04945933,0.04954903,0.04953209,0.04942501,0.04946349,0.04955494,0.04946572]",
+   "value": 0.00010028454813049148,
+   "alternatives": "This is a genuine recording-held-out comparison and fitted slopes are estimated without leakage, but the advantage is tiny relative to the 0.001 criterion and depends on only three correlated trajectories. Thermal noise and slight discretization could account for marginal shifts; improvement is too small to warrant complicating the already excellent kinematic term.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Keep the episode-1 nonlinear chain equations and exact 0.05 kinematic update: shared particle coefficients did not meet a pre-registered held-out prediction gain, and fitting position slopes improved R\u00b2 by only 0.00010. Retain individualized coefficients. Removed same-variable diagonal entries from graph.json because the graph ranks the 56 distinct-variable ordered pairs; all non-diagonal pairs remain ranked, with supported chain and kinematic edges highest. The truth-free check showed good 10-step training rollout but divergence under extreme 3-SD pushes, expected from polynomial extrapolation outside the observed range; do not alter the learned in-range cubic based only on that stress test.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05685,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.6209,
+   "error": "",
+   "hypothesis": "Four overdamped/noisy particles follow approximately Duffing-like double-well dynamics: dx_i/dt=v_i and dv_i/dt has a positive linear restoring term, negative cubic confinement, velocity damping, and local nearest-neighbor sinusoidal coupling. Nearest-neighbor position effects and matched velocity-to-position kinematics are supported; nonlinear acceleration features improve held-recording prediction. Thermal forcing remains unmodeled.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.6153846153846154,
+     "recall": 0.7272727272727273,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.04898479493243239
+    },
+    "heldout_r2": 0.6199768130017953,
+    "model_error": ""
+   },
+   "growth": 11.572780246669227,
+   "n_terms": 26
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.6209,
+   "error": "",
+   "hypothesis": "The system is a chain of four nonlinear oscillators: each position is advanced kinematically by its own velocity; each acceleration has a Duffing-like self-restoring term, linear damping, and sinusoidal coupling to adjacent positions. Coupling is local, with no supported evidence for long-range interaction. Individual particle coefficients are retained because pooling did not materially improve held-out prediction. Existing submission validated this model at R\u00b2 0.6209; training checks show good rollout behavior in the data regime, though extreme pushes reveal cubic extrapolation instability.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.6153846153846154,
+     "recall": 0.7272727272727273,
+     "terms_found": 26,
+     "terms_true": 22,
+     "median_rel_error": 0.04898479493243239
+    },
+    "heldout_r2": 0.6199768130017953,
+    "model_error": ""
+   },
+   "growth": 11.572780246669227,
+   "n_terms": 26
+  }
+ ],
+ "chosen": 1,
+ "chosen_r2": 1,
+ "chosen_checks": 1,
+ "selection_rule": "checks",
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "# Episode 1 handoff\n\n- Data: 3 train recordings \u00d7 4000 samples, dt=0.05, eight state variables, no missing data. Do not difference across recording boundaries.\n- Tested H1: nearest-neighbor positions add significant contributions to accelerations conditional on own position and velocities (joint F=56.09, p=2.14e-69; coefficients positive, ~0.31\u20130.36 in the screen). Treat nominal p cautiously because of serial dependence.\n- Tested H2: matched velocity drives position changes; coefficients ~0.989\u20130.991, joint F=1,010,417 (p underflowed to 0).\n- Tested H3: nonlinear acceleration model with self-cubic and local sine terms beat an all-state linear model in leave-one-recording-out prediction by mean R\u00b2=0.2058 (all 12 target/fold comparisons improved).\n- Current interpretation/model files: Duffing-like self-force, damping, nearest-neighbor sinusoidal coupling; see equations.json, graph.json and model.py. Validation submission #1 achieved one-step change R\u00b2=0.6209, above VAR reference 0.5231. Did not run `check` before the episode's submission deadline; run it early in episode 2 and revise if stability/rollout diagnostics show problems.\n- Next: run `check`; inspect its rollout and perturbation stability. If improvement is needed, test whether shared/rounded force coefficients improve generalization and whether small constants are noise. Use the remaining submission for a measured variant, not an untested wholesale rewrite. Keep all recording boundaries respected and cite supported H1/H2/H3.\n\n# Episode 2 closeout\n\n- Re-ran `check`: training one-step change R\u00b2=0.640 and 10-step rollout R\u00b2=0.850. Push stability is imperfect outside the data distribution (1-SD push moved up to 1.49\u00d7 data range; 3-SD diverged up to 11.57\u00d7). Keep this as a caveat, not a reason to discard the well-supported cubic over observed states.\n- H4 tested shared parameters via leave-one-recording-out acceleration prediction. Pooling improved mean R\u00b2 by only 0.00034 (0.27076 vs 0.27042), below preregistered 0.005; retain particle-specific coefficients.\n- H5 tested fitting the x-update slope instead of dt=0.05; gain was only 0.00010 in held-out position-change R\u00b2, so retain the simple exact kinematic update.\n- Cleaned graph.json to rank exactly 56 distinct-variable ordered pairs (no diagonal self-links). Supported chain position\u2192velocity and matched velocity\u2192position edges rank highest; untested pairs are retained at low score rather than omitted.\n- Final submission #2 reproduced validation one-step change R\u00b2=0.6209 (VAR reference 0.5231); cites H1\u2013H3. Final equations and implementation remain in equations.json and model.py.\n"
+}

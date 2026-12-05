@@ -1,0 +1,207 @@
+{
+ "run_id": "20261204-210658-study-chain4-hidden-structured-0.5-15592-c010-v05-r3",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.5",
+ "execution": {
+  "commands": 19,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.105
+ },
+ "scripts": 11,
+ "exploratory_scripts": 11,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "observe.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.58,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "edge_test.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "edge_u1_u2.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "edge_u1_u3.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "edge_u2_u3.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "edge_u3_u1.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "edge_u3_u2.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "cv_linear.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 2
+  },
+  "supported_with_alternatives": 5,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 5,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 4,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u1: conditional on u1 and u3, the instantaneous rate of change of u1 de",
+    "criterion": "HAC Wald joint-test p-value for u2-conta < 0.01",
+    "tests": [
+     "0.0012615064308850801 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u2 conditional on u2 and u3.",
+    "criterion": "HAC Wald joint-test p-value for u1-conta < 0.01",
+    "tests": [
+     "1.578448044048345e-11 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u3 conditional on u2 and u3's own state.",
+    "criterion": "HAC Wald joint-test p-value for u1-conta < 0.01",
+    "tests": [
+     "0.34101559752869487 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u3 conditional on u1 and u3's own state.",
+    "criterion": "HAC Wald joint-test p-value for u2-conta < 0.01",
+    "tests": [
+     "1.3031552401036414e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u1 conditional on u1 and u2.",
+    "criterion": "HAC Wald joint-test p-value for u3-conta < 0.01",
+    "tests": [
+     "0.5167789955144447 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u2 conditional on u1 and u2's own state.",
+    "criterion": "HAC lag-20 joint Wald p-value for u3 ter < 0.01",
+    "tests": [
+     "0.0002577003594433816 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "A low-complexity linear state-to-change model predicts unseen recordings better than persi",
+    "criterion": "Mean leave-one-recording-out one-step ch > 0",
+    "tests": [
+     "0.016789991254723986 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,364 @@
+{
+ "run_id": "20261205-111059-study-common-cause-structured-0.5-15596-c010-v05-r3",
+ "kind": "study",
+ "system": "common-cause",
+ "experiment": "E014",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.5.0",
+ "protocol": "structured-0.5",
+ "tag": "c010-v05-r3",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "prompts/study_structured_0.5.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04034,
+  "seconds": 946,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 1,
+  "status": {
+   "open": 0,
+   "supported": 4,
+   "refuted": 3,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Training has 7,500 rows across three recordings (2,500 each), dt=0.1, no missing values; dimensionless ranges u1 [-2.99228,2.49838], u2 [-2.49997,3.62503], u3 [-1.06076,1.27743]. Lag-1 current-to-next correlations are [[0.995,0.816,0.407],[0.811,0.995,0.481],[0.405,0.476,0.967]]; high autocorrelation and cross-correlation are descriptive only.",
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/report.py",
+   "result": "rows 7500 recordings 3 units dimensionless; dt=0.1\nu1 range -2.99228 2.49838 missing 0 mean/std 0.005030655546293353 0.9880638740891426\nu2 range -2.49997 3.62503 missing 0 mean/std 0.08056460680393332 0.9905465186947281\nu3 range -1.06076 1.27743 missing 0 mean/std -0.0099116726524 0.36722355734526135\nlag 1 corr rows current cols -> future rows [[0.995, 0.816, 0.407], [0.811, 0.995, 0.481], [0.405, 0.476, 0.967]]\nlag 2 corr rows current cols -> future rows [[0.991, 0.818, 0.408], [0.808, 0.991, 0.485], [0.404, 0.473, 0.935]]\nlag 5 corr rows current cols -> future rows [[0.978, 0.825, 0.412], [0.801, 0.977, 0.493], [0.4, 0.464, 0.844]]\nlag 10 corr rows current cols -> future rows [[0.957, 0.834, 0.419], [0.786, 0.953, 0.5], [0.393, 0.448, 0.713]]",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u1, conditional on the current observed u1 and u2.",
+   "prediction": "In a contemporaneous drift regression for \u0394u1/0.1 on [1,u1,u2,u3], the coefficient of u3 is nonzero.",
+   "test_plan": "Fit pooled OLS drift regression and calculate a Newey\u2013West HAC standard error (lag 20) within each recording; use the pooled robust t-test for the u3 coefficient, with two-sided p<0.01. Midpoint states reduce discretization bias.",
+   "statistic": "HAC two-sided p-value for u3 coefficient in u1 drift regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/h1.py",
+   "hypothesis_id": "H1",
+   "result": "coef_u3 0.0009592252597479174 hac_se 0.032122400295942495 t 0.02986156859109563 p 0.9761774559922191",
+   "value": 0.9761774559922191,
+   "alternatives": "The HAC adjustment addresses short-range serial dependence in differenced measurement noise; conditioning on u1 and u2 limits measured-variable confounding. Hidden state, nonlinear effects, or weak effects can still obscure direct causation. The estimate is nearly zero and the test finds no evidence, but failure to reject is not evidence of absence.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2, conditional on current u2 and u3.",
+   "prediction": "The coefficient of u1 in the midpoint-state linear drift regression for u2 is nonzero.",
+   "test_plan": "Pooled OLS of \u0394u2/0.1 on [1,u1,u2,u3], with HAC standard error using Newey\u2013West lag 20 separately within each recording; two-sided p<0.01.",
+   "statistic": "HAC two-sided p-value for u1 coefficient in u2 drift regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/h2.py",
+   "hypothesis_id": "H2",
+   "result": "coef_u1 0.07423221654173805 hac_se 0.0181858789908091 t 4.081860248781707 p 4.4676659860831e-05",
+   "value": 4.4676659860831e-05,
+   "alternatives": "HAC lag-20 handles short-range serial dependence in differenced signals and the regression conditions on the target's own level and u3. The strong shared u1/u2 level correlation or hidden states can still confound, and the small number of recordings limits inference. This is conditional predictive evidence, not proof of direct causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1, conditional on current u1 and u3.",
+   "prediction": "The u2 coefficient in the midpoint-state linear drift regression for u1 is nonzero.",
+   "test_plan": "Pooled OLS drift regression with Newey\u2013West HAC lag 20 separately within recordings; two-sided p<0.01.",
+   "statistic": "HAC two-sided p-value for u2 coefficient in u1 drift regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/h3.py",
+   "hypothesis_id": "H3",
+   "result": "coef_u2 -0.07080638758647224 hac_se 0.017537832303329753 t -4.037351159585946 p 5.405812049218483e-05",
+   "value": 5.405812049218483e-05,
+   "alternatives": "HAC lag-20 mitigates short-range serial dependence and conditioning controls measured u1 and u3. Shared trends, hidden causes, and only three runs remain plausible alternatives; the association does not alone establish intervention-level direct causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u2, conditional on current u1 and u2, as a linear conditional drift effect.",
+   "prediction": "In the midpoint-state regression of \u0394u2/0.1 on u1,u2,u3, the u3 coefficient is nonzero; estimate and p-value are evaluated with Newey-West HAC lag 20 within recordings.",
+   "test_plan": "Fit pooled OLS with intercept and midpoint states, construct HAC covariance with Bartlett lag 20 without crossing recording boundaries, and compute a two-sided normal p-value for the u3 coefficient. Require p<0.01. Also print per-recording coefficient signs to assess heterogeneity.",
+   "statistic": "HAC two-sided p-value for u3 coefficient in u2 drift regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/h4.py",
+   "hypothesis_id": "H4",
+   "result": "coef_u3 -0.10933273924370081 hac_se 0.03420293951946992 t -3.1965889709995094 p 0.0013906293211507444; recording coefficients -0.0258758, -0.1240734, -0.1709123",
+   "value": 0.0013906293211507444,
+   "alternatives": "HAC lag-20 addresses short-range serial dependence and the regression adjusts for observed u1/u2. u3 could proxy a hidden common state; the weaker first-run coefficient shows heterogeneity. This is conditional predictive evidence, not definitive intervention-level causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly drives u3, conditional on current u2 and u3, as a linear conditional drift effect.",
+   "prediction": "The u1 coefficient in the midpoint-state regression for u3 drift is nonzero.",
+   "test_plan": "Pooled OLS on per-recording midpoint states with intercept, Newey-West HAC lag 20 computed separately within runs; two-sided p<0.01 for the u1 coefficient.",
+   "statistic": "HAC two-sided p-value for u1 coefficient in u3 drift regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/h5.py",
+   "hypothesis_id": "H5",
+   "result": "coef_u1 -0.01605266573327812 hac_se 0.01620944067646336 t -0.990328170705305 p 0.3220137415707325",
+   "value": 0.3220137415707325,
+   "alternatives": "The test controls for observed u2 and u3 and uses within-run HAC errors, but cannot exclude nonlinear dependence, hidden common causes, or limited power. The nonsignificant result is not evidence of absence and only addresses this linear drift effect.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u2 directly drives u3, conditional on current u1 and u3, as a linear conditional drift effect.",
+   "prediction": "The u2 coefficient in the midpoint-state regression for u3 drift is nonzero.",
+   "test_plan": "Pooled OLS on midpoint states with intercept, Newey-West HAC lag 20 computed separately within runs; two-sided p<0.01 for the u2 coefficient.",
+   "statistic": "HAC two-sided p-value for u2 coefficient in u3 drift regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/h6.py",
+   "hypothesis_id": "H6",
+   "result": "coef_u2 0.026536248639590882 hac_se 0.01620944067646336 t 1.5435387412938308 p 0.12270011520789628",
+   "value": 0.12270011520789628,
+   "alternatives": "HAC errors and adjustment for observed u1/u3 reduce serial and measured-confounder concerns. Nonlinear effects, latent causes, and limited power remain; failure to reach this threshold does not establish absence outside the tested linear drift formulation.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A linear one-step transition model trained on other recordings predicts held-out recording changes better than persistence by a nontrivial amount.",
+   "prediction": "Leave-one-recording-out pooled linear VAR with intercept will have mean held-out change R\u00b2 above 0.002 across the three held-out runs.",
+   "test_plan": "Train current-state OLS transition regressions on two recordings and score squared-error change R\u00b2 on the untouched recording, separately for each run; aggregate R\u00b2 over all held-out changes. Threshold 0.002, materially above zero.",
+   "statistic": "LO recording held-out pooled change R-squared for linear VAR",
+   "op": ">",
+   "threshold": 0.002,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "scripts/h7.py",
+   "hypothesis_id": "H7",
+   "result": "held-out R\u00b2 0.00874464, 0.01269963, 0.01434223; aggregate_r2 0.01195272007616166",
+   "value": 0.01195272007616166,
+   "alternatives": "Recording-separated folds avoid leakage across adjacent samples and show consistency across all three runs. All runs share a generating setup, so these are still only three independent holdouts; temporal regime differences and a hidden common drive could explain predictive association without direct causation.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Submitted a train-only pooled linear VAR transition (written as Euler drift) instead of the earlier hand-transcribed midpoint drift coefficients. The model passed rollout/stability checks and matched the validation VAR(1) reference at R\u00b2=0.0125; given the weak overall signal and no demonstrated nonlinear gain, keep this as the final candidate rather than spend the second submission on an unvalidated complexity increase.",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "supported",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [
+  {
+   "episode": 1,
+   "kind": "observation",
+   "hypothesis_id": "",
+   "verdict": "inconclusive",
+   "reason": "Protocol: re-running scripts/report.py (exit 0) did not reproduce the numbers you recorded. Record what the script actually prints, or fix the script."
+  }
+ ],
+ "harness_errors": [],
+ "spent_usd": 0.04034,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": 0.0006,
+   "error": "",
+   "hypothesis": "The clearest measured drift associations are reciprocal: u1 and u2 each conditionally predict the other's changes. u3\u2192u1 was not supported and was omitted; remaining graph links are lower-confidence screening candidates. The simple Euler model uses pooled conditional linear drift estimates; causal interpretation remains tentative given shared levels and possible hidden causes.",
+   "supported_by": [
+    "H2",
+    "H3"
+   ],
+   "truth": {
+    "graph_auroc": 0.3,
+    "heldout_r2": 0.00010889902320576628,
+    "model_error": ""
+   },
+   "growth": 0.057510170728992456,
+   "n_terms": 6
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0125,
+   "error": "",
+   "hypothesis": "Observed variables have predictive cross-coupling in their conditional dynamics: evidence supports u1\u2192u2, u2\u2192u1, and u3\u2192u2, while the tested linear conditional drift effects u3\u2192u1, u1\u2192u3, and u2\u2192u3 were not supported. The submitted equations are a pooled train-only linear one-step VAR expressed as Euler drift.",
+   "supported_by": [
+    "H2",
+    "H3",
+    "H4",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.2,
+    "heldout_r2": 0.012829683357313012,
+    "model_error": ""
+   },
+   "growth": 0.33487335429239706,
+   "n_terms": 12
+  }
+ ],
+ "chosen": 2,
+ "chosen_r2": 2,
+ "chosen_checks": 2,
+ "selection_rule": "checks",
+ "reference": {
+  "var1_validation_r2": 0.012480670809534855
+ },
+ "notes": "# Notes for episode 2\n\n## Episode 1 summary\n- Files are CSV (`recording,t,u1,u2,u3`); three training runs of 2500 states each, dt=0.1, two validation recordings. No missing data.\n- One submitted linear Euler model scored validation one-step change R\u00b2=0.0006, below VAR(1) reference 0.0125. Thus the attempted linear drift model generalizes poorly; don't assume its coefficients are usable equations.\n- Tested H2 (u1\u2192u2) and H3 (u2\u2192u1) via pooled linear midpoint-state drift regressions with lag-20 within-recording Newey-West errors. Both have strong conditional associations (p=4.47e-5 and 5.41e-5), but residual confounding/shared state is not ruled out. H1 (u3\u2192u1) failed (p=.976; estimate near zero).\n- Exploratory screen also found u3 term in u2 drift p\u2248.00139; not formally recorded/tested. Other linear u3-target drift terms were not significant. Screen coefficient estimates are in scripts/screen.py; full hypothesis scripts in scripts/h1.py, h2.py, h3.py.\n- Simple cubic/quadratic expansions did not yield a clear signal; one-step changes are noisy (drift residual SD around .94 in derivative units). Long-term correlations of levels are not causal evidence.\n\n## Next steps\n1. Read the inherited lab and files first; do not repeat the initial observation.\n2. Focus on improving change prediction: compare ridge/shrinkage linear drift, low-degree polynomial or saturating terms, and smooth/local conditional regressions using recording-separated folds. Keep the separate runs intact.\n3. Evaluate changes on validation only through the allowed submission feedback, avoid overinterpreting a tiny score. Use `check` on candidate dynamics before submit to catch unstable rollouts.\n4. Explore whether u3\u2192u2 survives controls/robustness, and test the remaining links sequentially with preregistered error-controlled tests. Distinguish non-rejection from evidence of absence.\n5. Reconsider midpoint derivatives: differencing amplifies measurement noise; test interval/smoothed approaches without leaking across recording boundaries. Avoid claiming direct causation from HAC regression alone.\n\n## Episode 2 result\n- Reused O1 and H1-H3. Added H4: u3\u2192u2 linear conditional drift association supported (coef -0.1093, HAC SE .0342, p=.00139); recording coefficients all negative but heterogeneous.\n- Added H5 u1\u2192u3 (coef -0.0161, p=.322) and H6 u2\u2192u3 (coef +.0265, p=.123); these failed the pre-registered p<.01 existence tests and do not prove absence.\n- H7: pooled current-state linear VAR improved leave-one-recording-out changes over persistence: R\u00b2 per held-out run .0087, .0127, .0143; aggregate .01195.\n- Final equations use full-data train VAR transition coefficients converted to derivative units (divide change coefficients by dt). Model passed `check` and final validation R\u00b2=.0125, matching the linear VAR reference. The earlier model's .0006 was likely due to incomplete/incorrect equation specification. Graph ranks H2, H3 and H4 highest, with all ordered pairs listed; low-ranked tested nonsignificant edges are not conclusively absent.\n"
+}

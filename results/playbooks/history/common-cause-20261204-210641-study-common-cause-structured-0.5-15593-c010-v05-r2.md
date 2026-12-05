@@ -1,0 +1,14 @@
+## Strategy
+- For time-series edge discovery, work within each recording and never difference across run boundaries. Regress state changes/derivatives on contemporaneous states with recording intercepts; use prespecified HAC or block-bootstrap uncertainty to address serial dependence.
+- Treat conditional lagged/derivative associations as predictive evidence, not definitive causality: hidden common causes and measurement error remain alternatives. A nonsignificant existence test is inconclusive, never evidence of absence. Keep all pairs in graph.json unless absence is specifically tested with a suitable equivalence/power design.
+- Register a small number of falsifiable hypotheses before testing, with the statistic and threshold fixed in advance. For edge claims, use existence tests with error control. When reporting support, explain remaining confounding/autocorrelation alternatives. Replicate key edges on independent recordings or with a second method when possible.
+- Fit parsimonious drift equations first, and ensure `predict(X)` uses the correct time step. Compare richer models only via recording-held-out or block validation; the degree-3 polynomial expansion tested here performed worse, plausibly due to noise/overfit. Avoid selecting complexity from in-sample fit.
+- Run the training-only `check` before submission: inspect multi-step rollout, pushes, term count and graph coverage. Stable one-step predictions may still be weak; compare against persistence/VAR and reserve a second submission only for an improvement justified by training-only held-out evidence.
+- Preserve a baseline and inspect prior notes at episode start. Do not repeat the required data report if the episode brief explicitly carries it forward.
+
+## Findings
+- The system has three dimensionless variables sampled at dt=0.1, with three 2500-point training recordings and two 2500-point validation recordings, no missing values, strong autocorrelation and substantial cross-variable lagged level correlations. (Carried data report O1.)
+- Conditional derivative regressions with recording intercepts and HAC(20) supported positive u1→u2 (coefficient 0.1812, p=5.78e-21) and u2→u3 (0.09667, p=1.22e-6). These are conditional predictive effects; hidden confounding is not excluded. (H1/H3.)
+- Conditional existence tests did not resolve u1→u3 (coefficient -0.00790, p=0.668), u3→u1 (0.00896, p=0.794), or u3→u2 (-0.03569, p=0.315). These edges remain unknown, not refuted. The earlier u2→u1 test was also inconclusive (coefficient 0.0331, p=0.092). (H4–H6, H2.)
+- The pooled linear continuous-time drift model with Euler step 0.1 scored validation one-step change R²=0.0125, equal to the stated VAR(1) reference. The training check gave 1-step R²=0.009 and 10-step rollout R²=0.118; 1SD/3SD pushes remained stable. (Submission #2; `check`.)
+- Degree-3 polynomial drift did not generalize better: mean leave-one-recording-out change-R² gain over linear was -0.00334. (H7.)

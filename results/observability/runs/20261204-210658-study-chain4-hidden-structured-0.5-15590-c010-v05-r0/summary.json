@@ -1,0 +1,384 @@
+{
+ "run_id": "20261204-210658-study-chain4-hidden-structured-0.5-15590-c010-v05-r0",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "E014",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.5.0",
+ "protocol": "structured-0.5",
+ "tag": "c010-v05-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "prompts/study_structured_0.5.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.05161,
+  "seconds": 2180,
+  "observations": 1,
+  "hypotheses": 8,
+  "tests": 8,
+  "decisions": 0,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 6,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Three train recordings and two validation recordings each contain 2,500 equally spaced samples (dt=0.1); no missing values. Train ranges: u1 0.756\u20132.864, u2 0.001\u20132.118, u3 0.001\u20131.027; validation ranges overlap broadly. One-step level autocorrelation is high (u1/u2 about .993, u3 .98\u2013.987). Per-recording contemporaneous correlations between increments are small (mostly below .13 in magnitude), so level associations are likely strongly trend/autocorrelation dominated. Raw lagged-state/increment associations are small; use within-recording increments/dynamics regressions and validation rather than level correlation.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly and positively drives the instantaneous change in u3, beyond the linear effects of the current u1 and u3 states.",
+   "prediction": "In a per-recording pooled regression of \u0394u3/\u0394t on an intercept and current u1,u2,u3, the u2 coefficient is positive and its Newey\u2013West HAC two-sided p-value is below 0.01.",
+   "test_plan": "Fit the prespecified linear conditional derivative regression to training transitions, with recording fixed effects and slopes common across runs. Compute a Newey\u2013West covariance (lag 20 transitions) for the u2 coefficient. Also report per-recording coefficient signs to expose run inconsistency. This tests conditional existence, though it cannot remove unobserved common causes.",
+   "statistic": "Newey-West HAC two-sided p-value for u2 coefficient in \u0394u3/\u0394t regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Pooled coefficient for u2 in \u0394u3/\u0394t = 0.05032; Newey\u2013West SE=0.01543, z=3.2618, two-sided p=0.001107. Separate-run coefficients: 0.01692, 0.08363, 0.06064.",
+   "value": 0.001107142867025487,
+   "alternatives": "The lag-20 HAC covariance addresses serially correlated increments, and the coefficient is positive in all three independent runs. Still, an unobserved common driver or nonlinear omitted state dependence could create this conditional association; this test does not establish structural directness.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly negatively drives the instantaneous change in u2, conditional on current u1 and u2.",
+   "prediction": "The pooled within-run-intercept regression coefficient of current u3 for \u0394u2/\u0394t is negative, with a Newey\u2013West lag-20 HAC two-sided p-value below 0.01.",
+   "test_plan": "Apply the same prespecified conditional linear derivative model and HAC estimator as H1, changing only the target to u2 and testing current u3. Report signs of coefficients in each recording.",
+   "statistic": "Newey-West HAC two-sided p-value for u3 coefficient in \u0394u2/\u0394t regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Pooled u3 coefficient in \u0394u2/\u0394t = -0.24902; HAC SE=0.02544, z=-9.7874, p=1.2751e-22. Per-run coefficients -0.20938, -0.27654, -0.26714.",
+   "value": 1.2750908608768929e-22,
+   "alternatives": "HAC allows serial dependence up to the chosen lag and the negative sign repeats in all independent recordings. A shared latent driver or nonlinear omitted terms can still explain some or all of this association, so it supports conditional predictive influence more strongly than definitive causal directness.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly positively drives the instantaneous change in u1, conditional on current u1 and u3.",
+   "prediction": "The current-u2 coefficient in the linear \u0394u1/\u0394t regression is positive and has HAC lag-20 two-sided p < 0.01.",
+   "test_plan": "Fit the same pooled state regression with recording fixed intercepts and estimate the Newey\u2013West lag-20 HAC covariance. Report per-recording coefficient signs.",
+   "statistic": "HAC two-sided p-value for u2 coefficient in \u0394u1/\u0394t regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Pooled u2 coefficient in \u0394u1/\u0394t=0.19093; HAC SE=0.02974, z=6.4196, p=1.3662e-10. Per-run estimates 0.15323, 0.19161, 0.23711.",
+   "value": 1.3662254318551223e-10,
+   "alternatives": "HAC handles serial correlation and all three independent runs have positive estimates, reducing the chance of one-run overfit. Unmeasured common drivers or nonlinearities can still induce conditional association; direct causal interpretation is not guaranteed.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly negatively drives the instantaneous change in u2, conditional on current u2 and u3.",
+   "prediction": "In the pooled linear \u0394u2/\u0394t regression, current u1 has a negative coefficient with HAC lag-20 two-sided p < 0.01.",
+   "test_plan": "Same prespecified OLS model with per-recording intercepts and current three states as predictors; Newey\u2013West covariance with 20 transition lags. Report run-specific coefficients.",
+   "statistic": "HAC two-sided p-value for u1 coefficient in \u0394u2/\u0394t regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Pooled u1 coefficient in \u0394u2/\u0394t=-0.06534; HAC SE=0.01524, z=-4.2866, p=1.8140e-05. Per-run estimates -0.07839, -0.07497, -0.08394.",
+   "value": 1.8140465869776074e-05,
+   "alternatives": "The HAC error accounts for correlated residuals and signs replicate across runs. Nevertheless, a latent common cause or the affine fit approximating nonlinear responses could mimic direct causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u1 directly influences the instantaneous change in u3, conditional on current u2, u3, u1 and recording-specific offsets.",
+   "prediction": "In the pooled linear regression of \u0394u3/\u0394t on recording fixed effects and all three contemporaneous states, the u1 coefficient has two-sided Newey\u2013West HAC p-value below 0.01.",
+   "test_plan": "Use the same independent training runs and HAC lag 20 transition covariance procedure used for earlier edge tests. Print the coefficient, SE, p-value, and per-run coefficient estimates. This screens conditional existence; it cannot rule out hidden causes or functional misspecification.",
+   "statistic": "HAC two-sided p-value for u1 coefficient in \u0394u3/\u0394t regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "u1 coefficient=0.00670181, HAC SE=0.0135899, z=0.49315, two-sided p=0.621908; per-run coefficient estimates 0.01961, 0.00838, -0.00350.",
+   "value": 0.6219077333,
+   "alternatives": "The test controls for the other observed states and uses HAC errors within each of three separate recordings; coefficients are small and signs do not replicate. Failure to reject is not proof of absence, and latent causes or nonlinear dependence remain possible.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly influences the instantaneous change in u1, conditional on current u1, u2 and recording-specific offsets.",
+   "prediction": "In the pooled linear regression of \u0394u1/\u0394t on recording fixed effects and all three contemporaneous states, the u3 coefficient has two-sided Newey\u2013West HAC p-value below 0.01.",
+   "test_plan": "Fit the conditional derivative regression on transitions from all three training recordings, using recording fixed effects, with Newey\u2013West covariance over 20 within-recording transition lags. Report coefficient, SE, p-value and run-wise coefficients. This tests conditional existence only under the chosen linear model.",
+   "statistic": "HAC two-sided p-value for u3 coefficient in \u0394u1/\u0394t regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "u3 coefficient=-0.0688816, HAC SE=0.0435127, z=-1.5830, two-sided p=0.113416; per-run estimates -0.13432, -0.07467, -0.01721.",
+   "value": 0.1134161476,
+   "alternatives": "The regression conditions on the other observed states, while HAC handles within-run serial dependence. Coefficients are negative in all runs but decrease in magnitude, so lack of significance may be low power or omitted nonlinear/latent factors; this is not evidence of no effect.",
+   "verdict": "refuted",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A pooled affine derivative model of the current observed state predicts one-step changes better than persistence on unseen training recordings.",
+   "prediction": "Leave-one-recording-out predictions of \u0394u over three independent training recordings have aggregate R\u00b2 greater than 0.005 against each target's recording-transition changes; the threshold avoids treating negligible cross-run fit as useful.",
+   "test_plan": "For each fold, fit a single pooled ordinary least-squares affine derivative model to the other two recordings, predict held-out derivatives from current states, and compute aggregate R\u00b2 against pooled held-out derivative deviations from their means. Compare with persistence, which predicts zero change and has R\u00b2 0 by this definition.",
+   "statistic": "aggregate leave-one-recording-out derivative R\u00b2 for pooled affine model",
+   "op": ">",
+   "threshold": 0.005,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0.005,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "Aggregate leave-one-recording-out derivative R\u00b2=0.0168126; per-target R\u00b2 [u1=0.0205720, u2=0.0195202, u3=0.0086780].",
+   "value": 0.0168126068,
+   "alternatives": "Held-out recordings rule out fitting only the same trajectories, and all three target R\u00b2 values are positive. However only three training runs are available; a shared recording-specific latent state or noise realization can make this CV optimistic, and the average gain over persistence is small.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H8",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly inhibits its own instantaneous rate of change, conditional on current u1 and u2.",
+   "prediction": "In the pooled fixed-effects regression of \u0394u3/\u0394t on all three current states, the u3 coefficient is negative with Newey\u2013West lag-20 two-sided p-value below 0.01.",
+   "test_plan": "Use all training recordings, fixed recording intercepts and shared slopes, then estimate HAC covariance separately within runs; report the u3 coefficient, p-value and single-run coefficients.",
+   "statistic": "HAC two-sided p-value for u3 coefficient in \u0394u3/\u0394t regression",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T8",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "test_h8.py",
+   "hypothesis_id": "H8",
+   "result": "u3 self coefficient=-0.139618, HAC SE=0.0219155, z=-6.37075, two-sided p=1.88112e-10; per-run estimates -0.17587, -0.17743, -0.09466.",
+   "value": 1.881116783e-10,
+   "alternatives": "The coefficient is conditioned on other observed states, and the negative sign replicates in all recordings; HAC adjusts for serial correlation. Hidden common drivers and nonlinear effects remain possible, so this supports a conditional self-effect rather than definitive direct causation.",
+   "verdict": "supported",
+   "test_type": "existence"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05161,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -0.2049,
+   "error": "",
+   "hypothesis": "The observed dynamics are adequately approximated by a weak, noisy, linear conditional drift. HAC tests support u2\u2192u1, u1\u2192u2, u3\u2192u2, and u2\u2192u3; remaining links are lower confidence and were not sufficiently tested. Structural direct causation remains provisional because unobserved common drivers are possible.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.625,
+    "heldout_r2": -0.21830491395330895,
+    "model_error": ""
+   },
+   "growth": 0.2513823615404091,
+   "n_terms": 12
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "The dynamics are approximated by an affine continuous-time drift in the current state, stepped forward with dt=0.1. Four off-diagonal conditional derivative effects have strong HAC evidence (u2\u2192u1, u1\u2192u2, u3\u2192u2, u2\u2192u3), and u3 has a negative conditional self-effect. An affine model also modestly improves leave-one-recording-out derivative prediction over persistence. Tests of u1\u2192u3 and u3\u2192u1 did not find significant linear conditional effects; these are lower-confidence candidates, not proven absences. Coefficients in model.py/equations.json are from the pooled training affine derivative fit.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H7",
+    "H8"
+   ],
+   "truth": {
+    "graph_auroc": 0.625,
+    "heldout_r2": 0.0114928247053571,
+    "model_error": ""
+   },
+   "growth": 0.16165222166227292,
+   "n_terms": 12
+  }
+ ],
+ "chosen": 2,
+ "chosen_r2": 2,
+ "chosen_checks": 2,
+ "selection_rule": "checks",
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "# Episode 1\u20132 notes\n\n## Data and initial evidence\nThere are 3 training and 2 validation recordings, 2500 samples each, dt=0.1, no missing values. States are positive and highly autocorrelated. Report script `report.py` (not rerun in episode 2) is the data report. Never difference across recording boundaries.\n\nEpisode 1 used per-recording intercepts and shared current-state slopes in conditional regressions of finite-difference derivatives, with Newey\u2013West HAC covariance (lag 20) within recordings. Four edge hypotheses had p<0.01 and replicated coefficient signs across all three training recordings:\n- H1 u2\u2192u3 positive: coefficient ~0.0503, p=0.001107.\n- H2 u3\u2192u2 negative: coefficient ~-0.2490, p=1.28e-22.\n- H3 u2\u2192u1 positive: coefficient ~0.1909, p=1.37e-10.\n- H4 u1\u2192u2 negative: coefficient ~-0.0653, p=1.81e-5.\nThese support conditional dynamical influences, not definitive causal identification in the presence of hidden variables or nonlinearities.\n\n## Episode 2 tests and model performance\nH5 tested u1\u2192u3 conditional on all current states and recording offsets. HAC coefficient=0.00670 (SE 0.01359), p=0.622; run estimates 0.0196, 0.00838, -0.00350. The pre-registered linear existence criterion failed. H6 tested u3\u2192u1: coefficient=-0.06888 (SE 0.04351), p=0.113; run estimates -0.1343, -0.0747, -0.0172. Also failed its p<0.01 criterion. These are not proof of no effect, especially for nonlinear influences.\n\nH8 tested u3 self-inhibition: coefficient=-0.13962 (SE 0.02192), HAC p=1.88e-10; each run coefficient was negative (-0.1759, -0.1774, -0.0947). Supported as a conditional self-effect.\n\nH7 compared affine derivative prediction against persistence using leave-one-recording-out training CV. Aggregate R\u00b2=0.01681, target R\u00b2 [0.02057, 0.01952, 0.00868]. This modestly beat the pre-registered 0.005 threshold, though only three folds exist. Polynomial feature CV did not improve: degree-2 aggregate R\u00b2 ~0.0156; degree-3 ~0.0064. Log and sqrt expanded features were around 0.0187 and 0.0181, respectively, only trivially above linear and not used.\n\nEpisode 1 submission #1 scored validation R\u00b2=-0.2049, caused in part by a major transcription error: the constants in model.py did not match fit.py. Episode 2 fixed that: model and equations are now generated from the same pooled training OLS coefficient array, with the right target-column orientation and Euler dt=0.1. Submission #2 achieved validation one-step R\u00b2=0.0198, matching the stated VAR(1) reference and close to CV performance. The episode ended before running `check`; multi-step stability was therefore not validated. If continuing, run check before any further handoff, then consider whether better than affine dynamics can be established using training-only held-out-recording CV.\n\nFiles now hold the pooled OLS derivative fit, not a per-recording-intercept model (unseen validation recording offsets cannot be carried over). Graph includes all nine ordered pairs, with supported edges ranked above weak/unresolved candidates; the two weak cross-edge tests were not treated as proof of absence.\n"
+}

@@ -1,0 +1,18 @@
+## Strategy
+
+- Start with a reproducible data report: per-recording lengths/time steps, missing values, variable ranges, level autocorrelation, and increment correlations. Never difference across recording boundaries.
+- High level autocorrelation can make level correlations misleading. For dynamics, use finite differences divided by dt, with separate recording intercepts when testing conditional associations, and condition each target derivative on all contemporaneous observed state variables.
+- For existence claims, pre-register the edge, sign, statistic and threshold before testing. A pooled HAC/Newey–West covariance (e.g. 20 lags) helps account for residual serial dependence; check sign consistency across independent recordings. This does not eliminate hidden confounding or misspecified nonlinear response. A non-significant test does not establish absence.
+- Complete screening of ordered pairs; test the less obvious directions rather than assuming only observed strong effects. Do not omit a pair from graph.json unless its absence was actually tested; include all candidate pairs and rank by evidence.
+- Select predictive equations conservatively using leave-one-recording-out training CV, comparing against persistence. Small polynomial expansions can overfit; retain extra nonlinear features only when they improve held-out recordings meaningfully and consistently. Validation should only be used through official submission feedback.
+- CRITICAL: generate equation constants and model.py from one fitted coefficient matrix. Verify target/feature orientation, intercepts, dt scaling, and sample predictions. A previous model scored -0.2049 because manually entered constants disagreed with the fit. Correctly fitted affine predictions can be modestly useful; distinguish pooled intercepts from recording fixed effects, since new recordings have no known fitted offset.
+- Use `check` before submitting: one-step fit alone does not establish rollout stability. If close to the episode step limit, reserve calls for file generation, check, and submit; do not run exploratory calls until the deliverables are ready.
+- Keep the notebook audit trail: observation first; hypotheses with pre-registered thresholds before tests; scripts that print all recorded values; verdicts matching thresholds; and alternatives/confounds explicitly noted. Record a decision when changing approach.
+
+## Findings
+
+- System data: 3 training and 2 validation recordings, each 2,500 samples, dt=0.1, complete. Levels strongly autocorrelated. See `report.py` and observation O1.
+- Conditional derivative tests supported u2→u3 (+0.0503, HAC p=0.00111; H1), u3→u2 (-0.2490, p=1.28e-22; H2), u2→u1 (+0.1909, p=1.37e-10; H3), and u1→u2 (-0.0653, p=1.81e-5; H4). These are conditional influence evidence, not proof of direct causality in a system where unobserved quantities may matter.
+- Tests did not find a significant linear conditional u1→u3 effect (coefficient 0.00670, p=0.622; H5) or u3→u1 effect (coefficient -0.06888, p=0.113; H6). The latter estimates were negative in each run, but became much smaller across runs; neither test proves edge absence.
+- u3 negatively affects its own derivative conditionally: coefficient -0.13962, HAC p=1.88e-10, all three run estimates negative (H8).
+- Pooled affine derivative regression modestly beat persistence in leave-one-recording-out CV: aggregate derivative R² 0.01681 (H7). Higher-degree polynomial models did not improve CV. The submitted model uses pooled train OLS constants/slopes, forward Euler dt=0.1. The first, erroneous submission scored -0.2049; corrected submission #2 scored validation one-step R²=0.0198, equal to the stated VAR(1) benchmark. The episode ended without running the stability/rollout check.

@@ -1,0 +1,17 @@
+## Strategy
+
+- Start with the supplied study state and existing data report; do not duplicate a recorded observation. Inspect existing scripts, tests, model files, graph and notebook before continuing.
+- Use one hypothesis at a time. Pre-register a measurable statistic and threshold before running its script. For edge existence, use an error-controlled test (e.g. p-value with HAC uncertainty or a CI bound), not predictive gain or a raw correlation. Conditional regression of Δtarget on current states screens direct linear effects; include recording-specific intercepts where appropriate.
+- Recordings are independent segments: never difference across boundaries or include HAC lag products across recordings. Autocorrelation can be very high, so a naïve iid standard error is not credible; report a segment-aware Newey–West result and inspect per-recording effects for heterogeneity. Stronger evidence comes from independent recordings or held-out/control tests.
+- A nonsignificant existence test is inconclusive, not proof of no edge. To assert absence, design a powered equivalence test with a scientifically meaningful margin. Rank untested/inconclusive pairs below supported edges but above genuinely tested-and-refuted pairs; list every ordered pair unless absence has actually been tested.
+- Keep the script's tested coefficient index, output label, recorded statistic and value synchronized. Run the script itself before recording; explicitly name every auxiliary coefficient to avoid index-label mistakes. Alternatives should discuss shared trends, serial dependence, latent confounding, collinearity and power.
+- Fit a compact change/drift model before expanding the feature library. Compare polynomial/interaction candidates by recording-held-out prediction; tiny in-sample gains can be overfit. Convert derivative equations to one-step predictions using the time step correctly. Use `check` for multi-step rollout and push stability before submission; it is a training-only plausibility check, not validation of graph truth.
+- Validation score may be near zero for noisy changes despite real effects. Keep causal claims distinct from predictive quality; use validation only as a final generalization check. Verify the final graph scores rank evidence as intended and the model returns same-shape next states in column order.
+
+## Findings
+
+- The data report (O1) describes 3 training and 2 validation recordings of 2500 rows, dt=0.1, complete dimensionless u1/u2/u3, high autocorrelation (about 0.99 for u1/u2, 0.96–0.97 for u3), and comparable ranges across splits.
+- Supported conditional linear edge: u1→u2, positive. H1's segment-aware HAC test gave coefficient 0.01812, SE 0.00186, p=1.93e-22; separate-recording coefficients were all positive (0.00918, 0.02254, 0.02279).
+- Supported conditional linear edge: u2→u3, positive. H2's segment-aware HAC test gave p=2.15e-7.
+- The tested alternative directions were all inconclusive: u1→u3 (p=0.655), u2→u1 (p=0.107), u3→u1 (p=0.808), u3→u2 (p=0.310), all from conditional linear Δ regressions with HAC lag 50. These results do not establish absence; hidden causes and limited power remain possible.
+- Selected dynamics model: a compact linear one-step drift fit, with 12 terms in `equations.json`. Training check: one-step change R² 0.009, 10-step change rollout R² 0.118; tested 1 SD / 3 SD pushes moved at most 0.20 / 0.31 of data range. Submission #2 validation one-step R²=0.0125, equal to the stated VAR(1) reference (0.0125), so predictive skill is weak.

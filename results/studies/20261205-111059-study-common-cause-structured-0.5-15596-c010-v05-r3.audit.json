@@ -1,0 +1,209 @@
+{
+ "run_id": "20261205-111059-study-common-cause-structured-0.5-15596-c010-v05-r3",
+ "system": "common-cause",
+ "protocol": "structured-0.5",
+ "execution": {
+  "commands": 21,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 10,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "scripts/report.py",
+    "exit": 0,
+    "recorded_numbers": 36,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "scripts/h1.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "scripts/h2.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "scripts/h3.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "scripts/h4.py",
+    "exit": 0,
+    "recorded_numbers": 7,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "scripts/h5.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "scripts/h6.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "scripts/h7.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 3,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 3,
+  "supported_claims_correct": 0,
+  "refuted_claims": 3,
+  "refuted_claims_correct": 2,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u1, conditional on the current observed u1 and u2.",
+    "criterion": "HAC two-sided p-value for u3 coefficient < 0.01",
+    "tests": [
+     "0.9761774559922191 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u2, conditional on current u2 and u3.",
+    "criterion": "HAC two-sided p-value for u1 coefficient < 0.01",
+    "tests": [
+     "4.4676659860831e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u1, conditional on current u1 and u3.",
+    "criterion": "HAC two-sided p-value for u2 coefficient < 0.01",
+    "tests": [
+     "5.405812049218483e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u2, conditional on current u1 and u2, as a linear conditional drift eff",
+    "criterion": "HAC two-sided p-value for u3 coefficient < 0.01",
+    "tests": [
+     "0.0013906293211507444 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u3, conditional on current u2 and u3, as a linear conditional drift eff",
+    "criterion": "HAC two-sided p-value for u1 coefficient < 0.01",
+    "tests": [
+     "0.3220137415707325 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u3, conditional on current u1 and u3, as a linear conditional drift eff",
+    "criterion": "HAC two-sided p-value for u2 coefficient < 0.01",
+    "tests": [
+     "0.12270011520789628 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "A linear one-step transition model trained on other recordings predicts held-out recording",
+    "criterion": "LO recording held-out pooled change R-sq > 0.002",
+    "tests": [
+     "0.01195272007616166 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

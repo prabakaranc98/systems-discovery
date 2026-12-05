@@ -1,0 +1,207 @@
+{
+ "run_id": "20261204-210641-study-common-cause-structured-0.5-15593-c010-v05-r2",
+ "system": "common-cause",
+ "protocol": "structured-0.5",
+ "execution": {
+  "commands": 19,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.053
+ },
+ "scripts": 9,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 7,
+  "tested": 7,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 8,
+  "reproduced": 8,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h45.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h45.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_h6.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_h7.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 7,
+  "preregistered": 7,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 2,
+   "refuted": 1,
+   "inconclusive": 4
+  },
+  "supported_with_alternatives": 2,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 2,
+  "test_records_refused": 0,
+  "test_records_accepted": 7,
+  "refusals": {},
+  "supported_claims": 2,
+  "supported_claims_correct": 1,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u2, with a positive local effect after conditioning on current u2 and u",
+    "criterion": "HAC two-sided p-value for the u1 coeffic < 0.01",
+    "tests": [
+     "5.778667363392867e-21 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": "H1",
+    "claim": "u2 directly drives u1, with a positive local effect after conditioning on current u1 and u",
+    "criterion": "HAC two-sided p-value for the u2 coeffic < 0.01",
+    "tests": [
+     "0.09195692697782248 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 directly drives u3, with a positive local effect conditional on u1 and u3.",
+    "criterion": "HAC two-sided p-value for the u2 coeffic < 0.01",
+    "tests": [
+     "1.2178495571594723e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 directly drives u3 with a nonzero local linear effect after conditioning on current u1,",
+    "criterion": "HAC two-sided p-value for u1 coefficient < 0.01",
+    "tests": [
+     "0.667797749277 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u1 with a nonzero local linear effect after conditioning on current u1,",
+    "criterion": "HAC two-sided p-value for u3 coefficient < 0.01",
+    "tests": [
+     "0.794298997412 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 directly drives u2 with a nonzero local linear effect after conditioning on current u1,",
+    "criterion": "HAC two-sided p-value for u3 coefficient < 0.01",
+    "tests": [
+     "0.314860040109 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "A modest nonlinear (quadratic and cubic state terms) drift model predicts held-out recordi",
+    "criterion": "Mean leave-one-recording-out derivative  > 0.005",
+    "tests": [
+     "-0.0033375561460157804 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

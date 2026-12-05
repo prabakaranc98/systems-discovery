@@ -1,0 +1,13 @@
+# C010 (E014): agent-study 0.5 on the hidden-variable tasks and particles; the 0.4 arm is reused from M002 and C005.
+[campaign]
+name = "c010-v05"
+systems = ["chain4-hidden", "common-cause", "particles"]
+protocols = ["structured-0.5"]
+replicates = 4
+episodes = 2
+submissions = 2
+budget_per_study = 0.12
+budget_total = 1.44
+workers = 10
+experiment = "E014"
+playbook = "none"

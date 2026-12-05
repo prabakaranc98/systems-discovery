@@ -1,0 +1,167 @@
+{
+ "run_id": "20261204-210637-study-particles-structured-0.5-15595-c010-v05-r2",
+ "system": "particles",
+ "protocol": "structured-0.5",
+ "execution": {
+  "commands": 23,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.087
+ },
+ "scripts": 9,
+ "exploratory_scripts": 6,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 11,
+    "reproduced_share": 0.91,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 2,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 10,
+  "supported_claims_correct": 10,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Nearest-neighbor positions have direct effects on particle accelerations, beyond each part",
+    "criterion": "joint partial F-test p-value for adding  < 0.01",
+    "tests": [
+     "2.1390457684469478e-69 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle's velocity directly drives its own position change (kinematic relation dx_i/",
+    "criterion": "joint partial F-test p-value for the fou < 0.01",
+    "tests": [
+     "0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Acceleration is better predicted by a nonlinear self-restoring force including x_i^3 than ",
+    "criterion": "mean leave-one-recording-out acceleratio > 0.1",
+    "tests": [
+     "0.20576112726679377 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "The four particles share a common Duffing-like self-force, damping, and nearest-neighbor c",
+    "criterion": "mean held-out acceleration R\u00b2(pooled) mi > 0.005",
+    "tests": [
+     "0.0003415484849768428 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The coefficient on velocity in each position update is measurably below the nominal dt-bas",
+    "criterion": "mean held-out position-change R\u00b2(fitted  > 0.001",
+    "tests": [
+     "0.00010028454813049148 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

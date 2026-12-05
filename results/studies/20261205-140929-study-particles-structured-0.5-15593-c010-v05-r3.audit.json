@@ -1,0 +1,169 @@
+{
+ "run_id": "20261205-140929-study-particles-structured-0.5-15593-c010-v05-r3",
+ "system": "particles",
+ "protocol": "structured-0.5",
+ "execution": {
+  "commands": 21,
+  "failed": 0,
+  "timed_out": 0,
+  "failure_rate": 0.0
+ },
+ "scripts": 7,
+ "exploratory_scripts": 2,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 5,
+  "rate": 0.83,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 12,
+    "reproduced_share": 0.92,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_self.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_kin.py",
+    "exit": 0,
+    "recorded_numbers": 0,
+    "reproduced_share": null,
+    "reproduced": false
+   },
+   {
+    "test": "T3",
+    "program": "test_neighbors.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_damp.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_structured.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 0,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 4,
+  "test_records_refused": 1,
+  "test_records_accepted": 5,
+  "refusals": {
+   "numbers did not reproduce": 1
+  },
+  "supported_claims": 14,
+  "supported_claims_correct": 14,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle has a restoring self-position effect on its own velocity derivative: x_i dir",
+    "criterion": "maximum one-sided HAC p-value among x_i  < 0.01",
+    "tests": [
+     "3.852283181731864e-51 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "Each velocity directly drives its corresponding position derivative (the kinematic relatio",
+    "criterion": "maximum one-sided HAC p-value for v_i -> < 0.01",
+    "tests": [
+     "0 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "4/4"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "Neighboring particles are linearly coupled: each adjacent position drives the other partic",
+    "criterion": "maximum one-sided HAC p-value among six  < 0.01",
+    "tests": [
+     "1.0446041355902177e-05 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "6/6"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "Each particle has linear velocity damping: its own velocity drives its own acceleration ne",
+    "criterion": "maximum one-sided HAC p-value for negati < 0.01",
+    "tests": [
+     "9.379864032333853e-50 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "A parsimonious damped nearest-neighbor oscillator (each acceleration depends only on own p",
+    "criterion": "LOO held-out acceleration R\u00b2(structured) > 0.001",
+    "tests": [
+     "0.0008687517308458848 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

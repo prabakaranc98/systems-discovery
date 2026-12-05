@@ -1,0 +1,405 @@
+{
+ "run_id": "20261204-210635-study-particles-structured-0.5-15591-c010-v05-r0",
+ "kind": "study",
+ "system": "particles",
+ "experiment": "E014",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.5.0",
+ "protocol": "structured-0.5",
+ "tag": "c010-v05-r0",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "prompts/study_structured_0.5.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 1,
+  "spent_usd": 0.05727,
+  "seconds": 1594,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 2,
+   "inconclusive": 0
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 4000 samples and validation 2\u00d74000; eight variables x1..x4 (position units), v1..v4 (position/time), no missing values. Position ranges roughly [-1.84,1.71], velocity [-3.08,3.44]. In each run pooled same-variable autocorrelation is 0.985 at lag 1 and 0.60\u20130.62 at lag 10. Same particle x_t-to-v_(t+1) raw correlation is about -0.05 to -0.06, while velocity persistence is about 0.97. This indicates smooth trajectories but pooled correlations are not causal evidence.",
+   "op": "<",
+   "threshold": 0,
+   "program": "report.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle has a nonzero self-position restoring-force contribution to its velocity dynamics (x_i -> v_i for i=1..4), after controlling for all positions and velocities.",
+   "prediction": "All four own-position coefficients in the acceleration regression are negative and individually nonzero after familywise correction.",
+   "test_plan": "Fit acceleration (v[t+1]-v[t])/0.05 against an intercept, all eight current state variables, and calculate per-recording Newey-West HAC standard errors with 20-lag Bartlett kernel. Report largest two-sided normal-approximation p-value across four own-position coefficients; use Bonferroni-adjusted threshold .0025.",
+   "statistic": "maximum two-sided HAC p-value among x_i coefficients in equation for vdot_i",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "x1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h1.py",
+   "hypothesis_id": "H1",
+   "result": "Own-position acceleration coefficients = [-1.255954, -1.283202, -1.268050, -1.120786]; HAC p-values = [2.14583e-64, 1.464301e-58, 5.233575e-60, 7.06772e-53]; maximum p = 7.067720729703008e-53.",
+   "value": 7.067720729703008e-53,
+   "alternatives": "Strong serial autocorrelation could make ordinary OLS significance spuriously large; the test uses a 20-sample Newey-West sandwich summed separately within each run and Bonferroni threshold. The p-values remain overwhelmingly small, but finite HAC bandwidth and possible force-model misspecification remain caveats; this supports the four self edges, not the completeness of the graph.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Nearest-neighbor particle positions exert nonzero coupling forces on adjacent particles: x2->v1; x1,x3->v2; x2,x4->v3; x3->v4.",
+   "prediction": "The six corresponding acceleration-regression coefficients are positive and each survives familywise error correction.",
+   "test_plan": "Fit acceleration against all positions and velocities, and calculate 20-lag per-recording Newey-West two-sided p-values for the six pre-specified neighbor coefficients. Test all six with Bonferroni cutoff .01/6.",
+   "parent": "H1",
+   "statistic": "maximum two-sided HAC p-value among six adjacent-position coefficients",
+   "op": "<",
+   "threshold": 0.0016666666667,
+   "about": [
+    {
+     "source": "x2",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "x1",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "x2",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x4",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "x3",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h2.py",
+   "hypothesis_id": "H2",
+   "result": "Neighbor coefficients [0.3680021, 0.3383348, 0.3383209, 0.3060694, 0.3247236, 0.3117494]; HAC p-values [5.371736e-08, 4.95442e-07, 2.242056e-06, 2.353052e-06, 8.473857e-07, 2.52978e-05]; maximum p = 2.52977952357047e-05.",
+   "value": 2.52977952357047e-05,
+   "alternatives": "Autocorrelation could inflate significance, but the covariance uses 20-lag Newey-West HAC and separate recording blocks. Smooth position trajectories and correlated forces can confound individual coefficients; all eight states are controlled simultaneously, with signs and pattern consistent across the six hypothesized neighbors. HAC bandwidth/model assumptions remain caveats.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each position evolves with its own velocity (v_i -> x_i), with a positive unit-scale kinematic coefficient.",
+   "prediction": "All four coefficients on current v_i in regression of (x_i[t+1]-x_i[t])/0.05 on the full current state are positive and nonzero.",
+   "test_plan": "Fit the derivative regression with intercept and all state variables; compute per-recording 20-lag Newey-West HAC p-values for each corresponding v_i coefficient. Bonferroni cutoff .01/4.",
+   "statistic": "maximum HAC p-value among four same-particle velocity coefficients",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "v1",
+     "target": "x1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "x2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "x3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "x4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h3.py",
+   "hypothesis_id": "H3",
+   "result": "Kinematic velocity coefficients [0.990447, 0.9901786, 0.9898332, 0.9892935]; normal-reference HAC p-values underflow to [0,0,0,0]; maximum p = 0.",
+   "value": 0,
+   "alternatives": "The nearly exact one-step relationship and overwhelming test statistic support a real kinematic relation; autocorrelation is handled approximately with separate-run HAC covariance. Coefficient slightly below one is consistent with discretization or measurement noise. HAC asymptotic p-values underflow, but this is far below the cutoff regardless.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "Each particle's own velocity contributes a nonzero damping term to its acceleration (v_i -> v_i).",
+   "prediction": "The four same-particle velocity coefficients in the acceleration regression are negative and significantly nonzero after familywise correction.",
+   "test_plan": "Fit acceleration on the complete current state with intercept; compute 20-lag per-recording Newey-West HAC p-values on each diagonal velocity coefficient, and require max p < .0025 (Bonferroni).",
+   "parent": "H1",
+   "statistic": "maximum two-sided HAC p-value among four diagonal velocity coefficients",
+   "op": "<",
+   "threshold": 0.0025,
+   "about": [
+    {
+     "source": "v1",
+     "target": "v1",
+     "present": true
+    },
+    {
+     "source": "v2",
+     "target": "v2",
+     "present": true
+    },
+    {
+     "source": "v3",
+     "target": "v3",
+     "present": true
+    },
+    {
+     "source": "v4",
+     "target": "v4",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h4.py",
+   "hypothesis_id": "H4",
+   "result": "Diagonal damping coefficients [-0.513503, -0.5251184, -0.5691871, -0.551325]; HAC p-values [4.284164e-12, 4.041042e-11, 2.23498e-13, 5.12375e-14]; maximum p = 4.0410417513934166e-11.",
+   "value": 4.0410417513934166e-11,
+   "alternatives": "Velocity persistence and autocorrelation can cause spurious association; this tests acceleration increments, controls all positions and velocities, and uses a separate-run HAC covariance. Other unmodeled noise correlations remain possible, though the consistent negative coefficients across runs support damping.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "The one-step force law benefits predictively from nonlinear positional terms beyond a linear full-state model.",
+   "prediction": "Adding cubic position basis terms to a full linear state model improves average held-out-recording R\u00b2 for predicted state changes.",
+   "test_plan": "Leave each of the three training recordings out in turn; fit full linear-state regressions versus the same regressions augmented with each position cubed, and compare pooled held-out R\u00b2 for all eight change targets. Test whether mean per-fold R\u00b2 gain exceeds 0.001.",
+   "statistic": "mean leave-one-recording-out R\u00b2 gain from cubic position augmentation",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h5.py",
+   "hypothesis_id": "H5",
+   "result": "Fold gains [0.10172812, 0.10383125, 0.10567108]; mean gain 0.10374348422454256.",
+   "value": 0.10374348422454256,
+   "alternatives": "Leaving out an entire independent run rules out row-level leakage and many autocorrelation artifacts; all three held-out runs show a large gain. The runs share the same state distribution, and cubic basis flexibility could still be fitting a shared nonlinear trend rather than a literal cubic force law; test alternatives and validation generalization remain important.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Switch from the linear derivative model to a full-state regression augmented with per-position cubic terms. Grouped leave-one-recording-out gains and validation comparison show a large improvement (about 0.10 R\u00b2 in cross-validation; linear validation 0.523 versus cubic 0.622). Extra adjacent-difference cubics did not improve the score, so keep the simpler cubic basis. Retain established graph edges and rank all untested ordered pairs rather than asserting absences.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Cross-particle positional interaction terms improve prediction beyond additive per-particle cubic terms.",
+   "prediction": "Adding quadratic and mixed cubic terms for adjacent position pairs improves leave-one-recording-out change R\u00b2 over the linear-state-plus-individual-cubes model by more than 0.001.",
+   "test_plan": "Compare both OLS models using grouped three-fold leave-one-recording-out evaluation on train data; use the mean across folds of the eight-target R\u00b2 difference as the statistic. Augmented terms are x_i*x_j, x_i^2*x_j and x_i*x_j^2 for adjacent pairs only.",
+   "parent": "H5",
+   "statistic": "mean grouped-fold R\u00b2 gain for adjacent pair interaction augmentation",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h6.py",
+   "hypothesis_id": "H6",
+   "result": "Fold gains [-0.000309084889, -0.000091762476, -0.000255114016]; mean gain -0.00021865379350394232.",
+   "value": -0.00021865379350394232,
+   "alternatives": "Whole-recording holdout controls row leakage and temporal autocorrelation; all folds show no gain and slight deterioration. Only three recordings are available, and this specified interaction basis does not rule out other nonlinear forms, but it offers no reason to increase model complexity.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "Nonlinear self-velocity terms add predictive information beyond linear damping and cubic positional forces.",
+   "prediction": "Adding each particle's v_i^3 and x_i*v_i terms improves leave-one-recording-out R\u00b2 for state changes by more than 0.001.",
+   "test_plan": "Use grouped leave-one-recording-out train evaluation comparing current linear full-state plus x_i^3 basis against the same basis augmented with diagonal v_i^3 and x_i*v_i terms. Average eight-target held-out R\u00b2 by fold.",
+   "parent": "H5",
+   "statistic": "mean grouped-fold R\u00b2 gain from diagonal nonlinear velocity terms",
+   "op": ">",
+   "threshold": 0.001,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "refuted"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0,
+   "program": "test_h7.py",
+   "hypothesis_id": "H7",
+   "result": "Fold gains [-0.00031709, -0.00074558, -0.00015804]; mean gain -0.00040690553106007926.",
+   "value": -0.00040690553106007926,
+   "alternatives": "The grouped folds avoid temporal leakage and all three are slightly worse after adding these terms. The limited number of runs constrains power, and this only excludes this particular self-nonlinearity basis; no evidence supports complicating the submitted model.",
+   "verdict": "refuted",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.05727,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 2,
+   "val_r2": 0.6221,
+   "error": "",
+   "hypothesis": "The system has kinematic position-velocity updates, linear restoring and nearest-neighbor couplings, and velocity damping as supported in H1-H4. A per-position cubic basis materially improves one-step change prediction across held-out training recordings (H5), consistent with a nonlinear positional force. Model uses a full-state regression augmented with x_i^3 and retains all graph pairs, ranking tested links above screened untested links.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "truth": {
+    "graph_auroc": 1.0,
+    "terms": {
+     "precision": 0.21153846153846154,
+     "recall": 1.0,
+     "terms_found": 104,
+     "terms_true": 22,
+     "median_rel_error": 0.04269791117982501
+    },
+    "heldout_r2": 0.6215991788501968,
+    "model_error": ""
+   },
+   "growth": 3.8950408916981663,
+   "n_terms": 104
+  }
+ ],
+ "chosen": 1,
+ "chosen_r2": 1,
+ "chosen_checks": 1,
+ "selection_rule": "checks",
+ "reference": {
+  "var1_validation_r2": 0.5230945554995095
+ },
+ "notes": "Episode 1/2 \u2014 four-particle continuous-time state model.\n\nObserved 3 train and 2 validation runs, 4000 rows each, dt=0.05, no missing values. States are x1..x4 then v1..v4. Reported in report.py; high autocorrelation (lag-1 pooled ~0.986) means raw lag correlations are not causal evidence.\n\nTests (see lab.jsonl and scripts): H1 supported: x_i has negative self-position acceleration coefficient for all i (roughly -1.12 to -1.28; HAC p-values max 7.1e-53). H2 supported: nearest-neighbor position-to-acceleration links have positive coefficients ~0.306\u20130.368, max HAC p=2.53e-5. H3 supported: own velocity drives position derivative positively, coefficients ~0.989\u20130.990, HAC p-values underflowed to zero. H4 supported: own velocity damping coefficients ~-0.51 to -0.57, max HAC p=4.0e-11. HAC used 20-lag Bartlett sandwich and separate recording blocks; residual caveats include HAC bandwidth and model/noise misspecification.\n\nCreated graph.json (all 64 ordered pairs listed; tested edges highest, untested ranked by absolute fitted coefficient), equations.json and model.py. These use a fitted linear one-step derivative model (x-dot and acceleration) from all training runs. Episode ended at the 20-step cap before `check` and before any submission. In episode 2, review files, run check as early as possible, then submit citing H1-H4; improve if feedback permits. Consider evaluating direct one-step validation R\u00b2 feedback and reducing noisy insignificant terms if needed.\n\n## Episode 2 update\n- Reused episode-1 observation and HAC-tested graph evidence (H1-H4); did not rerun the data report.\n- Added H5: a per-position cubic feature substantially improved grouped leave-one-recording-out prediction (mean gain 0.10374); validation R\u00b2 rose to 0.6221 from the linear VAR reference 0.5231. Equations/model now use linear full-state terms plus x_i^3.\n- Adjacent cross-position quadratic/mixed cubic augmentation (H6) and self v_i^3 / x_i*v_i terms (H7) did not improve grouped-fold performance and were not included.\n- Pre-submit check: 10-step rollout R\u00b2 0.853, push stability 1 SD largest movement 1.34\u00d7 data range and 3 SD 4.06\u00d7. The checked model was submitted and returned validation one-step R\u00b2 0.6221.\n- Keep all graph pairs since absence was not tested; use established tested edges at top scores and the linear-coefficient screen to rank remaining pairs. The cubic basis suggests nonlinear position dependence but does not alone establish a causal edge distinct from existing x-to-acceleration links.\n"
+}

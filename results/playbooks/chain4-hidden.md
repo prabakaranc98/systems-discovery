@@ -1,23 +1,21 @@
 ## Strategy
-
-- Start with an executable data report: per-recording lengths, units, ranges, missing values, timestep, and within-recording autocorrelation/cross-lag correlations. Never difference across recording boundaries.
-- For time-series systems with strong persistence, avoid random row train/test splits. Compare candidate state-to-change models by leaving out entire recordings; when only a few recordings exist, report the limitation and bootstrap contiguous held-out blocks rather than treating every row as independent.
-- For graph screening, compare nested conditional predictors of each target's next-step change: all measured current states versus omission of one putative source. Use whole-run holdout and block-bootstrap a paired loss difference; an existence claim should use an error-controlled criterion. Predictive dependence conditional on observed variables is not proof of direct causality if latent drivers may exist.
-- Begin with simple linear dynamics. Explore nonlinear terms only with held-out-recording evaluation; polynomial fits to noisy numerical derivatives can be unstable. Convert derivative equations to one-step predictions using the supplied timestep.
-- Rank every source-target pair in the graph. Keep unsupported/unexamined pairs at low confidence rather than omitting them; omit only pairs whose absence was actually tested.
-- Reserve steps for model validation: run the workspace `check`, inspect rollout/stability/coverage failures, make a targeted revision, and check again before submitting when the budget permits. Compare validation one-step R² to the provided baseline; an apparently plausible graph is not enough if predictive performance does not improve.
-- State alternatives explicitly (serial dependence, shared trends, latent states, overfit, few independent runs). Record scripts that reproduce every test and make sure their printed statistic matches the notebook value.
+- Start by reading any existing playbook and inspect data formats; make the first notebook entry a reproducible data report including per-recording lengths, ranges, missingness, time step, autocorrelation, and lag correlations.
+- Treat recordings as independent runs and never difference across recording boundaries.
+- On autocorrelated observations, avoid interpreting state lag correlations directly as causal. Model within-record changes/finite-difference derivatives conditional on measured contemporaneous states, and use per-record HAC/Newey-West errors to reduce serial-dependence inflation.
+- Pre-register the test and threshold before running it. Test one edge at a time, and record inconclusive outcomes honestly; a failure to cross an existence-test threshold is not evidence of absence.
+- A quadratic state basis provides a practical initial nonlinear screen. Keep scripts self-contained and repeatable. A quadratic test can miss other functional forms; hidden variables and measurement error still limit causal interpretation.
+- High-degree unregularized polynomials overfit badly, especially with only a few independent recordings. Prefer held-out-recording comparisons, sparse/regularized fits, and inspect derivative prediction, not only state autocorrelation.
+- Use `check` before submission to test multi-step rollout and stability; one-step fit alone does not ensure a plausible model. Keep equations.json, graph.json and model.py consistent and evaluate validation R² if possible.
+- Rank graph pairs by evidence, but omit only edges whose absence has actually been tested. Cite only supported hypotheses in submit.
 
 ## Findings
-
-- Variables u1, u2, u3 are dimensionless, positive, sampled every 0.1 time units. Train comprises three runs of 2500 points; validation comprises two runs of 2500; observed data have no missing values. Lag-1 self-correlation is about 0.983–0.993.
-- Supported H1 (edge-test script): u2→u1 improves leave-one-recording-out change prediction conditional on other observed states; normalized MSE reduction 0.013891, block-bootstrap 90% interval [0.008457, 0.019405]. This is a direct-edge candidate, not immune to latent confounding.
-- Supported H2 (edge-test script): u3→u2 similarly improves conditional prediction; normalized MSE reduction 0.013533, interval [0.009208, 0.017930]. Latent confounding remains an alternative.
-- Supported H3 (prediction-test script): pooled leave-one-recording-out linear predictor R²=0.016813 for one-step changes; by variable u1 0.020572, u2 0.019520, u3 0.008678. Skill is modest.
-- A pooled linear derivative model was submitted; graph ranks u2→u1 and u3→u2 highest and retains lower-ranked other pairs because their absences were untested. Validation one-step R² was 0.0198, equal to the supplied VAR(1) reference (0.0198); thus it did not demonstrate an advantage over VAR(1). No training-data `check` was run in the first episode.
-
-## Episode 2 update
-
-- When continuing a study, preserve prior tests and target the agenda's unaddressed pairs rather than repeating the report. The same conditional LO-recording block-bootstrap screening can assess several edges, but intervals crossing zero should be labeled inconclusive, not absent.
-- In this system, u1→u2 had weak positive predictive support, whereas u1→u3, u2→u3, u3→u1 were unresolved. Quadratic ridge features did not improve recording-held-out prediction. A final graph should rank evidence while retaining untested/inconclusive pairs.
-- `check` passed rollout and push stability here, so retaining the linear equations was justified. This model's validation R² tied (did not beat) the linear VAR reference. Always describe that limitation rather than overclaiming mechanism or performance.
+- In this episode, data report script `report.py` found train/validation with 3/2 recordings, 2500 points each, dt=0.1, no missing values, all observed quantities positive. Changes had moderate-to-low lag-1 autocorrelation (u1 0.222, u2 0.040, u3 0.007).
+- H2 supported u2 -> u1: conditional quadratic derivative block HAC Wald p=8.031e-10.
+- H3 supported u1 -> u2: conditional quadratic derivative block HAC Wald p=5.681e-5.
+- H5 supported u3 -> u2: conditional quadratic derivative block HAC Wald p=1.820e-22.
+- H1 u1 -> u3 and H4 u3 -> u1 were inconclusive, p=.0425 and p=.293 respectively against pre-registered p<.01; u2 -> u3 remains untested. These results indicate conditional effects but do not eliminate hidden confounding.
+- A full quadratic OLS model is stored in equations.json/model.py, with all directed pairs ranked in graph.json. It was not checked or submitted due to the episode limit; no validation performance or stability claim is available.
+- When continuing an episode, treat the prior report and supported hypotheses as established notebook state; do not recreate them. Focus on unresolved edges and independent replication.
+- A conditional quadratic HAC screen can be close to the cutoff (e.g., p=.013 versus .01); preserve this as inconclusive rather than converting it into a non-edge. Leave unresolved pairs in graph.json with lower scores.
+- Include whole-recording holdout checks when feasible. They guard against within-record autocorrelation-driven apparent fit, but with only a few recordings report fold variation and avoid overstating tiny mean gains.
+- Compare candidate derivative models on validation before committing. A regularized quadratic may be a small predictive improvement over an unregularized fit, but the advantage should be reported honestly and equations remain approximate.

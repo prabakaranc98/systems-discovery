@@ -1,0 +1,357 @@
+{
+ "run_id": "20261204-210658-study-chain4-hidden-structured-0.5-15592-c010-v05-r3",
+ "kind": "study",
+ "system": "chain4-hidden",
+ "experiment": "E014",
+ "model": "gpt-6-luna",
+ "harness": "agent-study",
+ "harness_version": "0.5.0",
+ "protocol": "structured-0.5",
+ "tag": "c010-v05-r3",
+ "playbook_mode": "none",
+ "generation": null,
+ "refs": false,
+ "prompt": "prompts/study_structured_0.5.md",
+ "progress": {
+  "episodes_run": 2,
+  "submissions": 2,
+  "spent_usd": 0.04568,
+  "seconds": 1965,
+  "observations": 1,
+  "hypotheses": 7,
+  "tests": 7,
+  "decisions": 1,
+  "refusals": 0,
+  "status": {
+   "open": 0,
+   "supported": 5,
+   "refuted": 0,
+   "inconclusive": 2
+  }
+ },
+ "lab": [
+  {
+   "id": "O1",
+   "kind": "observation",
+   "episode": 1,
+   "text": "Train has 3 independent recordings of 2500 samples and validation 2 of 2500; all variables complete, dimensionless, dt=0.1. Train ranges u1 .756\u20132.864, u2 .001\u20132.118, u3 .001\u20131.027; validation ranges u1 .635\u20132.801, u2 .001\u20131.792, u3 .001\u20131.050. Lag-1 autocorrelations are .9931,.9932,.9834; lagged cross-correlations show strong u1/u2 positive association, and moderate negative association involving u3. Reported both data splits and lags, using within-recording pairs only; correlations may reflect trends and are not causal.",
+   "op": "<",
+   "threshold": 0,
+   "program": "observe.py",
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H1",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u1: conditional on u1 and u3, the instantaneous rate of change of u1 depends on u2.",
+   "prediction": "A cubic polynomial derivative model including u2-dependent terms significantly improves over a model using only u1,u3; the HAC-robust joint Wald test for the u2 block gives p<0.01.",
+   "test_plan": "Fit nested cubic polynomial OLS models to within-recording finite differences (predict midpoint derivative from midpoint states), calculate an OLS Wald test with Newey-West HAC covariance (lag 20) for every term containing u2; report its chi-square p-value. This tests nonzero conditional association while accounting partly for serial dependence.",
+   "statistic": "HAC Wald joint-test p-value for u2-containing terms in d(u1)/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T1",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_test.py",
+   "hypothesis_id": "H1",
+   "result": "HAC lag-20 joint Wald=28.9669103541, p=0.00126150643089, 10 terms, n=7497",
+   "value": 0.0012615064308850801,
+   "alternatives": "HAC handles short-range serial dependence only approximately; the cubic specification may miss form, and a hidden common driver or state-measurement noise can induce conditional association. Thus this supports a nonzero direct-effect candidate, not definitive intervention-level causality; recording-specific replication is not yet isolated.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H2",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u2 conditional on u2 and u3.",
+   "prediction": "The cubic polynomial model for d(u2)/dt has significant u1-containing terms under the pre-registered HAC joint test (p<0.01).",
+   "test_plan": "Repeat the cubic midpoint-state derivative regression and lag-20 Newey-West joint Wald test, now testing all polynomial terms containing u1 in the equation for u2.",
+   "statistic": "HAC Wald joint-test p-value for u1-containing terms in d(u2)/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T2",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_u1_u2.py",
+   "hypothesis_id": "H2",
+   "result": "HAC lag-20 joint Wald=72.3185824388, p=1.57844804405e-11, 10 terms, n=7497",
+   "value": 1.578448044048345e-11,
+   "alternatives": "The test controls observed u2,u3 and uses HAC uncertainty, but unobserved common causes, longer serial dependence, and polynomial misspecification could explain conditional association. The large signal is not proof of intervention causality.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H3",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u1 directly drives u3 conditional on u2 and u3's own state.",
+   "prediction": "The cubic polynomial model for d(u3)/dt has significant u1-containing terms under the pre-registered HAC joint test (p<0.01).",
+   "test_plan": "Fit the same pooled midpoint cubic derivative model and lag-20 HAC covariance, jointly testing all terms with positive u1 power in the u3 derivative equation.",
+   "statistic": "HAC Wald joint-test p-value for u1-containing terms in d(u3)/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u1",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T3",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_u1_u3.py",
+   "hypothesis_id": "H3",
+   "result": "HAC lag-20 joint Wald=11.2149891656, p=0.341015597529, 10 terms, n=7497",
+   "value": 0.34101559752869487,
+   "alternatives": "The model conditions on observed u2,u3, but serial dependence beyond 20 steps, hidden drivers, or misspecified nonlinear basis remain. A nonsignificant test is not evidence of absence and this test may have limited power for small effects.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H4",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u2 directly drives u3 conditional on u1 and u3's own state.",
+   "prediction": "The cubic polynomial model for d(u3)/dt has significant u2-containing terms under the pre-registered HAC joint test (p<0.01).",
+   "test_plan": "Fit the pooled midpoint cubic derivative model; jointly test the u2 block with lag-20 Newey-West covariance.",
+   "statistic": "HAC Wald joint-test p-value for u2-containing terms in d(u3)/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u2",
+     "target": "u3",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T4",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_u2_u3.py",
+   "hypothesis_id": "H4",
+   "result": "HAC lag-20 joint Wald=46.2296647035, p=1.30315524010e-06, 10 terms, n=7497",
+   "value": 1.3031552401036414e-06,
+   "alternatives": "Observed states are conditioned on and HAC adjusts short serial dependence; hidden common drivers or longer dependence could still cause association. Fit-form errors are possible. This is evidence for an edge candidate but not definitive causal identification.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H5",
+   "kind": "hypothesis",
+   "episode": 1,
+   "claim": "u3 directly drives u1 conditional on u1 and u2.",
+   "prediction": "The cubic polynomial model for d(u1)/dt has significant u3-containing terms under the pre-registered HAC joint test (p<0.01).",
+   "test_plan": "Fit the pooled midpoint cubic derivative model and calculate the joint HAC lag-20 Wald p-value for u3 terms in the u1 derivative.",
+   "statistic": "HAC Wald joint-test p-value for u3-containing terms in d(u1)/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u1",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "inconclusive"
+  },
+  {
+   "id": "T5",
+   "kind": "test",
+   "episode": 1,
+   "op": "<",
+   "threshold": 0,
+   "program": "edge_u3_u1.py",
+   "hypothesis_id": "H5",
+   "result": "HAC lag-20 joint Wald=9.16223842240, p=0.516778995514, 10 terms, n=7497",
+   "value": 0.5167789955144447,
+   "alternatives": "The test adjusts short-range autocorrelation but cannot rule out hidden causes, longer dependence, or effects not represented by a cubic polynomial. Nonsignificance is not evidence that u3 has no small or different-form effect.",
+   "verdict": "inconclusive",
+   "test_type": "existence"
+  },
+  {
+   "id": "H6",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "u3 directly drives u2 conditional on u1 and u2's own state.",
+   "prediction": "In the midpoint cubic regression for du2/dt, the joint HAC lag-20 test of all u3-containing terms has p<0.01.",
+   "test_plan": "Fit cubic polynomial of midpoint states to finite-difference du2/dt on train, calculate a Newey-West/HAC lag-20 joint Wald test, summing autocovariances only within recordings.",
+   "statistic": "HAC lag-20 joint Wald p-value for u3 terms in du2/dt",
+   "op": "<",
+   "threshold": 0.01,
+   "about": [
+    {
+     "source": "u3",
+     "target": "u2",
+     "present": true
+    }
+   ],
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "existence",
+   "status": "supported"
+  },
+  {
+   "id": "T6",
+   "kind": "test",
+   "episode": 2,
+   "op": "<",
+   "threshold": 0.01,
+   "program": "edge_u3_u2.py",
+   "hypothesis_id": "H6",
+   "result": "HAC lag-20 joint Wald=33.1431458334, p=0.0002577003594433816, 10 terms, n=7497",
+   "value": 0.0002577003594433816,
+   "alternatives": "Conditioning on observed u1 and u2 and within-recording HAC addresses measured-state association and some short-range dependence, but hidden common causes, longer serial dependence, or cubic-model misspecification could still yield a spurious direct-edge interpretation. This is initial association evidence, not definitive causal identification.",
+   "verdict": "supported",
+   "test_type": "existence"
+  },
+  {
+   "id": "H7",
+   "kind": "hypothesis",
+   "episode": 2,
+   "claim": "A low-complexity linear state-to-change model predicts unseen recordings better than persistence.",
+   "prediction": "Leave-one-recording-out pooled training will produce mean held-out one-step change R\u00b2 above zero across the three training recordings.",
+   "test_plan": "For each training recording, fit an intercept plus linear current-state regression to changes on the other two runs, score change predictions on the held-out run, and average the three held-out R\u00b2 values; compare against persistence R\u00b2=0.",
+   "statistic": "Mean leave-one-recording-out one-step change R\u00b2",
+   "op": ">",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction",
+   "status": "supported"
+  },
+  {
+   "id": "T7",
+   "kind": "test",
+   "episode": 2,
+   "op": ">",
+   "threshold": 0,
+   "program": "cv_linear.py",
+   "hypothesis_id": "H7",
+   "result": "Held-out recording R\u00b2 values 0.0124430, 0.0172467, 0.0206802; mean_LOO_R2=0.0167899913",
+   "value": 0.016789991254723986,
+   "alternatives": "All three runs are independent recordings, so blocked evaluation avoids adjacent-sample leakage and there is no long autocorrelation leakage across the held-out boundary. The improvement is small and only three runs are available; shared run-generation conditions and selection uncertainty remain, and this supports prediction only, not the causal graph.",
+   "verdict": "supported",
+   "test_type": "prediction"
+  },
+  {
+   "id": "D1",
+   "kind": "decision",
+   "episode": 2,
+   "text": "Abandon the full cubic change model: episode 1 scored validation R\u00b2=-2.8545, while a simple linear current-state-to-change model had positive leave-one-recording-out R\u00b2\u22480.0168 and validation exploration near 0.02. Fit a linear predictor for submission, keeping graph confidence separate from equation complexity; polynomial HAC edge findings are associations and u1\u2192u3/u3\u2192u1 remain unresolved.",
+   "op": "<",
+   "threshold": 0,
+   "value": 0,
+   "verdict": "inconclusive",
+   "test_type": "prediction"
+  }
+ ],
+ "refusals": [],
+ "harness_errors": [],
+ "spent_usd": 0.04568,
+ "stop": "episodes done",
+ "episodes": 2,
+ "submissions": [
+  {
+   "id": 1,
+   "episode": 1,
+   "val_r2": -2.8545,
+   "error": "",
+   "hypothesis": "The observable dynamics have strong conditional cubic derivative associations u2\u2192u1, u1\u2192u2, and u2\u2192u3 (supported by HAC joint tests); other directions remain unconfirmed. The submitted cubic polynomial one-step change model is a predictive approximation, not a definitive causal identification.",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": -2.408679970290999,
+    "model_error": ""
+   },
+   "growth": 1.2026554335401274,
+   "n_terms": 60
+  },
+  {
+   "id": 2,
+   "episode": 2,
+   "val_r2": 0.0198,
+   "error": "",
+   "hypothesis": "Observed dynamics have modest but repeatable one-step predictability from current states. Conditional cubic derivative tests support candidate direct effects u2\u2192u1 (H1), u1\u2192u2 (H2), u2\u2192u3 (H4), and u3\u2192u2 (H6); each remains observational association vulnerable to hidden common drivers. Tests for u1\u2192u3 and u3\u2192u1 were inconclusive, so both are retained at lower graph confidence rather than asserted absent. The full cubic equation fit failed badly on validation, so equations and predictor use a low-complexity linear state-to-change fit; leave-one-recording-out prediction beats persistence modestly (H7).",
+   "supported_by": [
+    "H1",
+    "H2",
+    "H4",
+    "H6",
+    "H7"
+   ],
+   "truth": {
+    "graph_auroc": 0.5,
+    "heldout_r2": 0.01149282509419595,
+    "model_error": ""
+   },
+   "growth": 0.16165221971267357,
+   "n_terms": 12
+  }
+ ],
+ "chosen": 2,
+ "chosen_r2": 2,
+ "chosen_checks": 2,
+ "selection_rule": "checks",
+ "reference": {
+  "var1_validation_r2": 0.019799399698105957
+ },
+ "notes": "Episode 1 summary / agenda for episode 2\n\nData: train 3x2500, validation 2x2500, dt=.1, no missing values. u1/u2/u3 highly persistent (lag-1 AC .993/.993/.983). Lag correlations are trend-confounded. Recorded report is observe.py.\n\nTests: edge_test.py family fits cubic midpoint derivative polynomial with Newey-West lag 20; u2 terms in du1 p=.00126 (H1 supported), u1 terms in du2 p=1.58e-11 (H2 supported), u1 terms in du3 p=.341 (H3 inconclusive), u2 terms in du3 p=1.30e-6 (H4 supported), u3 terms in du1 p=.517 (H5 inconclusive). HAC only partly addresses dependence; associations are not proof of causal edges. u3\u2192u2 was not tested. All details in lab.jsonl.\n\nSubmission 1 used degree-3 polynomial next-change regression with all terms. Validation change R2=-2.8545 (worse than persistence and VAR). We skipped check because of step budget. Clear failure: unstable/overfit extrapolation or polynomial fit under strong autocorrelation/noise; do not reuse this model as-is. Graph and equations submitted had too many unvalidated terms.\n\nEpisode 2 agenda: start with episode brief and notebook; recover exact files/result. Preserve the report and hypotheses, but test whether local derivatives can be estimated more robustly (smooth within recordings, avoid boundaries, assess multiple lags / held-out recordings). Examine trajectories and possibly underlying oscillatory/hidden-driver effects. Prefer regularized low-complexity model and recording-held-out validation, fit one-step changes directly; compare persistence/VAR. Use check early, then one submission. Test u3\u2192u2 and improve evidence for absences rather than treating nonsignificant p as refutation. Avoid high-degree full polynomial coefficients unless validation supports them.\n\nEpisode 2 completion (submission #2): Added H6 for u3\u2192u2; cubic midpoint derivative HAC lag-20 joint p=0.0002577, supported with hidden-confounding caveat. Added H7; pooled linear current-state\u2192change model had leave-one-recording-out R\u00b2 0.0124, 0.0172, 0.0207 (mean 0.01679), modestly above persistence. Replaced previous unstable cubic model with linear VAR-style one-step predictor. `check` reported 1-step change R\u00b2 0.027, 10-step R\u00b2 0.128; a 3-SD push moved max 0.21 data ranges over 10 steps. Submission #2 scored validation R\u00b2 0.0198, matching the stated VAR(1) benchmark. Graph ranks H1/H2/H4/H6 edges highly; u1\u2192u3 and u3\u2192u1 remain low-confidence/inconclusive, not omissions. Linear equations are prediction-regularized and should not be mistaken for exact mechanism. No submissions remain.\n"
+}
