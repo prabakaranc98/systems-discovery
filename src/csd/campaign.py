@@ -213,7 +213,8 @@ def rerender(root: Path, c: Campaign) -> Path:
     rec = json.loads((root / "results" / "campaigns" / f"{c.name}.json").read_text())
     seconds = rec.get("seconds")
     path = root / "results" / "campaigns" / f"{c.name}.md"
-    path.write_text(render(c, rec["rows"], rec["promoted"], rec["baselines"], seconds))
+    from .paths import scrub
+    path.write_text(scrub(render(c, rec["rows"], rec["promoted"], rec["baselines"], seconds)))
     return path
 
 
@@ -241,7 +242,8 @@ def run(root: Path, c: Campaign, dry_run: bool = False) -> Path | None:
     promoted = promote_playbooks(root, rows)
     path = out_dir / f"{c.name}.md"
     seconds = time.perf_counter() - t0
-    path.write_text(render(c, rows, promoted, base, seconds))
-    (out_dir / f"{c.name}.json").write_text(json.dumps({"campaign": c.__dict__, "rows": rows, "promoted": promoted, "seconds": seconds,
-                                                        "baselines": base, "pid": os.getpid()}, indent=1, default=float))
+    from .paths import scrub
+    path.write_text(scrub(render(c, rows, promoted, base, seconds)))
+    (out_dir / f"{c.name}.json").write_text(scrub(json.dumps({"campaign": c.__dict__, "rows": rows, "promoted": promoted, "seconds": seconds,
+                                                        "baselines": base, "pid": os.getpid()}, indent=1, default=float)))
     return path

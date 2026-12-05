@@ -674,6 +674,7 @@ def baselines(st: Study) -> dict:
 
 
 def report(summary: dict, root: Path, out_dir: Path) -> Path:
+    from .paths import scrub
     st = build(summary["system"], root)
     b = baselines(st)
     rid = summary["run_id"]
@@ -726,9 +727,9 @@ def report(summary: dict, root: Path, out_dir: Path) -> Path:
     dest = out_dir / rid
     dest.mkdir(exist_ok=True)
     for sess in sorted((root / "runs" / rid / "sessions").glob("s*.md")):
-        (dest / sess.name).write_text(sess.read_text())
+        (dest / sess.name).write_text(scrub(sess.read_text()))
     path = out_dir / f"{rid}.md"
-    path.write_text("\n".join(md) + "\n")
+    path.write_text(scrub("\n".join(md) + "\n"))
     with (out_dir / "studies.jsonl").open("a") as fh:
-        fh.write(json.dumps({**{k: v for k, v in summary.items() if k != "notes"}, "baselines": b}, default=float) + "\n")
+        fh.write(scrub(json.dumps({**{k: v for k, v in summary.items() if k != "notes"}, "baselines": b}, default=float)) + "\n")
     return path

@@ -246,6 +246,7 @@ def write(run_dir: Path, out_dir: Path) -> tuple[Path, dict]:
     a = audit(run_dir, summary)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{summary['run_id']}.audit.md"
-    path.write_text(render(a))
-    (out_dir / f"{summary['run_id']}.audit.json").write_text(json.dumps(a, indent=1))
+    from .paths import scrub
+    path.write_text(scrub(render(a)))
+    (out_dir / f"{summary['run_id']}.audit.json").write_text(scrub(json.dumps(a, indent=1)))
     return path, a

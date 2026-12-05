@@ -354,3 +354,10 @@ def test_project_cap_and_power(tmp_path):
     assert check(tmp_path, "gpt-6-luna", 0.4) == ""
     assert "project budget" in check(tmp_path, "gpt-6-luna", 0.6)
     assert power(0.1) > power(0.2) and power(0.1) == 18
+
+
+def test_scrub_removes_local_paths():
+    from csd.paths import HOME, ROOT, scrub
+    text = f"error in {ROOT}/runs/x/workspace/a.py and {HOME}/elsewhere"
+    out = scrub(text)
+    assert ROOT not in out and HOME not in out and "runs/x/workspace/a.py" in out and "~/elsewhere" in out

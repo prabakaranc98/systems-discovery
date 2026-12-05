@@ -17,6 +17,8 @@ import shutil
 from collections import Counter
 from pathlib import Path
 
+from .paths import scrub
+
 
 def _campaign_of(root: Path) -> dict[str, str]:
     out = {}
@@ -46,7 +48,7 @@ def build(root: Path) -> Path:
         dest.mkdir(exist_ok=True)
         for name in ("trace.jsonl", "summary.json", "progress.json"):
             if (d / name).exists():
-                shutil.copyfile(d / name, dest / name)
+                (dest / name).write_text(scrub((d / name).read_text()))
         ids = {"run_id": rid, "campaign": camp.get(rid), "experiment": s.get("experiment"), "system": s["system"],
                "protocol": s.get("protocol"), "harness_version": s.get("harness_version"), "model": s.get("model"),
                "generation": s.get("generation"), "prompt": s.get("prompt")}

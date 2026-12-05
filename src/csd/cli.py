@@ -211,6 +211,8 @@ def cmd_metasearch(args) -> None:
     mean = spent(ROOT)["mean_per_study"].get(spec.model or "gpt-6-luna", spec.budget_per_study)
     worst = studies * spec.budget_per_study + spec.generations * llm.worst_case_cost(300000)
     print(f"up to {studies} studies: about ${studies * mean:.2f}, worst case ${worst:.2f}")
+    if args.estimate:  # prints and exits: it cannot launch anything (#18)
+        return
     if why := cost_check(ROOT, None, worst) or cost_check(ROOT, llm.model, spec.generations * llm.worst_case_cost(300000)):
         raise SystemExit(why)
     print(f"wrote {run_search(ROOT, spec, llm).relative_to(ROOT)}")
@@ -276,9 +278,11 @@ def cmd_campaign(args) -> None:
     if not args.dry_run and c.budget_total > cap:
         raise SystemExit(f"budget_total ${c.budget_total:.2f} exceeds MAX_USD_PER_CAMPAIGN ${cap:.2f}")
     from .cost import check as cost_check, estimate
-    if not args.dry_run and not args.report_only:
+    if args.estimate or (not args.dry_run and not args.report_only):
         mean, worst = estimate(ROOT, len(c.units()), c.model, c.budget_per_study)
         print(f"estimated ${mean:.2f} (worst case ${worst:.2f}) for {len(c.units())} studies")
+        if args.estimate:  # prints and exits: it cannot launch anything (#18)
+            return
         if why := cost_check(ROOT, c.model, worst):
             raise SystemExit(why)
     if args.report_only:
@@ -387,6 +391,7 @@ def main() -> None:
     ms = sub.add_parser("metasearch", help="meta-loop v2: archive, noise-aware Pareto selection, single-change children, test split")
     ms.add_argument("--config", required=True)
     ms.add_argument("--force", action="store_true", help="run even if a selection system is at the ceiling")
+    ms.add_argument("--estimate", action="store_true", help="print the cost estimate and exit; launches nothing")
     sub.add_parser("harness-audit", help="results/HARNESS_AUDIT.md: tasks, tools, rules, prompts, runtime, evaluation, meta-loop")
     sub.add_parser("evaluate", help="results/EVALUATION.md: every fresh condition with 95% bootstrap intervals")
     sub.add_parser("generations", help="results/GENERATIONS.md: the meta-loop's generations, lineage and scores")
@@ -407,6 +412,7 @@ def main() -> None:
     cp.add_argument("--config", required=True)
     cp.add_argument("--dry-run", action="store_true", help="print one shell command per study, for any job runner")
     cp.add_argument("--report-only", action="store_true", help="rewrite a finished campaign's report from its record")
+    cp.add_argument("--estimate", action="store_true", help="print the cost estimate and exit; launches nothing")
     au = sub.add_parser("audit", help="process audit of study runs (all, or one)")
     au.add_argument("--run-id")
     tr = sub.add_parser("trace", help="write a readable trace of a loop run")
