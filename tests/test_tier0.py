@@ -361,3 +361,14 @@ def test_scrub_removes_local_paths():
     text = f"error in {ROOT}/runs/x/workspace/a.py and {HOME}/elsewhere"
     out = scrub(text)
     assert ROOT not in out and HOME not in out and "runs/x/workspace/a.py" in out and "~/elsewhere" in out
+
+
+def test_metasearch_tracks_breadth_and_scores_named_measures():
+    from csd.metasearch import TRACKED, stat
+    st = [{"system": "a", "hyps": 6, "roots": 3, "never": 1, "decided": 4, "subs": 2, "auroc": 0.8, "causal": None,
+           "sup": (3, 4), "ref": (1, 2)},
+          {"system": "a", "hyps": 4, "roots": 1, "never": 0, "decided": 2, "subs": 1, "auroc": 0.6, "causal": None,
+           "sup": (1, 1), "ref": (0, 0)}]
+    assert stat(st, "roots per study", ["a"]) == 2 and stat(st, "decided pairs per study", ["a"]) == 3
+    assert stat(st, "causal check", ["a"]) is None          # not offered to the analyst on such systems
+    assert set(TRACKED) >= {"roots per study", "never tested per study"}

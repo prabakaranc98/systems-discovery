@@ -36,6 +36,9 @@ def prescription(text: str) -> float:
 
 
 MEASURES = ["graph AUROC", "supported claims true", "refuted claims false", "causal check"]
+# tracked for scoring the analyst's predictions (issue #10), not used for selection
+TRACKED = {"hypotheses per study": "hyps", "roots per study": "roots", "never tested per study": "never",
+           "decided pairs per study": "decided", "submissions per study": "subs"}
 NOISE = {"graph AUROC": 0.06, "supported claims true": 0.05, "refuted claims false": 0.10, "causal check": 0.10}  # half the replicate spread
 
 
@@ -89,7 +92,15 @@ def studies(root: Path, campaigns: list[str]) -> list[dict]:
         m = imp.get(r["run_id"])
         ch = next((x for x in m["submissions"] if x["id"] == m["chosen"]), None) if m else None
         causal = None if ch is None else ch.get("ko_corr" if r["system"] == "biology" else "h10_push3sd")
-        out.append({"system": r["system"], "auroc": r.get("graph_auroc"), "causal": None if causal is None else max(causal, -1.0),
+        s_f = root / "runs" / r["run_id"] / "summary.json"
+        lab = json.loads(s_f.read_text()).get("lab", []) if s_f.exists() else []
+        hyps = [e for e in lab if e["kind"] == "hypothesis"]
+        decided = {(e.get("source"), e.get("target")) for h in hyps if h.get("status") in ("supported", "refuted")
+                   for e in (h.get("about") or [])}
+        out.append({"hyps": len(hyps), "roots": sum(1 for h in hyps if not h.get("parent")),
+                    "never": sum(1 for h in hyps if h.get("status") == "open"), "decided": len(decided),
+                    "subs": len(json.loads(s_f.read_text()).get("submissions", [])) if s_f.exists() else None})
+        out[-1].update({"system": r["system"], "auroc": r.get("graph_auroc"), "causal": None if causal is None else max(causal, -1.0),
                     "sup": (a.get("supported_claims_correct") or 0, a.get("supported_claims") or 0),
                     "ref": (a.get("refuted_claims_correct") or 0, a.get("refuted_claims") or 0), "cost": r.get("spent_usd") or 0})
     return out
@@ -101,8 +112,8 @@ def stat(st: list[dict], measure: str, systems: list[str]) -> float | None:
         k = "sup" if measure.startswith("supported") else "ref"
         ok, n = sum(s[k][0] for s in st), sum(s[k][1] for s in st)
         return ok / n if n else None
-    key = "auroc" if measure == "graph AUROC" else "causal"
-    v = [s[key] for s in st if s[key] is not None]
+    key = TRACKED.get(measure) or ("auroc" if measure == "graph AUROC" else "causal")
+    v = [s.get(key) for s in st if s.get(key) is not None]
     return float(np.mean(v)) if v else None
 
 
@@ -162,6 +173,7 @@ def _score(root: Path, spec: Spec, node: dict) -> dict:
     node["selection"] = {m: stat(st, m, spec.selection) for m in MEASURES}
     node["selection_ci"] = {m: boot(st, m, spec.selection) for m in MEASURES}
     node["training"] = {m: stat(st, m, spec.training) for m in MEASURES}
+    node["breadth"] = {m: stat(st, m, spec.training + spec.selection) for m in TRACKED}
     node["cost"] = round(sum(s["cost"] for s in st), 3)
     node["words"] = len((root / node["prompt"]).read_text().split())
     node["prescription"] = prescription((root / node["prompt"]).read_text())
@@ -215,6 +227,11 @@ def propose(root: Path, spec: Spec, parent: dict, archive: list[dict], out: Path
     parent_raw = _raw((root / parent["prompt"]).read_text())
     base_text = ANALYST.split("Return only JSON:")[0]
     base_text = re.sub(r"Choose the parent:.*?say why\.\n\n", "", base_text, flags=re.S)  # the search chooses parents in v2
+    base_text = re.sub(r"- Every change names one measure.*?automatically\.\n", "", base_text, flags=re.S)
+    pst = studies(root, parent["campaigns"])
+    usable = [m for m in MEASURES + list(TRACKED) if stat(pst, m, spec.selection) is not None]
+    base_text += ("\nEvery child names ONE measure it should move, chosen from exactly this list (the only ones the search can "
+                  f"score on the selection systems): {', '.join(usable)}. Name it exactly as written.\n")
     system = base_text + CHILDREN.format(k=spec.children)
     reply = llm.complete(system, f"## The parent's prompt (node {parent['id']})\n\n{parent_raw}\n\n---\n\n{pack}")
     (out / "analyst_raw.txt").write_text(reply.text)
@@ -312,8 +329,9 @@ def run_search(root: Path, spec: Spec, llm) -> Path:
 
 def _judge(root: Path, spec: Spec, child: dict, parent: dict, k: dict, systems: list[str] | None = None) -> str:
     """held / failed / undetermined: the bootstrap interval of child minus parent on the named measure."""
-    name = (k.get("metric") or "").replace(", training", "")
-    measure = next((m for m in MEASURES if m in name), None)
+    name = (k.get("metric") or "").replace(", training", "").strip().lower()
+    measure = next((m for m in MEASURES + list(TRACKED) if m.lower() == name), None) or next(
+        (m for m in MEASURES + list(TRACKED) if m.lower() in name), None)
     if measure is None:
         return "not scoreable (measure not tracked by the search)"
     lo, hi = diff_ci(studies(root, child["campaigns"]), studies(root, parent["campaigns"]), measure, systems or spec.training + spec.selection)
