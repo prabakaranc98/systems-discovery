@@ -28,7 +28,7 @@ from dotenv import load_dotenv
 from .config import load_experiment, load_prices
 from .data import export, verify
 from .evaluate import evaluate_code
-from .figures import loop_svg, motifs_svg
+from .figures import motifs_svg
 from .llm import LLM
 from .loop import run, snapshots
 from .agent import run_agent
@@ -48,8 +48,8 @@ def cmd_diagram(args) -> None:
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "motifs.svg").write_text(motifs_svg(exp.motifs))
-    (out / "loop.svg").write_text(loop_svg(exp.loop.greedy, exp.loop.top_k))
-    from .figures import meta_svg
+    from .diagrams import loop_svg, meta_svg
+    (out / "loop.svg").write_text(loop_svg())
     (out / "meta_loop.svg").write_text(meta_svg())
     print(f"wrote {out / 'motifs.svg'}, {out / 'loop.svg'} and {out / 'meta_loop.svg'}")
 
@@ -156,6 +156,17 @@ def cmd_hypotheses(args) -> None:
     print(f"wrote {build_hq(ROOT).relative_to(ROOT)}")
 
 
+def cmd_diagrams(args) -> None:
+    from .diagrams import build as build_d
+    for p in build_d(ROOT):
+        print(f"wrote {p.relative_to(ROOT)}")
+
+
+def cmd_figlint(args) -> None:
+    from .figlint import report
+    print(report(ROOT, args.pages or ["README.md"]))
+
+
 def cmd_observe(args) -> None:
     from .observe import build as build_obs
     print(f"wrote {build_obs(ROOT).relative_to(ROOT)} and results/observability/")
@@ -243,7 +254,8 @@ def cmd_meta(args) -> None:
     from .meta import analyze
     load_dotenv(ROOT / ".env")
     llm = LLM(load_prices(ROOT / "configs" / "prices.toml"), args.model, 24000)
-    if why := check_model_budget(ROOT, llm.model, llm.worst_case_cost(200000)):
+    from .cost import check as cost_check
+    if why := cost_check(ROOT, llm.model, llm.worst_case_cost(200000)):  # project cap and the model's cap
         raise SystemExit(why)
     cands = None
     if args.archive:  # the analyst chooses its parent among all generations so far
@@ -389,6 +401,9 @@ def main() -> None:
                     help="what the run inherits: none (measures discovery), strategy (methods only), full (also findings)")
     sub.add_parser("hypotheses", help="results/HYPOTHESES.md: quality and direction of hypothesis testing; which truth-free signals track truth")
     sub.add_parser("observe", help="results/OBSERVABILITY.md and an event log of every level, kept in git (no cost)")
+    sub.add_parser("diagrams", help="docs/figures/: the README diagrams (journey, loops, hypothesis checks), no cost")
+    fl = sub.add_parser("figlint", help="readability of the figures a page links: text size on a phone and a desktop (no cost)")
+    fl.add_argument("pages", nargs="*", help="markdown pages (default: README.md)")
     co = sub.add_parser("cost", help="spend by experiment and model, caps, estimates, headroom and power (no cost)")
     co.add_argument("--estimate", help="a campaign config to estimate")
     co.add_argument("--headroom", help="comma-separated systems: are their baselines at the ceiling?")
@@ -432,7 +447,7 @@ def main() -> None:
     sub.add_parser("compare", help="results/COMPARE.md: every assessed run side by side, by experiment")
     sub.add_parser("report", help="rebuild results/RESULTS.md and figures from results/runs.jsonl")
     args = ap.parse_args()
-    {"diagram": cmd_diagram, "data": cmd_data, "baselines": cmd_baselines, "tune": cmd_tune, "snapshots": cmd_snapshots, "trace": cmd_trace, "audit": cmd_audit, "study": cmd_study, "campaign": cmd_campaign, "implications": cmd_implications, "dashboard": cmd_dashboard, "systems": cmd_systems, "solutions": cmd_solutions, "traces": cmd_traces, "meta": cmd_meta, "generations": cmd_generations, "evaluate": cmd_evaluate, "harness-audit": cmd_harness_audit, "metasearch": cmd_metasearch, "task": cmd_task, "cost": cmd_cost, "observe": cmd_observe, "hypotheses": cmd_hypotheses, "assess": cmd_assess, "loop": cmd_loop, "agent": cmd_agent, "report": lambda a: rebuild(RESULTS), "compare": lambda a: print(write_compare(RESULTS))}[args.cmd](args)
+    {"diagram": cmd_diagram, "data": cmd_data, "baselines": cmd_baselines, "tune": cmd_tune, "snapshots": cmd_snapshots, "trace": cmd_trace, "audit": cmd_audit, "study": cmd_study, "campaign": cmd_campaign, "implications": cmd_implications, "dashboard": cmd_dashboard, "systems": cmd_systems, "solutions": cmd_solutions, "traces": cmd_traces, "meta": cmd_meta, "generations": cmd_generations, "evaluate": cmd_evaluate, "harness-audit": cmd_harness_audit, "metasearch": cmd_metasearch, "task": cmd_task, "cost": cmd_cost, "observe": cmd_observe, "hypotheses": cmd_hypotheses, "figlint": cmd_figlint, "diagrams": cmd_diagrams, "assess": cmd_assess, "loop": cmd_loop, "agent": cmd_agent, "report": lambda a: rebuild(RESULTS), "compare": lambda a: print(write_compare(RESULTS))}[args.cmd](args)
 
 
 if __name__ == "__main__":

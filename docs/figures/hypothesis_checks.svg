@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="d" width="720" height="950" viewBox="0 0 720 950" role="img" aria-label="How each hypothesis is checked">
+<title>How each hypothesis is checked</title>
+<style>
+.d text { font-family:'Avenir Next', 'Nunito Sans', Figtree, system-ui, sans-serif; font-size:16px; fill:#43473c; }
+.d .dtitle { font-size:21px; font-weight:600; fill:#1d4a32; }
+.d .dsub { font-size:15px; fill:#6c7062; }
+.d .dh { font-size:17px; font-weight:600; fill:#1d211f; }
+.d .db { font-size:16px; fill:#43473c; }
+.d .ds { font-size:14px; fill:#6c7062; }
+.d .dsec { font-size:13px; font-weight:700; letter-spacing:1.2px; fill:#666c3a; }
+.d .dnum { font-size:14px; font-weight:700; fill:#ffffff; }
+.d .dacc { font-weight:600; fill:#2e6b27; }
+.d .bg { fill:#ffffff; } .d .ink { stroke:#1d211f; } .d .pen { stroke:#6c7062; } .d .inkf { fill:#1d211f; } .d .penf { fill:#6c7062; } .d .accf { fill:#2e6b27; } .d .rule { stroke:#c7cfbf; }
+@media (prefers-color-scheme: dark) {
+  .d .t-agent { fill:#1f3323; } .d .t-evaluator { fill:#3a3121; } .d .t-data { fill:#222b31; } .d .t-meta { fill:#2c2737; } .d .t-check { fill:#232924; } .d .t-focus { fill:#2b4a2e; }
+  .d text, .d .db { fill:#c8cfc3; } .d .dh { fill:#eef1ec; } .d .dtitle { fill:#b4cba6; }
+  .d .dsub, .d .ds { fill:#959c8f; } .d .dsec { fill:#bcbf8a; } .d .dacc { fill:#8fa588; }
+  .d .dnum { fill:#131a15; }
+  .d .bg { fill:#131a15; } .d .ink { stroke:#eef1ec; } .d .pen { stroke:#959c8f; } .d .inkf { fill:#eef1ec; } .d .penf { fill:#959c8f; } .d .accf { fill:#8fa588; } .d .rule { stroke:#36443a; }
+}
+</style>
+<defs><marker id="d-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d211f" class="inkf"/></marker><marker id="d-pen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6c7062" class="penf"/></marker><marker id="d-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e6b27" class="accf"/></marker></defs>
+<rect width="720" height="950" fill="#ffffff" class="bg"/>
+<text x="28.0" y="42.0" class="dtitle" text-anchor="start">How each hypothesis is checked</text>
+<text x="28.0" y="70.0" class="dsub" text-anchor="start">Every hypothesis the agent records is replayed in order. Checks without truth work on</text>
+<text x="28.0" y="91.0" class="dsub" text-anchor="start">any task and can be given to the agent and the meta-loop; checks with truth say which of</text>
+<text x="28.0" y="112.0" class="dsub" text-anchor="start">them to trust.</text>
+<rect x="292" y="143" width="14" height="14" rx="4" fill="#edf0e8" class="t-check"/>
+<text x="314.0" y="155.0" class="ds" text-anchor="start">without truth</text>
+<rect x="442" y="143" width="14" height="14" rx="4" fill="#f4ead8" class="t-evaluator"/>
+<text x="464.0" y="155.0" class="ds" text-anchor="start">with truth (evaluator only)</text>
+<rect x="28" y="173.0" width="236" height="178.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="44.0" y="203.0" class="dh" text-anchor="start">1 · Generate</text>
+<text x="44.0" y="230.0" class="db" text-anchor="start">A claim about links, with</text>
+<text x="44.0" y="252.0" class="db" text-anchor="start">a criterion set before</text>
+<text x="44.0" y="274.0" class="db" text-anchor="start">the test.</text>
+<rect x="292" y="173.0" width="400" height="96.0" rx="14" fill="#edf0e8" class="t-check"/>
+<text x="308.0" y="203.0" class="db" text-anchor="start">· names its links and a criterion</text>
+<text x="308.0" y="225.0" class="db" text-anchor="start">· new: not a repeat, not already settled</text>
+<text x="308.0" y="247.0" class="db" text-anchor="start">· has a rival: absence as well as presence</text>
+<rect x="292" y="277.0" width="400" height="74.0" rx="14" fill="#f4ead8" class="t-evaluator"/>
+<text x="308.0" y="307.0" class="db" text-anchor="start">· right before any test, against chance</text>
+<text x="308.0" y="329.0" class="db" text-anchor="start">· true links ever proposed</text>
+<polyline points="268.0,262.0 286.0,262.0" fill="none" stroke="#6c7062" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pen" marker-end="url(#d-pen)"/>
+<rect x="28" y="377.0" width="236" height="134.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="44.0" y="407.0" class="dh" text-anchor="start">2 · Test</text>
+<text x="44.0" y="434.0" class="db" text-anchor="start">A script, run on the</text>
+<text x="44.0" y="456.0" class="db" text-anchor="start">data, judged by the</text>
+<text x="44.0" y="478.0" class="db" text-anchor="start">criterion.</text>
+<rect x="292" y="377.0" width="400" height="74.0" rx="14" fill="#edf0e8" class="t-check"/>
+<text x="308.0" y="407.0" class="db" text-anchor="start">· tested at all, and decided</text>
+<text x="308.0" y="429.0" class="db" text-anchor="start">· replicated; checked on other data</text>
+<rect x="292" y="459.0" width="400" height="52.0" rx="14" fill="#f4ead8" class="t-evaluator"/>
+<text x="308.0" y="489.0" class="db" text-anchor="start">· supports right claims, refutes wrong ones</text>
+<polyline points="268.0,444.0 286.0,444.0" fill="none" stroke="#6c7062" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pen" marker-end="url(#d-pen)"/>
+<polyline points="146.0,353.0 146.0,373.0" fill="none" stroke="#1d211f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink" marker-end="url(#d-ink)"/>
+<rect x="28" y="537.0" width="236" height="134.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="44.0" y="567.0" class="dh" text-anchor="start">3 · Decide</text>
+<text x="44.0" y="594.0" class="db" text-anchor="start">Supported or refuted puts</text>
+<text x="44.0" y="616.0" class="db" text-anchor="start">a link in or out.</text>
+<rect x="292" y="537.0" width="400" height="52.0" rx="14" fill="#edf0e8" class="t-check"/>
+<text x="308.0" y="567.0" class="db" text-anchor="start">· revised after a failure</text>
+<rect x="292" y="597.0" width="400" height="74.0" rx="14" fill="#f4ead8" class="t-evaluator"/>
+<text x="308.0" y="627.0" class="db" text-anchor="start">· share of decisions right</text>
+<text x="308.0" y="649.0" class="db" text-anchor="start">· right minus wrong, test by test</text>
+<polyline points="268.0,604.0 286.0,604.0" fill="none" stroke="#6c7062" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pen" marker-end="url(#d-pen)"/>
+<polyline points="146.0,513.0 146.0,533.0" fill="none" stroke="#1d211f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink" marker-end="url(#d-ink)"/>
+<rect x="28" y="697.0" width="236" height="112.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="44.0" y="727.0" class="dh" text-anchor="start">4 · Final graph</text>
+<text x="44.0" y="754.0" class="db" text-anchor="start">The submission the agent</text>
+<text x="44.0" y="776.0" class="db" text-anchor="start">chooses.</text>
+<rect x="292" y="697.0" width="400" height="52.0" rx="14" fill="#edf0e8" class="t-check"/>
+<text x="308.0" y="727.0" class="db" text-anchor="start">· agrees with its own verdicts (coherence)</text>
+<rect x="292" y="757.0" width="400" height="52.0" rx="14" fill="#f4ead8" class="t-evaluator"/>
+<text x="308.0" y="787.0" class="db" text-anchor="start">· graph AUROC against the true graph</text>
+<polyline points="268.0,753.0 286.0,753.0" fill="none" stroke="#6c7062" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pen" marker-end="url(#d-pen)"/>
+<polyline points="146.0,673.0 146.0,693.0" fill="none" stroke="#1d211f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink" marker-end="url(#d-ink)"/>
+<rect x="28" y="825.0" width="664" height="101.0" rx="14" fill="#cde2c3" class="t-focus"/>
+<text x="44.0" y="855.0" class="dh" text-anchor="start">Which checks can be trusted</text>
+<text x="44.0" y="882.0" class="db" text-anchor="start">A check without truth counts only if it tracks the truth across studies, within</text>
+<text x="44.0" y="904.0" class="db" text-anchor="start">each system. Coherence does; most others do not on their own.</text>
+</svg>

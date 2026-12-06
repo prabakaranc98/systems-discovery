@@ -214,3 +214,16 @@ One entry per decision, in order. Never edit an old entry: add a new one that su
   - **Free gates before any paid run** ([PROCESS.md](docs/PROCESS.md)): power, headroom (meta-search refuses selection systems at the ceiling), mechanics, a pilot.
   - **A per-study cap of $0.12 for Luna runs** (measured maximum $0.11).
 - **What would change it:** If the Luna analyst's fact checks or prediction record fall clearly below Sol's (E010: 3 of 7 predictions held; 6 of 6 facts verified), use Sol for the analyst only, which is cheap.
+
+---
+
+## D-019: Figures sized for the page they are read on; diagrams as filled, rounded blocks (2026-12-06) · DRIVE step: <D/R/I/V/E>
+
+- **Context:** You found the README's figures hard to read on a phone and on a desktop, and asked for a structured way to fix it, with filled blocks and rounded corners for the diagrams. Measured: all 12 README figures failed. GitHub shrinks an image to its column and never enlarges it, so figures 1,000–1,770 px wide with 8 pt labels showed their smallest text at 3.7–9.9 px on a desktop and their body text at 1.6–5.1 px on a phone.
+- **Choice** (rules in [docs/FIGURES.md](docs/FIGURES.md)):
+  - **Charts:** 7.5 in wide (720 px), body text 12 pt, nothing under 11 pt, at most two or three panels across; height grows instead of width.
+  - **Diagrams:** filled blocks with rounded corners, tinted by role (agent, evaluator, data, meta-loop, check, focus), 16 px body text, at most three short lines per block. This replaces D-012's "square corners".
+  - **Colour:** the house greens stay. Right against wrong uses the house green and a light orange, apart in lightness (dataviz validator: protan ΔE 20.4; green against rust failed at 0.5).
+  - **Checked as numbers:** `csd figlint` measures each figure's text as rendered on a phone (360 px) and a desktop (840 px column). The test suite fails if a README figure falls below the bar.
+- **What would change it:** GitHub rendering images at their natural size on phones, or a README that links figures instead of embedding them.
+- **Outcome (filled in later):**

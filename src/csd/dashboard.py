@@ -17,8 +17,99 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from . import plotstyle as ps  # noqa: E402
+
+
+# Layout helpers shared by the dashboard, evaluate_conditions and generations (docs/FIGURES.md): a title block measured and
+# placed in inches from the top, so it never collides with the panels whatever the figure height, and direct labels that
+# never overlap.
+def _fit(fig, y_in: float, text: str, size: float, color: str, weight: str = "normal") -> float:
+    """`text` at the left, `y_in` inches from the top, wrapped by measurement to the figure width; returns its height in inches."""
+    w, h = fig.get_size_inches()
+    r = fig.canvas.get_renderer()
+    t = fig.text(0.01, 1 - y_in / h, "", ha="left", va="top", fontsize=size, color=color, fontweight=weight, linespacing=1.1)
+    lines = []
+    for para in text.split("\n"):
+        cur = ""
+        for word in para.split():
+            t.set_text(f"{cur} {word}".strip())
+            if cur and t.get_window_extent(r).width > 0.98 * w * fig.dpi:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = f"{cur} {word}".strip()
+        lines.append(cur)
+    t.set_text("\n".join(lines))
+    return t.get_window_extent(r).height / fig.dpi
+
+
+def _head(fig, title: str, sub: str | None) -> float:
+    y = 0.03 + _fit(fig, 0.03, title, 14, ps.TITLE, "semibold")
+    return y + 0.06 + _fit(fig, y + 0.06, sub, 12, ps.PENCIL) if sub else y
+
+
+def head_height(title: str, sub: str | None = None, width: float = ps.WIDTH) -> float:
+    """Inches the title block takes at this width (title 14 pt, subtitle 12 pt), measured on a scratch figure."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    f = Figure(figsize=(width, 10))
+    FigureCanvasAgg(f)
+    return _head(f, title, sub)
+
+
+def head(fig, title: str, sub: str | None = None, below: float = 0.0) -> float:
+    """The title (the finding) and an optional subtitle, left-aligned at the top. Returns the top of the plotting area as a
+    figure fraction, leaving `below` inches under the subtitle (for a key)."""
+    return 1 - (_head(fig, title, sub) + below + 0.08) / fig.get_figheight()
+
+
+def key(fig, handles, top: float, ncol: int = 2) -> None:
+    """A compact key under the title block (used only where direct labels cannot reach every mark)."""
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, top), ncol=ncol, fontsize=12, handletextpad=0.3,
+               columnspacing=1.4, borderaxespad=0.0, frameon=False)
+
+
+def end_labels(ax, items, size: float = 12) -> None:
+    """Direct labels right of each line's last point, pushed apart vertically so they never overlap.
+    `items`: (x, y, text, colour). Call once the layout and the limits are final."""
+    pts = sorted((ax.transData.transform((x, y))[1] * 72 / ax.figure.dpi, x, y, t, c) for x, y, t, c in items if y is not None)
+    sep, placed = size * 1.2, []
+    for yp, x, y, t, c in pts:
+        placed.append([max(yp, placed[-1][0] + sep) if placed else yp, yp, x, y, t, c])
+    top = ax.bbox.y1 * 72 / ax.figure.dpi - size * 0.6
+    for i in range(len(placed) - 1, -1, -1):  # then pull down any that left the axes at the top
+        lim = top if i == len(placed) - 1 else placed[i + 1][0] - sep
+        placed[i][0] = min(placed[i][0], lim)
+    for yp, y0, x, y, t, c in placed:
+        ax.annotate(t, (x, y), xytext=(7, yp - y0), textcoords="offset points", va="center", ha="left", fontsize=size,
+                    color=ps.PENCIL if c == ps.REST else c, annotation_clip=False)
+
+
+def label_room(ax, labels, x_first: float, x_last: float, size: float = 12) -> None:
+    """Extend the x-axis to the right so direct labels after `x_last` fit inside the axes; the axis line stops at the data."""
+    x0, _ = ax.get_xlim()
+    fig, r = ax.figure, ax.figure.canvas.get_renderer()
+    probe = fig.text(0, 0, "", fontsize=size)
+    widths = []
+    for t in labels:
+        probe.set_text(t)
+        widths.append(probe.get_window_extent(r).width / fig.dpi)
+    probe.remove()
+    need = max(widths) + 0.15  # inches: the label and its offset from the last point
+    w = ax.bbox.width / fig.dpi
+    ax.set_xlim(x0, x_last + need * (x_last - x0) / max(w - need, 0.5))
+    ax.spines["bottom"].set_bounds(x_first, x_last)
+
+
+def row_label(ax, text: str) -> None:
+    """The row's name (a system) as the left panel's y label."""
+    ax.set_ylabel(text, fontsize=13, color=ps.TITLE, fontweight="semibold")
+
+
+def panel_title(ax, text: str) -> None:
+    ax.set_title(text, loc="left", fontsize=12, color=ps.LABEL, fontweight="normal", pad=5)
 
 SYSTEMS = ["particles", "grid", "ev", "biology", "climate"]
 PROTOCOLS = ["free", "structured-0.2", "structured", "structured-0.4"]
@@ -62,23 +153,27 @@ def _span(ax, width: float = 0.1) -> None:
 def _auroc_axis(ax) -> None:
     ax.set_ylim(0.3, 1.03)
     ax.axhline(0.5, color=ps.RULE, lw=0.8, zorder=0)
-    ax.annotate("chance", (0, 0.5), xycoords=("axes fraction", "data"), xytext=(2, 2), textcoords="offset points",
-                fontsize=7, color=ps.REST)
+    ax.annotate("chance", (0, 0.5), xycoords=("axes fraction", "data"), xytext=(2, -2), textcoords="offset points",
+                va="top", fontsize=11, color=ps.REST)
 
 
 def _chosen(s):
     return next((x for x in s["submissions"] if x["id"] == s.get("chosen")), None)
 
 
-def _strip(ax, runs, value, ref=None, ref_label=None):
-    """Dots per protocol (x), one per run; an optional reference line, labeled directly."""
-    for k, p in enumerate(PROTOCOLS):
+def _jitter(k: float, n: int, step: float, width: float = 0.7) -> list[float]:
+    """x positions for n dots side by side in column k, kept inside the column however many runs there are."""
+    step = min(step, width / (n - 1)) if n > 1 else step
+    return [k + (j - (n - 1) / 2) * step for j in range(n)]
+
+
+def _strip(ax, runs, value, ref=None):
+    """Dots per protocol (x), one per run, for the three harness versions on the axis; an optional reference line (dashed)."""
+    for k, p in enumerate(PROTOCOLS[:3]):
         ys = [v for s in runs if s["protocol"] == p and (v := value(s)) is not None]
-        ax.plot([k + (j - (len(ys) - 1) / 2) * 0.08 for j in range(len(ys))], ys, ls="none", ms=4.5, **STYLE[p])
+        ax.plot(_jitter(k, len(ys), 0.08), ys, ls="none", ms=5, **STYLE[p])
     if ref is not None:
         ax.axhline(ref, color=ps.PENCIL, lw=0.7, ls=(0, (3, 2)))
-        ax.annotate(ref_label, (2.45, ref), xytext=(2, 0), textcoords="offset points", va="center",
-                    fontsize=7.5, color=ps.PENCIL, annotation_clip=False)
     ax.set_xlim(-0.5, 2.5)
     ax.set_xticks(range(3), ["0.1", "0.2", "0.3"])
 
@@ -87,33 +182,37 @@ def outcomes(runs, base, out: Path) -> Path:
     rows = [("held-out R²", lambda s: (_chosen(s) or {}).get("truth", {}).get("heldout_r2"), "var1_heldout_r2", "VAR(1)"),
             ("graph AUROC", lambda s: (_chosen(s) or {}).get("truth", {}).get("graph_auroc"), "granger_auroc", "Granger"),
             ("term precision", lambda s: ((_chosen(s) or {}).get("truth", {}).get("terms") or {}).get("precision"), None, None)]
-    fig, axes = plt.subplots(3, 5, figsize=(11, 6.2), sharex=True)
-    for r, (name, fn, bkey, blabel) in enumerate(rows):
-        for c, sysname in enumerate(SYSTEMS):
+    title = "What the chosen submission recovers, per run"
+    sub = ("Dashed: the baseline on the same held-out data, VAR(1) for held-out R² and Granger for graph AUROC. "
+           "The axis stops at 0.3: 0.4 and 0.5 runs are not drawn.")
+    hh = head_height(title, sub) + 0.3
+    fig, axes = plt.subplots(len(SYSTEMS), 3, figsize=(ps.WIDTH, 1.6 * len(SYSTEMS) + 0.6 + hh), sharex=True)
+    for r, sysname in enumerate(SYSTEMS):
+        for c, (name, fn, bkey, _) in enumerate(rows):
             ax = axes[r, c]
             rs = [s for s in runs if s["system"] == sysname]
             ref = base.get(sysname, {}).get(bkey) if bkey else None
             if name == "term precision" and sysname not in ("particles", "grid"):
                 ax.axis("off")
-                ax.text(0.5, 0.5, "no true\nequations", ha="center", va="center", color=ps.REST, fontsize=8, transform=ax.transAxes)
+                ax.text(0.5, 0.5, "no true\nequations", ha="center", va="center", color=ps.REST, fontsize=11, transform=ax.transAxes)
                 continue
-            _strip(ax, rs, fn, ref if ref is None or ref > -1 else None, blabel)
+            _strip(ax, rs, fn, ref if ref is None or ref > -1 else None)
             if name == "graph AUROC":
                 _auroc_axis(ax)
             elif name == "term precision":
                 ax.set_ylim(0, 1.03)
             else:
                 _span(ax, 0.1)
-            if r == 0:
-                ax.set_title(sysname)
-            if c == 0:
-                ax.set_ylabel(name)
-    axes[2, 0].set_xlabel("harness version")
-    handles = [plt.Line2D([], [], ls="none", ms=5, **STYLE[p], label=LABEL[p]) for p in PROTOCOLS]
-    fig.legend(handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.03))
-    fig.suptitle("What the chosen submission recovers, per run (dashed: baseline on the same held-out data)", x=0.01, ha="left",
-                 y=1.08, color=ps.TITLE, fontsize=10.5, fontweight="semibold")
-    fig.tight_layout()
+            ax.yaxis.set_major_locator(MaxNLocator(3, steps=[1, 2, 2.5, 5, 10]))
+            panel_title(ax, name)
+        row_label(axes[r, 0], sysname)
+    for c in range(3):  # tick labels under the lowest panel drawn in each column
+        low = max(r for r in range(len(SYSTEMS)) if axes[r, c].axison)
+        axes[low, c].tick_params(labelbottom=True)
+        axes[low, c].set_xlabel("harness version")
+    top = head(fig, title, sub, below=0.3)
+    key(fig, [plt.Line2D([], [], ls="none", ms=6, **STYLE[p], label=LABEL[p]) for p in PROTOCOLS[:3]], top + 0.28 / fig.get_figheight(), 3)
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=0.6)
     p = out / "dash_outcomes.svg"
     fig.savefig(p)
     plt.close(fig)
@@ -123,34 +222,34 @@ def outcomes(runs, base, out: Path) -> Path:
 def implications(imp, out: Path) -> Path | None:
     if not imp:
         return None
-    spec = [("particles", "h10_push3sd", "interventional R² (3 SD push, 10 steps)"),
-            ("grid", "h10_push3sd", "interventional R² (3 SD push, 10 steps)"),
-            ("biology", "ko_corr", "knockout correlation (DREAM4)")]
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.3))
-    for ax, (sysname, key, ylab) in zip(axes, spec):
-        rs = [r for r in imp.values() if r["system"] == sysname]
+    spec = [("particles", "h10_push3sd", "interventional R²\n(3 SD push, 10 steps)"),
+            ("grid", "h10_push3sd", "interventional R²\n(3 SD push, 10 steps)"),
+            ("biology", "ko_corr", "knockout correlation\n(DREAM4)")]
+    title, sub = "Prediction against intervention", "Each line is one run's submissions."
+    fig, axes = plt.subplots(2, 2, figsize=(ps.WIDTH, 2 * 3.1 + head_height(title, sub)))
+    for ax, (sysname, key_, ylab) in zip(axes.flat, spec):
+        rs = [r for r in imp.values() if r["system"] == sysname and r["protocol"] in STYLE]  # protocols the dashboard styles
         for r in rs:
-            xs = [x["val_r2"] for x in r["submissions"] if x.get(key) is not None]
-            ys = [x[key] for x in r["submissions"] if x.get(key) is not None]
+            xs = [x["val_r2"] for x in r["submissions"] if x.get(key_) is not None]
+            ys = [x[key_] for x in r["submissions"] if x.get(key_) is not None]
             ax.plot(xs, ys, ls="-", lw=0.6, alpha=0.6, **{k: v for k, v in STYLE[r["protocol"]].items() if k != "marker"}, marker="o", ms=3.5)
             ch = next((x for x in r["submissions"] if x["id"] == r["chosen"]), None)
-            if ch and ch.get(key) is not None:
-                ax.plot([ch["val_r2"]], [ch[key]], "o", ms=7, mfc="none", mec=ps.ACCENT, mew=1.2)
-        v = [r["var1"].get(key) for r in rs if r["var1"].get(key) is not None]
+            if ch and ch.get(key_) is not None:
+                ax.plot([ch["val_r2"]], [ch[key_]], "o", ms=7, mfc="none", mec=ps.ACCENT, mew=1.2)
+        v = [r["var1"].get(key_) for r in rs if r["var1"].get(key_) is not None]
         if v:
             ax.axhline(v[0], color=ps.PENCIL, lw=0.7, ls=(0, (3, 2)))
-            ax.annotate("VAR(1)", (1, v[0]), xycoords=("axes fraction", "data"), xytext=(2, 0), textcoords="offset points",
-                        va="center", fontsize=7.5, color=ps.PENCIL, annotation_clip=False)
         ax.set_ylim((-1.1, 1.05) if sysname != "biology" else (-0.1, 1.0))
         ax.set_title(sysname)
-        ax.set_xlabel("validation R² (the agent's only feedback)")
-        ax.set_ylabel(ylab, fontsize=8.5)
-    handles = [plt.Line2D([], [], ls="none", ms=5, **STYLE[p], label=LABEL[p]) for p in PROTOCOLS]
-    handles.append(plt.Line2D([], [], ls="none", marker="o", ms=7, mfc="none", mec=ps.ACCENT, label="chosen by validation R²"))
-    fig.legend(handles=handles, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.08))
-    fig.suptitle("Prediction against intervention: each line is one run's submissions", x=0.01, ha="left", y=1.16,
-                 color=ps.TITLE, fontsize=10.5, fontweight="semibold")
-    fig.tight_layout()
+        ax.set_xlabel("validation R²\n(the agent's only feedback)")
+        ax.set_ylabel(ylab)
+    handles = [plt.Line2D([], [], ls="none", ms=6, **STYLE[p], label=LABEL[p]) for p in PROTOCOLS]
+    handles.append(plt.Line2D([], [], ls="none", marker="o", ms=8, mfc="none", mec=ps.ACCENT, mew=1.2, label="chosen by\nvalidation R²"))
+    handles.append(plt.Line2D([], [], color=ps.PENCIL, lw=0.9, ls=(0, (3, 2)), label="VAR(1)"))
+    axes[1, 1].axis("off")
+    axes[1, 1].legend(handles=handles, loc="center left", fontsize=12, handletextpad=0.4, labelspacing=0.7)
+    top = head(fig, title, sub)
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=1.2, w_pad=1.5)
     p = out / "dash_implications.svg"
     fig.savefig(p)
     plt.close(fig)
@@ -174,28 +273,32 @@ def reasoning(runs, out: Path) -> Path:
               "supported, alternatives named": "supported, alternatives named\n(enforced in 0.3)",
               "scripts reproduce": "scripts reproduce\n(audit re-run)", "supported edge claims true": "supported edge claims true\n(against the truth)"}
     structured = [s for s in runs if s["protocol"] != "free" and s["audit"]]
-    fig, axes = plt.subplots(1, 4, figsize=(10.5, 2.9), sharey=True)
-    for ax, name in zip(axes, names):
-        for k, p in enumerate(PROTOCOLS[1:]):
+    title = "How the agent reasons: lab-notebook audits"
+    sub = "One dot per run; bar: mean. Harness version on the x-axis; it stops at 0.3: 0.4 and 0.5 runs are not drawn."
+    fig, axes = plt.subplots(2, 2, figsize=(ps.WIDTH, 2 * 2.9 + head_height(title, sub)), sharey=True)
+    for ax, name in zip(axes.flat, names):
+        for k, p in enumerate(PROTOCOLS[1:3]):  # the harness versions on the axis
             ys = [v for s in structured if s["protocol"] == p and (v := _reasoning_measures(s)[name]) is not None]
-            ax.plot([k + (j - (len(ys) - 1) / 2) * 0.06 for j in range(len(ys))], ys, ls="none", ms=4.5, **STYLE[p])
+            ax.plot(_jitter(k, len(ys), 0.06), ys, ls="none", ms=5, **STYLE[p])
             if ys:
-                ax.plot([k - 0.25, k + 0.25], [sum(ys) / len(ys)] * 2, color=STYLE[p]["mec"], lw=1.4)
-        ax.set_title(titles[name], fontsize=9)
+                ax.plot([k - 0.25, k + 0.25], [sum(ys) / len(ys)] * 2, color=STYLE[p]["mec"], lw=1.6)
+        ax.set_title(titles[name], fontsize=12)
         if name == "supported edge claims true":
             br = [b for s in structured if (b := (s["audit"].get("reasoning") or {}).get("edge_base_rate")) is not None
                   and (s["audit"].get("reasoning") or {}).get("supported_claims")]
             if br:
                 ax.axhline(sum(br) / len(br), color=ps.PENCIL, lw=0.7, ls=(0, (3, 2)))
                 ax.annotate("share of true edges\n(guessing)", (1.6, sum(br) / len(br)), xytext=(-2, 3), textcoords="offset points",
-                            fontsize=7, color=ps.PENCIL, ha="right")
+                            fontsize=11, color=ps.PENCIL, ha="right")
         ax.set_xlim(-0.6, 1.6)
         ax.set_xticks([0, 1], ["0.2", "0.3"])
+        ax.tick_params(axis="x", labelsize=12)
         ax.set_ylim(-0.05, 1.05)
-    axes[0].set_ylabel("share, per run (bar: mean)")
-    fig.suptitle("How the agent reasons: lab-notebook audits, one dot per run", x=0.01, ha="left", y=1.04,
-                 color=ps.TITLE, fontsize=10.5, fontweight="semibold")
-    fig.tight_layout()
+        ax.set_yticks([0, 0.5, 1])
+    for ax in axes[:, 0]:
+        ax.set_ylabel("share, per run")
+    top = head(fig, title, sub)
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=1.2)
     p = out / "dash_reasoning.svg"
     fig.savefig(p)
     plt.close(fig)
@@ -203,28 +306,31 @@ def reasoning(runs, out: Path) -> Path:
 
 
 def evolution(runs, out: Path) -> Path:
-    fig, axes = plt.subplots(2, 5, figsize=(11, 4.4), sharex=True)
-    for c, sysname in enumerate(SYSTEMS):
-        for s in [s for s in runs if s["system"] == sysname]:
+    title, sub = "How each run's graph and score move across its submissions", "Rows: systems. One line per run."
+    hh = head_height(title, sub) + 0.55
+    fig, axes = plt.subplots(len(SYSTEMS), 2, figsize=(ps.WIDTH, 1.75 * len(SYSTEMS) + hh), sharex=True)
+    for r, sysname in enumerate(SYSTEMS):
+        for s in [s for s in runs if s["system"] == sysname and s["protocol"] in STYLE]:  # protocols the dashboard styles
             subs = [x for x in s["submissions"] if x.get("val_r2") is not None]
             if len(subs) < 1:
                 continue
             st = {k: v for k, v in STYLE[s["protocol"]].items() if k != "marker"}
             idx = list(range(1, len(subs) + 1))
             g = [(x.get("truth") or {}).get("graph_auroc") for x in subs]
-            axes[0, c].plot(idx, g, marker="o", ms=3, lw=0.8, alpha=0.75, **st)
-            axes[1, c].plot(idx, [max(x["val_r2"], -0.5) for x in subs], marker="o", ms=3, lw=0.8, alpha=0.75, **st)
-        axes[0, c].set_title(sysname)
-        _auroc_axis(axes[0, c])
-        _span(axes[1, c], 0.1)
-        axes[1, c].set_xlabel("submission, in order")
-    axes[0, 0].set_ylabel("graph AUROC\n(unseen truth)")
-    axes[1, 0].set_ylabel("validation R²\n(seen; floor −0.5)")
-    handles = [plt.Line2D([], [], marker="o", ms=4, **{k: v for k, v in STYLE[p].items() if k != "marker"}, label=LABEL[p]) for p in PROTOCOLS]
-    fig.legend(handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.05))
-    fig.suptitle("How each run's graph and score move across its submissions", x=0.01, ha="left", y=1.11,
-                 color=ps.TITLE, fontsize=10.5, fontweight="semibold")
-    fig.tight_layout()
+            axes[r, 0].plot(idx, g, marker="o", ms=3, lw=0.8, alpha=0.75, **st)
+            axes[r, 1].plot(idx, [max(x["val_r2"], -0.5) for x in subs], marker="o", ms=3, lw=0.8, alpha=0.75, **st)
+        _auroc_axis(axes[r, 0])
+        _span(axes[r, 1], 0.1)
+        axes[r, 1].yaxis.set_major_locator(MaxNLocator(4, steps=[1, 2, 2.5, 5, 10]))
+        panel_title(axes[r, 0], "graph AUROC (unseen truth)")
+        panel_title(axes[r, 1], "validation R² (seen; floor −0.5)")
+        row_label(axes[r, 0], sysname)
+    for ax in axes[-1]:
+        ax.set_xlabel("submission, in order")
+    top = head(fig, title, sub, below=0.55)
+    key(fig, [plt.Line2D([], [], marker="o", ms=5, **{k: v for k, v in STYLE[p].items() if k != "marker"}, label=LABEL[p])
+              for p in PROTOCOLS], top + 0.5 / fig.get_figheight())
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=0.6)
     p = out / "dash_evolution.svg"
     fig.savefig(p)
     plt.close(fig)
@@ -262,18 +368,22 @@ def progress(runs, imp, out: Path) -> Path:
             ("causal check", lambda s: _causal(s, imp))]
     ylab = {"particles": "intervention R² (3 SD)", "grid": "intervention R² (3 SD)", "biology": "knockout corr.",
             "climate": "Niño 3.4 lead-6 corr.", "ev": "–"}
-    fig, axes = plt.subplots(3, 5, figsize=(16, 6.8), sharex=True)
-    for c, sysname in enumerate(SYSTEMS):
-        for r, (name, fn) in enumerate(rows):
+    title = "Progress across conditions, in the order they ran"
+    sub = "One dot per run; floored at −1. Rows: systems. Right: the system's causal check."
+    hh = head_height(title, sub) + 0.55
+    fig, axes = plt.subplots(len(SYSTEMS), 3, figsize=(ps.WIDTH, 1.55 * len(SYSTEMS) + 1.2 + hh), sharex=True)
+    for r, sysname in enumerate(SYSTEMS):
+        for c, (name, fn) in enumerate(rows):
             ax = axes[r, c]
+            panel_title(ax, (ylab[sysname] if sysname != "ev" else name) if name == "causal check" else name)
             if name == "causal check" and sysname == "ev":
                 ax.axis("off")
-                ax.text(0.5, 0.5, "no causal check yet\n(invariance across\nvehicles: planned)", ha="center", va="center",
-                        color=ps.REST, fontsize=7.5, transform=ax.transAxes)
+                ax.text(0.5, 0.45, "no causal check yet\n(invariance across\nvehicles: planned)", ha="center", va="center",
+                        color=ps.REST, fontsize=11, transform=ax.transAxes)
                 continue
-            for k, (key, _) in enumerate(CONDITIONS):
+            for k, (key_, _) in enumerate(CONDITIONS):
                 for p in PROTOCOLS:
-                    ys = [v for s in runs if s["system"] == sysname and _condition(s) == key and s["protocol"] == p
+                    ys = [v for s in runs if s["system"] == sysname and _condition(s) == key_ and s["protocol"] == p
                           and (v := fn(s)) is not None]
                     off = {"free": 0, "structured-0.2": -0.2, "structured": 0.0, "structured-0.4": 0.2}[p]
                     ax.plot([k + off] * len(ys), [max(y, -1.0) for y in ys], ls="none", ms=4.5, **STYLE[p])
@@ -283,19 +393,14 @@ def progress(runs, imp, out: Path) -> Path:
                 ax.set_ylim(-1.1, 1.05)
             else:
                 _span(ax, 0.1)
-            if r == 0:
-                ax.set_title(sysname)
-            if c == 0:
-                ax.set_ylabel(name)
-            if name == "causal check":
-                ax.set_title(ylab[sysname], fontsize=8, color=ps.LABEL, loc="left")
-    for ax in axes[2]:
-        ax.set_xticks(range(len(CONDITIONS)), [lab for _, lab in CONDITIONS], fontsize=6, rotation=90)
-    handles = [plt.Line2D([], [], ls="none", ms=5, **STYLE[p], label=LABEL[p]) for p in PROTOCOLS]
-    fig.legend(handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.03))
-    fig.suptitle("Progress across conditions, in the order they ran (one dot per run; floored at -1)", x=0.01, ha="left",
-                 y=1.08, color=ps.TITLE, fontsize=10.5, fontweight="semibold")
-    fig.tight_layout()
+            ax.yaxis.set_major_locator(MaxNLocator(3, steps=[1, 2, 2.5, 5, 10]))
+        row_label(axes[r, 0], sysname)
+    for ax in axes[-1]:
+        ax.set_xticks(range(len(CONDITIONS)), [lab.replace("\n", " ") for _, lab in CONDITIONS], fontsize=11.5, rotation=90)
+    ax.set_xlim(-0.5, len(CONDITIONS) - 0.5)
+    top = head(fig, title, sub, below=0.55)
+    key(fig, [plt.Line2D([], [], ls="none", ms=6, **STYLE[p], label=LABEL[p]) for p in PROTOCOLS], top + 0.5 / fig.get_figheight())
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=0.5, w_pad=0.6)
     path = out / "dash_progress.svg"
     fig.savefig(path)
     plt.close(fig)
@@ -312,7 +417,11 @@ def timeline(root: Path, out: Path) -> Path | None:
     lanes = ["bash", "observation", "hypothesis", "test", "decision", "submit"]
     steps = [e for e in ev if e["type"] == "step"]
     xs = {(e["episode"], e["step"]): i for i, e in enumerate(steps)}
-    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(11, 3.8), sharex=True, gridspec_kw={"height_ratios": [3, 1.2]})
+    s = json.loads((d / "summary.json").read_text())
+    title = f"One study, turn by turn: {s['system']}, protocol {s['protocol']}"
+    sub = f"Run {s['run_id']}. One dot per tool call; below: cumulative cost."
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(ps.WIDTH, 4.6 + head_height(title, sub) + 0.35), sharex=True,
+                                  gridspec_kw={"height_ratios": [3, 1.2]})
     for e in ev:
         if e["type"] != "call":
             continue
@@ -326,17 +435,17 @@ def timeline(root: Path, out: Path) -> Path | None:
             ax.axvline(i - 0.5, color=ps.RULE, lw=0.8)
             ax2.axvline(i - 0.5, color=ps.RULE, lw=0.8)
     ax.set_yticks(range(len(lanes)), lanes)
+    ax.tick_params(axis="y", labelsize=12)
     ax.invert_yaxis()
     ax2.plot(range(len(steps)), [e["spent"] for e in steps], color=ps.INK, lw=1.1)
+    ax2.yaxis.set_major_locator(MaxNLocator(3))
     ax2.set_ylabel("spent, $")
     ax2.set_xlabel("model turn (episodes separated by rules)")
-    ax.plot([], [], "o", mfc="white", mec=ps.ACCENT, label="refused or failed")
-    ax.plot([], [], "o", mfc=ps.INK, mec=ps.INK, label="ok")
-    ax.legend(loc="upper right", ncol=2, bbox_to_anchor=(1, 1.22))
-    s = json.loads((d / "summary.json").read_text())
-    fig.suptitle(f"One study, turn by turn: {s['system']}, protocol {s['protocol']} ({s['run_id']})", x=0.01, ha="left",
-                 y=1.04, color=ps.TITLE, fontsize=10.5, fontweight="semibold")
-    fig.tight_layout()
+    top = head(fig, title, sub, below=0.35)
+    key(fig, [plt.Line2D([], [], ls="none", marker="o", ms=6, mfc=ps.INK, mec=ps.INK, label="ok"),
+              plt.Line2D([], [], ls="none", marker="o", ms=6, mfc="white", mec=ps.ACCENT, mew=1.1, label="refused or failed")],
+        top + 0.3 / fig.get_figheight())
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=0.4)
     path = out / "dash_timeline.svg"
     fig.savefig(path)
     plt.close(fig)
@@ -375,11 +484,11 @@ def build(root: Path) -> Path:
                         "Particles and grid: how the other variables respond to a 3 SD push, against the true dynamics. "
                         "Biology: predicted against measured DREAM4 knockouts. Flat lines with spread mean selection by prediction is "
                         "blind to causal correctness.",
-        "reasoning": "**How the agent reasons.** From each run's lab-notebook audit. The middle two are enforced by 0.3, so they show "
+        "reasoning": "**How the agent reasons.** From each run's lab-notebook audit. The two marked \"enforced in 0.3\" show "
                      "compliance, not a finding. Supported edge claims true is measured only where hypotheses state their edges "
                      "(0.3) and the truth labels the pair; dashed: what guessing would get.",
         "evolution": "**Graph evolution within a run.** Does the graph improve as the agent gets validation feedback? "
-                     "Top: against the truth (unseen). Bottom: what the agent saw.",
+                     "Left: against the truth (unseen). Right: what the agent saw.",
     }
     for k, p in figs.items():
         if p:

@@ -1,102 +1,92 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-label="How CD² got here">
+<svg xmlns="http://www.w3.org/2000/svg" class="d" width="720" height="1173" viewBox="0 0 720 1173" role="img" aria-label="How CD² got here">
 <title>How CD² got here</title>
 <style>
-.viz text { font-family:'Avenir Next', 'Nunito Sans', Figtree, system-ui, sans-serif; font-size:12px; fill:#1d211f; }
-.viz text.title { font-size:15px; font-weight:600; fill:#1d4a32; }
-.viz text.h3 { font-size:13px; font-weight:600; }
-.viz text.body2 { font-size:11px; fill:#43473c; }
-.viz text.t2 { font-size:11px; fill:#6c7062; }
-.viz text.lab { font-family:'Avenir Next Condensed', 'Barlow Semi Condensed', 'Avenir Next', sans-serif; font-size:12px; font-weight:600; fill:#666c3a; }
-.viz text.mono { font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-size:10px; fill:#6c7062; }
-.viz text.acc { font-weight:600; fill:#2e6b27; }
-.viz text.free { paint-order:stroke fill; stroke:#ffffff; stroke-width:3.5px; stroke-linejoin:round; }
-@media (prefers-color-scheme: dark) { .f-paper{fill:#131a15} .k-paper{stroke:#131a15} .f-ink{fill:#eef1ec} .k-ink{stroke:#eef1ec} .f-ink2{fill:#c8cfc3} .k-ink2{stroke:#c8cfc3} .f-pencil{fill:#959c8f} .k-pencil{stroke:#959c8f} .f-rule{fill:#243028} .k-rule{stroke:#243028} .f-rule2{fill:#36443a} .k-rule2{stroke:#36443a} .f-title{fill:#b4cba6} .k-title{stroke:#b4cba6} .f-label{fill:#bcbf8a} .k-label{stroke:#bcbf8a} .f-accent{fill:#8fa588} .k-accent{stroke:#8fa588} .f-wash{fill:#a7b8a0} .k-wash{stroke:#a7b8a0} .f-rest{fill:#6f8068} .k-rest{stroke:#6f8068}
-  .viz text { fill:#eef1ec; } .viz text.title { fill:#b4cba6; } .viz text.body2 { fill:#c8cfc3; }
-  .viz text.t2, .viz text.mono { fill:#959c8f; } .viz text.lab { fill:#bcbf8a; }
-  .viz text.acc { fill:#8fa588; } .viz text.free { stroke:#131a15; } }
+.d text { font-family:'Avenir Next', 'Nunito Sans', Figtree, system-ui, sans-serif; font-size:16px; fill:#43473c; }
+.d .dtitle { font-size:21px; font-weight:600; fill:#1d4a32; }
+.d .dsub { font-size:15px; fill:#6c7062; }
+.d .dh { font-size:17px; font-weight:600; fill:#1d211f; }
+.d .db { font-size:16px; fill:#43473c; }
+.d .ds { font-size:14px; fill:#6c7062; }
+.d .dsec { font-size:13px; font-weight:700; letter-spacing:1.2px; fill:#666c3a; }
+.d .dnum { font-size:14px; font-weight:700; fill:#ffffff; }
+.d .dacc { font-weight:600; fill:#2e6b27; }
+.d .bg { fill:#ffffff; } .d .ink { stroke:#1d211f; } .d .pen { stroke:#6c7062; } .d .inkf { fill:#1d211f; } .d .penf { fill:#6c7062; } .d .accf { fill:#2e6b27; } .d .rule { stroke:#c7cfbf; }
+@media (prefers-color-scheme: dark) {
+  .d .t-agent { fill:#1f3323; } .d .t-evaluator { fill:#3a3121; } .d .t-data { fill:#222b31; } .d .t-meta { fill:#2c2737; } .d .t-check { fill:#232924; } .d .t-focus { fill:#2b4a2e; }
+  .d text, .d .db { fill:#c8cfc3; } .d .dh { fill:#eef1ec; } .d .dtitle { fill:#b4cba6; }
+  .d .dsub, .d .ds { fill:#959c8f; } .d .dsec { fill:#bcbf8a; } .d .dacc { fill:#8fa588; }
+  .d .dnum { fill:#131a15; }
+  .d .bg { fill:#131a15; } .d .ink { stroke:#eef1ec; } .d .pen { stroke:#959c8f; } .d .inkf { fill:#eef1ec; } .d .penf { fill:#959c8f; } .d .accf { fill:#8fa588; } .d .rule { stroke:#36443a; }
+}
 </style>
-<rect width="1000" height="560" fill="#ffffff" class="f-paper"/>
-<defs><marker id="m-ink" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d211f" class="f-ink"/></marker><marker id="m-ink-start" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M8,0 L0,4 L8,8 z" fill="#1d211f" class="f-ink"/></marker><marker id="m-pencil" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6c7062" class="f-pencil"/></marker><marker id="m-pencil-start" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M8,0 L0,4 L8,8 z" fill="#6c7062" class="f-pencil"/></marker></defs>
-<text x="24.0" y="30.0" class="title" text-anchor="start">How CD² got here: each stage changed one thing, and an experiment said what it was worth</text>
-<text x="24.0" y="48.0" class="t2" text-anchor="start">Read left to right, top then bottom. Green: where we are now.</text>
-<rect x="24" y="78" width="214" height="150" fill="#ffffff" class="f-paper"/>
-
-<rect x="24" y="78" width="214" height="150" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
-<text x="36.0" y="100.0" class="h3" text-anchor="start">1 · Program evolution</text>
-<text x="36.0" y="119.0" class="body2" text-anchor="start">E001–E003, tier 0</text>
-<text x="36.0" y="134.0" class="body2" text-anchor="start"></text>
-<text x="36.0" y="149.0" class="body2" text-anchor="start">an LLM edits a causal-discovery</text>
-<text x="36.0" y="164.0" class="body2" text-anchor="start">program; a gate on validation</text>
-<text x="36.0" y="179.0" class="body2" text-anchor="start">stops over-fitting; one idea found</text>
-<text x="36.0" y="194.0" class="body2" text-anchor="start">in 5 of 6 runs, ties the tuned bar</text>
-<polyline points="238,153 268,153" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
-<rect x="270" y="78" width="214" height="150" fill="#ffffff" class="f-paper"/>
-
-<rect x="270" y="78" width="214" height="150" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
-<text x="282.0" y="100.0" class="h3" text-anchor="start">2 · Agent studies</text>
-<text x="282.0" y="119.0" class="body2" text-anchor="start">E004–E005, 4 systems</text>
-<text x="282.0" y="134.0" class="body2" text-anchor="start"></text>
-<text x="282.0" y="149.0" class="body2" text-anchor="start">an agent with bash studies a</text>
-<text x="282.0" y="164.0" class="body2" text-anchor="start">system: graph + equations;</text>
-<text x="282.0" y="179.0" class="body2" text-anchor="start">matches baselines; prediction</text>
-<text x="282.0" y="194.0" class="body2" text-anchor="start">picks padded equations</text>
-<polyline points="484,153 514,153" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
-<rect x="516" y="78" width="214" height="150" fill="#ffffff" class="f-paper"/>
-
-<rect x="516" y="78" width="214" height="150" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
-<text x="528.0" y="100.0" class="h3" text-anchor="start">3 · Lab notebook (0.2)</text>
-<text x="528.0" y="119.0" class="body2" text-anchor="start">E006</text>
-<text x="528.0" y="134.0" class="body2" text-anchor="start"></text>
-<text x="528.0" y="149.0" class="body2" text-anchor="start">hypotheses, tests, verdicts</text>
-<text x="528.0" y="164.0" class="body2" text-anchor="start">recorded; traceable, but not</text>
-<text x="528.0" y="179.0" class="body2" text-anchor="start">better: recording is not</text>
-<text x="528.0" y="194.0" class="body2" text-anchor="start">reasoning</text>
-<polyline points="730,153 760,153" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
-<rect x="762" y="78" width="214" height="150" fill="#ffffff" class="f-paper"/>
-
-<rect x="762" y="78" width="214" height="150" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
-<text x="774.0" y="100.0" class="h3" text-anchor="start">4 · Reasoning checks (0.3)</text>
-<text x="774.0" y="119.0" class="body2" text-anchor="start">E007, 5 systems</text>
-<text x="774.0" y="134.0" class="body2" text-anchor="start"></text>
-<text x="774.0" y="149.0" class="body2" text-anchor="start">pre-registered criteria, scripts</text>
-<text x="774.0" y="164.0" class="body2" text-anchor="start">re-run: supported claims 93%</text>
-<text x="774.0" y="179.0" class="body2" text-anchor="start">true, but refutations 82% wrong;</text>
-<text x="774.0" y="194.0" class="body2" text-anchor="start">rigor up, reach down</text>
-<rect x="147" y="308" width="214" height="150" fill="#ffffff" class="f-paper"/>
-
-<rect x="147" y="308" width="214" height="150" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
-<text x="159.0" y="330.0" class="h3" text-anchor="start">5 · Self-reference (0.4)</text>
-<text x="159.0" y="349.0" class="body2" text-anchor="start">E008, E009</text>
-<text x="159.0" y="364.0" class="body2" text-anchor="start"></text>
-<text x="159.0" y="379.0" class="body2" text-anchor="start">the record fed back each episode;</text>
-<text x="159.0" y="394.0" class="body2" text-anchor="start">a truth-free check tool; episodes</text>
-<text x="159.0" y="409.0" class="body2" text-anchor="start">now build on each other; Sol</text>
-<text x="159.0" y="424.0" class="body2" text-anchor="start">keeps rigor and recovers reach</text>
-<polyline points="361,383 391,383" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
-<rect x="393" y="308" width="214" height="150" fill="#ffffff" class="f-paper"/>
-
-<rect x="393" y="308" width="214" height="150" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
-<text x="405.0" y="330.0" class="h3" text-anchor="start">6 · Meta-loop v1</text>
-<text x="405.0" y="349.0" class="body2" text-anchor="start">E010, 3 generations</text>
-<text x="405.0" y="364.0" class="body2" text-anchor="start"></text>
-<text x="405.0" y="379.0" class="body2" text-anchor="start">an analyst (Sol) rewrites the</text>
-<text x="405.0" y="394.0" class="body2" text-anchor="start">agent&#x27;s setup from its traces;</text>
-<text x="405.0" y="409.0" class="body2" text-anchor="start">real fixes, but no selection:</text>
-<text x="405.0" y="424.0" class="body2" text-anchor="start">gains found, then lost</text>
-<polyline points="607,383 637,383" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
-<rect x="639" y="308" width="214" height="150" fill="#ffffff" class="f-paper"/>
-<rect x="639" y="308" width="214" height="150" fill="#1e4620" fill-opacity="0.1" class="f-wash"/>
-<rect x="639" y="308" width="214" height="150" fill="none" stroke="#c7cfbf" stroke-width="1.2" stroke-linecap="round" class="k-rule2"/>
-<text x="651.0" y="330.0" class="h3" text-anchor="start">7 · Meta-search v2</text>
-<text x="651.0" y="349.0" class="body2" text-anchor="start">E012</text>
-<text x="651.0" y="364.0" class="body2" text-anchor="start"></text>
-<text x="651.0" y="379.0" class="body2" text-anchor="start">archive, noise-aware Pareto</text>
-<text x="651.0" y="394.0" class="body2" text-anchor="start">selection, single changes,</text>
-<text x="651.0" y="409.0" class="body2" text-anchor="start">training / selection / test</text>
-<text x="651.0" y="424.0" class="body2" text-anchor="start">systems; goals, not recipes</text>
-<polyline points="869,228 869,262 230,262 230,306" fill="none" stroke="#1d211f" stroke-width="1.3" stroke-linecap="round" class="k-ink" marker-end="url(#m-ink)"/>
-<circle cx="840.0" cy="458.0" r="4.5" fill="#2e6b27" stroke="#ffffff" stroke-width="2" stroke-linecap="round" class="f-accent k-paper"><title>where we are now</title></circle>
-<text x="24.0" y="488.0" class="t2" text-anchor="start">What stayed constant: truth-free feedback for the agent; truth only in the evaluator; held-out data never in</text>
-<text x="24.0" y="506.0" class="t2" text-anchor="start">the workspace; every run versioned, audited and recorded; one experiment card per change, prediction first.</text>
-<text x="24.0" y="530.0" class="t2" text-anchor="start">Next: harder selection systems, approved code changes (turns, tools), selection as an experiment (E011).</text>
+<defs><marker id="d-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d211f" class="inkf"/></marker><marker id="d-pen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6c7062" class="penf"/></marker><marker id="d-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e6b27" class="accf"/></marker></defs>
+<rect width="720" height="1173" fill="#ffffff" class="bg"/>
+<text x="28.0" y="42.0" class="dtitle" text-anchor="start">How CD² got here</text>
+<text x="28.0" y="70.0" class="dsub" text-anchor="start">Each stage changed one thing, and an experiment said what it was worth. The green block</text>
+<text x="28.0" y="91.0" class="dsub" text-anchor="start">is where we are now.</text>
+<rect x="72" y="120.0" width="620" height="101.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="88.0" y="150.0" class="dh" text-anchor="start">Program evolution</text>
+<text x="676.0" y="150.0" class="ds" text-anchor="end">E001–E003</text>
+<text x="88.0" y="177.0" class="db" text-anchor="start">An LLM edits a discovery program; a gate on held-out data stops</text>
+<text x="88.0" y="199.0" class="db" text-anchor="start">over-fitting. Ties the tuned baseline.</text>
+<rect x="72" y="233.0" width="620" height="101.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="88.0" y="263.0" class="dh" text-anchor="start">Agent studies</text>
+<text x="676.0" y="263.0" class="ds" text-anchor="end">E004–E005</text>
+<text x="88.0" y="290.0" class="db" text-anchor="start">An agent with bash finds graphs and equations; prediction alone picks</text>
+<text x="88.0" y="312.0" class="db" text-anchor="start">padded equations.</text>
+<rect x="72" y="346.0" width="620" height="101.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="88.0" y="376.0" class="dh" text-anchor="start">Lab notebook (0.2)</text>
+<text x="676.0" y="376.0" class="ds" text-anchor="end">E006</text>
+<text x="88.0" y="403.0" class="db" text-anchor="start">Hypotheses and verdicts recorded: traceable, but recording is not</text>
+<text x="88.0" y="425.0" class="db" text-anchor="start">reasoning.</text>
+<rect x="72" y="459.0" width="620" height="79.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="88.0" y="489.0" class="dh" text-anchor="start">Reasoning checks (0.3)</text>
+<text x="676.0" y="489.0" class="ds" text-anchor="end">E007</text>
+<text x="88.0" y="516.0" class="db" text-anchor="start">Supported claims 93% true, refutations 82% wrong: rigor up, reach down.</text>
+<rect x="72" y="550.0" width="620" height="101.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="88.0" y="580.0" class="dh" text-anchor="start">Self-reference (0.4)</text>
+<text x="676.0" y="580.0" class="ds" text-anchor="end">E008–E009</text>
+<text x="88.0" y="607.0" class="db" text-anchor="start">Its own record fed back each episode; a larger model keeps rigor and</text>
+<text x="88.0" y="629.0" class="db" text-anchor="start">reach, at 16× the cost.</text>
+<rect x="72" y="663.0" width="620" height="101.0" rx="14" fill="#ebe6f2" class="t-meta"/>
+<text x="88.0" y="693.0" class="dh" text-anchor="start">Meta-loop</text>
+<text x="676.0" y="693.0" class="ds" text-anchor="end">E010</text>
+<text x="88.0" y="720.0" class="db" text-anchor="start">An analyst rewrites the setup from the traces: real fixes, but without</text>
+<text x="88.0" y="742.0" class="db" text-anchor="start">selection the gains are lost.</text>
+<rect x="72" y="776.0" width="620" height="101.0" rx="14" fill="#ebe6f2" class="t-meta"/>
+<text x="88.0" y="806.0" class="dh" text-anchor="start">Meta-search</text>
+<text x="676.0" y="806.0" class="ds" text-anchor="end">E012–E013</text>
+<text x="88.0" y="833.0" class="db" text-anchor="start">An archive, noise-aware selection, single changes, held-out systems:</text>
+<text x="88.0" y="855.0" class="db" text-anchor="start">behaves as specified.</text>
+<rect x="72" y="889.0" width="620" height="101.0" rx="14" fill="#e3eedd" class="t-agent"/>
+<text x="88.0" y="919.0" class="dh" text-anchor="start">Hidden variables</text>
+<text x="676.0" y="919.0" class="ds" text-anchor="end">E014–E015</text>
+<text x="88.0" y="946.0" class="db" text-anchor="start">In 31 of 33 studies the agent supports a link that only a hidden cause</text>
+<text x="88.0" y="968.0" class="db" text-anchor="start">explains.</text>
+<rect x="72" y="1002.0" width="620" height="101.0" rx="14" fill="#cde2c3" class="t-focus"/>
+<text x="88.0" y="1032.0" class="dh" text-anchor="start">Hypothesis quality</text>
+<text x="676.0" y="1032.0" class="ds" text-anchor="end">now</text>
+<text x="88.0" y="1059.0" class="db" text-anchor="start">Claims are mostly right before testing; the tests pass most wrong ones,</text>
+<text x="88.0" y="1081.0" class="db" text-anchor="start">chiefly indirect links.</text>
+<line x1="44" y1="140" x2="44" y2="1022" stroke="#c7cfbf" stroke-width="3" class="rule"/>
+<circle cx="44" cy="140" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="145.0" class="dnum" text-anchor="middle">1</text>
+<circle cx="44" cy="253" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="258.0" class="dnum" text-anchor="middle">2</text>
+<circle cx="44" cy="366" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="371.0" class="dnum" text-anchor="middle">3</text>
+<circle cx="44" cy="479" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="484.0" class="dnum" text-anchor="middle">4</text>
+<circle cx="44" cy="570" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="575.0" class="dnum" text-anchor="middle">5</text>
+<circle cx="44" cy="683" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="688.0" class="dnum" text-anchor="middle">6</text>
+<circle cx="44" cy="796" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="801.0" class="dnum" text-anchor="middle">7</text>
+<circle cx="44" cy="909" r="14" fill="#6c7062" class="penf"/>
+<text x="44.0" y="914.0" class="dnum" text-anchor="middle">8</text>
+<circle cx="44" cy="1022" r="14" fill="#2e6b27" class="accf"/>
+<text x="44.0" y="1027.0" class="dnum" text-anchor="middle">9</text>
+<text x="28.0" y="1133.0" class="ds" text-anchor="start">Constant throughout: the agent never sees the truth or the held-out data; every run is versioned,</text>
+<text x="28.0" y="1153.0" class="ds" text-anchor="start">audited and recorded; one experiment card per change, with its prediction written first.</text>
 </svg>

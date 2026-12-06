@@ -13,6 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from . import plotstyle as ps  # noqa: E402
+from .dashboard import head, head_height  # noqa: E402
 from .meta import HELD_OUT, TRAINING  # noqa: E402
 
 CONDITIONS = [("lab notebook 0.2", "c003-five-systems-fresh", "structured-0.2", "luna"),
@@ -75,23 +76,46 @@ def build(root: Path) -> Path:
         if not st:
             continue
         table.append((name, model, len(st), {m: (_stat(st, m), *_boot(st, m)) for m in MEASURES}))
-    fig, axes = plt.subplots(1, len(MEASURES), figsize=(14, 3.6), sharey=True)
-    for ax, m in zip(axes, MEASURES):
-        for i, (name, model, n, vals) in enumerate(table):
+    # conditions read as labels down the left; two measures across, paired (claims, graphs, causal check); the sixth slot is the key
+    colour = lambda name, model: ps.ACCENT if "meta-loop" in name else (ps.PENCIL if model == "sol" else ps.INK)  # noqa: E731
+    title = "Every fresh-start condition, with 95% bootstrap intervals over studies"
+    sub = "Overlapping intervals: not shown to differ."
+    wrap = lambda s: s.replace(" (", "\n(", 1) if len(s) > 30 else s  # noqa: E731
+    step = [1.6 if "\n" in wrap(t[0]) else 1.0 for t in table]  # a two-line label gets a taller row
+    ys = [sum(step[:i]) + step[i] / 2 for i in range(len(table))]
+    rows = -(-len(MEASURES) // 2)
+    fig, axes = plt.subplots(rows, 2, figsize=(ps.WIDTH, rows * (0.3 * sum(step) + 0.75) + head_height(title, sub)), sharey=True)
+    for ax, m in zip(axes.flat, MEASURES):
+        for i, (name, model, n, vals) in zip(ys, table):
             v, lo, hi = vals[m]
             if v is None:
                 continue
-            color = ps.ACCENT if "meta-loop" in name else (ps.PENCIL if model == "sol" else ps.INK)
-            ax.plot([lo, hi], [i, i], color=color, lw=1.4)
-            ax.plot([v], [i], "o", color=color, ms=5)
-        ax.set_title(m, fontsize=9)
+            color = colour(name, model)
+            ax.plot([lo, hi], [i, i], color=color, lw=1.8, solid_capstyle="round")
+            ax.plot([v], [i], "o", color=color, ms=6.5, mec="white", mew=1.2, zorder=3)
+        ax.set_title(m, fontsize=13)
         ax.set_xlim(-0.05 if "causal" not in m else -1.05, 1.05)
-    axes[0].set_yticks(range(len(table)), [f"{t[0]} ({t[1]}, n={t[2]})" for t in table], fontsize=8)
-    axes[0].invert_yaxis()
-    fig.suptitle("Every fresh-start condition, with 95% bootstrap intervals over studies (green: meta-loop generations; "
-                 "grey: gpt-6-sol). Overlapping intervals: not shown to differ", x=0.01, ha="left", color=ps.TITLE,
-                 fontsize=9.5, fontweight="semibold")
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+        ax.set_xticks([0, 0.5, 1] if "causal" not in m else [-1, 0, 1])
+        ax.tick_params(axis="y", length=0, labelsize=12)
+    axes[0, 0].set_yticks(ys, [wrap(t[0]) for t in table])
+    axes[0, 0].set_ylim(sum(step), -0.1)
+    for ax in axes.flat[len(MEASURES):]:  # the key: what the colours and marks mean, with the number of studies
+        ax.axis("off")
+        def studies(pick) -> str:
+            v = sorted({t[2] for t in table if pick(t)})
+            return "–" if not v else str(v[0]) if v[0] == v[-1] else f"{v[0]}–{v[-1]}"
+        lines = [(ps.INK, f"gpt-6-luna\n({studies(lambda t: t[1] != 'sol' and 'meta-loop' not in t[0])} studies each)"),
+                 (ps.ACCENT, f"gpt-6-luna, meta-loop\ngenerations ({studies(lambda t: 'meta-loop' in t[0])} studies each)"),
+                 (ps.PENCIL, f"gpt-6-sol\n({studies(lambda t: t[1] == 'sol')} studies each)")]
+        for j, (c, text) in enumerate(lines):
+            y = 0.92 - j * 0.27
+            ax.plot([0.02, 0.14], [y, y], color=c, lw=1.8, transform=ax.transAxes, clip_on=False, solid_capstyle="round")
+            ax.plot([0.08], [y], "o", color=c, ms=6.5, mec="white", mew=1.2, transform=ax.transAxes, clip_on=False)
+            ax.text(0.19, y, text, transform=ax.transAxes, va="center", fontsize=12, color=ps.INK, linespacing=1.2)
+        ax.text(0.02, 0.92 - 3 * 0.27 + 0.03, "dot: mean or pooled share\nline: 95% interval", transform=ax.transAxes,
+                va="center", fontsize=12, color=ps.PENCIL, linespacing=1.2)
+    top = head(fig, title, sub)
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=1.0, w_pad=1.2)
     fig.savefig(root / "results" / "figures" / "evaluation.svg")
     plt.close(fig)
     f = lambda v: "–" if v is None else f"{v:.2f}"  # noqa: E731

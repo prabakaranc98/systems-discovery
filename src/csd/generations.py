@@ -16,7 +16,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from matplotlib.ticker import MaxNLocator  # noqa: E402
+
 from . import plotstyle as ps  # noqa: E402
+from .dashboard import end_labels, head, head_height, label_room  # noqa: E402
 from .meta import HELD_OUT, TRAINING  # noqa: E402
 
 GEN0 = "c005-v04-luna"
@@ -138,24 +141,27 @@ def build(root: Path) -> Path:
         pf = root / ("prompts/study_structured_0.4.md" if g == 0 else f"results/generations/gen-{g}/prompt.md")
         rows[g]["prompt words"] = len(pf.read_text().split()) if pf.exists() else None
     gs = list(rows)
-    fig, axes = plt.subplots(1, 4, figsize=(12, 3.0))
+    title = "The meta-loop, generation by generation"
+    sub = "Discovery: gpt-6-luna; analyst: gpt-6-sol. Held-out systems (green squares) were never shown to the analyst."
+    fig, axes = plt.subplots(2, 2, figsize=(ps.WIDTH, 2 * 2.9 + head_height(title, sub)))
     panels = [("self-verification (training)", [("supported true", ps.INK, "o"), ("refuted false", ps.ACCENT, "s")]),
               ("graph AUROC", [("AUROC train", ps.INK, "o"), ("AUROC held-out", ps.ACCENT, "s")]),
               ("causal checks", [("causal train", ps.INK, "o"), ("Niño lead-6", ps.ACCENT, "s")]),
               ("hypothesis trees", [("hypotheses", ps.INK, "o"), ("roots", ps.PENCIL, "^"), ("max depth", ps.ACCENT, "s")])]
-    for ax, (title, series) in zip(axes, panels):
+    for ax, (title_, series) in zip(axes.flat, panels):
         for key, color, marker in series:
             ys = [rows[g][key] for g in gs]
-            ax.plot(gs, [np.nan if y is None else y for y in ys], marker=marker, color=color, lw=1.1, ms=4.5, label=key)
-        ax.set_title(title, fontsize=9)
-        ax.set_xticks(gs, [f"gen {g}" for g in gs], fontsize=8)
-        ax.legend(fontsize=6.5, loc="best")
-        if title != "hypothesis trees":
-            ax.set_ylim(-0.05 if title != "graph AUROC" else 0.3, 1.05)
-    fig.suptitle("The meta-loop, generation by generation (discovery: gpt-6-luna; analyst: gpt-6-sol). Held-out systems "
-                 "(green squares) were never shown to the analyst", x=0.01, ha="left", color=ps.TITLE, fontsize=9.5,
-                 fontweight="semibold")
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+            ax.plot(gs, [np.nan if y is None else y for y in ys], marker=marker, color=color, lw=1.6, ms=6, label=key)
+        ax.set_title(title_, fontsize=13)
+        ax.set_xticks(gs, [f"gen {g}" for g in gs], fontsize=12)
+        if title_ != "hypothesis trees":
+            ax.set_ylim(-0.05 if title_ != "graph AUROC" else 0.3, 1.05)
+        ax.yaxis.set_major_locator(MaxNLocator(4, steps=[1, 2, 2.5, 5, 10]))
+    top = head(fig, title, sub)
+    fig.tight_layout(rect=(0, 0, 1, top), h_pad=1.4, w_pad=1.0)
+    for ax, (_, series) in zip(axes.flat, panels):  # direct labels at the last generation, once the layout is final
+        label_room(ax, [k for k, _, _ in series], gs[0], gs[-1])
+        end_labels(ax, [(gs[-1], rows[gs[-1]][k], k, c) for k, c, _ in series])
     fig.savefig(root / "results" / "figures" / "generations.svg")
     plt.close(fig)
     f = lambda v, n=2: "–" if v is None else (f"{v:.{n}f}" if isinstance(v, float) else str(v))  # noqa: E731
