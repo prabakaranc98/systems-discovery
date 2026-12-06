@@ -1,0 +1,14 @@
+# C011 (E015): the 0.4 prompt with predictive and direct claims separated; the 0.4 arm is reused from M002 and C005.
+[campaign]
+name = "c011-direct"
+systems = ["chain4-hidden", "common-cause", "particles"]
+protocols = ["structured-0.4"]
+replicates = 4
+episodes = 2
+submissions = 2
+budget_per_study = 0.12
+budget_total = 1.44
+workers = 10
+experiment = "E015"
+playbook = "none"
+prompt = "prompts/study_structured_0.4_direct.md"
