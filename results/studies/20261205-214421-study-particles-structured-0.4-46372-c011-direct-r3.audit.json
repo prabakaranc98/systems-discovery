@@ -1,0 +1,167 @@
+{
+ "run_id": "20261205-214421-study-particles-structured-0.4-46372-c011-direct-r3",
+ "system": "particles",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 24,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.083
+ },
+ "scripts": 10,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 5,
+  "tested": 5,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 6,
+  "reproduced": 6,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 0.8,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.67,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 0.83,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_h4.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 5,
+  "preregistered": 5,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 4,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 5,
+  "refusals": {},
+  "supported_claims": 2,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.25,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "x1 has a positive conditional one-step predictive effect on v2's acceleration after contro",
+    "criterion": "2.5th percentile block-bootstrap coeffic > 0",
+    "tests": [
+     "0.217709183173915 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "A nonlinear sine-of-position-difference force basis predicts accelerations better than a l",
+    "criterion": "LO-recording-out acceleration R\u00b2(expande > 0.01",
+    "tests": [
+     "0.20514392584822605 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "x2 has a positive conditional one-step predictive effect on v1 acceleration after controll",
+    "criterion": "2.5th percentile block-bootstrap coeffic > 0",
+    "tests": [
+     "0.23468289879289167 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H4",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Adding pairwise sine-of-position-difference terms to a linear-state plus self-cubic accele",
+    "criterion": "LO-recording-out acceleration R\u00b2(expande > 0.01",
+    "tests": [
+     "-0.0005718808122114338 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "v1 directly drives the rate of change of x1 through the kinematic relation between velocit",
+    "criterion": "2.5th percentile block-bootstrap coeffic > 0.8",
+    "tests": [
+     "0.988901270304273 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,247 @@
+{
+ "run_id": "20261205-214125-study-common-cause-structured-0.4-46369-c011-direct-r1",
+ "system": "common-cause",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 23,
+  "failed": 3,
+  "timed_out": 0,
+  "failure_rate": 0.13
+ },
+ "scripts": 12,
+ "exploratory_scripts": 11,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 9,
+  "tested": 9,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 10,
+  "reproduced": 10,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 16,
+    "reproduced_share": 0.75,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_h1.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_h2.py",
+    "exit": 0,
+    "recorded_numbers": 5,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_h3.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 6,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "cvlinear.py",
+    "exit": 0,
+    "recorded_numbers": 10,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "cvshrink.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 9,
+  "preregistered": 9,
+  "with_parent": 1,
+  "refined_after_failure": 0,
+  "with_rival": 1,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 3,
+   "refuted": 1,
+   "inconclusive": 5
+  },
+  "supported_with_alternatives": 3,
+  "supported_naming_a_specific_threat": 3,
+  "supported_tests": 3,
+  "test_records_refused": 0,
+  "test_records_accepted": 9,
+  "refusals": {},
+  "supported_claims": 0,
+  "supported_claims_correct": 0,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.167,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 is a positive predictive signal for the next u3 change conditional on current observed ",
+    "criterion": "one-sided t-test p-value across 3 record < 0.01",
+    "tests": [
+     "0.0023745818492263812 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 is a positive predictive signal for the next u2 change conditional on current observed ",
+    "criterion": "one-sided t-test p-value across 3 record < 0.05",
+    "tests": [
+     "0.028061844881775985 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": "H1",
+    "claim": "u2 directly causes u3",
+    "criterion": "one-sided t-test p-value across 3 record < 0.01",
+    "tests": [
+     "0.0023745818492263812 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 is a nonzero predictive signal for the next u3 change conditional on current observed s",
+    "criterion": "two-sided run-level t-test p-value for u < 0.05",
+    "tests": [
+     "0.743659639 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 is a nonzero predictive signal for the next u1 change conditional on current observed s",
+    "criterion": "two-sided run-level t-test p-value for u < 0.05",
+    "tests": [
+     "0.28898303 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 is a nonzero predictive signal for the next u1 change conditional on current observed s",
+    "criterion": "two-sided run-level t-test p-value for u < 0.05",
+    "tests": [
+     "0.690497089 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 is a nonzero predictive signal for the next u2 change conditional on current observed s",
+    "criterion": "two-sided run-level t-test p-value for u < 0.05",
+    "tests": [
+     "0.619429141 \u2192 inconclusive"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "The full-state linear derivative model predicts held-out recording changes better than the",
+    "criterion": "mean leave-one-recording-out R\u00b2 across 3 > 0",
+    "tests": [
+     "0.0119082330459 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H9",
+    "parent": "H8",
+    "rival": null,
+    "claim": "Multiplying the pooled linear derivative slopes by 0.25 while retaining the intercept will",
+    "criterion": "mean LO-recording-out R\u00b2 difference (slo > 0",
+    "tests": [
+     "-0.00646883067741 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   }
+  ]
+ }
+}

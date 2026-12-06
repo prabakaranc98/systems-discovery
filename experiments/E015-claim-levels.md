@@ -1,6 +1,6 @@
 # E015: Does separating predictive from direct claims stop the hidden-variable trap?
 
-**Status:** planned · **Date:** 2026-12-05 · **Campaign:** `configs/campaigns/c011-direct.toml` · **Model:** gpt-6-luna · **Budget:** about $0.64, worst case $1.44 (within the $2.88 left)
+**Status:** done · **Date:** 2026-12-05 · **Campaign:** `configs/campaigns/c011-direct.toml` · **Model:** gpt-6-luna · **Budget:** about $0.64, worst case $1.44 (within the $2.88 left)
 **Note:** prediction written before the pilot and the run.
 
 ## Question
@@ -37,4 +37,21 @@ Method terms per 1000 words: unchanged.
 
 ## Result
 
-_To fill._
+C011: 12 studies, $0.63, 6.6 min (the API timeout fix holds). Pilot: one correct run ($0.06), plus one that ran the standard prompt by mistake (no `--prompt` option yet; it counts as an extra 0.4 replicate). [Report](../results/campaigns/c011-direct.md).
+
+| Measure (hidden-variable tasks) | 0.4 | Claim levels | Difference [95%] | Prediction |
+|---|---|---|---|---|
+| Graph AUROC | 0.74 | **0.83** | +0.09 [−0.01, +0.19] | higher by more than 0.06: point estimate yes, **not established** |
+| Graph ranks the spurious pair above every true edge | 4 of 6 | 4 of 8 | – | fewer than half: **not met** (exactly half) |
+| A supported claim of the spurious edge | 5 of 6 | 6 of 8 | – | fewer than half: **failed** |
+| Supported claims true | 0.39 | 0.50 | +0.11 [−0.04, +0.28] | higher: point estimate yes, not established |
+| Refuted claims false | 0.86 | 0.86 | – | – |
+| Particles graph AUROC | 1.00 | 0.96 | – | not lower: slightly lower |
+
+**Labels:** 42 hypotheses were labelled "predictive" in the new arm.
+
+## Interpretation
+
+- **The agent took up the vocabulary, not the problem.** It labels claims "predictive only", and its graphs and supported claims improve somewhat (+0.09 AUROC, +0.11 supported true; neither established). But 6 of 8 studies still support the spurious edge.
+- **Defining the claim level is not enough without a way to test it.** The agent says a hidden cause could explain the link and has no procedure to find out. The guard against Goodhart (score the graph, not the labels) was needed: the labels moved more than the graph did.
+- **What changed in our understanding:** the hidden-variable trap is not a prompt problem. Tier 2 needs either more capacity (a stronger model, more turns), or an agent that works out its own test for unobserved causes, which a method recipe would short-circuit (D-017). Before choosing, measure what a method built for latent confounders achieves on these data (#21, LPCMCI), after reading it (#15).

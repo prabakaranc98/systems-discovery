@@ -4021,5 +4021,133 @@
    "h10": 0.263,
    "h10_push3sd": 0.302
   }
+ },
+ {
+  "run_id": "20261205-214120-study-particles-structured-0.4-46364-c011-direct-r2",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E015",
+  "chosen": 2,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220414637622274,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5231,
+    "heldout_r2": 0.5223016225222705,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.263,
+    "h10_push3sd": 0.302
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261205-214120-study-particles-structured-0.4-46365-c011-direct-r0",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E015",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 0.8571428571428571,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5228,
+    "heldout_r2": 0.5220413176556736,
+    "graph_auroc": 0.8571428571428571,
+    "h1": 0.108,
+    "h10": 0.264,
+    "h10_push3sd": 0.303
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261205-214120-study-particles-structured-0.4-46368-c011-direct-r1",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E015",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.5231,
+    "heldout_r2": 0.5223016225222704,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.263,
+    "h10_push3sd": 0.302
+   },
+   {
+    "id": 2,
+    "val_r2": 0.5231,
+    "heldout_r2": 0.5223016225222704,
+    "graph_auroc": 1.0,
+    "h1": 0.108,
+    "h10": 0.263,
+    "h10_push3sd": 0.302
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
+ },
+ {
+  "run_id": "20261205-214421-study-particles-structured-0.4-46372-c011-direct-r3",
+  "system": "particles",
+  "protocol": "structured-0.4",
+  "experiment": "E015",
+  "chosen": 1,
+  "submissions": [
+   {
+    "id": 1,
+    "val_r2": 0.6221,
+    "heldout_r2": 0.6210889077584678,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.997,
+    "h10_push3sd": 0.914
+   },
+   {
+    "id": 2,
+    "val_r2": 0.6221,
+    "heldout_r2": 0.6210889077584678,
+    "graph_auroc": 1.0,
+    "h1": 0.999,
+    "h10": 0.997,
+    "h10_push3sd": 0.914
+   }
+  ],
+  "var1": {
+   "h1": 0.108,
+   "h10": 0.263,
+   "h10_push3sd": 0.302
+  }
  }
 ]

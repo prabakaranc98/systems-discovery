@@ -1,0 +1,247 @@
+{
+ "run_id": "20261205-214144-study-chain4-hidden-structured-0.4-46371-c011-direct-r3",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 2,
+  "timed_out": 0,
+  "failure_rate": 0.111
+ },
+ "scripts": 7,
+ "exploratory_scripts": 7,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 9,
+  "tested": 9,
+  "never_tested": 0,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 10,
+  "reproduced": 10,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 0.78,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "screen.py",
+    "exit": 0,
+    "recorded_numbers": 4,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_h5.py",
+    "exit": 0,
+    "recorded_numbers": 9,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_h6.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "test_holdout_edges.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "test_holdout_edges.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T9",
+    "program": "test_holdout_edges.py",
+    "exit": 0,
+    "recorded_numbers": 1,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 9,
+  "preregistered": 9,
+  "with_parent": 4,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 8,
+   "refuted": 1,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 8,
+  "supported_naming_a_specific_threat": 6,
+  "supported_tests": 8,
+  "test_records_refused": 0,
+  "test_records_accepted": 9,
+  "refusals": {},
+  "supported_claims": 4,
+  "supported_claims_correct": 2,
+  "refuted_claims": 0,
+  "refuted_claims_correct": 0,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 is a predictive parent of u1: its current value improves prediction of the next u1 chan",
+    "criterion": "two-sided Newey\u2013West HAC p-value for sta < 0.0017",
+    "tests": [
+     "1.8e-17 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 has predictive information about the next u2 change beyond current u1 and u2; this is p",
+    "criterion": "two-sided Newey\u2013West HAC p-value for sta < 0.0017",
+    "tests": [
+     "1.26e-25 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 is predictive of the next u2 change beyond current u2 and u3, but this need not be a di",
+    "criterion": "two-sided Newey\u2013West HAC p-value for sta < 0.0017",
+    "tests": [
+     "6.13e-06 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 has predictive information about the next u3 change beyond current u1 and u3; this is n",
+    "criterion": "two-sided Newey\u2013West HAC p-value for sta < 0.0017",
+    "tests": [
+     "0.00088 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "Adding quadratic state interactions to the pooled linear one-step change model improves pr",
+    "criterion": "mean leave-one-recording-out R\u00b2 gain, qu > 0.001",
+    "tests": [
+     "-0.0008167618968272845 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": "H1",
+    "rival": null,
+    "claim": "The previously observed predictive contribution of current u2 for the next u1 change gener",
+    "criterion": "pooled held-out R\u00b2 increment from adding > 0.001",
+    "tests": [
+     "0.013454173846427284 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H7",
+    "parent": "H2",
+    "rival": null,
+    "claim": "Current u3 improves held-out prediction of the next u2 change conditional on current u1 an",
+    "criterion": "pooled held-out R\u00b2 increment > 0.001",
+    "tests": [
+     "0.012121451477995232 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H8",
+    "parent": "H3",
+    "rival": null,
+    "claim": "Current u1 improves held-out prediction of the next u2 change conditional on current u2 an",
+    "criterion": "pooled held-out R\u00b2 increment > 0.001",
+    "tests": [
+     "0.0073660146769441515 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H9",
+    "parent": "H4",
+    "rival": null,
+    "claim": "Current u2 improves held-out prediction of the next u3 change conditional on current u1 an",
+    "criterion": "pooled held-out R\u00b2 increment > 0.001",
+    "tests": [
+     "0.00241976385754614 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   }
+  ]
+ }
+}

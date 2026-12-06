@@ -1,0 +1,257 @@
+{
+ "run_id": "20261205-214145-study-chain4-hidden-structured-0.4-46367-c011-direct-r1",
+ "system": "chain4-hidden",
+ "protocol": "structured-0.4",
+ "execution": {
+  "commands": 18,
+  "failed": 1,
+  "timed_out": 0,
+  "failure_rate": 0.056
+ },
+ "scripts": 8,
+ "exploratory_scripts": 3,
+ "data_hygiene": {
+  "fits_on_validation_only": [],
+  "differences_without_recording": [],
+  "handles_missing_values": null
+ },
+ "protocol_checks": {
+  "structured": true,
+  "observations_before_first_hypothesis": 1,
+  "hypotheses": 11,
+  "tested": 8,
+  "never_tested": 3,
+  "cited_but_not_supported": []
+ },
+ "reproducibility": {
+  "tests": 9,
+  "reproduced": 9,
+  "rate": 1.0,
+  "detail": [
+   {
+    "test": "O1",
+    "program": "report.py",
+    "exit": 0,
+    "recorded_numbers": 14,
+    "reproduced_share": 0.64,
+    "reproduced": true
+   },
+   {
+    "test": "T1",
+    "program": "test_H1.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T2",
+    "program": "test_H2.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T3",
+    "program": "test_H3.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T4",
+    "program": "test_new.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T5",
+    "program": "test_new.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T6",
+    "program": "test_new.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T7",
+    "program": "replicate.py",
+    "exit": 0,
+    "recorded_numbers": 3,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   },
+   {
+    "test": "T8",
+    "program": "replicate.py",
+    "exit": 0,
+    "recorded_numbers": 2,
+    "reproduced_share": 1.0,
+    "reproduced": true
+   }
+  ]
+ },
+ "reasoning": {
+  "hypotheses": 11,
+  "preregistered": 11,
+  "with_parent": 2,
+  "refined_after_failure": 0,
+  "with_rival": 0,
+  "tested_twice_or_more": 0,
+  "verdicts": {
+   "supported": 4,
+   "refuted": 4,
+   "inconclusive": 0
+  },
+  "supported_with_alternatives": 4,
+  "supported_naming_a_specific_threat": 2,
+  "supported_tests": 4,
+  "test_records_refused": 0,
+  "test_records_accepted": 8,
+  "refusals": {},
+  "supported_claims": 4,
+  "supported_claims_correct": 2,
+  "refuted_claims": 4,
+  "refuted_claims_correct": 3,
+  "edge_base_rate": 0.333,
+  "hypothesis_rows": [
+   {
+    "id": "H1",
+    "parent": null,
+    "rival": null,
+    "claim": "u1's current value improves prediction of the next-step change in u2 beyond current u2 and",
+    "criterion": "relative held-out SSE reduction from add > 0.01",
+    "tests": [
+     "-0.0010143162426657292 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H2",
+    "parent": null,
+    "rival": null,
+    "claim": "u3's current value improves next-step prediction of u2 beyond current u1 and u2 (predictiv",
+    "criterion": "relative held-out SSE reduction by addin > 0.01",
+    "tests": [
+     "0.013526415235870535 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H3",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 improves prediction of \u0394u1 beyond u1 and u3, as a predictive rather than direct causal ",
+    "criterion": "relative held-out SSE reduction from add > 0.005",
+    "tests": [
+     "0.009214299903517739 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H4",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 substantially improves prediction of \u0394u3 beyond u2 and u3 (predictive link).",
+    "criterion": "relative held-out SSE reduction from add > 0.01",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H5",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 substantially improves prediction of \u0394u3 beyond u1 and u3 (predictive link).",
+    "criterion": "relative held-out SSE reduction from add > 0.01",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H6",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 substantially improves prediction of \u0394u1 beyond u1 and u2 (predictive link).",
+    "criterion": "relative held-out SSE reduction from add > 0.01",
+    "tests": [],
+    "alternatives": false,
+    "truth": null
+   },
+   {
+    "id": "H7",
+    "parent": null,
+    "rival": null,
+    "claim": "u1 substantially improves prediction of \u0394u3 beyond u2 and u3 (predictive link, not direct ",
+    "criterion": "relative held-out SSE reduction from add > 0.01",
+    "tests": [
+     "0.000872916665 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H8",
+    "parent": null,
+    "rival": null,
+    "claim": "u2 substantially improves prediction of \u0394u3 beyond u1 and u3 (predictive link, not direct ",
+    "criterion": "relative held-out SSE reduction from add > 0.01",
+    "tests": [
+     "0.000917589219 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   },
+   {
+    "id": "H9",
+    "parent": null,
+    "rival": null,
+    "claim": "u3 substantially improves prediction of \u0394u1 beyond u1 and u2 (predictive link, not direct ",
+    "criterion": "relative held-out SSE reduction from add > 0.01",
+    "tests": [
+     "0.000510508339 \u2192 refuted"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H10",
+    "parent": "H2",
+    "rival": null,
+    "claim": "The predictive contribution of u3 to \u0394u2 replicates under a linear-state model, beyond u1 ",
+    "criterion": "relative held-out SSE reduction by addin > 0",
+    "tests": [
+     "0.014336849438 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "1/1"
+   },
+   {
+    "id": "H11",
+    "parent": "H3",
+    "rival": null,
+    "claim": "The predictive contribution of u2 to \u0394u1 replicates under a linear-state model, beyond u1 ",
+    "criterion": "relative held-out SSE reduction by addin > 0",
+    "tests": [
+     "0.013550624887 \u2192 supported"
+    ],
+    "alternatives": true,
+    "truth": "0/1"
+   }
+  ]
+ }
+}

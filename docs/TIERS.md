@@ -18,7 +18,7 @@ Tier 1 is mostly passed, and tier 2 is where real systems live: there is almost 
 - 44 of the 57 statistics behind those verdicts were proper significance tests.
 
 **The agent is aware, and its statistics are sound; the claim level is wrong.** It tests "does u1 help predict u2", calls that supported, and the graph asks only "source drives target". The steps, in order:
-1. **Make the claim level explicit** (issue #20; a goal and interface change, not a method recipe): *predictive* (one variable's past helps predict another's) and *direct* (holds even allowing for unobserved common causes) are different claims. The graph lists direct edges; a predictive link that a hidden cause could explain is ranked below them. A single prompt change, tested paired (E015, about $0.65).
+1. ✅ tested (E015): **graph +0.09 and supported claims +0.11, neither established; 6 of 8 studies still support the spurious edge.** The agent took up the vocabulary, not the problem. **Make the claim level explicit** (issue #20; a goal and interface change, not a method recipe): *predictive* (one variable's past helps predict another's) and *direct* (holds even allowing for unobserved common causes) are different claims. The graph lists direct edges; a predictive link that a hidden cause could explain is ranked below them. A single prompt change, tested paired (E015, about $0.65).
 2. **A tier-2 baseline from the field** (issue #21): LPCMCI (latent-confounder causal discovery for time series) on the same data, so the bar is what is achievable, not zero. Read the paper first (#15).
 3. **More tier-2 tasks** (#19): mediators, confounders, short data. Training and test tasks kept apart.
 

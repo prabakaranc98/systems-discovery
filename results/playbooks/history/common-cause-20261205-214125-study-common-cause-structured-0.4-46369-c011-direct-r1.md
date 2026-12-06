@@ -1,0 +1,16 @@
+## Strategy
+- Start from the existing data report when an episode brief says it stands for the study; do not repeat it. Always respect recording boundaries and units, and never difference across recordings.
+- Strong serial autocorrelation makes pointwise standard errors and enormous nominal sample sizes misleading. Use recording-level estimates or held-out recordings when possible, report run-specific effects, and state the weakness of inference with few runs.
+- Preregister tests before running scripts. For existence, use an error-controlled statistic; a nonsignificant test with few independent runs is inconclusive rather than proof of no effect. Use a prediction criterion for model comparisons, not as proof that a particular edge exists.
+- Distinguish predictive conditional association from direct causation. Adjustment for all observed variables cannot rule out unobserved common causes or latent phase. Without intervention, instrument, or suitable identification design, label direct claims inconclusive.
+- Screen all plausible ordered pairs, but treat weak or heterogeneous conditional coefficients as inconclusive. Do not omit a graph pair unless its absence has been tested; rank replicated predictive associations above weak screens, and rank direct claims highest only when confounding is addressed.
+- For dynamics, fit Δ/dt per recording (or pooled with proper recording-held-out CV), keep models parsimonious, and compare against persistence. Leave-one-recording-out evaluation is preferable to random row splits. A model's small positive training CV R² can fail on validation; do not treat that as causal support.
+- Nonlinear polynomial models and deeper lag histories can overfit; only retain them if they improve held-out-recording prediction. Shrinkage is not automatically beneficial: test a preselected factor rather than tune to the same folds.
+- Run `check` before each submission. Inspect rollout R², push stability, and term count. One-step fit can diverge, while a stable model can still predict poorly.
+- Use the first submission to obtain validation feedback; if it underperforms persistence, a second conservative/persistence submission can prevent negative score. Keep `model.py` and derivative `equations.json` consistent. Document validation feedback and the distinction between predictive fit and mechanism.
+
+## Findings
+- This system has weak predictive evidence that u2 helps predict next u3 change and u1 helps predict next u2 change (H1/H2; run-level conditional tests, see `notes.md`). These are predictive links only; direct status is not resolved.
+- Four other directions were screened with three run-specific conditional estimates each and all tests were inconclusive with mixed/heterogeneous signs (H4–H7). These results do not establish absent edges.
+- A pooled linear derivative model weakly improved leave-one-recording-out training prediction (mean R²≈0.0119; H8) but scored -0.0078 on validation. Persistence scored approximately 0 on the second submission, versus supplied VAR(1) reference 0.0125. Fixed 25% slope shrinkage did not improve recording-held-out R² (H9).
+- Direct u2→u3 remains inconclusive despite strong predictive evidence because latent confounding was not ruled out (H3). See `notes.md` for coefficients, scripts, test caveats, and the final ranked graph.
