@@ -135,7 +135,8 @@ def cmd_study(args) -> None:
     print(f"study {args.system}: {args.episodes} episodes x {args.submissions} submissions, budget ${min(args.budget, cap):.2f}, model {llm.model}")
     summary = run_study(args.system, ROOT, llm, RUNS, args.episodes, args.submissions, min(args.budget, cap),
                         experiment=args.exp, protocol=args.protocol, update_playbook=not args.no_playbook_update, tag=args.tag,
-                        playbook_mode=args.playbook, refs=args.refs)
+                        playbook_mode=args.playbook, refs=args.refs,
+                        prompt_path=(ROOT / args.prompt) if args.prompt else None)
     print(f"report: {report(summary, ROOT, RESULTS / 'studies').relative_to(ROOT)}")
     from .audit import write as audit_write
     print(f"audit: {audit_write(RUNS / summary['run_id'], RESULTS / 'studies')[0].relative_to(ROOT)}")
@@ -377,6 +378,7 @@ def main() -> None:
                          "structured-0.2 = lab notebook without those checks; free = 0.1 (bash and submit only)")
     sy.add_argument("--tag", default="", help="suffix for the run id, e.g. a campaign name")
     sy.add_argument("--refs", action="store_true", help="put the hand-written method cards in the workspace (off by default, D-017)")
+    sy.add_argument("--prompt", help="a prompt file to use instead of the protocol's (e.g. a variant under test); recorded in the summary")
     sy.add_argument("--no-playbook-update", action="store_true", help="write the run's playbook to history only")
     sy.add_argument("--playbook", choices=["none", "strategy", "full"], default="strategy",
                     help="what the run inherits: none (measures discovery), strategy (methods only), full (also findings)")
