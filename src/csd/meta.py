@@ -159,6 +159,11 @@ def evidence(root: Path, campaign: str, training: list[str] | None = None) -> st
                f"Testing quality: decision precision {_num(q.get('decision_precision'))}, coherence (graph agrees with "
                f"verdicts) {_num(q.get('coherence'))}, coverage {_num(q.get('coverage'))}, right minus wrong decisions "
                f"{q.get('net_correct')}, by test: {q.get('trajectory')}.", "",
+               f"Generation: {q.get('hypotheses')} hypotheses; edge claims right before testing {_num(q.get('gen_precision'))} "
+               f"(chance {_num(q.get('gen_chance'))}); claims asserting absence {_num(q.get('absent_claims'))}; with a rival "
+               f"{_num(q.get('rivals'))}; re-claim a settled pair {_num(q.get('already_settled'))}; never tested "
+               f"{_num(q.get('never_tested'))}; tested but undecided {_num(q.get('undecided'))}. Tests: right claims supported "
+               f"{_num(q.get('test_sensitivity'))}, wrong claims refuted {_num(q.get('test_specificity'))} (counts {q.get('sdt')}).", "",
                f"Tree: {len(hyps_)} hypotheses, {sum(1 for h in hyps_ if not h.get('parent'))} roots, max depth "
                f"{max(depth.values(), default=0)}; calls: {len(calls)} ({sum(1 for c in calls if c['tool'] == 'bash')} bash, "
                f"{sum(1 for c in calls if c['tool'] == 'check')} check, {sum(1 for c in calls if c['tool'] == 'submit')} submit).", "",

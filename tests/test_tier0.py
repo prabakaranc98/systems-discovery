@@ -436,3 +436,56 @@ def test_hypothesis_quality_replays_decisions(tmp_path):
     (run / "summary.json").write_text(_json.dumps({"run_id": "r", "system": "toy", "lab": lab, "chosen": 1, "submissions": []}))
     q = study_quality(tmp_path, run, st)
     assert q["decision_precision"] == 0.5 and q["trajectory"] == [0, 1, 0] and q["coherence"] == 0.5
+
+
+def test_readme_figures_are_readable():
+    """Every SVG the README shows is readable on a phone and a desktop (docs/FIGURES.md)."""
+    from pathlib import Path as _P
+    from csd.figlint import measure, page_figures
+    root = _P(__file__).resolve().parents[1]
+    bad = {str(f.relative_to(root)): m["fails"] for f in page_figures(root / "README.md") if (m := measure(f))["fails"]}
+    assert not bad, bad
+
+
+def test_figlint_measures_text_as_rendered(tmp_path):
+    from csd.figlint import measure
+    wide = tmp_path / "wide.svg"  # 1600 px wide, 8 px text: about 4 px in a desktop column
+    wide.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="400" viewBox="0 0 1600 400">'
+                    '<rect width="1600" height="400" fill="#ffffff"/><text style="font-size: 8px">a label</text></svg>')
+    m = measure(wide)
+    assert m["min_px_desktop"] == 4.2 and "text too small on a desktop" in m["fails"] and "too wide for its height" in m["fails"]
+    ok = tmp_path / "ok.svg"
+    ok.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 720 500"><style>'
+                  '.d text { font-size:16px; } .d .ds { font-size:14px; }</style><rect width="720" height="500" fill="#ffffff"/>'
+                  '<text class="db">a long line of body text here</text><text class="ds">note</text></svg>')
+    m = measure(ok)
+    assert m["fails"] == [] and m["body_px_phone"] == 8.0 and m["min_px_desktop"] == 14.0
+
+
+def test_hypothesis_generation_and_test_discrimination(tmp_path):
+    """Generation scored when a hypothesis is made; tests scored on whether they separate right claims from wrong."""
+    import json as _json
+    import numpy as _np
+    from csd.hypqual import pooled, study_quality
+    from csd.study import Study
+    st = Study("toy", ["x", "y"], 1.0, "", [], [], [], _np.array([[False, True], [False, False]]))  # truth: x -> y only
+    run = tmp_path / "run"
+    run.mkdir()
+    e = lambda s, t, p: [{"source": s, "target": t, "present": p}]  # noqa: E731
+    lab = [{"id": "H1", "kind": "hypothesis", "about": e("x", "y", True)},
+           {"id": "T1", "kind": "test", "hypothesis_id": "H1", "verdict": "supported"},             # right claim supported
+           {"id": "H2", "kind": "hypothesis", "about": e("y", "x", True)},
+           {"id": "T2", "kind": "test", "hypothesis_id": "H2", "verdict": "supported"},             # wrong claim supported
+           {"id": "H3", "kind": "hypothesis", "about": e("x", "y", True), "rival": "H4"},           # repeats a settled claim
+           {"id": "H4", "kind": "hypothesis", "about": e("y", "x", False)},                         # absence; never tested
+           {"id": "T3", "kind": "test", "hypothesis_id": "H3", "verdict": "refuted"}]               # right claim refuted
+    (run / "summary.json").write_text(_json.dumps({"run_id": "r", "system": "toy", "lab": lab, "submissions": []}))
+    q = study_quality(tmp_path, run, st)
+    assert q["gen_precision"] == 0.75 and q["gen_chance"] == 0.5 and q["gen_recall"] == 1.0
+    assert q["repeats"] == 0.25 and q["already_settled"] == 0.25 and q["absent_claims"] == 1 / 3
+    assert q["rivals"] == 0.5 and q["competing_pairs"] == 0.5 and q["never_tested"] == 0.25
+    assert q["sdt"] == {"tp": 1, "fn": 1, "fp": 1, "tn": 0} and q["test_sensitivity"] == 0.5 and q["test_specificity"] == 0.0
+    assert q["outcomes"] == {"never tested": 1, "undecided": 0, "no truth to check": 0, "decided right": 1, "decided wrong": 2}
+    P = pooled([q])
+    assert abs(P["decisions_right"] - 1 / 3) < 1e-9 and abs(P["claims_right_decided"] - 2 / 3) < 1e-9
+    assert abs(P["testing_value"] + 1 / 3) < 1e-9  # testing threw out a right claim and caught no wrong one

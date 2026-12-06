@@ -100,7 +100,7 @@ def _csv_recordings(file: Path, names: list[str]) -> dict[int, np.ndarray]:
     return {k: np.array(v) for k, v in rows.items()}
 
 
-def to_study(task_id: str, root: Path):
+def to_study(task_id: str, root: Path, data: bool = True):
     from .study import Study
     spec = load(task_id, root)
     t, d, truth_spec = spec["task"], spec["data"], spec.get("truth", {})
@@ -110,7 +110,7 @@ def to_study(task_id: str, root: Path):
     if d["kind"] == "simulate":
         everyone = list(d["terms"])
         keep = [everyone.index(n) for n in observed]
-        sim = lambda s: _simulate(d, s)[:, keep]  # noqa: E731
+        sim = (lambda s: _simulate(d, s)[:, keep]) if data else (lambda s: np.empty((0, len(keep))))  # noqa: E731
         splits = {k: [sim(s) for s in d["seeds"][k]] for k in ("train", "validation", "heldout")}
         full = _graph_from_terms(d["terms"], everyone)
         truth = full[np.ix_(keep, keep)]                  # direct edges among observed variables only

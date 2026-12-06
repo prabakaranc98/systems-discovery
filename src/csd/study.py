@@ -244,28 +244,29 @@ class Study:
 BUILTIN = ["particles", "grid", "ev", "biology", "climate", "chain3", "fhn2", "lorenz3"]
 
 
-def build(system: str, root: Path) -> Study:
+def build(system: str, root: Path, data: bool = True) -> Study:
+    """The study for a system. data=False skips simulating recordings (names and truth only, for scoring records)."""
     from . import taskspec
     from .systems import ev, grid, odes, particles
     if system not in BUILTIN and taskspec.exists(system, root):  # any task written as a file (configs/tasks/<id>.toml)
-        return taskspec.to_study(system, root)
+        return taskspec.to_study(system, root, data=data)
     if system in odes.SPECS:  # tier 1b: neutral names, recall-free
         spec = odes.SPECS[system]
-        sim = lambda s: odes.simulate(system, s)[0]  # noqa: E731
+        sim = (lambda s: odes.simulate(system, s)[0]) if data else (lambda s: np.empty((0, len(spec["names"]))))  # noqa: E731
         dt = spec["dt"] * spec["every"]
         desc = (spec["description"] + f" Sampled every {dt:g} time units. Each recording is an independent run of the same "
                 "system, with noise. Nothing else is known about it.")
         return Study(system, spec["names"], dt, desc, [sim(s) for s in (0, 1, 2)], [sim(s) for s in (50, 51)],
                      [sim(s) for s in (100, 101)], odes.truth_graph(system), terms=spec["terms"], time_unit="time units")
     if system == "particles":
-        sim = lambda s: particles.simulate(s)[0]  # noqa: E731
+        sim = (lambda s: particles.simulate(s)[0]) if data else (lambda s: np.empty((0, 8)))  # noqa: E731
         names = particles.names(4)
         desc = ("A physical system: 4 particles. x1..x4 are positions, v1..v4 velocities. Sampled every 0.05 s. "
                 "Each recording is an independent run of the same system, with thermal noise.")
         return Study("particles", names, 0.05, desc, [sim(s) for s in (0, 1, 2)], [sim(s) for s in (50, 51)],
                      [sim(s) for s in (100, 101)], particles.truth_graph(4), terms=particles.truth_terms(4))
     if system == "grid":
-        sim = lambda s: grid.simulate(s)[0]  # noqa: E731
+        sim = (lambda s: grid.simulate(s)[0]) if data else (lambda s: np.empty((0, len(grid.names()))))  # noqa: E731
         desc = ("A power network of 5 buses. w1..w5 are frequency deviations at each bus; phi2..phi5 are voltage phase "
                 "angles relative to bus 1 (radians). Sampled every 0.05 s, with load noise. Which buses are connected is unknown.")
         return Study("grid", grid.names(), 0.05, desc, [sim(s) for s in (0, 1, 2)], [sim(s) for s in (50, 51)],
@@ -744,7 +745,7 @@ def report(summary: dict, root: Path, out_dir: Path) -> Path:
             if e["kind"] == "hypothesis":
                 content += f" · predicts: {e.get('prediction', '')}" + (f" · refines {e['parent']}" if e.get("parent") else "")
             md.append(f"| {e['id']} | {e['episode']} | {e['kind']} | {content[:300].replace('|', '/')} | {e.get('verdict') or e.get('status') or ''} |")
-    md += ["", f"Sessions: " + " · ".join(f"[s{e:02d}]({rid}/s{e:02d}.md)" for e in range(1, summary['episodes'] + 1)
+    md += ["", "Sessions: " + " · ".join(f"[s{e:02d}]({rid}/s{e:02d}.md)" for e in range(1, summary['episodes'] + 1)
                                           if (root / 'runs' / rid / 'sessions' / f's{e:02d}.md').exists()),
            "", "## The agent's notes at the end", "", "```", summary.get("notes", "").strip()[-3000:], "```"]
     out_dir.mkdir(parents=True, exist_ok=True)

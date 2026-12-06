@@ -40,7 +40,10 @@ MEASURES = ["graph AUROC", "supported claims true", "refuted claims false", "cau
 TRACKED = {"hypotheses per study": "hyps", "roots per study": "roots", "never tested per study": "never",
            "decided pairs per study": "decided", "submissions per study": "subs",
            # hypothesis-testing quality (results/HYPOTHESES.md): coherence is truth-free and tracks verdict accuracy
-           "coherence": "coh", "net correct decisions per study": "net"}
+           "coherence": "coh", "net correct decisions per study": "net",
+           # hypothesis generation and the tests' discrimination (results/HYPOTHESES.md §3-4)
+           "claims right before testing": "genp", "wrong claims refuted": "spec", "testing adds": "tadd",
+           "claims asserting absence": "absent"}
 NOISE = {"graph AUROC": 0.06, "supported claims true": 0.05, "refuted claims false": 0.10, "causal check": 0.10,
          "decision precision": 0.10}  # half the mean replicate difference (decision precision: 0.198 over 72 pairs)  # half the replicate spread
 
@@ -109,7 +112,11 @@ def studies(root: Path, campaigns: list[str]) -> list[dict]:
             q = study_quality(root, root / "runs" / r["run_id"], cache.setdefault(r["system"], build(r["system"], root))) or {}
         except Exception:  # noqa: BLE001
             q = {}
-        out[-1].update({"dprec": q.get("decision_precision"), "coh": q.get("coherence"), "net": q.get("net_correct")})
+        sd = q.get("sdt") or {}
+        n_dec = sum(sd.values())
+        out[-1].update({"dprec": q.get("decision_precision"), "coh": q.get("coherence"), "net": q.get("net_correct"),
+                        "genp": q.get("gen_precision"), "spec": q.get("test_specificity"), "absent": q.get("absent_claims"),
+                        "tadd": (sd["tn"] - sd["fn"]) / n_dec if n_dec else None})
         out[-1].update({"system": r["system"], "auroc": r.get("graph_auroc"), "causal": None if causal is None else max(causal, -1.0),
                     "sup": (a.get("supported_claims_correct") or 0, a.get("supported_claims") or 0),
                     "ref": (a.get("refuted_claims_correct") or 0, a.get("refuted_claims") or 0), "cost": r.get("spent_usd") or 0})
