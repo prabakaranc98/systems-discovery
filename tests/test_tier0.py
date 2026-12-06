@@ -416,3 +416,23 @@ def test_v05_study_records_both_choices(tmp_path):
     s = run_study("chain3", _P(__file__).resolve().parents[1], L(), tmp_path, episodes=1, submissions=1, budget=1.0,
                   max_steps=2, protocol="structured-0.5", update_playbook=False)
     assert s["harness_version"] == "0.5.0" and s["selection_rule"] == "checks" and "chosen_r2" in s and "chosen_checks" in s
+
+
+def test_hypothesis_quality_replays_decisions(tmp_path):
+    import json as _json
+    import numpy as _np
+    from csd.hypqual import study_quality
+    from csd.study import Study
+    st = Study("toy", ["x", "y"], 1.0, "", [], [], [], _np.array([[False, True], [False, False]]))
+    run = tmp_path / "run"
+    (run / "submissions" / "s01").mkdir(parents=True)
+    (run / "submissions" / "s01" / "graph.json").write_text(_json.dumps({"edges": [{"source": "x", "target": "y", "score": 0.9}]}))
+    lab = [{"id": "H1", "kind": "hypothesis", "episode": 1, "threshold": 0.01, "status": "supported",
+            "about": [{"source": "x", "target": "y", "present": True}]},
+           {"id": "H2", "kind": "hypothesis", "episode": 1, "threshold": 0.01, "status": "supported",
+            "about": [{"source": "y", "target": "x", "present": True}]},
+           {"id": "T1", "kind": "test", "episode": 1, "hypothesis_id": "H1", "verdict": "supported"},
+           {"id": "T2", "kind": "test", "episode": 1, "hypothesis_id": "H2", "verdict": "supported"}]
+    (run / "summary.json").write_text(_json.dumps({"run_id": "r", "system": "toy", "lab": lab, "chosen": 1, "submissions": []}))
+    q = study_quality(tmp_path, run, st)
+    assert q["decision_precision"] == 0.5 and q["trajectory"] == [0, 1, 0] and q["coherence"] == 0.5

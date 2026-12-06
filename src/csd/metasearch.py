@@ -35,11 +35,14 @@ def prescription(text: str) -> float:
     return round(1000 * len(PRESCRIPTION.findall(text)) / max(len(text.split()), 1), 1)
 
 
-MEASURES = ["graph AUROC", "supported claims true", "refuted claims false", "causal check"]
+MEASURES = ["graph AUROC", "supported claims true", "refuted claims false", "causal check", "decision precision"]
 # tracked for scoring the analyst's predictions (issue #10), not used for selection
 TRACKED = {"hypotheses per study": "hyps", "roots per study": "roots", "never tested per study": "never",
-           "decided pairs per study": "decided", "submissions per study": "subs"}
-NOISE = {"graph AUROC": 0.06, "supported claims true": 0.05, "refuted claims false": 0.10, "causal check": 0.10}  # half the replicate spread
+           "decided pairs per study": "decided", "submissions per study": "subs",
+           # hypothesis-testing quality (results/HYPOTHESES.md): coherence is truth-free and tracks verdict accuracy
+           "coherence": "coh", "net correct decisions per study": "net"}
+NOISE = {"graph AUROC": 0.06, "supported claims true": 0.05, "refuted claims false": 0.10, "causal check": 0.10,
+         "decision precision": 0.10}  # half the mean replicate difference (decision precision: 0.198 over 72 pairs)  # half the replicate spread
 
 
 @dataclass
@@ -85,7 +88,9 @@ def studies(root: Path, campaigns: list[str]) -> list[dict]:
     for c in campaigns:
         rows += [r for r in json.loads((root / "results" / "campaigns" / f"{c}.json").read_text())["rows"] if not r.get("error")]
     imp = _implications(root, [r["run_id"] for r in rows])
-    out = []
+    from .hypqual import study_quality
+    from .study import build
+    cache, out = {}, []
     for r in rows:
         a_f = root / "results" / "studies" / f"{r['run_id']}.audit.json"
         a = (json.loads(a_f.read_text()).get("reasoning") or {}) if a_f.exists() else {}
@@ -100,6 +105,11 @@ def studies(root: Path, campaigns: list[str]) -> list[dict]:
         out.append({"hyps": len(hyps), "roots": sum(1 for h in hyps if not h.get("parent")),
                     "never": sum(1 for h in hyps if h.get("status") == "open"), "decided": len(decided),
                     "subs": len(json.loads(s_f.read_text()).get("submissions", [])) if s_f.exists() else None})
+        try:
+            q = study_quality(root, root / "runs" / r["run_id"], cache.setdefault(r["system"], build(r["system"], root))) or {}
+        except Exception:  # noqa: BLE001
+            q = {}
+        out[-1].update({"dprec": q.get("decision_precision"), "coh": q.get("coherence"), "net": q.get("net_correct")})
         out[-1].update({"system": r["system"], "auroc": r.get("graph_auroc"), "causal": None if causal is None else max(causal, -1.0),
                     "sup": (a.get("supported_claims_correct") or 0, a.get("supported_claims") or 0),
                     "ref": (a.get("refuted_claims_correct") or 0, a.get("refuted_claims") or 0), "cost": r.get("spent_usd") or 0})
@@ -112,7 +122,7 @@ def stat(st: list[dict], measure: str, systems: list[str]) -> float | None:
         k = "sup" if measure.startswith("supported") else "ref"
         ok, n = sum(s[k][0] for s in st), sum(s[k][1] for s in st)
         return ok / n if n else None
-    key = TRACKED.get(measure) or ("auroc" if measure == "graph AUROC" else "causal")
+    key = TRACKED.get(measure) or {"graph AUROC": "auroc", "decision precision": "dprec"}.get(measure, "causal")
     v = [s.get(key) for s in st if s.get(key) is not None]
     return float(np.mean(v)) if v else None
 

@@ -108,6 +108,7 @@ Improvement happens at three levels, each measured:
 
 | Page | What it shows | Rebuilt by |
 |---|---|---|
+| [results/HYPOTHESES.md](results/HYPOTHESES.md) | **How well the agent tests hypotheses, and where it is heading:** each test replayed as a decision; precision, coherence, coverage, direction; which truth-free signals track the truth (coherence does: +0.35 within systems) | `csd hypotheses` |
 | [results/EVALUATION.md](results/EVALUATION.md) | **Is it better than before?** Every fresh-start condition (0.2, 0.3, 0.4, meta-loop generations, Sol) on the same measures, with 95% intervals | `csd evaluate` |
 | [results/HARNESS_AUDIT.md](results/HARNESS_AUDIT.md) | **The whole setup, audited:** task definitions (leakage, completeness), tools (use, failures), protocol rules (how often each fires), prompts (growth), runtime (turn budget, context growth, refusals), evaluation (truth, precision), and the meta-loop's own track record | `csd harness-audit` |
 | [results/GENERATIONS.md](results/GENERATIONS.md) | **The meta-loop:** generation by generation, what the analyst (gpt-6-sol) changed and how the discovery agent (gpt-6-luna) did on training and held-out systems | `csd generations` |

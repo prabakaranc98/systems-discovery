@@ -21,6 +21,7 @@ The meta-loop is an optimizer over discovery setups, and like any optimizer it c
 | P9 | **Attribution:** each kept change's effect can be estimated | bundled changes cannot be credited | one change per child |
 | P10 | **Provenance:** for every change, why it was made: evidence → diagnosis → change → predicted effect → measured outcome | to learn how the system evolves and on what basis | `analysis.json` per generation, linked from the archive |
 | P11 | **Evolution, not a fixed loop:** the way problems are approached can change, and new approaches appear | a loop that only tunes wording converges on one style | method census per generation; behaviour diversity in the archive |
+| P13 | **Judges hypothesis testing, not only outcomes:** setups are compared on whether the agent's verdicts are right (decision precision) and on truth-free signals shown to track that (coherence) | an outcome can be right for the wrong reasons; the testing is what should transfer | decision precision is a selection measure; coherence and net right decisions are tracked; validation in HYPOTHESES.md |
 | P12 | **Efficiency:** improvement per dollar, and a stopping rule | budgets are finite | cost per node; stop on budget or on no front change for k generations |
 
 ## 2. Where v1 violated them (evidence from E010)

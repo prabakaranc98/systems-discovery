@@ -153,7 +153,12 @@ def evidence(root: Path, campaign: str, training: list[str] | None = None) -> st
             depth[h["id"]] = depth.get(h.get("parent"), -1) + 1 if h.get("parent") in depth else 0
         tr = root / "runs" / r["run_id"] / "trace.jsonl"
         calls = [json.loads(x) for x in tr.read_text().splitlines() if '"type": "call"' in x] if tr.exists() else []
+        from .hypqual import study_quality
+        q = study_quality(root, root / "runs" / r["run_id"], st) or {}
         md += [f"## {s['system']}, replicate {r['rep']} (`{s['run_id']}`)", "",
+               f"Testing quality: decision precision {_num(q.get('decision_precision'))}, coherence (graph agrees with "
+               f"verdicts) {_num(q.get('coherence'))}, coverage {_num(q.get('coverage'))}, right minus wrong decisions "
+               f"{q.get('net_correct')}, by test: {q.get('trajectory')}.", "",
                f"Tree: {len(hyps_)} hypotheses, {sum(1 for h in hyps_ if not h.get('parent'))} roots, max depth "
                f"{max(depth.values(), default=0)}; calls: {len(calls)} ({sum(1 for c in calls if c['tool'] == 'bash')} bash, "
                f"{sum(1 for c in calls if c['tool'] == 'check')} check, {sum(1 for c in calls if c['tool'] == 'submit')} submit).", "",
